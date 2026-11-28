@@ -7,6 +7,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a068;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -77,10 +78,12 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
         ArticleUrl.toViewedUrl(
             interwiki.url().replace(TITLE_PARAMETER, link.target().replace(' ', '_')));
     final List<Suggestion> suggestions =
-        Stream.<Suggestion>concat(
+        Stream.of(
+                LanguageLinkTemplate.toLanguageLinkCheck(interwiki, link.target(), text).stream(),
                 templates.stream()
                     .map(template -> template.toTextInput(interwiki, link.target(), text)),
                 Stream.of(new ExternalView(GT._T("External Viewer"), url)))
+            .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(ALGORITHM_NUMBER, link.begin(), link.end(), suggestions);
   }

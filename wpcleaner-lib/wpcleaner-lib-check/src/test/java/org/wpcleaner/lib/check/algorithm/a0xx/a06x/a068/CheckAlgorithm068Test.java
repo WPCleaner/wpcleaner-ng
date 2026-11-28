@@ -8,6 +8,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a068;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.ExternalView;
+import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
@@ -28,8 +30,8 @@ import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 class CheckAlgorithm068Test {
 
   private static final int ALGORITHM = 68;
-  private static final String EN_URL = "https://en.wikipedia.org/wiki/";
-  private static final String DE_URL = "https://de.wikipedia.org/wiki/";
+  private static final String EN_HOST = "en.wikipedia.org";
+  private static final String DE_HOST = "de.wikipedia.org";
   private static final String PARIS_LINK = "[[:de:Paris|Ville]]";
   private static final String EIFFEL_LINK = "[[:en:Tour Eiffel]]";
   private static final String LEGACY_TEMPLATE = "error_068_template_frwiki";
@@ -70,10 +72,10 @@ class CheckAlgorithm068Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(text, PARIS_LINK, DE_URL + "Paris"),
-            error(text, withAnchor, EN_URL + "Rome"),
-            error(text, withoutLanguage, EN_URL + "London"),
-            error(text, deprecated, EN_URL + "Oslo"));
+            error(text, PARIS_LINK, DE_HOST, "Paris", "Ville"),
+            error(text, withAnchor, EN_HOST, "Rome", "Rome"),
+            error(text, withoutLanguage, EN_HOST, "London", "London"),
+            error(text, deprecated, EN_HOST, "Oslo", "Oslo"));
   }
 
   @DisplayName("should ignore talk pages")
@@ -85,7 +87,7 @@ class CheckAlgorithm068Test {
 
     // THEN
     Assertions.assertThat(articleErrors)
-        .containsExactly(error(PARIS_LINK, PARIS_LINK, DE_URL + "Paris"));
+        .containsExactly(error(PARIS_LINK, PARIS_LINK, DE_HOST, "Paris", "Ville"));
     Assertions.assertThat(talkErrors).isEmpty();
   }
 
@@ -108,14 +110,18 @@ class CheckAlgorithm068Test {
             error(
                 text,
                 PARIS_LINK,
-                DE_URL + "Paris",
+                DE_HOST,
+                "Paris",
+                "Ville",
                 textInput("{{Lien}}", "{{Lien|trad=Paris|lang=de|fr=", "|texte=Ville}}"),
                 textInput("{{Ill}}", "{{Ill|titre=", "|langue=de|original=Paris|texte=Ville}}"),
                 textInput("{{X}}", "{{X|e=|a=", "|b=de|c=Paris|d=Ville}}")),
             error(
                 text,
                 EIFFEL_LINK,
-                EN_URL + "Tour_Eiffel",
+                EN_HOST,
+                "Tour Eiffel",
+                "Tour Eiffel",
                 textInput("{{Lien}}", "{{Lien|trad=Tour Eiffel|fr=", "|texte=Tour Eiffel}}"),
                 textInput(
                     "{{Ill}}",
@@ -163,13 +169,17 @@ class CheckAlgorithm068Test {
             error(
                 text,
                 PARIS_LINK,
-                DE_URL + "Paris",
+                DE_HOST,
+                "Paris",
+                "Ville",
                 textInput("{{Lien}}", "{{Lien|trad=Paris|fr=", "|texte=Ville}}"),
                 textInput("{{Link}}", "{{Link|trad=Paris|fr=", "|texte=Ville}}")),
             error(
                 text,
                 deprecated,
-                EN_URL + "Oslo",
+                EN_HOST,
+                "Oslo",
+                "Oslo",
                 textInput("{{Lien}}", "{{Lien|trad=Oslo|lang=en|fr=", "|texte=Oslo}}"),
                 textInput("{{Link}}", "{{Link|trad=Oslo|lang=en|fr=", "|texte=Oslo}}")));
   }
@@ -189,11 +199,27 @@ class CheckAlgorithm068Test {
   }
 
   private static CheckError error(
-      final String text, final String link, final String url, final TextInput... textInputs) {
+      final String text,
+      final String link,
+      final String host,
+      final String title,
+      final String linkText,
+      final TextInput... textInputs) {
     final int begin = text.indexOf(link);
     final List<Suggestion> suggestions =
-        Stream.<Suggestion>concat(
-                Stream.of(textInputs), Stream.of(new ExternalView("External Viewer", url)))
+        Stream.of(
+                Stream.of(
+                    new LanguageLinkCheck(
+                        "Check language links",
+                        host,
+                        title,
+                        title,
+                        Stream.of(linkText, title).distinct().toList())),
+                Stream.of(textInputs),
+                Stream.of(
+                    new ExternalView(
+                        "External Viewer", "https://" + host + "/wiki/" + title.replace(' ', '_'))))
+            .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(ALGORITHM, begin, begin + link.length(), suggestions);
   }
