@@ -21,7 +21,6 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
-import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.algorithm.ArticleLink;
@@ -128,7 +127,9 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     final List<Suggestion> suggestions =
         Stream.of(
                 Stream.of(new Replacement(replacement, automatic)),
-                createLanguageLinkCheck(found, displayedText).stream(),
+                LanguageLinkTemplate.toLanguageLinkCheck(
+                    found.interwiki(), found.url().title(), displayedText)
+                    .stream(),
                 languageLinkTemplates.stream()
                     .map(
                         template ->
@@ -140,23 +141,6 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
             .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(ALGORITHM_NUMBER, articleLink.begin(), articleLink.end(), suggestions);
-  }
-
-  private static Optional<LanguageLinkCheck> createLanguageLinkCheck(
-      final InterwikiUrl found, final String displayedText) {
-    if (found.interwiki().language() == null) {
-      return Optional.empty();
-    }
-    final String title = found.url().title();
-    return ArticleUrl.findHost(found.interwiki())
-        .map(
-            host ->
-                new LanguageLinkCheck(
-                    GT._T("Check language links"),
-                    host,
-                    title,
-                    title,
-                    Stream.of(displayedText, title).distinct().toList()));
   }
 
   private record InterwikiUrl(Interwiki interwiki, ArticleUrl url) {}

@@ -9,12 +9,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.utils.GT;
+import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
@@ -84,6 +86,22 @@ public record LanguageLinkTemplate(
 
   private static String getFirst(final Map<String, List<String>> fieldLists, final String field) {
     return fieldLists.getOrDefault(field, List.of("")).getFirst();
+  }
+
+  public static Optional<LanguageLinkCheck> toLanguageLinkCheck(
+      final Interwiki interwiki, final String title, final String text) {
+    if (interwiki.language() == null) {
+      return Optional.empty();
+    }
+    return ArticleUrl.findHost(interwiki)
+        .map(
+            host ->
+                new LanguageLinkCheck(
+                    GT._T("Check language links"),
+                    host,
+                    title,
+                    title,
+                    Stream.of(text, title).distinct().toList()));
   }
 
   public TextInput toTextInput(
