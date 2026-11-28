@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a068;
  */
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -19,7 +18,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.algorithm.ArticleUrl;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
+import org.wpcleaner.lib.check.algorithm.LanguageLinkTemplate;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -45,11 +44,7 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
       return List.of();
     }
     final List<LanguageLinkTemplate> templates =
-        LanguageLinkTemplate.of(
-            checkWikiRepository
-                .getConfiguration(analysis.getWiki())
-                .getAlgorithm(ALGORITHM_NUMBER)
-                .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of())));
+        LanguageLinkTemplate.of(checkWikiRepository.getConfiguration(analysis.getWiki()));
     return analysis.getInterwikiLinks().stream()
         .flatMap(
             link ->
@@ -77,8 +72,6 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
       final InterwikiLinkElement link,
       final Interwiki interwiki,
       final List<LanguageLinkTemplate> templates) {
-    final String language =
-        interwiki.deprecated() != null ? interwiki.deprecated() : interwiki.prefix();
     final String text = link.text() != null ? link.text() : link.target();
     final String url =
         ArticleUrl.toViewedUrl(
@@ -86,7 +79,7 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
     final List<Suggestion> suggestions =
         Stream.<Suggestion>concat(
                 templates.stream()
-                    .map(template -> template.toTextInput(language, link.target(), text)),
+                    .map(template -> template.toTextInput(interwiki, link.target(), text)),
                 Stream.of(new ExternalView(GT._T("External Viewer"), url)))
             .toList();
     return new CheckError(ALGORITHM_NUMBER, link.begin(), link.end(), suggestions);

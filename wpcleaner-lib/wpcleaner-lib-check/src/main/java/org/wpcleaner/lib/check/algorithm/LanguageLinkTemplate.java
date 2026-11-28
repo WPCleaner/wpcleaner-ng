@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a068;
+package org.wpcleaner.lib.check.algorithm;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -13,11 +13,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
+import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 
-record LanguageLinkTemplate(
+public record LanguageLinkTemplate(
     String template,
     String localTitleParameter,
     String languageParameter,
@@ -26,6 +28,7 @@ record LanguageLinkTemplate(
     String textParameter,
     List<String> order) {
 
+  private static final int LANGUAGE_LINK_ALGORITHM = 68;
   private static final String PARAMETER_TEMPLATE = "template";
   private static final String FIELD_TEMPLATE = "template";
   private static final String FIELD_LOCAL_TITLE = "local_title";
@@ -44,11 +47,18 @@ record LanguageLinkTemplate(
   private static final String TEMPLATE_END = "}}";
   private static final String UNAUTHORIZED_CHARACTERS = "[]\"";
 
-  LanguageLinkTemplate {
+  public LanguageLinkTemplate {
     order = List.copyOf(order);
   }
 
-  static List<LanguageLinkTemplate> of(final CheckAlgorithmConfiguration configuration) {
+  public static List<LanguageLinkTemplate> of(final CheckWikiConfiguration configuration) {
+    return configuration
+        .getAlgorithm(LANGUAGE_LINK_ALGORITHM)
+        .map(LanguageLinkTemplate::of)
+        .orElseGet(List::of);
+  }
+
+  private static List<LanguageLinkTemplate> of(final CheckAlgorithmConfiguration configuration) {
     return configuration.getFieldLists(PARAMETER_TEMPLATE, FIELDS).stream()
         .filter(fieldLists -> fieldLists.keySet().containsAll(REQUIRED_FIELDS))
         .map(LanguageLinkTemplate::of)
@@ -76,7 +86,10 @@ record LanguageLinkTemplate(
     return fieldLists.getOrDefault(field, List.of("")).getFirst();
   }
 
-  TextInput toTextInput(final String language, final String distantTitle, final String text) {
+  public TextInput toTextInput(
+      final Interwiki interwiki, final String distantTitle, final String text) {
+    final String language =
+        interwiki.deprecated() != null ? interwiki.deprecated() : interwiki.prefix();
     final List<String> parameters =
         Stream.concat(
                 order.stream(),
