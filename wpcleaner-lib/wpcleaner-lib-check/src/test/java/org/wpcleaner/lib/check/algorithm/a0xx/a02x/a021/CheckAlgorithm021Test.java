@@ -13,7 +13,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.Suggestion;
 
 @CheckSpringBootTest
 class CheckAlgorithm021Test {
@@ -22,7 +24,8 @@ class CheckAlgorithm021Test {
 
   @Autowired private CheckAlgorithm021 algorithm;
 
-  @DisplayName("should offer the local namespace names and a comment for an English category")
+  @DisplayName(
+      "should offer the local namespace names, a check on the English wiki and a comment for an English category")
   @Test
   void englishCategory() {
     // GIVEN
@@ -43,6 +46,12 @@ class CheckAlgorithm021Test {
                 List.of(
                     new Replacement("[[Catégorie:Paris]]", false),
                     new Replacement("[[Catégories:Paris]]", false),
+                    new LanguageLinkCheck(
+                        "Check category",
+                        "en.wikipedia.org",
+                        "Category:Paris",
+                        "Catégorie:Paris",
+                        List.of()),
                     new Replacement(
                         "<!-- [[Category:Paris]] -->", "Comment category out", false))));
   }
@@ -62,6 +71,27 @@ class CheckAlgorithm021Test {
         .containsExactly(
             new Replacement("[[Catégorie:Élysée| Élysée ]]", false),
             new Replacement("[[Catégorie:Lyon|]]", false));
+  }
+
+  @DisplayName("should check the category on the English wiki with its sort key")
+  @Test
+  void checkCategoryWithSortKey() {
+    // GIVEN
+    final String text = "[[ category : Élysée | Élysée ]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .<Suggestion>extracting(error -> error.suggestions().get(2))
+        .containsExactly(
+            new LanguageLinkCheck(
+                "Check category",
+                "en.wikipedia.org",
+                "Category:Élysée",
+                "Catégorie:Élysée",
+                List.of(" Élysée ")));
   }
 
   @DisplayName("should comment out the category as written")

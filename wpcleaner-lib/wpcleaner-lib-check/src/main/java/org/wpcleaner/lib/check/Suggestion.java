@@ -6,7 +6,12 @@ package org.wpcleaner.lib.check;
  */
 
 public sealed interface Suggestion
-    permits ExpandedReplacement, ExternalView, Information, Replacement, TextInput {
+    permits ExpandedReplacement,
+        ExternalView,
+        Information,
+        LanguageLinkCheck,
+        Replacement,
+        TextInput {
 
   String label();
 }

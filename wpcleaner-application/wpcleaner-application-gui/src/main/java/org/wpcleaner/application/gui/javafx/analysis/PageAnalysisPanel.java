@@ -112,6 +112,7 @@ public final class PageAnalysisPanel extends StackPane {
     checkPane.getArea().setEditable(true);
     checkPane.setAnalysisListener(this::updateSummary);
     checkPane.setExpansionAction(new ExpandTemplatesAction(owner, services, pageName, checkPane));
+    checkPane.setLanguageLinkCheckAction(new CheckLanguageLinksAction(owner, services, checkPane));
     final VBox mainContainer = new VBox();
     VBox.setVgrow(checkPane, Priority.ALWAYS);
     mainContainer.getChildren().addAll(summaryPane, checkPane);
