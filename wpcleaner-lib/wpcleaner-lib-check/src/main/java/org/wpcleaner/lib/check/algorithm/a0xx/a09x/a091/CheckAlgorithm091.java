@@ -16,7 +16,6 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.utils.GT;
-import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
@@ -34,7 +33,6 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   private static final String PARAMETER_LINK_TEMPLATES = "link_templates";
   private static final String PARAMETER_ONLY_LANGUAGE = "only_language";
   private static final String PARAMETER_ONLY_LOCAL = "only_local";
-  private static final String PROTOCOL_RELATIVE_PREFIX = "//";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -63,7 +61,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         analysis.getInterwikis().stream()
             .filter(interwiki -> !onlyLanguage || interwiki.language() != null)
             .filter(interwiki -> !onlyLocal || interwiki.local())
-            .filter(interwiki -> !isWikiItself(analysis.getWiki(), interwiki))
+            .filter(interwiki -> !ArticleUrl.isWikiItself(analysis.getWiki(), interwiki))
             .sorted(
                 Comparator.comparing((Interwiki interwiki) -> interwiki.language() == null)
                     .thenComparing(interwiki -> interwiki.deprecated() != null))
@@ -78,12 +76,6 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
                     .map(found -> createError(analysis, link, found, linkTemplates)))
         .sorted(Comparator.comparingInt(CheckError::begin))
         .toList();
-  }
-
-  private static boolean isWikiItself(final WikiDefinition wiki, final Interwiki interwiki) {
-    return ArticleUrl.findHost(interwiki)
-        .filter(host -> wiki.hosts().stream().anyMatch(host::equalsIgnoreCase))
-        .isPresent();
   }
 
   private static Optional<InterwikiUrl> findInterwikiUrl(
@@ -122,11 +114,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         articleLink.end(),
         List.of(
             new Replacement(replacement, automatic),
-            new ExternalView(GT._T("External Viewer"), toViewedUrl(link.target()))));
-  }
-
-  private static String toViewedUrl(final String target) {
-    return target.startsWith(PROTOCOL_RELATIVE_PREFIX) ? "https:" + target : target;
+            new ExternalView(GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target()))));
   }
 
   private record InterwikiUrl(Interwiki interwiki, ArticleUrl url) {}
