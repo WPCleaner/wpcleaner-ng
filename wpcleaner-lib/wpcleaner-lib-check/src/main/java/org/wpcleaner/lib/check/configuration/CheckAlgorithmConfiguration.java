@@ -198,31 +198,40 @@ public record CheckAlgorithmConfiguration(
   }
 
   public List<Map<String, String>> getFieldValues(final String name, final List<String> fields) {
+    return getFieldLists(name, fields).stream()
+        .map(CheckAlgorithmConfiguration::toFieldValues)
+        .toList();
+  }
+
+  public List<Map<String, List<String>>> getFieldLists(
+      final String name, final List<String> fields) {
     if (parameters != null) {
       return parameters.getObjects(name).stream()
-          .map(
-              object ->
-                  toFieldValues(
-                      fields,
-                      fields.stream()
-                          .map(field -> object.getStrings(field).stream().findFirst())
-                          .toList()))
+          .map(object -> toFieldLists(fields, fields.stream().map(object::getStrings).toList()))
           .toList();
     }
     return getLines(name).stream()
         .map(line -> ConfigurationParser.splitLine(line, fields.size()))
-        .map(elements -> toFieldValues(fields, elements.stream().map(Optional::of).toList()))
+        .map(elements -> toFieldLists(fields, elements.stream().map(List::of).toList()))
         .toList();
   }
 
-  private static Map<String, String> toFieldValues(
-      final List<String> fields, final List<Optional<String>> values) {
-    final Map<String, String> fieldValues = new LinkedHashMap<>();
+  private static Map<String, String> toFieldValues(final Map<String, List<String>> fieldLists) {
+    return fieldLists.entrySet().stream()
+        .collect(
+            Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> entry.getValue().getFirst()));
+  }
+
+  private static Map<String, List<String>> toFieldLists(
+      final List<String> fields, final List<List<String>> values) {
+    final Map<String, List<String>> fieldLists = new LinkedHashMap<>();
     for (int index = 0; index < Math.min(fields.size(), values.size()); index++) {
-      final String field = fields.get(index);
-      values.get(index).ifPresent(value -> fieldValues.put(field, value));
+      final List<String> value = values.get(index);
+      if (!value.isEmpty()) {
+        fieldLists.put(fields.get(index), value);
+      }
     }
-    return Map.copyOf(fieldValues);
+    return Map.copyOf(fieldLists);
   }
 
   public TemplateGroups getTemplateGroups(final String name) {

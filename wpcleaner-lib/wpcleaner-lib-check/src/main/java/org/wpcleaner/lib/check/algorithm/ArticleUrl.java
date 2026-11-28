@@ -21,7 +21,9 @@ import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
 public record ArticleUrl(String title, Map<String, String> attributes, @Nullable String fragment) {
 
-  private static final List<String> PROTOCOLS = List.of("http://", "https://", "//");
+  private static final String PROTOCOL_RELATIVE_PREFIX = "//";
+  private static final List<String> PROTOCOLS =
+      List.of("http://", "https://", PROTOCOL_RELATIVE_PREFIX);
   private static final String TITLE_ATTRIBUTE = "title";
   private static final char SLASH = '/';
   private static final String TITLE_PARAMETER = "$1";
@@ -51,6 +53,16 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
 
   public static Optional<String> findHost(final Interwiki interwiki) {
     return cleanUrl(interwiki.url()).flatMap(ArticleUrl::toUri).map(URI::getHost);
+  }
+
+  public static boolean isWikiItself(final WikiDefinition wiki, final Interwiki interwiki) {
+    return findHost(interwiki)
+        .filter(host -> wiki.hosts().stream().anyMatch(host::equalsIgnoreCase))
+        .isPresent();
+  }
+
+  public static String toViewedUrl(final String url) {
+    return url.startsWith(PROTOCOL_RELATIVE_PREFIX) ? "https:" + url : url;
   }
 
   private static Optional<ArticleUrl> of(final URI base, final String suffix, final URI uri) {
