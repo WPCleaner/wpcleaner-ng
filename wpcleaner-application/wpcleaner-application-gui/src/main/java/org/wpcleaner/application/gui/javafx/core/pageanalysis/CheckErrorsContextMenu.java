@@ -16,6 +16,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExpandedReplacement;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Information;
+import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
@@ -33,6 +34,7 @@ public final class CheckErrorsContextMenu extends ContextMenu {
       final List<CheckAlgorithmErrors> algorithmsErrors,
       final BiConsumer<CheckError, String> replacementAction,
       final ExpansionAction expansionAction,
+      final LanguageLinkCheckAction languageLinkCheckAction,
       final BiConsumer<CheckError, TextInput> textInputAction,
       final Consumer<String> browseAction) {
     super();
@@ -52,6 +54,7 @@ public final class CheckErrorsContextMenu extends ContextMenu {
                         suggestion,
                         replacementAction,
                         expansionAction,
+                        languageLinkCheckAction,
                         textInputAction,
                         browseAction))
             .forEach(getItems()::add);
@@ -64,6 +67,7 @@ public final class CheckErrorsContextMenu extends ContextMenu {
       final Suggestion suggestion,
       final BiConsumer<CheckError, String> replacementAction,
       final ExpansionAction expansionAction,
+      final LanguageLinkCheckAction languageLinkCheckAction,
       final BiConsumer<CheckError, TextInput> textInputAction,
       final Consumer<String> browseAction) {
     return switch (suggestion) {
@@ -72,6 +76,8 @@ public final class CheckErrorsContextMenu extends ContextMenu {
           createExpansionItem(error, expandedReplacement, expansionAction);
       case ExternalView externalView -> createExternalViewItem(externalView, browseAction);
       case Information information -> createInformationItem(information);
+      case LanguageLinkCheck languageLinkCheck ->
+          createLanguageLinkCheckItem(error, languageLinkCheck, languageLinkCheckAction);
       case TextInput textInput -> createTextInputItem(error, textInput, textInputAction);
     };
   }
@@ -82,6 +88,15 @@ public final class CheckErrorsContextMenu extends ContextMenu {
       final BiConsumer<CheckError, TextInput> textInputAction) {
     final MenuItem item = new MenuItem(textInput.label());
     item.setOnAction(_ -> textInputAction.accept(error, textInput));
+    return item;
+  }
+
+  private static MenuItem createLanguageLinkCheckItem(
+      final CheckError error,
+      final LanguageLinkCheck languageLinkCheck,
+      final LanguageLinkCheckAction languageLinkCheckAction) {
+    final MenuItem item = new MenuItem(languageLinkCheck.label());
+    item.setOnAction(_ -> languageLinkCheckAction.check(error, languageLinkCheck));
     return item;
   }
 

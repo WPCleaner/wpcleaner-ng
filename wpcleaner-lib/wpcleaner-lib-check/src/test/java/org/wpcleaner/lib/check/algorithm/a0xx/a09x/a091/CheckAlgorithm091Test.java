@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.ExternalView;
+import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
@@ -80,21 +82,46 @@ class CheckAlgorithm091Test {
     Assertions.assertThat(errors)
         .containsExactly(
             error(
-                text, withText, "[[:en:Tour Eiffel|Eiffel tower]]", false, EN_URL + "Tour_Eiffel"),
-            error(text, bare, "[[:de:Paris|Paris]]", false, bare),
-            error(text, doubled, "[[:en:London|London]]", false, EN_URL + "London"),
-            error(text, fragment, "[[:en:Rome#History|Rome]]", false, EN_URL + "Rome#History"),
-            error(text, attributes, "[[:en:Oslo|Oslo]]", false, EN_URL + "Oslo?oldid=1"),
+                text,
+                withText,
+                "[[:en:Tour Eiffel|Eiffel tower]]",
+                check("en", "Tour Eiffel", "Eiffel tower"),
+                false,
+                EN_URL + "Tour_Eiffel"),
+            error(text, bare, "[[:de:Paris|Paris]]", check("de", "Paris", "Paris"), false, bare),
+            error(
+                text,
+                doubled,
+                "[[:en:London|London]]",
+                check("en", "London", "London"),
+                false,
+                EN_URL + "London"),
+            error(
+                text,
+                fragment,
+                "[[:en:Rome#History|Rome]]",
+                check("en", "Rome", "Rome"),
+                false,
+                EN_URL + "Rome#History"),
+            error(
+                text,
+                attributes,
+                "[[:en:Oslo|Oslo]]",
+                check("en", "Oslo", "Oslo"),
+                false,
+                EN_URL + "Oslo?oldid=1"),
             error(
                 text,
                 mobile,
                 "[[:en:Nantes|Nantes]]",
+                check("en", "Nantes", "Nantes"),
                 false,
                 "https://en.m.wikipedia.org/wiki/Nantes"),
             error(
                 text,
                 protocolRelative,
                 "[[:en:Nice|Nice]]",
+                check("en", "Nice", "Nice"),
                 false,
                 "https://en.wikipedia.org/wiki/Nice"));
   }
@@ -112,7 +139,14 @@ class CheckAlgorithm091Test {
     // THEN
     Assertions.assertThat(talkErrors).isEmpty();
     Assertions.assertThat(userErrors)
-        .containsExactly(error(link, link, "[[:en:Paris|Paris]]", false, EN_URL + "Paris"));
+        .containsExactly(
+            error(
+                link,
+                link,
+                "[[:en:Paris|Paris]]",
+                check("en", "Paris", "Paris"),
+                false,
+                EN_URL + "Paris"));
   }
 
   @DisplayName("should report links to wikis without language when only_language is false")
@@ -147,21 +181,29 @@ class CheckAlgorithm091Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(text, WIKTIONARY_LINK, "[[:wikt:chat|chat]]", true, WIKTIONARY_URL),
-            error(text, bare, "[[:wikt:chien|chien]]", false, bare),
+            error(text, WIKTIONARY_LINK, "[[:wikt:chat|chat]]", null, true, WIKTIONARY_URL),
+            error(text, bare, "[[:wikt:chien|chien]]", null, false, bare),
             error(
                 text,
                 withoutText,
                 "[[:wikt:rat|rat]]",
+                null,
                 false,
                 "https://fr.wiktionary.org/wiki/rat"),
             error(
                 text,
                 template,
                 "[[:wikt:loup|Loup]]",
+                null,
                 false,
                 "https://fr.wiktionary.org/wiki/loup"),
-            error(text, english, "[[:en:Paris|Paris]]", false, EN_URL + "Paris"));
+            error(
+                text,
+                english,
+                "[[:en:Paris|Paris]]",
+                check("en", "Paris", "Paris"),
+                false,
+                EN_URL + "Paris"));
   }
 
   @DisplayName("should report links to non local wikis when only_local is false")
@@ -177,7 +219,8 @@ class CheckAlgorithm091Test {
 
     // THEN
     Assertions.assertThat(errors)
-        .containsExactly(error(text, GOOGLE_LINK, "[[:google:chat|chat]]", false, GOOGLE_URL));
+        .containsExactly(
+            error(text, GOOGLE_LINK, "[[:google:chat|chat]]", null, false, GOOGLE_URL));
   }
 
   @DisplayName("should use only the YAML configuration when it exists")
@@ -213,7 +256,13 @@ class CheckAlgorithm091Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(text, template, "[[:en:Berlin|Berlin city]]", false, EN_URL + "Berlin"));
+            error(
+                text,
+                template,
+                "[[:en:Berlin|Berlin city]]",
+                check("en", "Berlin", "Berlin city"),
+                false,
+                EN_URL + "Berlin"));
   }
 
   @DisplayName("should replace the whole link template, with the YAML configuration")
@@ -230,7 +279,13 @@ class CheckAlgorithm091Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(template, template, "[[:en:Berlin|Berlin city]]", false, EN_URL + "Berlin"));
+            error(
+                template,
+                template,
+                "[[:en:Berlin|Berlin city]]",
+                check("en", "Berlin", "Berlin city"),
+                false,
+                EN_URL + "Berlin"));
   }
 
   @DisplayName("should suggest the templates of error 68, with the legacy configuration")
@@ -257,6 +312,7 @@ class CheckAlgorithm091Test {
                 text,
                 withText,
                 "[[:de:Paris#Geschichte|Ville]]",
+                check("de", "Paris", "Ville"),
                 false,
                 "https://de.wikipedia.org/wiki/Paris#Geschichte",
                 textInput("{{Lien}}", "{{Lien|trad=Paris|lang=de|fr=", "|texte=Ville}}"),
@@ -265,6 +321,7 @@ class CheckAlgorithm091Test {
                 text,
                 bare,
                 "[[:en:Tour Eiffel|Tour Eiffel]]",
+                check("en", "Tour Eiffel", "Tour Eiffel"),
                 false,
                 bare,
                 textInput("{{Lien}}", "{{Lien|trad=Tour Eiffel|fr=", "|texte=Tour Eiffel}}"),
@@ -272,7 +329,7 @@ class CheckAlgorithm091Test {
                     "{{Ill}}",
                     "{{Ill|titre=",
                     "|langue=en|original=Tour Eiffel|texte=Tour Eiffel}}")),
-            error(text, WIKTIONARY_LINK, "[[:wikt:chat|chat]]", true, WIKTIONARY_URL));
+            error(text, WIKTIONARY_LINK, "[[:wikt:chat|chat]]", null, true, WIKTIONARY_URL));
   }
 
   @DisplayName("should suggest the templates of error 68, with the YAML configuration")
@@ -316,6 +373,7 @@ class CheckAlgorithm091Test {
                 link,
                 link,
                 "[[:en:Rome|Ville éternelle]]",
+                check("en", "Rome", "Ville éternelle"),
                 false,
                 EN_URL + "Rome",
                 textInput("{{Ill}}", "{{Ill|original=Rome|titre=", "|texte=Ville éternelle}}")));
@@ -329,6 +387,7 @@ class CheckAlgorithm091Test {
       final String text,
       final String link,
       final String replacement,
+      @Nullable final LanguageLinkCheck check,
       final boolean automatic,
       final String url,
       final TextInput... textInputs) {
@@ -336,11 +395,22 @@ class CheckAlgorithm091Test {
     final List<Suggestion> suggestions =
         Stream.of(
                 Stream.of(new Replacement(replacement, automatic)),
+                Stream.ofNullable(check),
                 Stream.of(textInputs),
                 Stream.of(new ExternalView("External Viewer", url)))
             .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(ALGORITHM, begin, begin + link.length(), suggestions);
+  }
+
+  private static LanguageLinkCheck check(
+      final String language, final String title, final String text) {
+    return new LanguageLinkCheck(
+        "Check language links",
+        language + ".wikipedia.org",
+        title,
+        title,
+        Stream.of(text, title).distinct().toList());
   }
 
   private static TextInput textInput(

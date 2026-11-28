@@ -20,6 +20,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 import org.wpcleaner.lib.check.CheckError;
 
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 public final class PageAnalysisCheckPane extends SplitPane {
 
   private static final Duration ANALYSIS_DELAY = Duration.millis(500);
@@ -33,6 +34,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
   @Nullable private PageAnalysis analysis;
   private Runnable analysisListener = () -> {};
   private ExpansionAction expansionAction = (_, _) -> {};
+  private LanguageLinkCheckAction languageLinkCheckAction = (_, _) -> {};
 
   public PageAnalysisCheckPane(
       final PageSyntaxColorizer colorizer,
@@ -92,6 +94,10 @@ public final class PageAnalysisCheckPane extends SplitPane {
     expansionAction = action;
   }
 
+  public void setLanguageLinkCheckAction(final LanguageLinkCheckAction action) {
+    languageLinkCheckAction = action;
+  }
+
   public void selectAlgorithm(final int algorithmNumber) {
     errorsPane.selectAlgorithm(algorithmNumber);
   }
@@ -122,6 +128,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
             .toList(),
         this::replaceError,
         expansionAction,
+        languageLinkCheckAction,
         (error, textInput) ->
             TextInputSuggestionDialog.input(
                 getScene().getWindow(), error, textInput, this::replaceError),

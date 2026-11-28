@@ -21,6 +21,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExpandedReplacement;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Information;
+import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.TextInput;
 
@@ -60,7 +61,12 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
         callOnJavaFx(
             () ->
                 new CheckErrorsContextMenu(
-                        List.of(algorithmErrors), (_, _) -> {}, (_, _) -> {}, (_, _) -> {}, _ -> {})
+                        List.of(algorithmErrors),
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        _ -> {})
                     .getItems());
 
     // THEN
@@ -102,6 +108,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                           expansions.add(expansion);
                         },
                         (_, _) -> {},
+                        (_, _) -> {},
                         _ -> {})
                     .getItems());
 
@@ -135,7 +142,12 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
         callOnJavaFx(
             () ->
                 new CheckErrorsContextMenu(
-                        List.of(algorithmErrors), (_, _) -> {}, (_, _) -> {}, (_, _) -> {}, _ -> {})
+                        List.of(algorithmErrors),
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        _ -> {})
                     .getItems());
 
     // THEN
@@ -163,6 +175,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
             () ->
                 new CheckErrorsContextMenu(
                         List.of(algorithmErrors),
+                        (_, _) -> {},
                         (_, _) -> {},
                         (_, _) -> {},
                         (_, _) -> {},
@@ -196,6 +209,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                         List.of(algorithmErrors),
                         (_, _) -> {},
                         (_, _) -> {},
+                        (_, _) -> {},
                         (inputError, input) -> {
                           inputErrors.add(inputError);
                           textInputs.add(input);
@@ -212,5 +226,44 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
         .containsExactly(NAME, "Add a description...");
     Assertions.assertThat(inputErrors).containsExactly(error);
     Assertions.assertThat(textInputs).containsExactly(textInput);
+  }
+
+  @DisplayName("should display the label of a language link check and call its action")
+  @Test
+  void checkLanguageLinks() throws ExecutionException, InterruptedException, TimeoutException {
+    // GIVEN
+    final LanguageLinkCheck languageLinkCheck =
+        new LanguageLinkCheck(
+            "Check language links", "en.wikipedia.org", "Paris", "Paris", List.of("Paris"));
+    final CheckError error = new CheckError(91, 0, 14, List.of(languageLinkCheck));
+    final CheckAlgorithmErrors algorithmErrors =
+        new CheckAlgorithmErrors(
+            algorithmRegistry.getAlgorithms().getFirst(), NAME, null, null, List.of(error));
+    final List<CheckError> checkedErrors = new ArrayList<>();
+    final List<LanguageLinkCheck> languageLinkChecks = new ArrayList<>();
+    final List<MenuItem> items =
+        callOnJavaFx(
+            () ->
+                new CheckErrorsContextMenu(
+                        List.of(algorithmErrors),
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        (checkedError, check) -> {
+                          checkedErrors.add(checkedError);
+                          languageLinkChecks.add(check);
+                        },
+                        (_, _) -> {},
+                        _ -> {})
+                    .getItems());
+
+    // WHEN
+    runOnJavaFx(items.get(1)::fire);
+
+    // THEN
+    Assertions.assertThat(items)
+        .extracting(MenuItem::getText)
+        .containsExactly(NAME, "Check language links");
+    Assertions.assertThat(checkedErrors).containsExactly(error);
+    Assertions.assertThat(languageLinkChecks).containsExactly(languageLinkCheck);
   }
 }
