@@ -8,6 +8,8 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a09x.a091;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +20,8 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -31,6 +35,7 @@ class CheckAlgorithm091Test {
   private static final String WIKTIONARY_LINK = "[" + WIKTIONARY_URL + " chat]";
   private static final String GOOGLE_URL = "https://www.google.com/search?q=chat&hl=fr";
   private static final String GOOGLE_LINK = "[" + GOOGLE_URL + " chat]";
+  private static final String LIEN_TEMPLATE = "Lien|fr|lang=en|trad|texte|trad,lang,fr,texte";
 
   @Autowired private CheckAlgorithm091 algorithm;
   @Autowired private CheckWikiConfigurationRepository checkWikiRepository;
@@ -228,6 +233,94 @@ class CheckAlgorithm091Test {
             error(template, template, "[[:en:Berlin|Berlin city]]", false, EN_URL + "Berlin"));
   }
 
+  @DisplayName("should suggest the templates of error 68, with the legacy configuration")
+  @Test
+  void suggestTemplatesWithLegacyConfiguration() {
+    // GIVEN
+    givenLegacyConfiguration(
+        Map.of(
+            "error_068_template_frwiki",
+            LIEN_TEMPLATE + "\nIll|titre|langue|original|texte",
+            "error_091_only_language_frwiki",
+            "false"));
+    final String withText = "[https://de.wikipedia.org/wiki/Paris#Geschichte Ville]";
+    final String bare = EN_URL + "Tour_Eiffel";
+    final String text = String.join(" ", withText, bare, WIKTIONARY_LINK);
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                text,
+                withText,
+                "[[:de:Paris#Geschichte|Ville]]",
+                false,
+                "https://de.wikipedia.org/wiki/Paris#Geschichte",
+                textInput("{{Lien}}", "{{Lien|trad=Paris|lang=de|fr=", "|texte=Ville}}"),
+                textInput("{{Ill}}", "{{Ill|titre=", "|langue=de|original=Paris|texte=Ville}}")),
+            error(
+                text,
+                bare,
+                "[[:en:Tour Eiffel|Tour Eiffel]]",
+                false,
+                bare,
+                textInput("{{Lien}}", "{{Lien|trad=Tour Eiffel|fr=", "|texte=Tour Eiffel}}"),
+                textInput(
+                    "{{Ill}}",
+                    "{{Ill|titre=",
+                    "|langue=en|original=Tour Eiffel|texte=Tour Eiffel}}")),
+            error(text, WIKTIONARY_LINK, "[[:wikt:chat|chat]]", true, WIKTIONARY_URL));
+  }
+
+  @DisplayName("should suggest the templates of error 68, with the YAML configuration")
+  @Test
+  void suggestTemplatesWithYamlConfiguration() {
+    // GIVEN
+    checkWikiRepository.setConfiguration(
+        PageAnalysisTestFactory.WIKI,
+        CheckWikiConfiguration.of(
+                Map.of(
+                    "error_091_prio_frwiki",
+                    "3",
+                    "error_068_prio_frwiki",
+                    "3",
+                    "error_068_template_frwiki",
+                    LIEN_TEMPLATE),
+                Map.of(),
+                "frwiki")
+            .withParameters(
+                Map.of(
+                    68,
+                    CheckAlgorithmParameters.parse(
+                        """
+                        template:
+                          - template: Ill
+                            local_title: titre
+                            language: langue=en
+                            distant_title: original
+                            text: texte
+                            order: [langue, original]
+                        """))));
+    final String link = "[" + EN_URL + "Rome Ville éternelle]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", link);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                link,
+                link,
+                "[[:en:Rome|Ville éternelle]]",
+                false,
+                EN_URL + "Rome",
+                textInput("{{Ill}}", "{{Ill|original=Rome|titre=", "|texte=Ville éternelle}}")));
+  }
+
   private List<CheckError> analyze(final String title, final String text) {
     return algorithm.analyze(PageAnalysisTestFactory.createPageAnalysis(title, text));
   }
@@ -237,13 +330,27 @@ class CheckAlgorithm091Test {
       final String link,
       final String replacement,
       final boolean automatic,
-      final String url) {
+      final String url,
+      final TextInput... textInputs) {
     final int begin = text.indexOf(link);
-    return new CheckError(
-        ALGORITHM,
-        begin,
-        begin + link.length(),
-        List.of(new Replacement(replacement, automatic), new ExternalView("External Viewer", url)));
+    final List<Suggestion> suggestions =
+        Stream.of(
+                Stream.of(new Replacement(replacement, automatic)),
+                Stream.of(textInputs),
+                Stream.of(new ExternalView("External Viewer", url)))
+            .<Suggestion>flatMap(Function.identity())
+            .toList();
+    return new CheckError(ALGORITHM, begin, begin + link.length(), suggestions);
+  }
+
+  private static TextInput textInput(
+      final String template, final String prefix, final String suffix) {
+    return new TextInput(
+        "Replace using template " + template,
+        "What is the title of the page on this wiki?",
+        prefix,
+        suffix,
+        "[]\"");
   }
 
   private void givenLegacyConfiguration(final Map<String, String> parameters) {

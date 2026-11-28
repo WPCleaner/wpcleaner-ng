@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
@@ -20,8 +22,10 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.algorithm.ArticleLink;
 import org.wpcleaner.lib.check.algorithm.ArticleUrl;
+import org.wpcleaner.lib.check.algorithm.LanguageLinkTemplate;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
@@ -69,11 +73,19 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     final List<TemplateDefinition> linkTemplates =
         configuration.getTemplateDefinitions(
             PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
+    final List<LanguageLinkTemplate> languageLinkTemplates =
+        LanguageLinkTemplate.of(checkWikiRepository.getConfiguration(analysis.getWiki()));
     return analysis.getExternalLinks().stream()
         .flatMap(
             link ->
                 findInterwikiUrl(interwikis, link).stream()
-                    .map(found -> createError(analysis, link, found, linkTemplates)))
+                    .map(
+                        found ->
+                            createError(
+                                analysis,
+                                link,
+                                found,
+                                new LinkTemplates(linkTemplates, languageLinkTemplates))))
         .sorted(Comparator.comparingInt(CheckError::begin))
         .toList();
   }
@@ -94,28 +106,42 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
       final PageAnalysis analysis,
       final ExternalLinkElement link,
       final InterwikiUrl found,
-      final List<TemplateDefinition> linkTemplates) {
-    final ArticleLink articleLink = ArticleLink.of(analysis, link, found.url(), linkTemplates);
+      final LinkTemplates templates) {
+    final ArticleLink articleLink =
+        ArticleLink.of(analysis, link, found.url(), templates.linkTemplates());
     final String text = articleLink.text();
     final boolean automatic =
         found.interwiki().language() == null
             && link.bracketed()
             && text != null
             && found.url().attributes().isEmpty();
+    final String displayedText = text == null ? found.url().title() : text;
     final String replacement =
         InternalLinkBuilder.to(found.interwiki().prefix() + ":" + found.url().title())
             .withAnchor(found.url().fragment())
             .withColon(true)
-            .withText(text == null ? found.url().title() : text)
+            .withText(displayedText)
             .build();
-    return new CheckError(
-        ALGORITHM_NUMBER,
-        articleLink.begin(),
-        articleLink.end(),
-        List.of(
-            new Replacement(replacement, automatic),
-            new ExternalView(GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target()))));
+    final List<LanguageLinkTemplate> languageLinkTemplates =
+        found.interwiki().language() != null ? templates.languageLinkTemplates() : List.of();
+    final List<Suggestion> suggestions =
+        Stream.of(
+                Stream.of(new Replacement(replacement, automatic)),
+                languageLinkTemplates.stream()
+                    .map(
+                        template ->
+                            template.toTextInput(
+                                found.interwiki(), found.url().title(), displayedText)),
+                Stream.of(
+                    new ExternalView(
+                        GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target()))))
+            .<Suggestion>flatMap(Function.identity())
+            .toList();
+    return new CheckError(ALGORITHM_NUMBER, articleLink.begin(), articleLink.end(), suggestions);
   }
 
   private record InterwikiUrl(Interwiki interwiki, ArticleUrl url) {}
+
+  private record LinkTemplates(
+      List<TemplateDefinition> linkTemplates, List<LanguageLinkTemplate> languageLinkTemplates) {}
 }
