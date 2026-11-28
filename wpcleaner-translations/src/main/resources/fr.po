@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-11-29 00:07+0100\n"
+"POT-Creation-Date: 2026-11-29 00:40+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1566,6 +1566,14 @@ msgstr "Vérifier la catégorie"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:155
 msgid "Check language links"
 msgstr "Vérifier les liens interlangues"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a090/CheckAlgorithm090.java:249
+msgid "Convert into an internal link"
+msgstr "Convertir en lien interne"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a090/CheckAlgorithm090.java:250
+msgid "What text should be displayed by the link?"
+msgstr "Quel texte doit être affiché par le lien ?"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:64
 msgid "Add a description..."

@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
@@ -26,9 +27,12 @@ import org.wpcleaner.api.analysis.timeline.TimelineLinkType;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.specialpage.SpecialPage;
 import org.wpcleaner.api.repository.specialpage.SpecialPageRepository;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.algorithm.ArticleLink;
 import org.wpcleaner.lib.check.algorithm.ArticleUrl;
 import org.wpcleaner.lib.check.algorithm.BracketedArticleLink;
@@ -50,6 +54,8 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
   private static final char OPEN = '[';
   private static final char CLOSE = ']';
   private static final char PIPE = '|';
+  private static final String LINK_END = "]]";
+  private static final String UNAUTHORIZED_CHARACTERS = "[]\"";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final SpecialPageRepository specialPageRepository;
@@ -224,12 +230,27 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
                     articleLink.automatic())));
       }
       replacements.add(new Replacement(articleLink.internalLink(null), false));
-    } else {
-      replacements.add(new Replacement(articleLink.internalLink(text), articleLink.automatic()));
-      replacements.add(new Replacement(text, false));
+      return new CheckError(
+          ALGORITHM_NUMBER,
+          articleLink.begin(),
+          articleLink.end(),
+          Stream.<Suggestion>concat(replacements.stream(), Stream.of(createTextInput(articleLink)))
+              .toList());
     }
+    replacements.add(new Replacement(articleLink.internalLink(text), articleLink.automatic()));
+    replacements.add(new Replacement(text, false));
     return new CheckError(
         ALGORITHM_NUMBER, articleLink.begin(), articleLink.end(), List.copyOf(replacements));
+  }
+
+  private static TextInput createTextInput(final ArticleLink articleLink) {
+    final String emptyLink = articleLink.internalLink("");
+    return new TextInput(
+        GT._T("Convert into an internal link"),
+        GT._T("What text should be displayed by the link?"),
+        emptyLink.substring(0, emptyLink.length() - LINK_END.length()),
+        LINK_END,
+        UNAUTHORIZED_CHARACTERS);
   }
 
   private boolean isPrefixIndex(final PageAnalysis analysis, final ArticleLink link) {

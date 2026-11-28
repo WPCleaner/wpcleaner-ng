@@ -18,6 +18,7 @@ import org.wpcleaner.api.repository.specialpage.SpecialPageRepository;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -177,6 +178,15 @@ class CheckAlgorithm090Test {
             error(text, withAttributes));
   }
 
+  private static TextInput textInput(final String prefix) {
+    return new TextInput(
+        "Convert into an internal link",
+        "What text should be displayed by the link?",
+        prefix,
+        "]]",
+        "[]\"");
+  }
+
   private static CheckError error(
       final String text, final String link, final Replacement... replacements) {
     return new CheckError(
@@ -302,23 +312,35 @@ class CheckAlgorithm090Test {
     Assertions.assertThat(specialErrors).isEmpty();
   }
 
-  @DisplayName("should use the text before a link without text")
+  @DisplayName("should use the text before a link without text, or ask for the text")
   @Test
   void fixLinksWithoutText() {
     // GIVEN
-    final String text = "Paris [" + WIKI_URL + "Paris] et " + WIKI_URL + "Lyon";
+    final String category = WIKI_URL + "Cat%C3%A9gorie:Nice#Histoire";
+    final String text = "Paris [" + WIKI_URL + "Paris] et " + WIKI_URL + "Lyon et " + category;
 
     // WHEN
     final List<CheckError> errors = analyze(text);
 
     // THEN
-    final int second = text.lastIndexOf("https");
+    final int second = text.indexOf(WIKI_URL + "Lyon");
+    final int third = text.indexOf(category);
     Assertions.assertThat(errors)
         .containsExactly(
             new CheckError(
                 ALGORITHM, 0, text.indexOf(" et"), List.of(new Replacement("[[Paris]]", true))),
             new CheckError(
-                ALGORITHM, second, text.length(), List.of(new Replacement("[[Lyon]]", false))));
+                ALGORITHM,
+                second,
+                text.lastIndexOf(" et"),
+                List.of(new Replacement("[[Lyon]]", false), textInput("[[Lyon|"))),
+            new CheckError(
+                ALGORITHM,
+                third,
+                text.length(),
+                List.of(
+                    new Replacement("[[:Catégorie:Nice#Histoire]]", false),
+                    textInput("[[:Catégorie:Nice#Histoire|"))));
   }
 
   @DisplayName("should delete links of images to their own page")
