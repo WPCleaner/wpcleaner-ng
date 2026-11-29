@@ -75,6 +75,8 @@ public final class PageAnalysisPanel extends StackPane {
         .getItems()
         .addAll(
             new Separator(),
+            new TableOfContentsButton(imageLoader, this::showTableOfContents),
+            new Separator(),
             new CheckWikiDetectionsButton(
                 imageLoader, getWiki().checkWikiCode() != null, this::retrieveCheckWikiDetections),
             new LinterErrorsButton(imageLoader, this::retrieveLinterErrors),
@@ -94,6 +96,10 @@ public final class PageAnalysisPanel extends StackPane {
             new PageSaveButton(
                 imageLoader, services.user().getCurrentUser().demo(), this::savePage));
     initialize();
+  }
+
+  private void showTableOfContents() {
+    new TableOfContentsWindow(services, owner.getStage(), pageName, checkPane);
   }
 
   private BrowserButton createBrowserButton(

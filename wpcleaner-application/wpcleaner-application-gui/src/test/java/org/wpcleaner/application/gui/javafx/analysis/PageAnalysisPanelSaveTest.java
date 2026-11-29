@@ -100,6 +100,8 @@ class PageAnalysisPanelSaveTest extends AbstractPageAnalysisPanelTest {
             "Button",
             "Button",
             "Separator",
+            "TableOfContentsButton",
+            "Separator",
             "CheckWikiDetectionsButton",
             "LinterErrorsButton",
             "BrowserButton",
