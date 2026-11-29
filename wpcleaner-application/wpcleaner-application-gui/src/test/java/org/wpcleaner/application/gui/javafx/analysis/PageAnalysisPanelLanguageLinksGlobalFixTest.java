@@ -66,10 +66,15 @@ class PageAnalysisPanelLanguageLinksGlobalFixTest extends AbstractPageAnalysisPa
     runOnJavaFx(() -> checkAllLanguageLinks(analysisWindow));
     final List<Object> londonChoices = new ArrayList<>();
     answerDialog(analysisWindow, dialogPane -> londonChoices.addAll(choose(dialogPane, 1)));
-    final String selectedRome = callOnJavaFx(() -> getArea(analysisWindow).getSelectedText());
-    final String textDuringCheck = callOnJavaFx(() -> getArea(analysisWindow).getText());
+    final List<String> selectedRome = new ArrayList<>();
+    final List<String> textDuringCheck = new ArrayList<>();
     answerDialog(
-        analysisWindow, _ -> {}, PageAnalysisPanelLanguageLinksGlobalFixTest::doNotReplace);
+        analysisWindow,
+        _ -> {
+          selectedRome.add(getArea(analysisWindow).getSelectedText());
+          textDuringCheck.add(getArea(analysisWindow).getText());
+        },
+        PageAnalysisPanelLanguageLinksGlobalFixTest::doNotReplace);
     answerDialog(
         analysisWindow,
         dialogPane -> typeText(dialogPane, TextInputSuggestionDialog.VALUE_ID, "Oslo"));
@@ -77,8 +82,8 @@ class PageAnalysisPanelLanguageLinksGlobalFixTest extends AbstractPageAnalysisPa
     // THEN
     Assertions.assertThat(londonChoices)
         .containsExactly("[[Londres]]", "[[Londres|London]]", "[[London|Londres]]", "[[London]]");
-    Assertions.assertThat(selectedRome).isEqualTo(ROME);
-    Assertions.assertThat(textDuringCheck).isEqualTo(LINKS_TEXT);
+    Assertions.assertThat(selectedRome).containsExactly(ROME);
+    Assertions.assertThat(textDuringCheck).containsExactly(LINKS_TEXT);
     waitForJavaFx(
         () ->
             find(analysisWindow, PageAnalysisArea.AREA_ID, PageAnalysisArea.class)
