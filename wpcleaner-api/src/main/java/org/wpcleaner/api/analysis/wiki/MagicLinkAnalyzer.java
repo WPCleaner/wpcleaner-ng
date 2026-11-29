@@ -150,7 +150,7 @@ final class MagicLinkAnalyzer {
           url.substring(
               0,
               apostropheMatcher.start()
-                  + SquareBracketAnalyzer.countLiteralApostrophes(
+                  + FormattingAnalyzer.countLiteralApostrophes(
                       apostropheMatcher.end() - apostropheMatcher.start()));
     }
     final Matcher entityMatcher = URL_END_ENTITY.matcher(url);

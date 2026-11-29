@@ -23,6 +23,7 @@ module org.wpcleaner.api {
   exports org.wpcleaner.api.analysis.category;
   exports org.wpcleaner.api.analysis.comment;
   exports org.wpcleaner.api.analysis.externallink;
+  exports org.wpcleaner.api.analysis.formatting;
   exports org.wpcleaner.api.analysis.function;
   exports org.wpcleaner.api.analysis.gallery;
   exports org.wpcleaner.api.analysis.image;
@@ -90,6 +91,7 @@ module org.wpcleaner.api {
   opens org.wpcleaner.api.analysis.category;
   opens org.wpcleaner.api.analysis.comment;
   opens org.wpcleaner.api.analysis.externallink;
+  opens org.wpcleaner.api.analysis.formatting;
   opens org.wpcleaner.api.analysis.function;
   opens org.wpcleaner.api.analysis.gallery;
   opens org.wpcleaner.api.analysis.image;
