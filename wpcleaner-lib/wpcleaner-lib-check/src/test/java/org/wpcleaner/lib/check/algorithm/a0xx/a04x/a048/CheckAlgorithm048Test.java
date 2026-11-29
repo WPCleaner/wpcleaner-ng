@@ -18,6 +18,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
@@ -339,6 +340,67 @@ class CheckAlgorithm048Test {
                     new Replacement("'Paris", false),
                     new Replacement("{{'}}'''Paris'''", false),
                     new Replacement("''''Paris'''", false))));
+  }
+
+  @DisplayName(
+      "should remove all the links to the page with the global fixes, the first one in bold")
+  @Test
+  void removeAllLinks() {
+    // GIVEN
+    givenConfiguration(Map.of("error_048_imagemap_frwiki", "true"), Map.of());
+    final String text =
+        "<imagemap>\nImage:Carte.png\nrect 0 0 10 10 [[Paris]]\n</imagemap>\n"
+            + "[[Paris#Histoire|Histoire]] de [[Paris]], [[Paris|la ville]].\n== Histoire ==\n[[Paris]]";
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes(text);
+
+    // THEN
+    Assertions.assertThat(algorithm.globalFixes())
+        .extracting(GlobalFix::label)
+        .containsExactly("Remove all links to title (first in bold)", "Remove all links to title");
+    Assertions.assertThat(fixedTexts)
+        .containsExactly(
+            "<imagemap>\nImage:Carte.png\n\n</imagemap>\n"
+                + "[[#Histoire|Histoire]] de '''Paris''', la ville.\n== Histoire ==\nParis",
+            "<imagemap>\nImage:Carte.png\n\n</imagemap>\n"
+                + "[[#Histoire|Histoire]] de Paris, la ville.\n== Histoire ==\nParis");
+  }
+
+  @DisplayName("should not add bold to a link already in bold or after the first title")
+  @Test
+  void removeAllLinksWithoutBold() {
+    // GIVEN
+    final String boldText = "'''[[Paris]]''' et [[Paris]].";
+    final String titleText = "Texte.\n== Histoire ==\n[[Paris]]";
+
+    // WHEN
+    final List<String> boldFixedTexts = applyGlobalFixes(boldText);
+    final List<String> titleFixedTexts = applyGlobalFixes(titleText);
+
+    // THEN
+    Assertions.assertThat(boldFixedTexts)
+        .containsExactly("'''Paris''' et Paris.", "'''Paris''' et Paris.");
+    Assertions.assertThat(titleFixedTexts)
+        .containsExactly("Texte.\n== Histoire ==\nParis", "Texte.\n== Histoire ==\nParis");
+  }
+
+  @DisplayName("should use the apostrophe template for the first link in bold after an apostrophe")
+  @Test
+  void removeAllLinksAfterApostrophe() {
+    // GIVEN
+    givenConfiguration(Map.of(), Map.of("general_apostrophe_template", "'"));
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes("l'[[Paris]]");
+
+    // THEN
+    Assertions.assertThat(fixedTexts).containsExactly("l{{'}}'''Paris'''", "l'Paris");
+  }
+
+  private List<String> applyGlobalFixes(final String text) {
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("Paris", text);
+    return algorithm.globalFixes().stream().map(fix -> fix.fixedText().apply(analysis)).toList();
   }
 
   private void givenConfiguration(

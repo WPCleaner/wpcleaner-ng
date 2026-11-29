@@ -12,9 +12,10 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 
 public record GlobalFix(String label, Function<PageAnalysis, String> fixedText) {
 
-  public static GlobalFix firstReplacements(final String label, final CheckAlgorithm algorithm) {
+  public static GlobalFix firstReplacements(
+      final String label, final Function<PageAnalysis, List<CheckError>> errors) {
     return new GlobalFix(
-        label, analysis -> applyFirstReplacements(analysis, algorithm.analyze(analysis)));
+        label, analysis -> applyFirstReplacements(analysis, errors.apply(analysis)));
   }
 
   private static String applyFirstReplacements(

@@ -22,7 +22,7 @@ class GlobalFixTest {
     final GlobalFix fix =
         GlobalFix.firstReplacements(
             "Label",
-            new DetectedErrors(
+            _ ->
                 List.of(
                     new CheckError(0, 0, 1, List.of(new Replacement("A", false))),
                     new CheckError(
@@ -32,25 +32,12 @@ class GlobalFixTest {
                         List.of(new Replacement("CD", false), new Replacement("X", false))),
                     new CheckError(0, 3, 5, List.of(new Replacement("Y", false))),
                     new CheckError(0, 5, 6, List.of(new Information("F"))),
-                    new CheckError(0, 6, 8, List.of(new Replacement("GH", false))))));
+                    new CheckError(0, 6, 8, List.of(new Replacement("GH", false)))));
 
     // WHEN
     final String fixedText = fix.fixedText().apply(analysis);
 
     // THEN
     Assertions.assertThat(fixedText).isEqualTo("AbcYfGH");
-  }
-
-  private record DetectedErrors(List<CheckError> errors) implements CheckAlgorithm {
-
-    @Override
-    public int number() {
-      return 0;
-    }
-
-    @Override
-    public List<CheckError> analyze(final PageAnalysis analysis) {
-      return errors;
-    }
   }
 }

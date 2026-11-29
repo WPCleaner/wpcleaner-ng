@@ -5,32 +5,31 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a04x.a048;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.include.IncludeAreaType;
-import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -39,16 +38,12 @@ import org.wpcleaner.lib.check.configuration.TemplateGroups;
 @Component
 public class CheckAlgorithm048 implements CheckAlgorithm {
 
-  private static final int ALGORITHM_NUMBER = 48;
+  static final int ALGORITHM_NUMBER = 48;
   private static final String PARAMETER_IGNORE_GROUPS = "ignore_groups";
   private static final String PARAMETER_IGNORE_TEMPLATES = "ignore_templates";
   private static final String PARAMETER_IMAGEMAP = "imagemap";
   private static final String PARAMETER_TEMPLATE_GROUPS = "template_groups";
   private static final Set<String> SECTION_TRANSCLUSION_MAGIC_WORDS = Set.of("lst", "lsth", "lstx");
-  private static final List<String> FOOTNOTE_ANCHOR_PREFIXES =
-      List.of("cite", "fn", "ftn", "sdfootnote");
-  private static final char APOSTROPHE = '\'';
-  private static final String BOLD = "'''";
   private static final char LINE_END = '\n';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
@@ -68,6 +63,19 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
+    return analyze(analysis, false);
+  }
+
+  @Override
+  public List<GlobalFix> globalFixes() {
+    return List.of(
+        GlobalFix.firstReplacements(
+            GT._T("Remove all links to title (first in bold)"),
+            analysis -> analyze(analysis, true)),
+        GlobalFix.firstReplacements(GT._T("Remove all links to title"), this::analyze));
+  }
+
+  private List<CheckError> analyze(final PageAnalysis analysis, final boolean firstInBold) {
     if (isIgnoredPage(analysis)) {
       return List.of();
     }
@@ -93,54 +101,28 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
             wpcleanerConfiguration.getString(WPCleanerParameter.APOSTROPHE_TEMPLATE).orElse(null));
     final PageTitle pageTitle = analysis.getPageTitle();
     final boolean anchorReported = pageTitle.namespace() == CommonNamespaces.MAIN.id;
-    return analysis.getInternalLinks().stream()
-        .filter(link -> pageTitle.equals(link.title()))
-        .filter(link -> anchorReported || link.anchor() == null)
-        .filter(link -> !link.isInsideOne(ignoredAreas))
-        .filter(link -> !isInIgnoredTemplate(analysis, link, ignoredTemplates))
+    final List<InternalLinkElement> links =
+        analysis.getInternalLinks().stream()
+            .filter(link -> pageTitle.equals(link.title()))
+            .filter(link -> anchorReported || link.anchor() == null)
+            .filter(link -> !link.isInsideOne(ignoredAreas))
+            .filter(link -> !isInIgnoredTemplate(analysis, link, ignoredTemplates))
+            .toList();
+    final Optional<InternalLinkElement> boldLink =
+        links.stream()
+            .filter(link -> firstInBold && link.anchor() == null)
+            .filter(link -> imagemaps.stream().noneMatch(link::isInside))
+            .findFirst();
+    return links.stream()
         .map(
             link ->
                 imagemaps.stream()
                     .filter(link::isInside)
                     .findFirst()
                     .map(imagemap -> createImagemapError(context.text(), imagemap, link))
-                    .orElseGet(() -> createError(context, link)))
+                    .orElseGet(
+                        () -> context.createError(link, boldLink.filter(link::equals).isPresent())))
         .toList();
-  }
-
-  private static CheckError createError(
-      final ErrorContext context, final InternalLinkElement link) {
-    final String anchor = link.anchor();
-    if (anchor != null) {
-      return new CheckError(
-          ALGORITHM_NUMBER, link.begin(), link.end(), createAnchorReplacements(link, anchor));
-    }
-    final String text = context.text();
-    final String displayedText = link.displayedText();
-    final boolean inBold = isInBold(text, link);
-    final boolean apostropheBefore =
-        link.begin() > 1
-            && text.charAt(link.begin() - 1) == APOSTROPHE
-            && text.charAt(link.begin() - 2) != APOSTROPHE;
-    final String prefix = apostropheBefore ? String.valueOf(APOSTROPHE) : "";
-    final List<Replacement> replacements = new ArrayList<>();
-    replacements.add(
-        new Replacement(prefix + displayedText, link.end() > context.firstTitleBegin() || inBold));
-    if (!inBold) {
-      final String apostropheTemplate = context.apostropheTemplate();
-      if (apostropheBefore && apostropheTemplate != null) {
-        replacements.add(
-            new Replacement(
-                TemplateBuilder.from(apostropheTemplate).build() + BOLD + displayedText + BOLD,
-                false));
-      }
-      replacements.add(new Replacement(prefix + BOLD + displayedText + BOLD, false));
-    }
-    return new CheckError(
-        ALGORITHM_NUMBER,
-        apostropheBefore ? link.begin() - 1 : link.begin(),
-        link.end(),
-        replacements);
   }
 
   private static CheckError createImagemapError(
@@ -158,35 +140,6 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
         lineBegin,
         lineEnd,
         deletable ? List.of(new Replacement("", false)) : List.of());
-  }
-
-  private static List<Replacement> createAnchorReplacements(
-      final InternalLinkElement link, final String anchor) {
-    if (anchor.isEmpty()) {
-      return List.of();
-    }
-    final String linkText = link.text();
-    if (linkText == null || linkText.isBlank()) {
-      return List.of(
-          new Replacement(createAnchorLink(anchor, anchor), false),
-          new Replacement(createAnchorLink(anchor, link.displayedText()), false));
-    }
-    final boolean footnote = FOOTNOTE_ANCHOR_PREFIXES.stream().anyMatch(anchor::startsWith);
-    return List.of(new Replacement(createAnchorLink(anchor, linkText), !footnote));
-  }
-
-  private static String createAnchorLink(final String anchor, final String linkText) {
-    return InternalLinkBuilder.to("").withAnchor(anchor).withText(linkText).build();
-  }
-
-  private static boolean isInBold(final String text, final InternalLinkElement link) {
-    final int boldBegin = link.begin() - BOLD.length();
-    return boldBegin >= 0
-        && text.startsWith(BOLD, boldBegin)
-        && (boldBegin == 0 || text.charAt(boldBegin - 1) != APOSTROPHE)
-        && text.startsWith(BOLD, link.end())
-        && (link.end() + BOLD.length() >= text.length()
-            || text.charAt(link.end() + BOLD.length()) != APOSTROPHE);
   }
 
   private static boolean isIgnoredPage(final PageAnalysis analysis) {
@@ -244,7 +197,4 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
             .filter(template -> ignoredTemplates.contains(template.title()))
             .isPresent();
   }
-
-  private record ErrorContext(
-      String text, int firstTitleBegin, @Nullable String apostropheTemplate) {}
 }
