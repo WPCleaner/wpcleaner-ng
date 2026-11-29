@@ -43,7 +43,6 @@ public final class AutoCatch {
     }
   }
 
-  @SuppressWarnings("PMD.EmptyCatchBlock")
   public static <T> T runOrDefault(
       final Callable<T> callable, final T defaultValue, final Consumer<Exception> consumer) {
     Objects.requireNonNull(callable, NULL_CALLABLE);
@@ -51,11 +50,11 @@ public final class AutoCatch {
     try {
       return callable.call();
     } catch (final Exception e) {
-      try {
-        consumer.accept(e);
-      } catch (final Exception _) {
-        // Nothing to do
-      }
+      runOrNull(
+          () -> {
+            consumer.accept(e);
+            return Boolean.TRUE;
+          });
       return defaultValue;
     }
   }
