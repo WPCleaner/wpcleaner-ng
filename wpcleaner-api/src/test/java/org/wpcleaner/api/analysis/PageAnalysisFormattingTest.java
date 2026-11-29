@@ -9,7 +9,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.formatting.FormattingMarkup;
 import org.wpcleaner.api.analysis.formatting.FormattingType;
@@ -164,15 +164,20 @@ class PageAnalysisFormattingTest {
         .containsExactly(closed(FormattingType.ITALIC, 3, 5, 7, 9));
   }
 
-  @DisplayName("should ignore five apostrophes followed by no text")
+  @CsvSource(
+      delimiter = '|',
+      value = {"a'''''|6", "a'''''0|7", "a'''''<!-- c -->|16"})
+  @DisplayName("should open bold and italic with five apostrophes followed by no text")
   @ParameterizedTest
-  @ValueSource(strings = {"a'''''", "a'''''0", "a'''''<!-- c -->"})
-  void analyzeFiveApostrophesWithoutText(final String text) {
+  void analyzeFiveApostrophesWithoutText(final String text, final int lineEnd) {
     // WHEN
     final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
 
     // THEN
-    Assertions.assertThat(analysis.getFormattings()).isEmpty();
+    Assertions.assertThat(analysis.getFormattings())
+        .containsExactly(
+            unclosed(FormattingType.BOLD, 1, 4, lineEnd),
+            unclosed(FormattingType.ITALIC, 4, 6, lineEnd));
   }
 
   @DisplayName("should open bold and italic with five apostrophes followed by text")

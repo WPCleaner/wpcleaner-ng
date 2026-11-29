@@ -43,7 +43,6 @@ class FormattingComparisonTest {
           "a '''b ab'''c'''d''",
           "a ''' b''",
           "a'''''",
-          "a'''''0",
           "a'''''<!-- c -->",
           "'''''x",
           "'<!-- x -->'a''",

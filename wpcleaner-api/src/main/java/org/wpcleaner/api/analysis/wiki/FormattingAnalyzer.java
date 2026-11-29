@@ -43,7 +43,6 @@ final class FormattingAnalyzer {
   private static final int BOLD_APOSTROPHES = 3;
   private static final int LITERAL_APOSTROPHE_RUN = 4;
   private static final int MAX_FORMATTING_APOSTROPHES = 5;
-  private static final String FALSY_TEXT = "0";
 
   private final String text;
   private final List<Area> containers;
@@ -178,7 +177,7 @@ final class FormattingAnalyzer {
       }
     }
 
-    private SplitLine split() {
+    private List<ApostropheRun> split() {
       final String visibleText = buildVisibleText();
       final List<ApostropheRun> runs = new ArrayList<>();
       int precedingBegin = 0;
@@ -197,7 +196,7 @@ final class FormattingAnalyzer {
           index++;
         }
       }
-      return new SplitLine(runs, visibleText.substring(precedingBegin));
+      return runs;
     }
 
     private String buildVisibleText() {
@@ -217,8 +216,6 @@ final class FormattingAnalyzer {
       return index;
     }
   }
-
-  private record SplitLine(List<ApostropheRun> runs, String trailingText) {}
 
   private record ApostropheRun(String precedingText, List<Integer> apostrophes) {
 
@@ -255,14 +252,11 @@ final class FormattingAnalyzer {
   private final class LineFormatter {
 
     private final List<ApostropheRun> runs;
-    private final String trailingText;
     private final int lineEnd;
     private final Map<FormattingType, FormattingMarkup> openings;
 
     private LineFormatter(final VisibleLine line, final int lineEnd) {
-      final SplitLine splitLine = line.split();
-      this.runs = new ArrayList<>(splitLine.runs());
-      this.trailingText = splitLine.trailingText();
+      this.runs = new ArrayList<>(line.split());
       this.lineEnd = lineEnd;
       this.openings = new EnumMap<>(FormattingType.class);
     }
@@ -353,11 +347,9 @@ final class FormattingAnalyzer {
     }
 
     private void openBothAtLineEnd(final ApostropheRun both) {
-      if (!trailingText.isEmpty() && !FALSY_TEXT.equals(trailingText)) {
-        openings.put(FormattingType.BOLD, both.markup(0, BOLD_APOSTROPHES));
-        openings.put(
-            FormattingType.ITALIC, both.markup(BOLD_APOSTROPHES, MAX_FORMATTING_APOSTROPHES));
-      }
+      openings.put(FormattingType.BOLD, both.markup(0, BOLD_APOSTROPHES));
+      openings.put(
+          FormattingType.ITALIC, both.markup(BOLD_APOSTROPHES, MAX_FORMATTING_APOSTROPHES));
     }
 
     private void closeBoth(final ApostropheRun run) {

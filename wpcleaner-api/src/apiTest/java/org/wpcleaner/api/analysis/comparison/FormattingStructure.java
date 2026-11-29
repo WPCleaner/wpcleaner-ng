@@ -5,8 +5,10 @@ package org.wpcleaner.api.analysis.comparison;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -21,6 +23,7 @@ import org.wpcleaner.api.analysis.formatting.FormattingType;
 
 final class FormattingStructure {
 
+  private static final Pattern EMPTY_FORMATTING = Pattern.compile("<([bi])></\\1>");
   private static final Pattern HTML_COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
   private static final Pattern HTML_TAG = Pattern.compile("<(/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*>");
   private static final Pattern HTML_ENTITY =
@@ -47,7 +50,7 @@ final class FormattingStructure {
       index = tag.end();
     }
     appendVisible(structure, decodeEntities(withoutComments.substring(index)));
-    return structure.toString();
+    return removeEmptyFormattings(structure.toString());
   }
 
   static String fromAnalysis(final PageAnalysis analysis) {
@@ -61,28 +64,61 @@ final class FormattingStructure {
       final String name = HTML_TAG_NAMES.get(formatting.type());
       final FormattingMarkup opening = formatting.opening();
       hide(hidden, opening);
-      tokens.add(new Token(opening.begin(), -opening.begin(), "<" + name + ">"));
+      tokens.add(new Token(opening.begin(), -opening.begin(), name, true));
       final FormattingMarkup closing = formatting.closing();
       if (closing == null) {
-        tokens.add(new Token(formatting.end(), -opening.begin(), "</" + name + ">"));
+        tokens.add(new Token(formatting.end(), -opening.begin(), name, false));
       } else {
         hide(hidden, closing);
-        tokens.add(new Token(closing.begin(), -opening.begin(), "</" + name + ">"));
+        tokens.add(new Token(closing.begin(), -opening.begin(), name, false));
       }
     }
     tokens.sort(Comparator.comparingInt(Token::position).thenComparingInt(Token::order));
     final StringBuilder structure = new StringBuilder();
+    final Deque<String> openTags = new ArrayDeque<>();
     int tokenIndex = 0;
     for (int index = 0; index <= text.length(); index++) {
       while (tokenIndex < tokens.size() && tokens.get(tokenIndex).position() == index) {
-        structure.append(tokens.get(tokenIndex).value());
+        appendNested(structure, openTags, tokens.get(tokenIndex));
         tokenIndex++;
       }
       if (index < text.length() && !hidden[index]) {
         appendVisible(structure, text.substring(index, index + 1));
       }
     }
-    return structure.toString();
+    return removeEmptyFormattings(structure.toString());
+  }
+
+  private static String removeEmptyFormattings(final String structure) {
+    final String withoutEmptyFormattings = EMPTY_FORMATTING.matcher(structure).replaceAll("");
+    if (withoutEmptyFormattings.equals(structure)) {
+      return structure;
+    }
+    return removeEmptyFormattings(withoutEmptyFormattings);
+  }
+
+  private static void appendNested(
+      final StringBuilder structure, final Deque<String> openTags, final Token token) {
+    if (token.opening()) {
+      openTag(structure, openTags, token.name());
+      return;
+    }
+    final Deque<String> reopenedTags = new ArrayDeque<>();
+    while (!openTags.isEmpty() && !openTags.peek().equals(token.name())) {
+      final String crossingTag = openTags.pop();
+      structure.append("</").append(crossingTag).append('>');
+      reopenedTags.push(crossingTag);
+    }
+    if (!openTags.isEmpty()) {
+      structure.append("</").append(openTags.pop()).append('>');
+    }
+    reopenedTags.forEach(reopenedTag -> openTag(structure, openTags, reopenedTag));
+  }
+
+  private static void openTag(
+      final StringBuilder structure, final Deque<String> openTags, final String name) {
+    structure.append('<').append(name).append('>');
+    openTags.push(name);
   }
 
   private static void hide(final boolean[] hidden, final Element element) {
@@ -115,5 +151,5 @@ final class FormattingStructure {
             });
   }
 
-  private record Token(int position, int order, String value) {}
+  private record Token(int position, int order, String name, boolean opening) {}
 }
