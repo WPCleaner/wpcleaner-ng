@@ -117,6 +117,22 @@ class ProjectsPanelTest extends JavaFxTest {
         .containsExactly("064 - Name 64", "067 - Name 67");
   }
 
+  @DisplayName("should not list the Check Wiki algorithms without a list on the Check Wiki server")
+  @Test
+  void listCheckWikiAlgorithmsWithoutList()
+      throws InterruptedException, ExecutionException, TimeoutException {
+    // GIVEN
+    login(String.join("\n", CHECK_WIKI_CONFIGURATION, activeAlgorithm(566)));
+
+    // WHEN
+    final MenuButton button = displayCheckWikiButton();
+
+    // THEN
+    Assertions.assertThat(button.getItems())
+        .extracting(MenuItem::getText)
+        .containsExactly("048 - " + NAME);
+  }
+
   @DisplayName("should disable the Check Wiki button without active algorithm")
   @Test
   void listNoCheckWikiAlgorithm()

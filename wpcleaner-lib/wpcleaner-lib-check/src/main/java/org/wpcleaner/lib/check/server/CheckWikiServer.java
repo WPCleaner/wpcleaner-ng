@@ -77,9 +77,13 @@ public class CheckWikiServer {
     return parameters;
   }
 
+  public static boolean hasList(final int errorNumber) {
+    return errorNumber <= MAX_ERROR_NUMBER_WITH_LIST;
+  }
+
   public List<String> retrievePages(
       final WikiDefinition wiki, final int errorNumber, final int limit) {
-    if (wiki.checkWikiCode() == null || errorNumber > MAX_ERROR_NUMBER_WITH_LIST) {
+    if (wiki.checkWikiCode() == null || !hasList(errorNumber)) {
       return List.of();
     }
     return Optional.ofNullable(post(BOTS_URL, createListParameters(wiki, errorNumber, limit)))
@@ -112,7 +116,7 @@ public class CheckWikiServer {
     }
     final List<CheckAlgorithm> markedAlgorithms =
         algorithms.stream()
-            .filter(algorithm -> algorithm.number() <= MAX_ERROR_NUMBER_WITH_LIST)
+            .filter(algorithm -> hasList(algorithm.number()))
             .filter(algorithm -> !algorithmRegistry.isBotOnly(wiki, algorithm))
             .toList();
     markedAlgorithms.forEach(

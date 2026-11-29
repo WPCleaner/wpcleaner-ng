@@ -72,6 +72,7 @@ final class ProjectsPanel extends VBox {
         .ifPresent(button::setGraphic);
     final WikiDefinition wiki = services.user().getCurrentUser().wiki();
     services.checkAlgorithmRegistry().getActiveAlgorithms(wiki).stream()
+        .filter(algorithm -> CheckWikiServer.hasList(algorithm.number()))
         .collect(
             Collectors.groupingBy(
                 algorithm -> algorithm.number() / CHECK_WIKI_GROUP_SIZE,
