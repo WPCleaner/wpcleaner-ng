@@ -111,7 +111,7 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
       final String punctuationAfter,
       final int end) {
     final String text = context.analysis().getText();
-    final int beforeEnd = skipSpacesBefore(text, group.getFirst().begin());
+    final int beforeEnd = skipWhitespaceBefore(text, group.getFirst().begin());
     int begin = beforeEnd;
     while (begin > 0 && PUNCTUATION_BEFORE.indexOf(text.charAt(begin - 1)) >= 0) {
       begin--;
@@ -120,6 +120,7 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
     final String allPunctuation = mergePunctuation(punctuationBefore, punctuationAfter);
     final boolean automatic =
         context.automaticAllowed()
+            && !isParagraphBreak(text.substring(beforeEnd, group.getFirst().begin()))
             && isAutomatic(
                 punctuationBefore, punctuationAfter, allPunctuation, isFollowedBySpace(text, end));
     final String references = joinReferences(text, group, context.separator());
@@ -244,12 +245,8 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
     return current;
   }
 
-  private static int skipSpacesBefore(final String text, final int index) {
-    int current = index;
-    while (current > 0 && text.charAt(current - 1) == SPACE) {
-      current--;
-    }
-    return current;
+  private static boolean isParagraphBreak(final String whitespace) {
+    return whitespace.indexOf(NEW_LINE) != whitespace.lastIndexOf(NEW_LINE);
   }
 
   private static boolean isFollowedBySpace(final String text, final int index) {
