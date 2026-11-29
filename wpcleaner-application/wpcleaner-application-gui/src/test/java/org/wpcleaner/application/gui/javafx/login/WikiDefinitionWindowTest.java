@@ -130,9 +130,8 @@ class WikiDefinitionWindowTest extends JavaFxTest {
         () -> {
           final WikiDefinitionWindow window =
               new WikiDefinitionWindow(services, null, addedFuture::complete);
-          @SuppressWarnings("unchecked")
           final ComboBox<WikiBuilderType> familyComboBox =
-              lookup(window, WikiDefinitionWindow.FAMILY_ID, ComboBox.class);
+              lookupGeneric(window, WikiDefinitionWindow.FAMILY_ID, ComboBox.class);
           familyComboBox.getSelectionModel().select(WikiBuilderType.FANDOM);
           lookup(window, WikiDefinitionWindow.NAME_ID, TextField.class).setText("Memory Alpha");
           lookup(window, WikiDefinitionWindow.SUBDOMAIN_ID, TextField.class)

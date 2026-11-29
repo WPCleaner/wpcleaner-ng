@@ -94,6 +94,11 @@ public class JavaFxTest {
         .orElseThrow(() -> new AssertionError("No node with id " + id));
   }
 
+  protected static <T extends Node> T lookupGeneric(
+      final JavaFxWindow<?> window, final String id, final Class<? super T> type) {
+    return castGeneric(lookup(window, id, Node.class), type);
+  }
+
   protected static void typeText(final Node root, final String id, final String text) {
     lookup(root, id, TextInputControl.class).setText(text);
   }
@@ -101,6 +106,11 @@ public class JavaFxTest {
   protected static <T extends Node> Optional<T> find(
       final JavaFxWindow<?> window, final String id, final Class<T> type) {
     return findById(window.getStage().getScene().getRoot(), id).map(type::cast);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static <T extends Node> T castGeneric(final Node node, final Class<? super T> type) {
+    return (T) type.cast(node);
   }
 
   private static Optional<Node> findById(final Node node, final String id) {

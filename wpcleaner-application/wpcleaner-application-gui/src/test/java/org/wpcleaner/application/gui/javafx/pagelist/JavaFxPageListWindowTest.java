@@ -7,6 +7,7 @@ package org.wpcleaner.application.gui.javafx.pagelist;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 import javafx.scene.control.Button;
@@ -43,11 +44,11 @@ class JavaFxPageListWindowTest extends JavaFxTest {
             () ->
                 new JavaFxPageListWindow(
                     services, "Pages", _ -> List.of("Paris", "Lyon", "Nice"), openedPages::add));
-    @SuppressWarnings("unchecked")
     final ListView<String> pages =
         waitForJavaFx(
             () ->
-                find(window, JavaFxPageListWindow.PAGES_ID, ListView.class)
+                Optional.<ListView<String>>of(
+                        lookupGeneric(window, JavaFxPageListWindow.PAGES_ID, ListView.class))
                     .filter(list -> !list.getItems().isEmpty()));
     final Button button =
         callOnJavaFx(() -> lookup(window, JavaFxPageListWindow.ANALYZE_ID, Button.class));

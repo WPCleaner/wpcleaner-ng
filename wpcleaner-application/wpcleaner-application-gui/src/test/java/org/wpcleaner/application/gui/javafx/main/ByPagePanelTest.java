@@ -343,12 +343,11 @@ class ByPagePanelTest extends JavaFxTest {
     return waitForWindow(windowsRegistry, JavaFxMainWindow.class);
   }
 
-  @SuppressWarnings("unchecked")
   private void fireCategoryMembers(final JavaFxMainWindow mainWindow, final String pageName)
       throws InterruptedException, ExecutionException, TimeoutException {
     final Button button =
         waitForJavaFx(() -> find(mainWindow, ByPagePanel.CATEGORY_MEMBERS_ID, Button.class));
-    runOnJavaFx(() -> lookup(mainWindow, PageInput.PAGE_ID, ComboBox.class).setValue(pageName));
+    selectPage(mainWindow, pageName);
     Platform.runLater(button::fire);
   }
 
@@ -442,12 +441,11 @@ class ByPagePanelTest extends JavaFxTest {
     return displayMainWindowWithNamespace(CommonNamespaces.TEMPLATE.id, "Template", "Modèle");
   }
 
-  @SuppressWarnings("unchecked")
   private void fireEmbeddedIn(final JavaFxMainWindow mainWindow, final String pageName)
       throws InterruptedException, ExecutionException, TimeoutException {
     final Button button =
         waitForJavaFx(() -> find(mainWindow, ByPagePanel.EMBEDDED_IN_ID, Button.class));
-    runOnJavaFx(() -> lookup(mainWindow, PageInput.PAGE_ID, ComboBox.class).setValue(pageName));
+    selectPage(mainWindow, pageName);
     Platform.runLater(button::fire);
   }
 
@@ -471,13 +469,12 @@ class ByPagePanelTest extends JavaFxTest {
                     "Paris")));
   }
 
-  @SuppressWarnings("unchecked")
   private void fireInternalLinks(
       final JavaFxMainWindow mainWindow, final String pageName, final String itemText)
       throws InterruptedException, ExecutionException, TimeoutException {
     final MenuButton button =
         waitForJavaFx(() -> find(mainWindow, ByPagePanel.INTERNAL_LINKS_ID, MenuButton.class));
-    runOnJavaFx(() -> lookup(mainWindow, PageInput.PAGE_ID, ComboBox.class).setValue(pageName));
+    selectPage(mainWindow, pageName);
     final MenuItem item =
         callOnJavaFx(
             () ->
@@ -496,31 +493,39 @@ class ByPagePanelTest extends JavaFxTest {
     return waitForWindow(windowsRegistry, JavaFxMainWindow.class);
   }
 
-  @SuppressWarnings("unchecked")
   private void fireSearchTitles(final JavaFxMainWindow mainWindow, final String text)
       throws InterruptedException, ExecutionException, TimeoutException {
     final Button button =
         waitForJavaFx(() -> find(mainWindow, ByPagePanel.SEARCH_TITLES_ID, Button.class));
-    runOnJavaFx(() -> lookup(mainWindow, PageInput.PAGE_ID, ComboBox.class).setValue(text));
+    selectPage(mainWindow, text);
     Platform.runLater(button::fire);
   }
 
-  @SuppressWarnings("unchecked")
   private void fireWhatLinksHere(final JavaFxMainWindow mainWindow, final String pageName)
       throws InterruptedException, ExecutionException, TimeoutException {
     final Button button =
         waitForJavaFx(() -> find(mainWindow, ByPagePanel.WHAT_LINKS_HERE_ID, Button.class));
-    runOnJavaFx(() -> lookup(mainWindow, PageInput.PAGE_ID, ComboBox.class).setValue(pageName));
+    selectPage(mainWindow, pageName);
     Platform.runLater(button::fire);
+  }
+
+  private void selectPage(final JavaFxMainWindow mainWindow, final String pageName)
+      throws InterruptedException, ExecutionException, TimeoutException {
+    runOnJavaFx(
+        () -> {
+          final ComboBox<String> page =
+              lookupGeneric(mainWindow, PageInput.PAGE_ID, ComboBox.class);
+          page.setValue(pageName);
+        });
   }
 
   private List<String> getPages(final JavaFxPageListWindow listWindow)
       throws InterruptedException, ExecutionException, TimeoutException {
-    @SuppressWarnings("unchecked")
     final ListView<String> pages =
         waitForJavaFx(
             () ->
-                Optional.of(lookup(listWindow, JavaFxPageListWindow.PAGES_ID, ListView.class))
+                Optional.<ListView<String>>of(
+                        lookupGeneric(listWindow, JavaFxPageListWindow.PAGES_ID, ListView.class))
                     .filter(list -> !list.getItems().isEmpty()));
     return callOnJavaFx(() -> List.copyOf(pages.getItems()));
   }

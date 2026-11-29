@@ -112,19 +112,17 @@ class LoadListButtonTest extends JavaFxTest {
         waitForWindow(windowsRegistry, JavaFxPageListWindow.class);
     Assertions.assertThat(callOnJavaFx(() -> listWindow.getStage().getTitle()))
         .isEqualTo("List: " + FILE_NAME);
-    @SuppressWarnings("unchecked")
     final ListView<String> pages =
         waitForJavaFx(
             () ->
-                Optional.of(lookup(listWindow, JavaFxPageListWindow.PAGES_ID, ListView.class))
+                Optional.<ListView<String>>of(
+                        lookupGeneric(listWindow, JavaFxPageListWindow.PAGES_ID, ListView.class))
                     .filter(list -> !list.getItems().isEmpty()));
     return callOnJavaFx(() -> List.copyOf(pages.getItems()));
   }
 
-  @SuppressWarnings("unchecked")
   private static void selectFormat(final DialogPane dialogPane, final PageListFileFormat format) {
-    ((ComboBox<PageListFileFormat>) dialogPane.lookup(".combo-box"))
-        .getSelectionModel()
-        .select(format);
+    final ComboBox<?> comboBox = (ComboBox<?>) dialogPane.lookup(".combo-box");
+    comboBox.getSelectionModel().select(comboBox.getItems().indexOf(format));
   }
 }

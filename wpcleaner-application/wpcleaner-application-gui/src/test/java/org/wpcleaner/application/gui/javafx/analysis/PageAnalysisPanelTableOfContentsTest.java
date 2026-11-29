@@ -235,14 +235,12 @@ class PageAnalysisPanelTableOfContentsTest extends AbstractPageAnalysisPanelTest
     return lookup(window, id, Button.class);
   }
 
-  @SuppressWarnings("unchecked")
   private static TreeView<TitleElement> getCurrentTitles(final TableOfContentsWindow window) {
-    return lookup(window, TableOfContentsWindow.CURRENT_TITLES_ID, TreeView.class);
+    return lookupGeneric(window, TableOfContentsWindow.CURRENT_TITLES_ID, TreeView.class);
   }
 
-  @SuppressWarnings("unchecked")
   private static TreeView<TitleElement> getNewTitles(final TableOfContentsWindow window) {
-    return lookup(window, TableOfContentsWindow.NEW_TITLES_ID, TreeView.class);
+    return lookupGeneric(window, TableOfContentsWindow.NEW_TITLES_ID, TreeView.class);
   }
 
   private static List<String> getCurrentLabels(final TableOfContentsWindow window) {

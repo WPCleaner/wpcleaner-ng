@@ -176,10 +176,12 @@ class JavaFxLoginWindowTest extends JavaFxTest {
     return callOnJavaFx(() -> new JavaFxLoginWindow(services));
   }
 
-  @SuppressWarnings("unchecked")
   private static void fillForm(final JavaFxLoginWindow window, final String password) {
-    lookup(window, JavaFxLoginWindow.WIKI_ID, ComboBox.class).getSelectionModel().select(WIKI);
-    lookup(window, JavaFxLoginWindow.USER_ID, ComboBox.class).getSelectionModel().select(USERNAME);
+    final ComboBox<WikiDefinition> wiki =
+        lookupGeneric(window, JavaFxLoginWindow.WIKI_ID, ComboBox.class);
+    wiki.getSelectionModel().select(WIKI);
+    final ComboBox<String> user = lookupGeneric(window, JavaFxLoginWindow.USER_ID, ComboBox.class);
+    user.getSelectionModel().select(USERNAME);
     lookup(window, JavaFxLoginWindow.PASSWORD_ID, PasswordField.class).setText(password);
   }
 }

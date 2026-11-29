@@ -172,9 +172,8 @@ class LinterErrorsWindowTest extends JavaFxTest {
     return callOnJavaFx(() -> new LinterErrorsWindow(services, null, "Paris", errors, area));
   }
 
-  @SuppressWarnings("unchecked")
   private static TableView<LinterError> getTable(final LinterErrorsWindow window) {
-    return lookup(window, LinterErrorsWindow.ERRORS_ID, TableView.class);
+    return lookupGeneric(window, LinterErrorsWindow.ERRORS_ID, TableView.class);
   }
 
   private static List<List<Object>> getDisplayedErrors(final LinterErrorsWindow window) {

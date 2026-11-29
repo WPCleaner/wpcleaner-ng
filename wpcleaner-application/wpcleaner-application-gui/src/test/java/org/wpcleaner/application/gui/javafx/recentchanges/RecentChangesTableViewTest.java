@@ -68,65 +68,52 @@ class RecentChangesTableViewTest extends JavaFxTest {
 
           Assertions.assertThat(tableView.getColumns()).hasSize(10);
 
-          final TableColumn<FilteredRecentChange, ?> severityCol = tableView.getColumns().get(0);
+          final TableColumn<FilteredRecentChange, Severity> severityCol =
+              RecentChangesTableViewColumns.getColumn(tableView, 0);
           Assertions.assertThat(severityCol.getText()).isEmpty();
-          @SuppressWarnings("unchecked")
-          final TableColumn<FilteredRecentChange, Severity> castedSeverityCol =
-              (TableColumn<FilteredRecentChange, Severity>) severityCol;
 
           final TableColumn.CellDataFeatures<FilteredRecentChange, Severity> severityFeature =
-              new TableColumn.CellDataFeatures<>(tableView, castedSeverityCol, rc);
+              new TableColumn.CellDataFeatures<>(tableView, severityCol, rc);
           final Severity severityValue =
-              castedSeverityCol.getCellValueFactory().call(severityFeature).getValue();
+              severityCol.getCellValueFactory().call(severityFeature).getValue();
           Assertions.assertThat(severityValue).isEqualTo(Severity.ALERT_4);
 
-          final TableColumn<FilteredRecentChange, ?> pageURICol = tableView.getColumns().get(7);
+          final TableColumn<FilteredRecentChange, URI> pageURICol =
+              RecentChangesTableViewColumns.getColumn(tableView, 7);
           Assertions.assertThat(pageURICol).isInstanceOf(UrlTableColumn.class);
           Assertions.assertThat(pageURICol.getText()).isEmpty();
-          @SuppressWarnings("unchecked")
-          final TableColumn<FilteredRecentChange, URI> castedPageURICol =
-              (TableColumn<FilteredRecentChange, URI>) pageURICol;
 
           final TableColumn.CellDataFeatures<FilteredRecentChange, URI> pageURIFeature =
-              new TableColumn.CellDataFeatures<>(tableView, castedPageURICol, rc);
-          final URI pageURIValue =
-              castedPageURICol.getCellValueFactory().call(pageURIFeature).getValue();
+              new TableColumn.CellDataFeatures<>(tableView, pageURICol, rc);
+          final URI pageURIValue = pageURICol.getCellValueFactory().call(pageURIFeature).getValue();
           final URI expectedPageUri = URI.create("https://en.wikipedia.org/wiki/Main_Page%3FTest");
           Assertions.assertThat(pageURIValue).isEqualTo(expectedPageUri);
 
-          final TableColumn<FilteredRecentChange, ?> diffURICol = tableView.getColumns().get(8);
+          final TableColumn<FilteredRecentChange, URI> diffURICol =
+              RecentChangesTableViewColumns.getColumn(tableView, 8);
           Assertions.assertThat(diffURICol).isInstanceOf(UrlTableColumn.class);
           Assertions.assertThat(diffURICol.getText()).isEmpty();
 
-          @SuppressWarnings("unchecked")
-          final TableColumn<FilteredRecentChange, URI> castedDiffURICol =
-              (TableColumn<FilteredRecentChange, URI>) diffURICol;
-
           final TableColumn.CellDataFeatures<FilteredRecentChange, URI> diffURIFeature =
-              new TableColumn.CellDataFeatures<>(tableView, castedDiffURICol, rc);
-          final URI diffURIValue =
-              castedDiffURICol.getCellValueFactory().call(diffURIFeature).getValue();
+              new TableColumn.CellDataFeatures<>(tableView, diffURICol, rc);
+          final URI diffURIValue = diffURICol.getCellValueFactory().call(diffURIFeature).getValue();
           final URI expectedDiffUri =
               URI.create("https://en.wikipedia.org/wiki/Special:Diff/12345");
           Assertions.assertThat(diffURIValue).isEqualTo(expectedDiffUri);
 
-          final TableColumn<FilteredRecentChange, ?> viewCol = tableView.getColumns().get(9);
+          final TableColumn<FilteredRecentChange, FilteredRecentChange> viewCol =
+              RecentChangesTableViewColumns.getColumn(tableView, 9);
           Assertions.assertThat(viewCol).isInstanceOf(ViewModificationTableColumn.class);
           Assertions.assertThat(viewCol.getText()).isEmpty();
 
-          @SuppressWarnings("unchecked")
-          final TableColumn<FilteredRecentChange, FilteredRecentChange> castedViewCol =
-              (TableColumn<FilteredRecentChange, FilteredRecentChange>) viewCol;
-
           final TableColumn.CellDataFeatures<FilteredRecentChange, FilteredRecentChange>
-              viewFeature = new TableColumn.CellDataFeatures<>(tableView, castedViewCol, rc);
+              viewFeature = new TableColumn.CellDataFeatures<>(tableView, viewCol, rc);
           final FilteredRecentChange viewValue =
-              castedViewCol.getCellValueFactory().call(viewFeature).getValue();
+              viewCol.getCellValueFactory().call(viewFeature).getValue();
           Assertions.assertThat(viewValue).isEqualTo(rc);
 
           final UrlTableCell<FilteredRecentChange> cell =
-              (UrlTableCell<FilteredRecentChange>)
-                  castedPageURICol.getCellFactory().call(castedPageURICol);
+              (UrlTableCell<FilteredRecentChange>) pageURICol.getCellFactory().call(pageURICol);
           Assertions.assertThat(cell).isNotNull();
           Assertions.assertThat(cell.getAlignment().name()).isEqualTo("CENTER");
 
@@ -141,7 +128,7 @@ class RecentChangesTableViewTest extends JavaFxTest {
 
           final SeverityTableCell<FilteredRecentChange> severityCell =
               (SeverityTableCell<FilteredRecentChange>)
-                  castedSeverityCol.getCellFactory().call(castedSeverityCol);
+                  severityCol.getCellFactory().call(severityCol);
           Assertions.assertThat(severityCell).isNotNull();
           Assertions.assertThat(severityCell.getAlignment().name()).isEqualTo("CENTER");
 
