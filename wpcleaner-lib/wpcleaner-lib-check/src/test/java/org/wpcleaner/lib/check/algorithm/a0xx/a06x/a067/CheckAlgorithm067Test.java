@@ -56,8 +56,6 @@ class CheckAlgorithm067Test {
             "other," + REF_A + " Suite",
             "spaces :" + REF_A + " suite",
             "spaced ." + REF_A + " Suite",
-            "line :" + REF_A,
-            "dots..." + REF_A,
             "comment. <!-- c -->" + REF_A + " Suite",
             "group." + REF_A + ", " + REF_B + " Suite",
             "link." + REF_A + " [[Paris]]",
@@ -65,6 +63,7 @@ class CheckAlgorithm067Test {
             "quote." + REF_A + " » suite",
             "italic." + REF_A + " ''Suite''",
             "image." + REF_A + "[[File:Lyon.png]]",
+            "Suite",
             "[[File:Lyon.png|thumb|Caption." + REF_A + "]]",
             "blockquote." + REF_A + "<blockquote>Suite</blockquote>",
             "gallery." + REF_A + "<gallery>File:Lyon.png</gallery>",
@@ -81,8 +80,6 @@ class CheckAlgorithm067Test {
             error(text, "," + REF_A, "other", replacement(REF_A + ",", false)),
             error(text, " :" + REF_A, "spaces", replacement(REF_A + " :", false)),
             error(text, " ." + REF_A, "spaced", replacement(REF_A + ".", true)),
-            error(text, " :" + REF_A, "line", replacement(REF_A + " :", true)),
-            error(text, "..." + REF_A, "dots", replacement(REF_A + "...", true)),
             error(
                 text,
                 ". <!-- c -->" + REF_A,
@@ -99,6 +96,79 @@ class CheckAlgorithm067Test {
             error(text, "." + REF_A, "blockquote", replacement(REF_A + ".", true)),
             error(text, "." + REF_A, "gallery", replacement(REF_A + ".", true)),
             error(text, "." + REF_A, "last", replacement(REF_A + ".", true)));
+  }
+
+  @DisplayName("should decide on the next line after a line break")
+  @Test
+  void decideOnNextLine() {
+    // GIVEN
+    final String text =
+        String.join(
+            "\n",
+            "upper." + REF_A,
+            "Suite",
+            "lower." + REF_A,
+            "suite",
+            "colon:" + REF_A,
+            "Suite",
+            "dots..." + REF_A,
+            "suite",
+            "comma," + REF_A,
+            "suite",
+            "italic." + REF_A,
+            "''Suite''",
+            "list:" + REF_A,
+            "* item",
+            "numbered:" + REF_A,
+            "# item",
+            "indented:" + REF_A,
+            ": text",
+            "term:" + REF_A,
+            "; term",
+            "title:" + REF_A,
+            "== Title ==",
+            "table:" + REF_A,
+            "{|",
+            "cell:" + REF_A,
+            "| cell",
+            "header:" + REF_A,
+            "! header",
+            "rule:" + REF_A,
+            "----",
+            "preformatted:" + REF_A,
+            " code",
+            "quote:" + REF_A,
+            "» suite",
+            "blank:" + REF_A,
+            "",
+            "last:" + REF_A,
+            "");
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(text, "." + REF_A, "upper", replacement(REF_A + ".", true)),
+            error(text, "." + REF_A, "lower", replacement(REF_A + ".", false)),
+            error(text, ":" + REF_A, "colon", replacement(REF_A + ":", false)),
+            error(text, "..." + REF_A, "dots", replacement(REF_A + "...", false)),
+            error(text, "," + REF_A, "comma", replacement(REF_A + ",", true)),
+            error(text, "." + REF_A, "italic", replacement(REF_A + ".", true)),
+            error(text, ":" + REF_A, "list", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "numbered", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "indented", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "term", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "title", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "table", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "cell", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "header", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "rule", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "preformatted", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "quote", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "blank", replacement(REF_A + ":", true)),
+            error(text, ":" + REF_A, "last", replacement(REF_A + ":", true)));
   }
 
   @DisplayName("should handle the punctuation after references")
@@ -186,7 +256,7 @@ class CheckAlgorithm067Test {
             "\n",
             "Text etc." + REF_A,
             "Text et al." + REF_A,
-            "Text tetc." + REF_A,
+            "Text tetc." + REF_A + " Suite",
             "{{Citation|Text." + REF_A + "}}",
             "{{Note|texte=Text." + REF_A + "|suite}}",
             "{{Note|Text." + REF_A + "}}",
