@@ -46,7 +46,6 @@ public class LoginProcessor implements Processor<LoginProcessor.Input, LoginResu
   }
 
   @Override
-  @SuppressWarnings("try")
   public LoginResult execute(final Input input, final ProgressTracker tracker) {
     currentUserService.logout();
     if (!input.demo()) {
