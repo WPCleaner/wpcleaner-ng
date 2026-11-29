@@ -14,6 +14,7 @@ import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.TableOfContentsEdit;
 
 @CheckSpringBootTest
 class CheckAlgorithm019Test {
@@ -35,7 +36,11 @@ class CheckAlgorithm019Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 2, 5, List.of(new Replacement("== b ==", true))));
+            new CheckError(
+                ALGORITHM,
+                2,
+                5,
+                List.of(new Replacement("== b ==", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should fix automatically the last title when it is of level 1")
@@ -45,7 +50,11 @@ class CheckAlgorithm019Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 10, 15, List.of(new Replacement("== c ==", true))));
+            new CheckError(
+                ALGORITHM,
+                10,
+                15,
+                List.of(new Replacement("== c ==", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should delete automatically a first title equal to the page title")
@@ -54,7 +63,9 @@ class CheckAlgorithm019Test {
     final List<CheckError> errors = analyze("= paris =\na\n== b ==\nc");
 
     Assertions.assertThat(errors)
-        .containsExactly(new CheckError(ALGORITHM, 0, 9, List.of(new Replacement("", true))));
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 0, 9, List.of(new Replacement("", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not delete a first title different from the page title")
@@ -62,7 +73,8 @@ class CheckAlgorithm019Test {
   void keepOtherFirstTitle() {
     final List<CheckError> errors = analyze("= Lyon =\na\n== b ==\nc");
 
-    Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 0, 8, List.of()));
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 0, 8, List.of(new TableOfContentsEdit())));
   }
 
   @DisplayName("should not delete a title equal to the page title when it is not the first one")
@@ -70,7 +82,8 @@ class CheckAlgorithm019Test {
   void keepPageTitleAfterOtherTitle() {
     final List<CheckError> errors = analyze("== a ==\n= Paris =\nb\n== c ==");
 
-    Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 8, 17, List.of()));
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 8, 17, List.of(new TableOfContentsEdit())));
   }
 
   @DisplayName("should report every title of level 1 but fix only the first one")
@@ -80,9 +93,10 @@ class CheckAlgorithm019Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 9, List.of(new Replacement("", true))),
-            new CheckError(ALGORITHM, 12, 17, List.of()),
-            new CheckError(ALGORITHM, 20, 25, List.of()));
+            new CheckError(
+                ALGORITHM, 0, 9, List.of(new Replacement("", true), new TableOfContentsEdit())),
+            new CheckError(ALGORITHM, 12, 17, List.of(new TableOfContentsEdit())),
+            new CheckError(ALGORITHM, 20, 25, List.of(new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title inside a template")
@@ -92,7 +106,11 @@ class CheckAlgorithm019Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 7, 12, List.of(new Replacement("== b ==", false))));
+            new CheckError(
+                ALGORITHM,
+                7,
+                12,
+                List.of(new Replacement("== b ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not delete automatically the page title inside a template")
@@ -101,7 +119,9 @@ class CheckAlgorithm019Test {
     final List<CheckError> errors = analyze("{{a|x=\n= Paris =\n}}\n== b ==");
 
     Assertions.assertThat(errors)
-        .containsExactly(new CheckError(ALGORITHM, 7, 16, List.of(new Replacement("", false))));
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 7, 16, List.of(new Replacement("", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title with more equal signs at the end")
@@ -111,7 +131,11 @@ class CheckAlgorithm019Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 6, List.of(new Replacement("== b = ==", false))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                6,
+                List.of(new Replacement("== b = ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title in a page with an include area")
@@ -121,7 +145,11 @@ class CheckAlgorithm019Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 5, List.of(new Replacement("== b ==", false))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                5,
+                List.of(new Replacement("== b ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should report titles in other namespaces than talk pages")

@@ -14,6 +14,7 @@ import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.TableOfContentsEdit;
 
 @CheckSpringBootTest
 class CheckAlgorithm025Test {
@@ -47,7 +48,11 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", true))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                19,
+                List.of(new Replacement("=== b ===", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should fix to the level following the previous heading")
@@ -57,7 +62,11 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 21, List.of(new Replacement("=== b ===", true))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                21,
+                List.of(new Replacement("=== b ===", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should fix a heading followed by a heading of the expected level")
@@ -67,7 +76,11 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", true))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                19,
+                List.of(new Replacement("=== b ===", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix a heading followed by sub headings")
@@ -75,7 +88,8 @@ class CheckAlgorithm025Test {
   void keepHeadingWithSubHeadings() {
     final List<CheckError> errors = analyze("== a ==\n==== b ====\n==== c ====");
 
-    Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 8, 19, List.of()));
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 8, 19, List.of(new TableOfContentsEdit())));
   }
 
   @DisplayName("should report each heading skipping a level")
@@ -85,8 +99,16 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", true))),
-            new CheckError(ALGORITHM, 28, 39, List.of(new Replacement("=== d ===", true))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                19,
+                List.of(new Replacement("=== b ===", true), new TableOfContentsEdit())),
+            new CheckError(
+                ALGORITHM,
+                28,
+                39,
+                List.of(new Replacement("=== d ===", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should keep the text after the heading outside the fix")
@@ -96,7 +118,11 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", true))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                19,
+                List.of(new Replacement("=== b ===", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a heading inside a template")
@@ -106,7 +132,11 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 15, 26, List.of(new Replacement("=== c ===", false))));
+            new CheckError(
+                ALGORITHM,
+                15,
+                26,
+                List.of(new Replacement("=== c ===", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a heading with more equal signs at the end")
@@ -116,7 +146,11 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 20, List.of(new Replacement("=== b = ===", false))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                20,
+                List.of(new Replacement("=== b = ===", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a heading in a page with an include area")
@@ -126,14 +160,22 @@ class CheckAlgorithm025Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", false))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                19,
+                List.of(new Replacement("=== b ===", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should fix manually headings in other namespaces than talk pages")
   @Test
   void fixManuallyOtherNamespaces() {
     final CheckError expected =
-        new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", false)));
+        new CheckError(
+            ALGORITHM,
+            8,
+            19,
+            List.of(new Replacement("=== b ===", false), new TableOfContentsEdit()));
 
     Assertions.assertThat(
             algorithm.analyze(

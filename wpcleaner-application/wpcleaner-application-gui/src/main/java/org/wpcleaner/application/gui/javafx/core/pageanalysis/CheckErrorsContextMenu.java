@@ -19,6 +19,7 @@ import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.TableOfContentsEdit;
 import org.wpcleaner.lib.check.TextInput;
 
 public final class CheckErrorsContextMenu extends ContextMenu {
@@ -36,6 +37,7 @@ public final class CheckErrorsContextMenu extends ContextMenu {
       final ExpansionAction expansionAction,
       final LanguageLinkCheckAction languageLinkCheckAction,
       final BiConsumer<CheckError, TextInput> textInputAction,
+      final Consumer<CheckError> tableOfContentsAction,
       final Consumer<String> browseAction) {
     super();
     for (final CheckAlgorithmErrors algorithmErrors : algorithmsErrors) {
@@ -56,6 +58,7 @@ public final class CheckErrorsContextMenu extends ContextMenu {
                         expansionAction,
                         languageLinkCheckAction,
                         textInputAction,
+                        tableOfContentsAction,
                         browseAction))
             .forEach(getItems()::add);
       }
@@ -69,6 +72,7 @@ public final class CheckErrorsContextMenu extends ContextMenu {
       final ExpansionAction expansionAction,
       final LanguageLinkCheckAction languageLinkCheckAction,
       final BiConsumer<CheckError, TextInput> textInputAction,
+      final Consumer<CheckError> tableOfContentsAction,
       final Consumer<String> browseAction) {
     return switch (suggestion) {
       case Replacement replacement -> createReplacementItem(error, replacement, replacementAction);
@@ -79,7 +83,18 @@ public final class CheckErrorsContextMenu extends ContextMenu {
       case LanguageLinkCheck languageLinkCheck ->
           createLanguageLinkCheckItem(error, languageLinkCheck, languageLinkCheckAction);
       case TextInput textInput -> createTextInputItem(error, textInput, textInputAction);
+      case TableOfContentsEdit tableOfContentsEdit ->
+          createTableOfContentsItem(error, tableOfContentsEdit, tableOfContentsAction);
     };
+  }
+
+  private static MenuItem createTableOfContentsItem(
+      final CheckError error,
+      final TableOfContentsEdit tableOfContentsEdit,
+      final Consumer<CheckError> tableOfContentsAction) {
+    final MenuItem item = new MenuItem(tableOfContentsEdit.label());
+    item.setOnAction(_ -> tableOfContentsAction.accept(error));
+    return item;
   }
 
   private static MenuItem createTextInputItem(

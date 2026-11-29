@@ -16,6 +16,8 @@ import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.TableOfContentsEdit;
 import org.wpcleaner.lib.check.algorithm.TitleReplacement;
 
 @Component
@@ -40,12 +42,11 @@ public class CheckAlgorithm019 implements CheckAlgorithm {
     for (int titleIndex = 0; titleIndex < titles.size(); titleIndex++) {
       final TitleElement title = titles.get(titleIndex);
       if (title.level() == REPORTED_LEVEL) {
-        errors.add(
-            new CheckError(
-                ALGORITHM_NUMBER,
-                title.begin(),
-                title.end(),
-                errors.isEmpty() ? createReplacements(analysis, titles, titleIndex) : List.of()));
+        final List<Suggestion> suggestions =
+            new ArrayList<>(
+                errors.isEmpty() ? createReplacements(analysis, titles, titleIndex) : List.of());
+        suggestions.add(new TableOfContentsEdit());
+        errors.add(new CheckError(ALGORITHM_NUMBER, title.begin(), title.end(), suggestions));
       }
     }
     return List.copyOf(errors);

@@ -11,6 +11,7 @@ public sealed interface Suggestion
         Information,
         LanguageLinkCheck,
         Replacement,
+        TableOfContentsEdit,
         TextInput {
 
   String label();

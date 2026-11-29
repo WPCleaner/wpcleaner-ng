@@ -6,6 +6,7 @@ package org.wpcleaner.application.gui.javafx.analysis;
  */
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
@@ -20,13 +21,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.application.gui.GuiSpringBootTest;
 import org.wpcleaner.application.gui.javafx.core.pageanalysis.PageAnalysisArea;
+import org.wpcleaner.application.gui.javafx.core.pageanalysis.PageAnalysisCheckPaneFactory;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @GuiSpringBootTest
 class PageAnalysisPanelTableOfContentsTest extends AbstractPageAnalysisPanelTest {
 
   private static final String TOC_TEXT = "== A ==\nx\n=== B ===\ny\n== C ==\nz";
+  private static final String SKIPPED_LEVEL_TEXT =
+      "== A ==\nx\n==== B ====\ny\n===== D =====\n== C ==\nz";
 
   @Autowired private JavaFxAnalysisWindowServices services;
+  @Autowired private CheckWikiConfigurationRepository checkWikiRepository;
 
   @DisplayName("should open a window above the analysis window with the table of contents")
   @Test
@@ -175,6 +182,38 @@ class PageAnalysisPanelTableOfContentsTest extends AbstractPageAnalysisPanelTest
     waitForJavaFx(() -> Optional.of(getCurrentLabels(window)).filter(labels -> labels.size() == 4));
     Assertions.assertThat(callOnJavaFx(() -> getCurrentLabels(window)))
         .containsExactly("(2) D", "(2) A", "  (3) B", "  (3) C");
+  }
+
+  @DisplayName("should open the table of contents with the title of the error selected")
+  @Test
+  void editTableOfContentsFromError()
+      throws InterruptedException, ExecutionException, TimeoutException {
+    // GIVEN
+    checkWikiRepository.setConfiguration(
+        WIKI, CheckWikiConfiguration.of(Map.of("error_025_prio_frwiki", "3"), Map.of(), "frwiki"));
+    givenPageContent(SKIPPED_LEVEL_TEXT);
+    final JavaFxAnalysisWindow analysisWindow = openPage(SKIPPED_LEVEL_TEXT);
+
+    // WHEN
+    runOnJavaFx(
+        () -> {
+          final PageAnalysisArea area = getArea(analysisWindow);
+          PageAnalysisCheckPaneFactory.requestContextMenu(area, SKIPPED_LEVEL_TEXT.indexOf('B'));
+          area.getContextMenu().getItems().stream()
+              .filter(item -> "Edit table of contents".equals(item.getText()))
+              .findFirst()
+              .orElseThrow()
+              .fire();
+        });
+    final TableOfContentsWindow window =
+        waitForWindow(services.windowsRegistry(), TableOfContentsWindow.class);
+
+    // THEN
+    Assertions.assertThat(callOnJavaFx(() -> window.getStage().getOwner()))
+        .isSameAs(analysisWindow.getStage());
+    Assertions.assertThat(callOnJavaFx(() -> getArea(analysisWindow).getSelectedText()))
+        .isEqualTo("==== B ====");
+    Assertions.assertThat(callOnJavaFx(() -> getSelectedNewTitles(window))).containsExactly("B");
   }
 
   private JavaFxAnalysisWindow givenPage()
