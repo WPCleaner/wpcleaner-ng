@@ -12,7 +12,6 @@ import org.wpcleaner.api.api.query.list.embeddedin.EmbeddedInParameters.Directio
 import org.wpcleaner.api.api.query.list.embeddedin.EmbeddedInParameters.FilterRedirect;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record EmbeddedInQuery(
     @Nullable Direction direction,
     @Nullable String eiContinue,

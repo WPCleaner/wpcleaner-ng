@@ -12,7 +12,6 @@ import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.api.query.prop.links.LinksParameters.Direction;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record LinksQuery(
     @Nullable Direction direction,
     @Nullable Limit limit,

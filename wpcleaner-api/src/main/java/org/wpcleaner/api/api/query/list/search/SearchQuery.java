@@ -16,7 +16,6 @@ import org.wpcleaner.api.api.query.list.search.SearchParameters.Sort;
 import org.wpcleaner.api.api.query.list.search.SearchParameters.What;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record SearchQuery(
     boolean enableRewrites,
     @Nullable Set<Info> info,

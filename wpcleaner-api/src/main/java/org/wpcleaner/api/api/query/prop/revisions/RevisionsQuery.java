@@ -13,7 +13,6 @@ import org.wpcleaner.api.api.query.Slot;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionsParameters.Direction;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionsParameters.Properties;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record RevisionsQuery(
     @Nullable String contentFormatMain,
     @Nullable Direction direction,

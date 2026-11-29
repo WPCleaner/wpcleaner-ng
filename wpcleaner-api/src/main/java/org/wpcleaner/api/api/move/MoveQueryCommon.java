@@ -9,7 +9,6 @@ import java.time.Instant;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record MoveQueryCommon(
     @Nullable Boolean ignoreWarnings,
     @Nullable Boolean moveSubpages,

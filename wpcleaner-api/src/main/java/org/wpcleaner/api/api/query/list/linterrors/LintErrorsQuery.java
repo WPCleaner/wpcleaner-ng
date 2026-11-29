@@ -10,7 +10,6 @@ import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record LintErrorsQuery(
     @Nullable Set<String> categories,
     @Nullable Long from,

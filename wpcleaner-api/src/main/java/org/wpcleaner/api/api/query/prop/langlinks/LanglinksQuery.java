@@ -11,7 +11,6 @@ import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.api.query.prop.langlinks.LanglinksParameters.Direction;
 import org.wpcleaner.api.api.query.prop.langlinks.LanglinksParameters.Properties;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record LanglinksQuery(
     @Nullable Direction direction,
     @Nullable String inLanguageCode,
