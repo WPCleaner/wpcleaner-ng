@@ -90,6 +90,11 @@ class CheckAlgorithm061Test {
             "Glued." + REF_A + ".Next",
             "{{Note|Brace." + REF_A + ".}}",
             "Line." + REF_A + ".",
+            "Break.",
+            REF_A + ". Next",
+            "Paragraph.",
+            "",
+            REF_A + ". Next",
             "Next");
 
     // WHEN
@@ -113,7 +118,9 @@ class CheckAlgorithm061Test {
                 replacement("." + REF_A, false),
                 replacement("!" + REF_A, false)),
             error(text, "." + REF_A + ".", "Brace", replacement("." + REF_A, false)),
-            error(text, "." + REF_A + ".", "Line", replacement("." + REF_A, true)));
+            error(text, "." + REF_A + ".", "Line", replacement("." + REF_A, true)),
+            error(text, ".\n" + REF_A + ".", "Break", replacement("." + REF_A, true)),
+            error(text, ".\n\n" + REF_A + ".", "Paragraph", replacement("." + REF_A, false)));
   }
 
   @DisplayName("should not report references not followed by a punctuation")
