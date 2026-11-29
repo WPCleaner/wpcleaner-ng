@@ -29,6 +29,7 @@ public enum ParseParameters {
     LINKS("links"),
     PARSE_TREE("parsetree"),
     TEMPLATES("templates"),
+    TEXT("text"),
     TOC_DATA("tocdata"),
     ;
 

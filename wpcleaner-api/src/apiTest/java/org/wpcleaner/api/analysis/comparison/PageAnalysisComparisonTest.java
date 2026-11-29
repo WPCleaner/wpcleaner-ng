@@ -135,7 +135,8 @@ class PageAnalysisComparisonTest {
                 EnumSet.complementOf(
                     EnumSet.of(
                         ParseParameters.Properties.PARSE_TREE,
-                        ParseParameters.Properties.TEMPLATES))));
+                        ParseParameters.Properties.TEMPLATES,
+                        ParseParameters.Properties.TEXT))));
     final PageAnalysis blankedAnalysis = pageAnalysisFactory.analysis(wiki, title, blankedContent);
     comparator.compareWikiElements(
         blankedAnalysis, blankedParse, images -> retrieveUsedImages(wiki, images));

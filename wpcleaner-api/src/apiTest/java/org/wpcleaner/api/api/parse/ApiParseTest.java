@@ -42,6 +42,7 @@ class ApiParseTest {
         .as("externalLinks")
         .contains("https://example.org/");
     Assertions.assertThat(parse.parseTree()).as("parseTree").contains("<comment>");
+    Assertions.assertThat(parse.text()).as("text").contains("<a href=");
     Assertions.assertThat(parse.tableOfContents()).as("tableOfContents").isNotNull();
     Assertions.assertThat(parse.tableOfContents().sections())
         .as("sections")
