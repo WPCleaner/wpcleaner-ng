@@ -98,6 +98,31 @@ class CheckAlgorithm067Test {
             error(text, "." + REF_A, "last", replacement(REF_A + ".", true)));
   }
 
+  @DisplayName("should skip bold and italic before the following text, but not literal apostrophes")
+  @Test
+  void skipFormattingBeforeFollowingText() {
+    // GIVEN
+    final String text =
+        String.join(
+            "\n",
+            "bold." + REF_A + " '''Suite'''",
+            "both," + REF_A + " '''''suite'''''",
+            "'''closing." + REF_A + "''' Suite",
+            "literal." + REF_A + " ''''Suite''''");
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::replacements)
+        .containsExactly(
+            List.of(replacement(REF_A + ".", true)),
+            List.of(replacement(REF_A + ",", true)),
+            List.of(replacement(REF_A + ".", true)),
+            List.of(replacement(REF_A + ".", false)));
+  }
+
   @DisplayName("should decide on the next line after a line break")
   @Test
   void decideOnNextLine() {

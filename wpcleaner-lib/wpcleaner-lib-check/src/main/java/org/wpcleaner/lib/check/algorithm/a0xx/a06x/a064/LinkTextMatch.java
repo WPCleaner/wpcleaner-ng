@@ -5,12 +5,15 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a064;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.comment.CommentedText;
+import org.wpcleaner.api.analysis.formatting.FormattingElement;
+import org.wpcleaner.api.analysis.formatting.FormattingMarkup;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
@@ -28,8 +31,6 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
   private static final String ONLY_AFTER_IGNORED = "'";
   private static final String LINK_END = "]]";
   private static final char ANCHOR = '#';
-  private static final String ITALIC = "''";
-  private static final String BOLD = "'''";
 
   static Optional<LinkTextMatch> find(final PageAnalysis analysis, final InternalLinkElement link) {
     final String linkText = link.text();
@@ -107,7 +108,7 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
     }
     final boolean risk = isApostropheRisk(analysis.getText(), link, paddingBefore, paddingAfter);
     final boolean automatic =
-        (!risk || isBoldAndItalic(analysis.getText(), link, paddingBefore, paddingAfter))
+        (!risk || isBoldAndItalic(analysis, link, paddingBefore, paddingAfter))
             && linkText.indexOf(UNDERSCORE) < 0
             && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
     return Optional.of(new LinkTextMatch(paddingBefore, linkText, paddingAfter, automatic, risk));
@@ -157,25 +158,36 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
   }
 
   private static boolean isBoldAndItalic(
-      final String pageText,
+      final PageAnalysis analysis,
       final InternalLinkElement link,
       final String paddingBefore,
       final String paddingAfter) {
-    final String apostrophesBefore =
-        pageText.substring(skipApostrophesBackward(pageText, link.begin()), link.begin());
-    final String apostrophesAfter =
-        pageText.substring(link.end(), skipApostrophesForward(pageText, link.end()));
-    final long apostrophesInLink =
-        pageText
-            .substring(link.begin(), link.end())
-            .chars()
-            .filter(character -> character == APOSTROPHE)
-            .count();
-    return apostrophesBefore.equals(apostrophesAfter)
-        && paddingBefore.equals(paddingAfter)
-        && ((BOLD.equals(apostrophesBefore) && ITALIC.equals(paddingBefore))
-            || (ITALIC.equals(apostrophesBefore) && BOLD.equals(paddingBefore)))
-        && apostrophesInLink == paddingBefore.length() + paddingAfter.length();
+    final String linkText = link.text();
+    if (linkText == null) {
+      return false;
+    }
+    final String pageText = analysis.getText();
+    final int textEnd = link.end() - LINK_END.length();
+    final FormattingMarkup textOpening =
+        new FormattingMarkup(
+            textEnd - linkText.length(), textEnd - linkText.length() + paddingBefore.length());
+    final FormattingMarkup textClosing =
+        new FormattingMarkup(textEnd - paddingAfter.length(), textEnd);
+    final FormattingMarkup linkOpening =
+        new FormattingMarkup(skipApostrophesBackward(pageText, link.begin()), link.begin());
+    final FormattingMarkup linkClosing =
+        new FormattingMarkup(link.end(), skipApostrophesForward(pageText, link.end()));
+    final List<FormattingElement> formattings = analysis.getFormattings();
+    return formattings.stream()
+        .filter(outer -> linkOpening.equals(outer.opening()) && linkClosing.equals(outer.closing()))
+        .anyMatch(
+            outer ->
+                formattings.stream()
+                    .anyMatch(
+                        inner ->
+                            inner.type() != outer.type()
+                                && textOpening.equals(inner.opening())
+                                && textClosing.equals(inner.closing())));
   }
 
   static int skipApostrophesBackward(final String text, final int index) {

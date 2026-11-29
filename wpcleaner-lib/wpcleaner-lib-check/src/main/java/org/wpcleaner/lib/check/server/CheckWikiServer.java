@@ -79,7 +79,7 @@ public class CheckWikiServer {
 
   public List<String> retrievePages(
       final WikiDefinition wiki, final int errorNumber, final int limit) {
-    if (wiki.checkWikiCode() == null) {
+    if (wiki.checkWikiCode() == null || errorNumber > MAX_ERROR_NUMBER_WITH_LIST) {
       return List.of();
     }
     return Optional.ofNullable(post(BOTS_URL, createListParameters(wiki, errorNumber, limit)))

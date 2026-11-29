@@ -82,6 +82,23 @@ class CheckAlgorithm048Test {
                 List.of(new Replacement("'Paris", true), new Replacement("''''Paris'''", false))));
   }
 
+  @DisplayName("should fix automatically links anywhere in bold, even unclosed or with italic")
+  @Test
+  void fixLinksInsideBold() {
+    // GIVEN
+    final String text = "'''La ville de [[Paris]]''' et '''''[[Paris]]'''''\n'''[[Paris]]";
+
+    // WHEN
+    final List<CheckError> errors =
+        algorithm.analyze(PageAnalysisTestFactory.createPageAnalysis("Paris", text));
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::replacements)
+        .containsOnly(List.of(new Replacement("Paris", true)))
+        .hasSize(3);
+  }
+
   @DisplayName("should report links to a section of the page only in the main namespace")
   @Test
   void reportLinksToSection() {

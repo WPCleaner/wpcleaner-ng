@@ -8,9 +8,13 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a067;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.formatting.FormattingMarkup;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
@@ -28,8 +32,6 @@ enum FollowingText {
   OTHER;
 
   private static final String SPACES = "  ";
-  private static final String APOSTROPHE = "'";
-  private static final String ITALIC = "''";
   private static final String LINK_START = "[[";
   private static final String LINK_END = "]]";
   private static final String TEMPLATE_END = "}}";
@@ -47,9 +49,16 @@ enum FollowingText {
       final int index,
       final Map<PageTitle, Set<String>> safeTemplates) {
     final String text = analysis.getText();
+    final Map<Integer, Integer> markupEnds =
+        analysis.getFormattings().stream()
+            .flatMap(formatting -> Stream.of(formatting.opening(), formatting.closing()))
+            .filter(Objects::nonNull)
+            .collect(
+                Collectors.toMap(
+                    FormattingMarkup::begin, FormattingMarkup::end, (first, second) -> first));
     int current = skip(text, index, SPACES);
-    if (text.startsWith(ITALIC, current)) {
-      current = skip(text, current, APOSTROPHE);
+    while (markupEnds.containsKey(current)) {
+      current = skip(text, markupEnds.get(current), SPACES);
     }
     final int imageBegin = current;
     final int position =

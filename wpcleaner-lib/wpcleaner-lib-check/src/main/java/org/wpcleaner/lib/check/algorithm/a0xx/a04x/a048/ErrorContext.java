@@ -9,13 +9,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
+import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 
-record ErrorContext(String text, int firstTitleBegin, @Nullable String apostropheTemplate) {
+record ErrorContext(
+    String text,
+    int firstTitleBegin,
+    @Nullable String apostropheTemplate,
+    List<FormattingElement> bolds) {
 
   private static final List<String> FOOTNOTE_ANCHOR_PREFIXES =
       List.of("cite", "fn", "ftn", "sdfootnote");
@@ -89,12 +94,6 @@ record ErrorContext(String text, int firstTitleBegin, @Nullable String apostroph
   }
 
   private boolean isInBold(final InternalLinkElement link) {
-    final int boldBegin = link.begin() - BOLD.length();
-    return boldBegin >= 0
-        && text.startsWith(BOLD, boldBegin)
-        && (boldBegin == 0 || text.charAt(boldBegin - 1) != APOSTROPHE)
-        && text.startsWith(BOLD, link.end())
-        && (link.end() + BOLD.length() >= text.length()
-            || text.charAt(link.end() + BOLD.length()) != APOSTROPHE);
+    return link.isInsideOne(bolds);
   }
 }
