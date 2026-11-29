@@ -7,6 +7,7 @@ package org.wpcleaner.application.gui.javafx.core.pageanalysis;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import javafx.animation.PauseTransition;
 import javafx.scene.control.SplitPane;
 import javafx.scene.input.ContextMenuEvent;
@@ -35,6 +36,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
   private Runnable analysisListener = () -> {};
   private ExpansionAction expansionAction = (_, _) -> {};
   private LanguageLinkCheckAction languageLinkCheckAction = (_, _) -> {};
+  private IntConsumer tableOfContentsAction = _ -> {};
 
   public PageAnalysisCheckPane(
       final PageSyntaxColorizer colorizer,
@@ -98,6 +100,10 @@ public final class PageAnalysisCheckPane extends SplitPane {
     languageLinkCheckAction = action;
   }
 
+  public void setTableOfContentsAction(final IntConsumer action) {
+    tableOfContentsAction = action;
+  }
+
   public void selectAlgorithm(final int algorithmNumber) {
     errorsPane.selectAlgorithm(algorithmNumber);
   }
@@ -132,6 +138,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
         (error, textInput) ->
             TextInputSuggestionDialog.input(
                 getScene().getWindow(), error, textInput, this::replaceError),
+        error -> tableOfContentsAction.accept(error.begin()),
         browseAction);
   }
 

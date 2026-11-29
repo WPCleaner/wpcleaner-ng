@@ -14,6 +14,7 @@ import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.TableOfContentsEdit;
 
 @CheckSpringBootTest
 class CheckAlgorithm007Test {
@@ -55,7 +56,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 2, 9, List.of(new Replacement("== b ==", true))));
+            new CheckError(
+                ALGORITHM,
+                2,
+                9,
+                List.of(new Replacement("== b ==", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should fix a single title of a deeper level")
@@ -65,7 +70,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 13, List.of(new Replacement("== b ==", true))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                13,
+                List.of(new Replacement("== b ==", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should keep what follows the title out of the fix")
@@ -75,7 +84,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 9, List.of(new Replacement("== b ==", true))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                9,
+                List.of(new Replacement("== b ==", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should fix a single title without text")
@@ -84,7 +97,12 @@ class CheckAlgorithm007Test {
     final List<CheckError> errors = analyze("=== ===");
 
     Assertions.assertThat(errors)
-        .containsExactly(new CheckError(ALGORITHM, 0, 7, List.of(new Replacement("== ==", true))));
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                0,
+                7,
+                List.of(new Replacement("== ==", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should report only the first title without fix when there are several titles")
@@ -92,7 +110,8 @@ class CheckAlgorithm007Test {
   void reportFirstOfSeveralTitles() {
     final List<CheckError> errors = analyze("a\n=== b ===\nc\n==== d ====\ne\n=== f ===");
 
-    Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 2, 11, List.of()));
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 2, 11, List.of(new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title with more equal signs at the beginning")
@@ -102,7 +121,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 10, List.of(new Replacement("== = b ==", false))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                10,
+                List.of(new Replacement("== = b ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title with more equal signs at the end")
@@ -112,7 +135,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 10, List.of(new Replacement("== b = ==", false))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                10,
+                List.of(new Replacement("== b = ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title made only of equal signs")
@@ -122,7 +149,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 7, List.of(new Replacement("== = ==", false))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                7,
+                List.of(new Replacement("== = ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title inside a template")
@@ -132,7 +163,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 5, 14, List.of(new Replacement("== b ==", false))));
+            new CheckError(
+                ALGORITHM,
+                5,
+                14,
+                List.of(new Replacement("== b ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should fix automatically a title next to a template")
@@ -142,7 +177,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 8, 17, List.of(new Replacement("== b ==", true))));
+            new CheckError(
+                ALGORITHM,
+                8,
+                17,
+                List.of(new Replacement("== b ==", true), new TableOfContentsEdit())));
   }
 
   @DisplayName("should not fix automatically a title in a page with an include area")
@@ -152,7 +191,11 @@ class CheckAlgorithm007Test {
 
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, 9, List.of(new Replacement("== b ==", false))));
+            new CheckError(
+                ALGORITHM,
+                0,
+                9,
+                List.of(new Replacement("== b ==", false), new TableOfContentsEdit())));
   }
 
   @DisplayName("should report titles in any namespace")

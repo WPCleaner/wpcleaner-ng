@@ -23,6 +23,7 @@ import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.TableOfContentsEdit;
 import org.wpcleaner.lib.check.TextInput;
 
 @GuiSpringBootTest
@@ -66,6 +67,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                         (_, _) -> {},
                         (_, _) -> {},
                         (_, _) -> {},
+                        _ -> {},
                         _ -> {})
                     .getItems());
 
@@ -109,6 +111,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                         },
                         (_, _) -> {},
                         (_, _) -> {},
+                        _ -> {},
                         _ -> {})
                     .getItems());
 
@@ -147,6 +150,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                         (_, _) -> {},
                         (_, _) -> {},
                         (_, _) -> {},
+                        _ -> {},
                         _ -> {})
                     .getItems());
 
@@ -179,6 +183,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                         (_, _) -> {},
                         (_, _) -> {},
                         (_, _) -> {},
+                        _ -> {},
                         browsedUrls::add)
                     .getItems());
 
@@ -214,6 +219,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                           inputErrors.add(inputError);
                           textInputs.add(input);
                         },
+                        _ -> {},
                         _ -> {})
                     .getItems());
 
@@ -253,6 +259,7 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
                           languageLinkChecks.add(check);
                         },
                         (_, _) -> {},
+                        _ -> {},
                         _ -> {})
                     .getItems());
 
@@ -265,5 +272,37 @@ class CheckErrorsContextMenuTest extends JavaFxTest {
         .containsExactly(NAME, "Check language links");
     Assertions.assertThat(checkedErrors).containsExactly(error);
     Assertions.assertThat(languageLinkChecks).containsExactly(languageLinkCheck);
+  }
+
+  @DisplayName("should display the label of a table of contents edit and call its action")
+  @Test
+  void editTableOfContents() throws ExecutionException, InterruptedException, TimeoutException {
+    // GIVEN
+    final CheckError error = new CheckError(25, 0, 9, List.of(new TableOfContentsEdit()));
+    final CheckAlgorithmErrors algorithmErrors =
+        new CheckAlgorithmErrors(
+            algorithmRegistry.getAlgorithms().getFirst(), NAME, null, null, List.of(error));
+    final List<CheckError> editedErrors = new ArrayList<>();
+    final List<MenuItem> items =
+        callOnJavaFx(
+            () ->
+                new CheckErrorsContextMenu(
+                        List.of(algorithmErrors),
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        (_, _) -> {},
+                        editedErrors::add,
+                        _ -> {})
+                    .getItems());
+
+    // WHEN
+    runOnJavaFx(items.get(1)::fire);
+
+    // THEN
+    Assertions.assertThat(items)
+        .extracting(MenuItem::getText)
+        .containsExactly(NAME, "Edit table of contents");
+    Assertions.assertThat(editedErrors).containsExactly(error);
   }
 }

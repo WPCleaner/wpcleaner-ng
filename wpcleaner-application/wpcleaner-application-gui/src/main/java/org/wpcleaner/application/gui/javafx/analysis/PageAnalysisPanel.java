@@ -102,6 +102,11 @@ public final class PageAnalysisPanel extends StackPane {
     new TableOfContentsWindow(services, owner.getStage(), pageName, checkPane);
   }
 
+  private void showTableOfContents(final int position) {
+    new TableOfContentsWindow(services, owner.getStage(), pageName, checkPane)
+        .selectTitleAt(position);
+  }
+
   private BrowserButton createBrowserButton(
       final JavaFxImageLoader imageLoader,
       final String id,
@@ -119,6 +124,7 @@ public final class PageAnalysisPanel extends StackPane {
     checkPane.setAnalysisListener(this::updateSummary);
     checkPane.setExpansionAction(new ExpandTemplatesAction(owner, services, pageName, checkPane));
     checkPane.setLanguageLinkCheckAction(new CheckLanguageLinksAction(owner, services, checkPane));
+    checkPane.setTableOfContentsAction(this::showTableOfContents);
     final VBox mainContainer = new VBox();
     VBox.setVgrow(checkPane, Priority.ALWAYS);
     mainContainer.getChildren().addAll(summaryPane, checkPane);

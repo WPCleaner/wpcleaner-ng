@@ -6,6 +6,7 @@ package org.wpcleaner.application.gui.javafx.analysis;
  */
 
 import java.util.List;
+import java.util.stream.IntStream;
 import javafx.animation.PauseTransition;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
@@ -184,6 +185,15 @@ final class TableOfContentsWindow extends JavaFxWindow<JavaFxAnalysisWindowServi
       area.selectRange(title.begin(), title.end());
       area.requestFollowCaret();
     }
+  }
+
+  void selectTitleAt(final int position) {
+    final List<TitleElement> titles = tableOfContents.titles();
+    currentTitles.selectTitles(
+        IntStream.range(0, titles.size())
+            .filter(index -> titles.get(index).begin() == position)
+            .boxed()
+            .toList());
   }
 
   private void selectNewTitles() {
