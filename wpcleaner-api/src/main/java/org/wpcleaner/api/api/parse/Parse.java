@@ -21,4 +21,5 @@ public record Parse(
     @JsonProperty("links") @JsonSetter(nulls = Nulls.AS_EMPTY) List<Link> links,
     @JsonProperty("parsetree") @Nullable String parseTree,
     @JsonProperty("templates") @JsonSetter(nulls = Nulls.AS_EMPTY) List<Link> templates,
+    @JsonProperty("text") @Nullable String text,
     @JsonProperty("tocdata") @Nullable TableOfContents tableOfContents) {}

@@ -43,6 +43,7 @@ class ApiParseTest {
             List.of(new Link(0, "Paris", true)),
             null,
             List.of(),
+            null,
             null);
     mockApiParse.givenParse(WikipediaDefinitions.EN, QUERY).willReturn(expectedParse);
 
