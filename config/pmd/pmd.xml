@@ -89,6 +89,14 @@
     <exclude name="NonSerializableClass"/>
     <!-- Too many false positive (in lambda and enhanced switch) -->
     <exclude name="AssignmentInOperand"/>
+    <!-- Excluded for re-definition -->
+    <exclude name="AvoidFieldNameMatchingMethodName"/>
+  </rule>
+  <rule ref="category/java/errorprone.xml/AvoidFieldNameMatchingMethodName">
+    <properties>
+      <!-- Query records have builder methods named like their components -->
+      <property name="violationSuppressXPath" value="./ancestor-or-self::RecordDeclaration"/>
+    </properties>
   </rule>
   <rule ref="category/java/multithreading.xml">
     <!-- Ability to deal with concurrency in a different way -->

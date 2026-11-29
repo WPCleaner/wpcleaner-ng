@@ -8,7 +8,6 @@ package org.wpcleaner.api.api.expandtemplates;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record ExpandTemplatesQuery(
     @Nullable Boolean includeComments,
     Set<ExpandTemplatesParameters.Properties> properties,

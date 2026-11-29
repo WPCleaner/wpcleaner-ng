@@ -12,7 +12,7 @@ import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.api.query.list.recentchanges.RecentChangesParameters.Direction;
 import org.wpcleaner.api.api.query.list.recentchanges.RecentChangesParameters.Properties;
 
-@SuppressWarnings({"PMD.TooManyFields", "PMD.AvoidFieldNameMatchingMethodName"})
+@SuppressWarnings("PMD.TooManyFields")
 public record RecentChangesQuery(
     @Nullable Direction direction,
     @Nullable Instant end,

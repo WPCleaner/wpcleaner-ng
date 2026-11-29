@@ -12,7 +12,6 @@ import org.wpcleaner.api.api.query.list.random.RandomParameters.ContentModel;
 import org.wpcleaner.api.api.query.list.random.RandomParameters.FilterRedirect;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record RandomQuery(
     @Nullable ContentModel contentModel,
     @Nullable FilterRedirect filterRedirect,

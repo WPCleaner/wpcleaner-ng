@@ -12,7 +12,6 @@ import org.wpcleaner.api.api.query.prop.linkshere.LinksHereParameters.Properties
 import org.wpcleaner.api.api.query.prop.linkshere.LinksHereParameters.Show;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record LinksHereQuery(
     @Nullable String lhContinue,
     @Nullable Limit limit,

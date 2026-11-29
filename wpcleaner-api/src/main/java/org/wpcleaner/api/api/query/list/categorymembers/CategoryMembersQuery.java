@@ -14,7 +14,6 @@ import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersParameter
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersParameters.Sort;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record CategoryMembersQuery(
     @Nullable String cmContinue,
     @Nullable Direction direction,

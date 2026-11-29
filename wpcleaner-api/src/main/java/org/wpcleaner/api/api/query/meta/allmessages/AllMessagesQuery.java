@@ -11,7 +11,6 @@ import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.api.query.meta.allmessages.AllMessagesParameters.Customised;
 import org.wpcleaner.api.api.query.meta.allmessages.AllMessagesParameters.Properties;
 
-@SuppressWarnings("PMD.AvoidFieldNameMatchingMethodName")
 public record AllMessagesQuery(
     @Nullable List<String> args,
     @Nullable Customised customised,
