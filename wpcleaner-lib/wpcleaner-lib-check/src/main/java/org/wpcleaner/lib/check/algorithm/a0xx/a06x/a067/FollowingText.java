@@ -6,6 +6,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a067;
  */
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -36,6 +37,8 @@ enum FollowingText {
   private static final String CLOSING_QUOTE = "»";
   private static final char NEW_LINE = '\n';
   private static final char TAG_START = '<';
+  private static final List<String> LINE_STARTS =
+      List.of("\n", " ", "*", "#", ":", ";", "=", "|", "!", "{|", "----");
   private static final Set<TagType> END_OF_LINE_TAGS =
       Set.of(HtmlTagType.BLOCKQUOTE, HtmlTagType.BR, WikiTagType.GALLERY);
 
@@ -55,13 +58,25 @@ enum FollowingText {
             .findFirst()
             .map(ImageElement::end)
             .orElse(current);
-    if (position >= text.length()
-        || text.charAt(position) == NEW_LINE
-        || text.startsWith(CLOSING_QUOTE, position)) {
+    if (position >= text.length() || text.startsWith(CLOSING_QUOTE, position)) {
       return END_OF_LINE;
+    }
+    if (text.charAt(position) == NEW_LINE) {
+      return atLineStart(analysis, position + 1, safeTemplates);
     }
     return ofCharacter(text.charAt(position))
         .orElseGet(() -> ofElement(analysis, position, safeTemplates));
+  }
+
+  private static FollowingText atLineStart(
+      final PageAnalysis analysis,
+      final int index,
+      final Map<PageTitle, Set<String>> safeTemplates) {
+    final String text = analysis.getText();
+    if (LINE_STARTS.stream().anyMatch(lineStart -> text.startsWith(lineStart, index))) {
+      return END_OF_LINE;
+    }
+    return at(analysis, index, safeTemplates);
   }
 
   private static FollowingText ofElement(
