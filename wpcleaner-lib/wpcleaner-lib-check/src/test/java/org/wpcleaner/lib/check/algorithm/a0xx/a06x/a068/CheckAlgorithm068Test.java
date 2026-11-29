@@ -19,6 +19,7 @@ import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.ExternalView;
+import org.wpcleaner.lib.check.InteractiveGlobalFix;
 import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
@@ -182,6 +183,17 @@ class CheckAlgorithm068Test {
                 "Oslo",
                 textInput("{{Lien}}", "{{Lien|trad=Oslo|lang=en|fr=", "|texte=Oslo}}"),
                 textInput("{{Link}}", "{{Link|trad=Oslo|lang=en|fr=", "|texte=Oslo}}")));
+  }
+
+  @DisplayName("should offer to check all the language links at once")
+  @Test
+  void offerInteractiveGlobalFix() {
+    // WHEN
+    final List<InteractiveGlobalFix> fixes = algorithm.interactiveGlobalFixes();
+
+    // THEN
+    Assertions.assertThat(fixes)
+        .containsExactly(new InteractiveGlobalFix("Check all language links"));
   }
 
   private List<CheckError> analyze(final String title, final String text) {

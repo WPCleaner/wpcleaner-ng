@@ -5,6 +5,7 @@ package org.wpcleaner.application.gui.javafx.core.pageanalysis;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import javafx.beans.binding.Bindings;
 import javafx.scene.control.ButtonType;
@@ -14,9 +15,9 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.TextInput;
 
-final class TextInputSuggestionDialog extends TextInputDialog {
+public final class TextInputSuggestionDialog extends TextInputDialog {
 
-  static final String VALUE_ID = "text-input-value";
+  public static final String VALUE_ID = "text-input-value";
 
   private TextInputSuggestionDialog(final Window owner, final TextInput textInput) {
     super();
@@ -40,9 +41,13 @@ final class TextInputSuggestionDialog extends TextInputDialog {
       final CheckError error,
       final TextInput textInput,
       final BiConsumer<CheckError, String> replacementAction) {
-    new TextInputSuggestionDialog(owner, textInput)
+    input(owner, textInput).ifPresent(replacement -> replacementAction.accept(error, replacement));
+  }
+
+  public static Optional<String> input(final Window owner, final TextInput textInput) {
+    return new TextInputSuggestionDialog(owner, textInput)
         .showAndWait()
-        .ifPresent(value -> replacementAction.accept(error, textInput.replacement(value)));
+        .map(textInput::replacement);
   }
 
   private static String createHeader(final TextInput textInput, final String value) {

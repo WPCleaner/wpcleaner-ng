@@ -5,7 +5,6 @@ package org.wpcleaner.lib.check;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -20,15 +19,11 @@ public record GlobalFix(String label, Function<PageAnalysis, String> fixedText) 
 
   private static String applyFirstReplacements(
       final PageAnalysis analysis, final List<CheckError> errors) {
-    final StringBuilder text = new StringBuilder(analysis.getText());
-    int limit = text.length();
-    for (final CheckError error :
-        errors.stream().sorted(Comparator.comparingInt(CheckError::begin).reversed()).toList()) {
-      if (error.end() <= limit && !error.replacements().isEmpty()) {
-        text.replace(error.begin(), error.end(), error.replacements().getFirst().text());
-        limit = error.begin();
-      }
-    }
-    return text.toString();
+    return ErrorReplacement.applyAll(
+        analysis.getText(),
+        errors.stream()
+            .filter(error -> !error.replacements().isEmpty())
+            .map(error -> new ErrorReplacement(error, error.replacements().getFirst().text()))
+            .toList());
   }
 }

@@ -48,11 +48,13 @@ public final class CheckErrorsPane extends TitledPane {
       final Consumer<@Nullable CheckAlgorithmErrors> showAction,
       final Runnable automaticFixesAction,
       final Consumer<GlobalFix> globalFixAction,
+      final Consumer<CheckAlgorithm> interactiveGlobalFixAction,
       final Consumer<String> browseAction) {
     super();
     this.automaticFixesButton = new Button();
     this.linkButton = new Button();
-    this.errorsListView = new CheckErrorsListView(showAction, globalFixAction);
+    this.errorsListView =
+        new CheckErrorsListView(showAction, globalFixAction, interactiveGlobalFixAction);
     this.selectionListener = (_, _, selectedErrors) -> showAction.accept(selectedErrors);
     initialize(imageLoader, automaticFixesAction, browseAction);
   }
