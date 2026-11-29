@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javafx.application.Platform;
@@ -145,6 +146,22 @@ public class JavaFxTest {
 
   protected String answerDialog(final Window owner, final Consumer<DialogPane> answer)
       throws InterruptedException, ExecutionException, TimeoutException {
+    return answerDialog(owner, answer, dialogPane -> dialogPane.lookupButton(ButtonType.OK));
+  }
+
+  protected String answerDialog(
+      final JavaFxWindow<?> owner,
+      final Consumer<DialogPane> answer,
+      final Function<DialogPane, Node> button)
+      throws InterruptedException, ExecutionException, TimeoutException {
+    return answerDialog(owner.getStage(), answer, button);
+  }
+
+  private String answerDialog(
+      final Window owner,
+      final Consumer<DialogPane> answer,
+      final Function<DialogPane, Node> button)
+      throws InterruptedException, ExecutionException, TimeoutException {
     return waitForJavaFx(
         () ->
             Window.getWindows().stream()
@@ -161,7 +178,7 @@ public class JavaFxTest {
                     dialogPane -> {
                       final String content = Objects.toString(dialogPane.getContentText(), "");
                       answer.accept(dialogPane);
-                      ((Button) dialogPane.lookupButton(ButtonType.OK)).fire();
+                      ((Button) button.apply(dialogPane)).fire();
                       return content;
                     }));
   }

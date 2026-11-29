@@ -20,6 +20,7 @@ import org.wpcleaner.application.gui.javafx.core.pageanalysis.coloration.PageSyn
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.ErrorReplacement;
 import org.wpcleaner.lib.check.GlobalFix;
 
 @SuppressWarnings("PMD.CouplingBetweenObjects")
@@ -38,6 +39,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
   private ExpansionAction expansionAction = (_, _) -> {};
   private LanguageLinkCheckAction languageLinkCheckAction = (_, _) -> {};
   private IntConsumer tableOfContentsAction = _ -> {};
+  private Consumer<List<CheckError>> interactiveGlobalFixAction = _ -> {};
 
   public PageAnalysisCheckPane(
       final PageSyntaxColorizer colorizer,
@@ -56,6 +58,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
             this::showErrors,
             this::applyAutomaticFixes,
             this::applyGlobalFix,
+            this::applyInteractiveGlobalFix,
             browseAction);
     this.areaPane = new PageAnalysisAreaPane(colorizer, imageLoader);
     initialize();
@@ -108,6 +111,10 @@ public final class PageAnalysisCheckPane extends SplitPane {
 
   public void setTableOfContentsAction(final IntConsumer action) {
     tableOfContentsAction = action;
+  }
+
+  public void setInteractiveGlobalFixAction(final Consumer<List<CheckError>> action) {
+    interactiveGlobalFixAction = action;
   }
 
   public void selectAlgorithm(final int algorithmNumber) {
@@ -208,6 +215,21 @@ public final class PageAnalysisCheckPane extends SplitPane {
       replaceDifferences(currentAnalysis.getText(), globalFix.fixedText().apply(currentAnalysis));
       refreshAnalysis();
     }
+  }
+
+  private void applyInteractiveGlobalFix(final CheckAlgorithm algorithm) {
+    refreshAnalysis();
+    interactiveGlobalFixAction.accept(
+        errorsPane.getErrors().stream()
+            .filter(algorithmErrors -> algorithmErrors.algorithm().equals(algorithm))
+            .flatMap(algorithmErrors -> algorithmErrors.errors().stream())
+            .toList());
+  }
+
+  public void replaceErrors(final List<ErrorReplacement> replacements) {
+    final String text = getArea().getText();
+    replaceDifferences(text, ErrorReplacement.applyAll(text, replacements));
+    refreshAnalysis();
   }
 
   private void replaceDifferences(final String text, final String fixedText) {

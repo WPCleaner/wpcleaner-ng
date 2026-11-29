@@ -26,4 +26,8 @@ public interface CheckAlgorithm {
   default List<GlobalFix> globalFixes() {
     return List.of();
   }
+
+  default List<InteractiveGlobalFix> interactiveGlobalFixes() {
+    return List.of();
+  }
 }

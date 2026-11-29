@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-11-29 15:42+0100\n"
+"POT-Creation-Date: 2026-11-29 16:11+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -557,15 +557,15 @@ msgstr "Supprimer"
 msgid "Replace with %s"
 msgstr "Remplacer par %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/CheckErrorsPane.java:64
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/CheckErrorsPane.java:66
 msgid "Check Wiki errors"
 msgstr "Erreurs Check Wiki"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/CheckErrorsPane.java:72
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/CheckErrorsPane.java:74
 msgid "Automatic fixes"
 msgstr "Corrections automatiques"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/CheckErrorsPane.java:80
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/CheckErrorsPane.java:82
 msgid "Open the page describing the error"
 msgstr "Ouvrir la page décrivant l'erreur"
 
@@ -585,7 +585,7 @@ msgstr "Aller à l'erreur suivante"
 msgid "Go to last error"
 msgstr "Aller à la dernière erreur"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/TextInputSuggestionDialog.java:55
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/core/pageanalysis/TextInputSuggestionDialog.java:60
 #, java-printf-format
 msgid "The value cannot contain any of these characters: %s"
 msgstr "La valeur ne peut contenir aucun des caractères suivants : %s"
@@ -867,50 +867,54 @@ msgstr "Augmenter le niveau du titre"
 msgid "Apply"
 msgstr "Appliquer"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:47
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:115
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:159
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:68
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:158
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:293
 msgid "Error checking language links"
 msgstr "Erreur à la vérification des liens interlangues"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:48
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:69
 #, java-printf-format
 msgid "No known wiki for %s."
 msgstr "Aucun wiki connu pour %s."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:84
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:109
 msgid "Checking language links"
 msgstr "Vérification des liens interlangues"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:116
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:159
 msgid "The text has been modified while checking the language links."
 msgstr "Le texte a été modifié pendant la vérification des liens interlangues."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:131
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:169
 msgid "What replacement do you want to use?"
 msgstr "Quel remplacement voulez-vous utiliser ?"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:140
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:234
+msgid "Do not replace"
+msgstr "Ne pas remplacer"
+
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:274
 #, java-printf-format
 msgid "The page %s in \"%s\" doesn't have a language link to \"%s\"."
 msgstr "La page %s sur \"%s\" n'a pas de lien interlangue vers \"%s\"."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:143
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:277
 #, java-printf-format
 msgid "The page %s in \"%s\" has a language link to \"%s\": %s."
 msgstr "La page %s sur \"%s\" a un lien interlangue vers \"%s\" : %s."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:150
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:284
 #, java-printf-format
 msgid "The page %s exists in \"%s\"."
 msgstr "La page %s existe sur \"%s\"."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:152
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:286
 #, java-printf-format
 msgid "The page %s doesn't exist in \"%s\"."
 msgstr "La page %s n'existe pas sur \"%s\"."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:160
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/CheckLanguageLinksAction.java:294
 #, java-printf-format
 msgid "Error checking language links: %s"
 msgstr "Erreur à la vérification des liens interlangues : %s"
@@ -1585,7 +1589,7 @@ msgstr "Quel est le titre de la page sur ce wiki ?"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a56x/a566/CheckAlgorithm566.java:103
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:140
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a068/CheckAlgorithm068.java:85
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a068/CheckAlgorithm068.java:91
 msgid "External Viewer"
 msgstr "Visionneuse externe"
 
@@ -1612,6 +1616,10 @@ msgstr "Convertir en lien interne"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a090/CheckAlgorithm090.java:250
 msgid "What text should be displayed by the link?"
 msgstr "Quel texte doit être affiché par le lien ?"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a068/CheckAlgorithm068.java:60
+msgid "Check all language links"
+msgstr "Vérifier tous les liens interlangues"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:64
 msgid "Add a description..."

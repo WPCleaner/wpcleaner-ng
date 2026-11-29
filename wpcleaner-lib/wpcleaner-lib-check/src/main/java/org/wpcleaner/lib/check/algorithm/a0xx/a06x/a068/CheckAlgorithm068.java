@@ -17,6 +17,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
+import org.wpcleaner.lib.check.InteractiveGlobalFix;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.algorithm.ArticleUrl;
 import org.wpcleaner.lib.check.algorithm.LanguageLinkTemplate;
@@ -52,6 +53,11 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
                 findLanguageInterwiki(analysis, link.prefix()).stream()
                     .map(interwiki -> createError(link, interwiki, templates)))
         .toList();
+  }
+
+  @Override
+  public List<InteractiveGlobalFix> interactiveGlobalFixes() {
+    return List.of(new InteractiveGlobalFix(GT._T("Check all language links")));
   }
 
   private static Optional<Interwiki> findLanguageInterwiki(
