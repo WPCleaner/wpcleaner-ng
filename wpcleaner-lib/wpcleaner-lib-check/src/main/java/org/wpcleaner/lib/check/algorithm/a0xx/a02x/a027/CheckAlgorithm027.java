@@ -52,7 +52,7 @@ public class CheckAlgorithm027 implements CheckAlgorithm {
 
   @Override
   public List<GlobalFix> globalFixes() {
-    return List.of(GlobalFix.firstReplacements(GT._T("Replace all"), this));
+    return List.of(GlobalFix.firstReplacements(GT._T("Replace all"), this::analyze));
   }
 
   @Override

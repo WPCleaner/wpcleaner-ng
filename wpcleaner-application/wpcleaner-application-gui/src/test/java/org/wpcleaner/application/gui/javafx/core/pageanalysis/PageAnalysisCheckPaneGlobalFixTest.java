@@ -105,8 +105,8 @@ class PageAnalysisCheckPaneGlobalFixTest extends JavaFxTest {
   @Test
   void displayNoMenu() throws ExecutionException, InterruptedException, TimeoutException {
     // GIVEN
-    paneFactory.givenCheckWikiConfiguration(Map.of("error_048_prio_frwiki", "3"));
-    final PageAnalysisCheckPane pane = createPane("Voir [[Paris]].");
+    paneFactory.givenCheckWikiConfiguration(Map.of("error_064_prio_frwiki", "3"));
+    final PageAnalysisCheckPane pane = createPane("Voir [[Lyon|Lyon]].");
 
     // WHEN
     final ContextMenu contextMenu = callOnJavaFx(() -> firstCellContextMenu(pane));
