@@ -34,8 +34,6 @@ final class SquareBracketAnalyzer {
   private static final char DELETE = '\u007F';
   private static final char REPLACEMENT = '\uFFFD';
   private static final char APOSTROPHE = '\'';
-  private static final int LITERAL_APOSTROPHE_RUN = 4;
-  private static final int MAX_FORMATTING_APOSTROPHES = 5;
   private static final int TWO = 2;
   private static final int THREE = 3;
   private static final String DOUBLE_CLOSE = new String(new char[] {CLOSE, CLOSE});
@@ -270,7 +268,8 @@ final class SquareBracketAnalyzer {
     while (index < text.length() && !isUrlEnd(text.charAt(index))) {
       final int apostrophes = countApostrophes(index);
       if (apostrophes >= TWO) {
-        return moveNextOutsideComments(cursor, index, countLiteralApostrophes(apostrophes));
+        return moveNextOutsideComments(
+            cursor, index, FormattingAnalyzer.countLiteralApostrophes(apostrophes));
       }
       index = moveNextOutsideComments(cursor);
     }
@@ -292,13 +291,6 @@ final class SquareBracketAnalyzer {
       index++;
     }
     return index - begin;
-  }
-
-  static int countLiteralApostrophes(final int apostrophes) {
-    if (apostrophes == LITERAL_APOSTROPHE_RUN) {
-      return 1;
-    }
-    return Math.max(0, apostrophes - MAX_FORMATTING_APOSTROPHES);
   }
 
   private int moveNextOutsideComments(

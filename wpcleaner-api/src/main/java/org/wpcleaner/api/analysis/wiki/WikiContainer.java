@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.comment.CommentedText;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
+import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.gallery.GalleryElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
@@ -40,7 +41,7 @@ import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
-@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.DataClass"})
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.DataClass", "PMD.ExcessiveImports"})
 public class WikiContainer {
 
   private final WikiDefinition wiki;
@@ -55,6 +56,7 @@ public class WikiContainer {
   private final List<BehaviorSwitchElement> behaviorSwitches;
   private final List<CategoryElement> categories;
   private final List<ExternalLinkElement> externalLinks;
+  private final List<FormattingElement> formattings;
   private final List<GalleryElement> galleries;
   private final List<ImageElement> images;
   private final List<InternalLinkElement> internalLinks;
@@ -91,6 +93,7 @@ public class WikiContainer {
     this.behaviorSwitches = new ArrayList<>();
     this.categories = new ArrayList<>();
     this.externalLinks = new ArrayList<>();
+    this.formattings = new ArrayList<>();
     this.galleries = new ArrayList<>();
     this.images = new ArrayList<>();
     this.internalLinks = new ArrayList<>();
@@ -117,6 +120,11 @@ public class WikiContainer {
   public List<ExternalLinkElement> getExternalLinks() {
     ensureAnalyzed();
     return externalLinks;
+  }
+
+  public List<FormattingElement> getFormattings() {
+    ensureAnalyzed();
+    return formattings;
   }
 
   public List<GalleryElement> getGalleries() {
@@ -283,6 +291,9 @@ public class WikiContainer {
         paragraphs.addAll(analyzer.getParagraphs());
         preformattedBlocks.addAll(analyzer.getPreformattedBlocks());
         tables.addAll(analyzer.getTables());
+        formattings.addAll(
+            new FormattingAnalyzer(text, preprocessor, tags.getTags(), tables, contentBegin)
+                .analyze());
         done = true;
       }
     } finally {

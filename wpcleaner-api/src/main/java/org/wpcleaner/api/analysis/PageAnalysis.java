@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
+import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.function.FunctionElement;
 import org.wpcleaner.api.analysis.gallery.GalleryElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
@@ -181,6 +182,10 @@ public final class PageAnalysis {
 
   public List<ExternalLinkElement> getExternalLinks() {
     return wikiElements.getExternalLinks();
+  }
+
+  public List<FormattingElement> getFormattings() {
+    return wikiElements.getFormattings();
   }
 
   public List<GalleryElement> getGalleries() {
