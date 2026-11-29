@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.formatting.FormattingType;
 import org.wpcleaner.api.analysis.include.IncludeAreaType;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
@@ -98,7 +99,10 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
                 .findFirst()
                 .map(TitleElement::begin)
                 .orElse(analysis.getText().length()),
-            wpcleanerConfiguration.getString(WPCleanerParameter.APOSTROPHE_TEMPLATE).orElse(null));
+            wpcleanerConfiguration.getString(WPCleanerParameter.APOSTROPHE_TEMPLATE).orElse(null),
+            analysis.getFormattings().stream()
+                .filter(formatting -> formatting.type() == FormattingType.BOLD)
+                .toList());
     final PageTitle pageTitle = analysis.getPageTitle();
     final boolean anchorReported = pageTitle.namespace() == CommonNamespaces.MAIN.id;
     final List<InternalLinkElement> links =

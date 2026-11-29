@@ -316,20 +316,36 @@ class CheckAlgorithm064Test {
                 first.length() + 1, text.length(), new Replacement("'''''[[Paris]]'''''", true)));
   }
 
-  @DisplayName("should fix manually links combining bold and italic with other apostrophes")
+  @DisplayName(
+      "should automatically fix links combining bold and italic with an apostrophe in the title")
   @Test
-  void fixLinksWithBoldAndItalicAndOtherApostrophes() {
+  void fixLinksWithBoldAndItalicAndApostropheInTitle() {
     // GIVEN
-    final String text =
-        "'''[[L'Oréal|''L'Oréal'']]''' '''[[Paris|''Paris'']]'' "
-            + "''''[[Paris|''Paris'']]'''' '''[[Paris|'''Paris''']]'''";
+    final String text = "'''[[L'Oréal|''L'Oréal'']]'''";
 
     // WHEN
     final List<CheckError> errors = analyze("Lyon", text);
 
     // THEN
     Assertions.assertThat(errors)
-        .hasSize(4)
+        .extracting(CheckError::begin, CheckError::end, error -> error.replacements().getFirst())
+        .containsExactly(
+            Assertions.tuple(0, text.length(), new Replacement("'''''[[L'Oréal]]'''''", true)));
+  }
+
+  @DisplayName("should fix manually links combining bold and italic with other apostrophes")
+  @Test
+  void fixLinksWithBoldAndItalicAndOtherApostrophes() {
+    // GIVEN
+    final String text =
+        "'''[[Paris|''Paris'']]'' ''''[[Paris|''Paris'']]'''' '''[[Paris|'''Paris''']]'''";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .hasSize(3)
         .allSatisfy(
             error ->
                 Assertions.assertThat(error.replacements())
