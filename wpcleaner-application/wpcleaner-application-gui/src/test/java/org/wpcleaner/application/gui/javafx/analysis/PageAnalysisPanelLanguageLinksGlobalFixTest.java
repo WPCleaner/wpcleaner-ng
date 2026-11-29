@@ -63,7 +63,7 @@ class PageAnalysisPanelLanguageLinksGlobalFixTest extends AbstractPageAnalysisPa
     final JavaFxAnalysisWindow analysisWindow = openPage(LINKS_TEXT);
 
     // WHEN
-    runOnJavaFx(() -> checkAllLanguageLinks(analysisWindow));
+    checkAllLanguageLinks(analysisWindow);
     final List<Object> londonChoices = new ArrayList<>();
     answerDialog(analysisWindow, dialogPane -> londonChoices.addAll(choose(dialogPane, 1)));
     final List<String> selectedRome = new ArrayList<>();
@@ -107,7 +107,7 @@ class PageAnalysisPanelLanguageLinksGlobalFixTest extends AbstractPageAnalysisPa
     final JavaFxAnalysisWindow analysisWindow = openPage(LINKS_TEXT);
 
     // WHEN
-    runOnJavaFx(() -> checkAllLanguageLinks(analysisWindow));
+    checkAllLanguageLinks(analysisWindow);
     answerDialog(analysisWindow, _ -> {});
     answerDialog(analysisWindow, _ -> {}, dialogPane -> dialogPane.lookupButton(ButtonType.CANCEL));
 
@@ -163,20 +163,21 @@ class PageAnalysisPanelLanguageLinksGlobalFixTest extends AbstractPageAnalysisPa
     return comboBox.getItems();
   }
 
-  private static void checkAllLanguageLinks(final JavaFxAnalysisWindow analysisWindow) {
+  private void checkAllLanguageLinks(final JavaFxAnalysisWindow analysisWindow)
+      throws InterruptedException, ExecutionException, TimeoutException {
     final MenuItem item =
-        lookup(analysisWindow, CheckErrorsPane.ERRORS_ID, CheckErrorsListView.class)
-            .lookupAll(".list-cell")
-            .stream()
-            .map(Labeled.class::cast)
-            .filter(cell -> Objects.nonNull(cell.getText()))
-            .findFirst()
-            .orElseThrow()
-            .getContextMenu()
-            .getItems()
-            .getFirst();
+        waitForJavaFx(
+            () ->
+                lookup(analysisWindow, CheckErrorsPane.ERRORS_ID, CheckErrorsListView.class)
+                    .lookupAll(".list-cell")
+                    .stream()
+                    .map(Labeled.class::cast)
+                    .filter(cell -> Objects.nonNull(cell.getText()))
+                    .filter(cell -> Objects.nonNull(cell.getContextMenu()))
+                    .findFirst()
+                    .map(cell -> cell.getContextMenu().getItems().getFirst()));
     Assertions.assertThat(item.getText()).isEqualTo("Check all language links");
-    item.fire();
+    runOnJavaFx(item::fire);
   }
 
   private static Node doNotReplace(final DialogPane dialogPane) {
