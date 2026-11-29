@@ -129,14 +129,21 @@ class CheckAlgorithm025Test {
             new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", false))));
   }
 
-  @DisplayName("should report headings in other namespaces than talk pages")
+  @DisplayName("should fix manually headings in other namespaces than talk pages")
   @Test
-  void reportOtherNamespaces() {
+  void fixManuallyOtherNamespaces() {
+    final CheckError expected =
+        new CheckError(ALGORITHM, 8, 19, List.of(new Replacement("=== b ===", false)));
+
     Assertions.assertThat(
             algorithm.analyze(
                 PageAnalysisTestFactory.createPageAnalysis(
                     "Utilisateur:Paris", "== a ==\n==== b ====")))
-        .hasSize(1);
+        .containsExactly(expected);
+    Assertions.assertThat(
+            algorithm.analyze(
+                PageAnalysisTestFactory.createPageAnalysis("Modèle:Paris", "== a ==\n==== b ====")))
+        .containsExactly(expected);
   }
 
   @DisplayName("should not report headings in talk pages")

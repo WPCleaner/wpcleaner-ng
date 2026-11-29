@@ -10,6 +10,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.title.TitleElement;
+import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -57,6 +58,12 @@ public class CheckAlgorithm025 implements CheckAlgorithm {
     if (hasSubTitles) {
       return List.of();
     }
-    return List.of(TitleReplacement.withLevel(analysis, titles.get(titleIndex), expectedLevel));
+    final Replacement replacement =
+        TitleReplacement.withLevel(analysis, titles.get(titleIndex), expectedLevel);
+    return List.of(
+        new Replacement(
+            replacement.text(),
+            replacement.automatic()
+                && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id));
   }
 }
