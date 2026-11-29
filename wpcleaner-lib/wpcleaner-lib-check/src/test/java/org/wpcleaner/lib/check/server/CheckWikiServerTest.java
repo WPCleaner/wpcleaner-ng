@@ -72,6 +72,17 @@ class CheckWikiServerTest {
     Assertions.assertThat(pages).isEmpty();
   }
 
+  @DisplayName("should retrieve no page for an error without a list on the Check Wiki server")
+  @Test
+  void retrievePagesWithoutList() {
+    // WHEN
+    final List<String> pages = checkWikiServer.retrievePages(WIKI, 501, 100);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(pages).isEmpty();
+  }
+
   @DisplayName("should retrieve the errors detected by the Check Wiki server in a page")
   @Test
   void retrieveDetections() {
