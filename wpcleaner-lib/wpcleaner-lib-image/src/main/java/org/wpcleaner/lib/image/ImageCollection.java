@@ -30,6 +30,7 @@ public enum ImageCollection {
   ERROR_PROGRESSIVE("commons/codex-icon-error-color-progressive.png"),
   ERROR_SUCCESS("commons/codex-icon-error-color-success.png"),
   ERROR_WARNING("commons/codex-icon-error-color-warning.png"),
+  FORMAT_INDENT_MORE("commons/gnome-format-indent-more.png"),
   GO_FIRST("commons/gnome-go-first.png"),
   GO_LAST("commons/gnome-go-last.png"),
   GO_NEXT("commons/gnome-go-next.png"),
