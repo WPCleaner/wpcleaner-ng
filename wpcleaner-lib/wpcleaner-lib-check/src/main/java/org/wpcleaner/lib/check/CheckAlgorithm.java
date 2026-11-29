@@ -22,4 +22,8 @@ public interface CheckAlgorithm {
   default String reportedText(final PageAnalysis analysis, final CheckError error) {
     return analysis.getText().substring(error.begin(), error.end());
   }
+
+  default List<GlobalFix> globalFixes() {
+    return List.of();
+  }
 }

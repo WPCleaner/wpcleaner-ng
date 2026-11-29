@@ -10,9 +10,11 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 
 @CheckSpringBootTest
@@ -161,6 +163,24 @@ class CheckAlgorithm027Test {
     // THEN
     Assertions.assertThat(fileErrors).hasSize(1);
     Assertions.assertThat(talkErrors).hasSize(1);
+  }
+
+  @DisplayName("should replace all the entities, automatic or not, with the global fix")
+  @Test
+  void replaceAll() {
+    // GIVEN
+    final PageAnalysis analysis =
+        PageAnalysisTestFactory.createPageAnalysis("Paris", "Caf&#233; &#42; &#x416; &#38;");
+
+    // WHEN
+    final List<String> fixedTexts =
+        algorithm.globalFixes().stream().map(fix -> fix.fixedText().apply(analysis)).toList();
+
+    // THEN
+    Assertions.assertThat(algorithm.globalFixes())
+        .extracting(GlobalFix::label)
+        .containsExactly("Replace all");
+    Assertions.assertThat(fixedTexts).containsExactly("Café * Ж &#38;");
   }
 
   private List<CheckError> analyze(final String title, final String text) {

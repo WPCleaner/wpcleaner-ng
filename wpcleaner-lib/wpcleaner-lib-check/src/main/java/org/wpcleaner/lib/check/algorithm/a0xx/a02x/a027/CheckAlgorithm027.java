@@ -13,8 +13,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.HtmlCharacter;
 
@@ -46,6 +48,11 @@ public class CheckAlgorithm027 implements CheckAlgorithm {
   @Override
   public int number() {
     return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<GlobalFix> globalFixes() {
+    return List.of(GlobalFix.firstReplacements(GT._T("Replace all"), this));
   }
 
   @Override
