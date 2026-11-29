@@ -10,9 +10,11 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.TableOfContentsEdit;
 
@@ -205,6 +207,33 @@ class CheckAlgorithm007Test {
             algorithm.analyze(
                 PageAnalysisTestFactory.createPageAnalysis("Utilisateur:Paris", "=== b ===")))
         .hasSize(1);
+  }
+
+  @DisplayName("should decrease the level of all titles with a global fix")
+  @Test
+  void decreaseAllLevels() {
+    // GIVEN
+    final String text = "=== a ===\n==== b ====\nx\n=== c ===";
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes(text);
+
+    // THEN
+    Assertions.assertThat(algorithm.globalFixes())
+        .extracting(GlobalFix::label)
+        .containsExactly("Decrease the level of all titles");
+    Assertions.assertThat(fixedTexts).containsExactly("== a ==\n=== b ===\nx\n== c ==");
+  }
+
+  @DisplayName("should not change the titles with a global fix when a title has a level below 3")
+  @Test
+  void keepLevelsWithLowLevelTitle() {
+    Assertions.assertThat(applyGlobalFixes("= a =\n=== b ===")).containsExactly("= a =\n=== b ===");
+  }
+
+  private List<String> applyGlobalFixes(final String text) {
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("Paris", text);
+    return algorithm.globalFixes().stream().map(fix -> fix.fixedText().apply(analysis)).toList();
   }
 
   private List<CheckError> analyze(final String text) {

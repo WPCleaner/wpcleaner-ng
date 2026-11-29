@@ -5,14 +5,18 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a02x.a025;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TableOfContentsEdit;
@@ -26,6 +30,27 @@ public class CheckAlgorithm025 implements CheckAlgorithm {
   @Override
   public int number() {
     return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<GlobalFix> globalFixes() {
+    return List.of(
+        TitleReplacement.withLevels(
+            GT._T("Fix all skipped title levels"), CheckAlgorithm025::fixSkippedLevels));
+  }
+
+  private static List<Integer> fixSkippedLevels(final List<TitleElement> titles) {
+    final List<Integer> levels = new ArrayList<>();
+    final Deque<Integer> parentIndexes = new ArrayDeque<>();
+    for (int index = 0; index < titles.size(); index++) {
+      final int level = titles.get(index).level();
+      while (!parentIndexes.isEmpty() && titles.get(parentIndexes.peek()).level() >= level) {
+        parentIndexes.pop();
+      }
+      levels.add(parentIndexes.isEmpty() ? level : levels.get(parentIndexes.peek()) + 1);
+      parentIndexes.push(index);
+    }
+    return List.copyOf(levels);
   }
 
   @Override

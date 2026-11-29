@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-11-29 15:23+0100\n"
+"POT-Creation-Date: 2026-11-29 15:42+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1593,6 +1593,10 @@ msgstr "Visionneuse externe"
 msgid "Replace all"
 msgstr "Tout remplacer"
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a025/CheckAlgorithm025.java:39
+msgid "Fix all skipped title levels"
+msgstr "Corriger tous les niveaux de titre sautés"
+
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a021/CheckAlgorithm021.java:83
 msgid "Comment category out"
 msgstr "Mettre la catégorie en commentaire"
@@ -1633,11 +1637,11 @@ msgstr "Ouvrir l’image"
 msgid "Expand"
 msgstr "Développer"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:81
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:73
 msgid "Remove all links to title (first in bold)"
 msgstr "Supprimer tous les liens vers le titre (le premier en gras)"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:83
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:75
 msgid "Remove all links to title"
 msgstr "Supprimer tous les liens vers le titre"
 
@@ -1645,6 +1649,10 @@ msgstr "Supprimer tous les liens vers le titre"
 #, java-printf-format
 msgid "Unable to replace the characters [%s]"
 msgstr "Impossible de remplacer les caractères [%s]"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a007/CheckAlgorithm007.java:36
+msgid "Decrease the level of all titles"
+msgstr "Diminuer le niveau de tous les titres"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a005/CheckAlgorithm005.java:81
 msgid "Properly end the comment"
@@ -1771,6 +1779,10 @@ msgstr "Supprimer tous les caractères de contrôle"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a010/UnclosedLinks.java:210
 msgid "Remove surrounding brackets"
 msgstr "Supprimer les crochets autour"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a019/CheckAlgorithm019.java:43
+msgid "Increase the level of titles from the first level 1 title"
+msgstr "Augmenter le niveau des titres à partir du premier titre de niveau 1"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/CheckAlgorithm.java:17
 #, java-printf-format

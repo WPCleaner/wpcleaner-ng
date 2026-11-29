@@ -8,13 +8,16 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a01x.a019;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TableOfContentsEdit;
@@ -26,10 +29,34 @@ public class CheckAlgorithm019 implements CheckAlgorithm {
   private static final int ALGORITHM_NUMBER = 19;
   private static final int REPORTED_LEVEL = 1;
   private static final int EXPECTED_LEVEL = 2;
+  private static final int MAX_LEVEL = 6;
 
   @Override
   public int number() {
     return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<GlobalFix> globalFixes() {
+    return List.of(
+        TitleReplacement.withLevels(
+            GT._T("Increase the level of titles from the first level 1 title"),
+            CheckAlgorithm019::increaseLevels));
+  }
+
+  private static List<Integer> increaseLevels(final List<TitleElement> titles) {
+    final int firstReportedIndex =
+        IntStream.range(0, titles.size())
+            .filter(index -> titles.get(index).level() == REPORTED_LEVEL)
+            .findFirst()
+            .orElse(titles.size());
+    return IntStream.range(0, titles.size())
+        .mapToObj(
+            index ->
+                index < firstReportedIndex
+                    ? titles.get(index).level()
+                    : Math.min(titles.get(index).level() + 1, MAX_LEVEL))
+        .toList();
   }
 
   @Override

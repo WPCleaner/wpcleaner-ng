@@ -10,8 +10,10 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.title.TitleElement;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TableOfContentsEdit;
 import org.wpcleaner.lib.check.algorithm.TitleReplacement;
@@ -25,6 +27,22 @@ public class CheckAlgorithm007 implements CheckAlgorithm {
   @Override
   public int number() {
     return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<GlobalFix> globalFixes() {
+    return List.of(
+        TitleReplacement.withLevels(
+            GT._T("Decrease the level of all titles"), CheckAlgorithm007::decreaseLevels));
+  }
+
+  private static List<Integer> decreaseLevels(final List<TitleElement> titles) {
+    final int levelChange =
+        Math.max(
+            titles.stream().mapToInt(TitleElement::level).min().orElse(EXPECTED_LEVEL)
+                - EXPECTED_LEVEL,
+            0);
+    return titles.stream().map(title -> title.level() - levelChange).toList();
   }
 
   @Override
