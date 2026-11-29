@@ -26,6 +26,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.application.gui.javafx.JavaFxImageLoader;
 import org.wpcleaner.application.gui.javafx.core.control.DefaultStyles;
 import org.wpcleaner.lib.check.CheckAlgorithm;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.image.ImageCollection;
 import org.wpcleaner.lib.image.ImageSize;
@@ -46,11 +47,12 @@ public final class CheckErrorsPane extends TitledPane {
       final JavaFxImageLoader imageLoader,
       final Consumer<@Nullable CheckAlgorithmErrors> showAction,
       final Runnable automaticFixesAction,
+      final Consumer<GlobalFix> globalFixAction,
       final Consumer<String> browseAction) {
     super();
     this.automaticFixesButton = new Button();
     this.linkButton = new Button();
-    this.errorsListView = new CheckErrorsListView(showAction);
+    this.errorsListView = new CheckErrorsListView(showAction, globalFixAction);
     this.selectionListener = (_, _, selectedErrors) -> showAction.accept(selectedErrors);
     initialize(imageLoader, automaticFixesAction, browseAction);
   }

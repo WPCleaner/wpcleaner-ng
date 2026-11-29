@@ -5,16 +5,21 @@ package org.wpcleaner.application.gui.javafx.core.pageanalysis;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import org.jspecify.annotations.Nullable;
+import org.wpcleaner.lib.check.GlobalFix;
 
 public final class CheckErrorsListView extends ListView<CheckAlgorithmErrors> {
 
@@ -27,14 +32,17 @@ public final class CheckErrorsListView extends ListView<CheckAlgorithmErrors> {
       Pattern.compile("&(" + String.join("|", HTML_ENTITIES.keySet()) + ");");
   private static final String FIXED_STYLE = "-fx-text-fill: #008000;";
 
-  public CheckErrorsListView(final Consumer<CheckAlgorithmErrors> doubleClickAction) {
+  public CheckErrorsListView(
+      final Consumer<CheckAlgorithmErrors> doubleClickAction,
+      final Consumer<GlobalFix> globalFixAction) {
     super();
-    setCellFactory(_ -> createCell(doubleClickAction));
+    setCellFactory(_ -> createCell(doubleClickAction, globalFixAction));
   }
 
   private static ListCell<CheckAlgorithmErrors> createCell(
-      final Consumer<CheckAlgorithmErrors> doubleClickAction) {
-    final ListCell<CheckAlgorithmErrors> cell = new CheckAlgorithmErrorsCell();
+      final Consumer<CheckAlgorithmErrors> doubleClickAction,
+      final Consumer<GlobalFix> globalFixAction) {
+    final ListCell<CheckAlgorithmErrors> cell = new CheckAlgorithmErrorsCell(globalFixAction);
     cell.setOnMouseClicked(event -> handleCellMouseClicked(event, cell, doubleClickAction));
     return cell;
   }
@@ -53,13 +61,42 @@ public final class CheckErrorsListView extends ListView<CheckAlgorithmErrors> {
 
   private static final class CheckAlgorithmErrorsCell extends ListCell<CheckAlgorithmErrors> {
 
+    private final Consumer<GlobalFix> globalFixAction;
+
+    private CheckAlgorithmErrorsCell(final Consumer<GlobalFix> globalFixAction) {
+      super();
+      this.globalFixAction = globalFixAction;
+    }
+
     @Override
     protected void updateItem(@Nullable final CheckAlgorithmErrors item, final boolean empty) {
       super.updateItem(item, empty);
-      setText(empty || item == null ? null : createText(item));
-      setStyle(!empty && item != null && item.errors().isEmpty() ? FIXED_STYLE : "");
-      final String description = empty || item == null ? null : item.description();
-      setTooltip(description == null ? null : createTooltip(description));
+      if (empty || item == null) {
+        setText(null);
+        setStyle("");
+        setTooltip(null);
+        setContextMenu(null);
+      } else {
+        setText(createText(item));
+        setStyle(item.errors().isEmpty() ? FIXED_STYLE : "");
+        setTooltip(
+            Optional.ofNullable(item.description())
+                .map(CheckAlgorithmErrorsCell::createTooltip)
+                .orElse(null));
+        final List<GlobalFix> globalFixes = item.algorithm().globalFixes();
+        setContextMenu(globalFixes.isEmpty() ? null : createContextMenu(globalFixes));
+      }
+    }
+
+    private ContextMenu createContextMenu(final List<GlobalFix> globalFixes) {
+      return new ContextMenu(
+          globalFixes.stream().map(this::createMenuItem).toArray(MenuItem[]::new));
+    }
+
+    private MenuItem createMenuItem(final GlobalFix globalFix) {
+      final MenuItem item = new MenuItem(globalFix.label());
+      item.setOnAction(_ -> globalFixAction.accept(globalFix));
+      return item;
     }
 
     private static Tooltip createTooltip(final String description) {

@@ -20,6 +20,7 @@ import org.wpcleaner.application.gui.javafx.core.pageanalysis.coloration.PageSyn
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.GlobalFix;
 
 @SuppressWarnings("PMD.CouplingBetweenObjects")
 public final class PageAnalysisCheckPane extends SplitPane {
@@ -50,7 +51,12 @@ public final class PageAnalysisCheckPane extends SplitPane {
     this.analysisDelay = new PauseTransition(ANALYSIS_DELAY);
     this.browseAction = browseAction;
     this.errorsPane =
-        new CheckErrorsPane(imageLoader, this::showErrors, this::applyAutomaticFixes, browseAction);
+        new CheckErrorsPane(
+            imageLoader,
+            this::showErrors,
+            this::applyAutomaticFixes,
+            this::applyGlobalFix,
+            browseAction);
     this.areaPane = new PageAnalysisAreaPane(colorizer, imageLoader);
     initialize();
   }
@@ -193,5 +199,49 @@ public final class PageAnalysisCheckPane extends SplitPane {
       }
     }
     refreshAnalysis();
+  }
+
+  private void applyGlobalFix(final GlobalFix globalFix) {
+    refreshAnalysis();
+    final PageAnalysis currentAnalysis = analysis;
+    if (currentAnalysis != null) {
+      replaceDifferences(currentAnalysis.getText(), globalFix.fixedText().apply(currentAnalysis));
+      refreshAnalysis();
+    }
+  }
+
+  private void replaceDifferences(final String text, final String fixedText) {
+    final int prefixLength = commonPrefixLength(text, fixedText);
+    final int suffixLength =
+        commonSuffixLength(text.substring(prefixLength), fixedText.substring(prefixLength));
+    final int end = text.length() - suffixLength;
+    final String replacement = fixedText.substring(prefixLength, fixedText.length() - suffixLength);
+    final PageAnalysisArea area = getArea();
+    final int caret = area.getCaretPosition();
+    area.replaceText(prefixLength, end, replacement);
+    area.moveTo(
+        caret >= end
+            ? caret + fixedText.length() - text.length()
+            : Math.min(caret, prefixLength + replacement.length()));
+  }
+
+  private static int commonPrefixLength(final String first, final String second) {
+    final int maxLength = Math.min(first.length(), second.length());
+    int length = 0;
+    while (length < maxLength && first.charAt(length) == second.charAt(length)) {
+      length++;
+    }
+    return length;
+  }
+
+  private static int commonSuffixLength(final String first, final String second) {
+    final int maxLength = Math.min(first.length(), second.length());
+    int length = 0;
+    while (length < maxLength
+        && first.charAt(first.length() - 1 - length)
+            == second.charAt(second.length() - 1 - length)) {
+      length++;
+    }
+    return length;
   }
 }
