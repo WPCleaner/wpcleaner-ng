@@ -116,9 +116,8 @@ class RecentChangesTableViewDoubleClickTest extends JavaFxTest {
                   null);
 
           for (final int columnIndex : DOUBLE_CLICK_COLUMNS) {
-            @SuppressWarnings("unchecked")
             final TableColumn<FilteredRecentChange, Object> col =
-                (TableColumn<FilteredRecentChange, Object>) tableView.getColumns().get(columnIndex);
+                RecentChangesTableViewColumns.getColumn(tableView, columnIndex);
 
             final TableCell<FilteredRecentChange, Object> cell = col.getCellFactory().call(col);
             Assertions.assertThat(cell.getOnMouseClicked()).isNotNull();
@@ -153,9 +152,8 @@ class RecentChangesTableViewDoubleClickTest extends JavaFxTest {
           }
 
           for (final int columnIndex : NON_DOUBLE_CLICK_COLUMNS) {
-            @SuppressWarnings("unchecked")
             final TableColumn<FilteredRecentChange, Object> col =
-                (TableColumn<FilteredRecentChange, Object>) tableView.getColumns().get(columnIndex);
+                RecentChangesTableViewColumns.getColumn(tableView, columnIndex);
             final TableCell<FilteredRecentChange, Object> cell = col.getCellFactory().call(col);
             Assertions.assertThat(cell.getOnMouseClicked()).isNull();
           }
@@ -178,9 +176,8 @@ class RecentChangesTableViewDoubleClickTest extends JavaFxTest {
                   services.actionServices(),
                   viewed::add);
 
-          @SuppressWarnings("unchecked")
           final TableColumn<FilteredRecentChange, String> titleCol =
-              (TableColumn<FilteredRecentChange, String>) tableView.getColumns().get(2);
+              RecentChangesTableViewColumns.getColumn(tableView, 2);
 
           final TableCell<FilteredRecentChange, String> cell =
               titleCol.getCellFactory().call(titleCol);

@@ -162,9 +162,8 @@ class CheckWikiDetectionsWindowTest extends JavaFxTest {
         () -> new CheckWikiDetectionsWindow(services, null, "Paris", detections, area));
   }
 
-  @SuppressWarnings("unchecked")
   private static TableView<CheckWikiDetection> getTable(final CheckWikiDetectionsWindow window) {
-    return lookup(window, CheckWikiDetectionsWindow.DETECTIONS_ID, TableView.class);
+    return lookupGeneric(window, CheckWikiDetectionsWindow.DETECTIONS_ID, TableView.class);
   }
 
   private static List<List<Object>> getDisplayedDetections(final CheckWikiDetectionsWindow window) {

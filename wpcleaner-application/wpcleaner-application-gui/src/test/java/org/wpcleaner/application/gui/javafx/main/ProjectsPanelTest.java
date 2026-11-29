@@ -144,11 +144,11 @@ class ProjectsPanelTest extends JavaFxTest {
     runOnJavaFx(() -> button.getItems().getFirst().fire());
     final JavaFxPageListWindow listWindow =
         waitForWindow(windowsRegistry, JavaFxPageListWindow.class);
-    @SuppressWarnings("unchecked")
     final ListView<String> pages =
         waitForJavaFx(
             () ->
-                Optional.of(lookup(listWindow, JavaFxPageListWindow.PAGES_ID, ListView.class))
+                Optional.<ListView<String>>of(
+                        lookupGeneric(listWindow, JavaFxPageListWindow.PAGES_ID, ListView.class))
                     .filter(list -> !list.getItems().isEmpty()));
     runOnJavaFx(
         () -> {
