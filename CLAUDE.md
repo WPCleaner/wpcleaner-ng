@@ -36,6 +36,9 @@ If Gradle reports "ambiguous matches", the error lists the valid module names.
 - Format: `./gradlew :<module>:spotlessApply` (run before declaring work done)
 - Static analysis (mandatory, must pass): `./gradlew :<module>:pmdMain :<module>:pmdTest`
 - Full build: `./gradlew build`
+- Translations, when a change adds or changes `GT._T(...)` strings: `./gradlew -q generatePotFile updatePoFiles`,
+  then translate the empty and `fuzzy` entries of `wpcleaner-translations/src/main/resources/fr.po` into French;
+  commit `WPCleaner.pot` and `fr.po` with the change (`fr.mo` is generated, not tracked)
 
 ## Coding standards
 
@@ -51,6 +54,8 @@ If Gradle reports "ambiguous matches", the error lists the valid module names.
 - **Deduplicate** actively between related services.
 - **Surgical changes**: modify only what the task requires; no unrelated refactoring.
 - **Test method names**: `camelCase` only (e.g. `requestTokens`), never underscores.
+- **Logout stays local**: never send `action=logout` to MediaWiki, it also logs the user out of their browser
+  sessions on the wiki; drop local state (tokens, cached data, cookies) through `LogoutHook` implementations.
 
 ## Testing
 
@@ -64,8 +69,12 @@ If Gradle reports "ambiguous matches", the error lists the valid module names.
 - Use `BDDMockito` (`given`/`willReturn`, `then(...).should()`) for these boundaries only, never `mock(...)`.
 - GUI tests extend `JavaFxTest`: run code with `runOnJavaFx`/`callOnJavaFx`, find controls with `lookup`
   by id (constants in the class that creates the node, kebab-case values), log in with `GuiLogin`.
+  Look up nodes created by a layout pass (e.g. `ListView` cells, their context menu) inside `waitForJavaFx`,
+  never with a single `runOnJavaFx` lookup: the macOS CI runner lays them out late.
 - Shared beans keep state (tokens, tags, current user): log out or reset in `@BeforeEach`.
 - Share test data across modules with `testFixtures(project(...))`.
+- No tests that only build a record and check its accessors: test records through the analysis or the service
+  producing them (e.g. `PageAnalysisTest`).
 
 ## Release notes
 
