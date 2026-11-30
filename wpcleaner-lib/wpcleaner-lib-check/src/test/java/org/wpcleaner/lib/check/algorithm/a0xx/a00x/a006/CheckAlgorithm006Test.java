@@ -6,7 +6,9 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a00x.a006;
  */
 
 import java.util.List;
+import java.util.Map;
 import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,13 +19,23 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @CheckSpringBootTest
 class CheckAlgorithm006Test {
 
   private static final int ALGORITHM = 6;
+  private static final String REPLACEMENTS = "error_006_replacements_frwiki";
 
   @Autowired private CheckAlgorithm006 algorithm;
+  @Autowired private CheckWikiConfigurationRepository checkWikiRepository;
+
+  @BeforeEach
+  void setUp() {
+    givenConfiguration(Map.of());
+  }
 
   @DisplayName("should not report a sort key with only authorized characters")
   @Test
@@ -190,11 +202,91 @@ class CheckAlgorithm006Test {
             new CheckError(ALGORITHM, 0, 18, List.of(new Replacement("{{DEFAULTSORT:αβ}}", true))));
   }
 
+  @DisplayName("should replace the characters configured for the wiki")
+  @Test
+  void useConfiguredReplacements() {
+    givenConfiguration(
+        Map.of(REPLACEMENTS, "_|-|false\né|E|false\n~|eé|false\n+||false\na|b|false\n&&|et|false"));
+
+    Assertions.assertThat(analyze("{{DEFAULTSORT:A_é}}"))
+        .extracting(CheckError::replacements)
+        .containsExactly(List.of(new Replacement("{{DEFAULTSORT:A-E}}", true)));
+    Assertions.assertThat(analyze("{{DEFAULTSORT:A~&+}}"))
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                0,
+                20,
+                List.of(new Information("Unable to replace the characters [~&+]"))));
+    Assertions.assertThat(analyze("{{DEFAULTSORT:abc}}")).isEmpty();
+  }
+
+  @DisplayName("should put the words configured for the wiki between single spaces")
+  @Test
+  void useConfiguredWords() {
+    givenConfiguration(Map.of(REPLACEMENTS, "&| et |true\n_|-|false"));
+
+    Assertions.assertThat(
+            List.of(
+                "{{DEFAULTSORT:Tom & Jerry}}",
+                "{{DEFAULTSORT:Tom&Jerry}}",
+                "{{DEFAULTSORT:Tom  &  Jerry}}",
+                "{{DEFAULTSORT:&Co}}",
+                "{{DEFAULTSORT:Tom &}}",
+                "{{DEFAULTSORT:A&_B}}",
+                "{{DEFAULTSORT:A&{{B}}}}",
+                "{{DEFAULTSORT:A_&&B}}"))
+        .map(text -> analyze(text).getFirst().replacements())
+        .containsExactly(
+            List.of(new Replacement("{{DEFAULTSORT:Tom et Jerry}}", true)),
+            List.of(new Replacement("{{DEFAULTSORT:Tom et Jerry}}", true)),
+            List.of(new Replacement("{{DEFAULTSORT:Tom et Jerry}}", true)),
+            List.of(new Replacement("{{DEFAULTSORT:et Co}}", true)),
+            List.of(new Replacement("{{DEFAULTSORT:Tom et}}", true)),
+            List.of(new Replacement("{{DEFAULTSORT:A et -B}}", true)),
+            List.of(new Replacement("{{DEFAULTSORT:A et {{B}}}}", true)),
+            List.of(new Replacement("{{DEFAULTSORT:A- et et B}}", true)));
+  }
+
+  @DisplayName("should read the YAML replacements instead of the legacy ones")
+  @Test
+  void useYamlReplacements() {
+    final String yaml =
+        """
+        replacements:
+          - character: "&"
+            replacement: and
+            word: true
+          - character: "_"
+            replacement: "-"
+        """;
+    checkWikiRepository.setConfiguration(
+        PageAnalysisTestFactory.WIKI,
+        CheckWikiConfiguration.of(Map.of(REPLACEMENTS, "&|et|true\n~|-|false"), Map.of(), "frwiki")
+            .withParameters(Map.of(ALGORITHM, CheckAlgorithmParameters.parse(yaml))));
+
+    Assertions.assertThat(analyze("{{DEFAULTSORT:A&B_C}}"))
+        .extracting(CheckError::replacements)
+        .containsExactly(List.of(new Replacement("{{DEFAULTSORT:A and B-C}}", true)));
+    Assertions.assertThat(analyze("{{DEFAULTSORT:A~}}"))
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                0,
+                18,
+                List.of(new Information("Unable to replace the characters [~]"))));
+  }
+
   private List<CheckError> analyze(final String text) {
     return algorithm.analyze(PageAnalysisTestFactory.createPageAnalysis("Paris", text));
   }
 
   private List<CheckError> analyze(final WikiDefinition wiki, final String text) {
     return algorithm.analyze(PageAnalysisTestFactory.createPageAnalysis(wiki, text));
+  }
+
+  private void givenConfiguration(final Map<String, String> properties) {
+    checkWikiRepository.setConfiguration(
+        PageAnalysisTestFactory.WIKI, CheckWikiConfiguration.of(properties, Map.of(), "frwiki"));
   }
 }

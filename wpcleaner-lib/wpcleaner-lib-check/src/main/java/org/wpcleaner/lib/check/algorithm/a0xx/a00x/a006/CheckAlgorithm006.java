@@ -19,13 +19,15 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.function.FunctionElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.api.utils.GT;
-import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
-import org.wpcleaner.lib.check.algorithm.SpecialCharacters;
+import org.wpcleaner.lib.check.algorithm.CharacterReplacement;
+import org.wpcleaner.lib.check.algorithm.SortKeyBuilder;
+import org.wpcleaner.lib.check.algorithm.SortKeyReplacements;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
 public class CheckAlgorithm006 implements CheckAlgorithm {
@@ -34,6 +36,12 @@ public class CheckAlgorithm006 implements CheckAlgorithm {
   private static final String DEFAULT_SORT = "defaultsort";
   private static final String FUNCTION_END = "}}";
 
+  private final CheckWikiConfigurationRepository checkWikiRepository;
+
+  public CheckAlgorithm006(final CheckWikiConfigurationRepository checkWikiRepository) {
+    this.checkWikiRepository = checkWikiRepository;
+  }
+
   @Override
   public int number() {
     return ALGORITHM_NUMBER;
@@ -41,25 +49,31 @@ public class CheckAlgorithm006 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
+    final SortKeyReplacements replacements =
+        SortKeyReplacements.of(
+            checkWikiRepository.getConfiguration(analysis.getWiki()), analysis.getWiki());
     return analysis.getFunctions().stream()
         .filter(function -> DEFAULT_SORT.equals(function.magicWord()))
-        .flatMap(function -> analyze(analysis, function).stream())
+        .flatMap(function -> analyze(analysis, replacements, function).stream())
         .toList();
   }
 
   private static Optional<CheckError> analyze(
-      final PageAnalysis analysis, final FunctionElement function) {
+      final PageAnalysis analysis,
+      final SortKeyReplacements replacements,
+      final FunctionElement function) {
     return function.parameters().stream()
         .findFirst()
-        .flatMap(sortKey -> analyze(analysis, function, sortKey));
+        .flatMap(sortKey -> analyze(analysis, replacements, function, sortKey));
   }
 
   private static Optional<CheckError> analyze(
       final PageAnalysis analysis,
+      final SortKeyReplacements replacements,
       final FunctionElement function,
       final TemplateParameter sortKey) {
     final String text = analysis.getText();
-    final SortKeyScan scan = scan(analysis, sortKey);
+    final SortKeyScan scan = scan(analysis, replacements, sortKey);
     if (scan.specialCharacters()) {
       return Optional.of(
           new CheckError(
@@ -91,14 +105,16 @@ public class CheckAlgorithm006 implements CheckAlgorithm {
         text.substring(function.begin(), sortKey.begin()) + replacement + FUNCTION_END, true);
   }
 
-  private static SortKeyScan scan(final PageAnalysis analysis, final TemplateParameter sortKey) {
+  private static SortKeyScan scan(
+      final PageAnalysis analysis,
+      final SortKeyReplacements replacements,
+      final TemplateParameter sortKey) {
     final String text = analysis.getText();
-    final WikiDefinition wiki = analysis.getWiki();
     final String value = sortKey.value().trim();
     final int begin = sortKey.begin() + sortKey.value().indexOf(value);
     final int end = begin + value.length();
     final List<Element> skippedElements = findSkippedElements(analysis);
-    final StringBuilder fixedValue = new StringBuilder();
+    final SortKeyBuilder fixedValue = new SortKeyBuilder();
     final Set<Character> unknownCharacters = new LinkedHashSet<>();
     boolean specialCharacters = false;
     boolean replaced = false;
@@ -106,21 +122,22 @@ public class CheckAlgorithm006 implements CheckAlgorithm {
     while (index < end) {
       final int skippedEnd = findSkippedEnd(skippedElements, index);
       if (skippedEnd > index) {
-        fixedValue.append(text, index, skippedEnd);
+        fixedValue.append(text.substring(index, skippedEnd));
         index = skippedEnd;
       } else {
         final char character = text.charAt(index);
-        if (SpecialCharacters.isAuthorized(character, wiki)) {
-          fixedValue.append(character);
+        if (replacements.isAuthorized(character)) {
+          fixedValue.append(String.valueOf(character));
         } else {
-          final Optional<String> replacement = SpecialCharacters.findReplacement(character, wiki);
+          final Optional<CharacterReplacement> replacement =
+              replacements.findReplacement(character);
           specialCharacters = true;
           replaced |= replacement.isPresent();
           replacement.ifPresentOrElse(
               fixedValue::append,
               () -> {
                 unknownCharacters.add(character);
-                fixedValue.append(character);
+                fixedValue.append(String.valueOf(character));
               });
         }
         index++;

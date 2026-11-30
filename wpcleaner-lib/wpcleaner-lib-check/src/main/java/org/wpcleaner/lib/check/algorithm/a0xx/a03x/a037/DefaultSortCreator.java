@@ -5,14 +5,13 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a03x.a037;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.utils.StringUtils;
-import org.wpcleaner.api.wiki.definition.WikiDefinition;
-import org.wpcleaner.lib.check.algorithm.SpecialCharacters;
+import org.wpcleaner.lib.check.algorithm.SortKeyBuilder;
+import org.wpcleaner.lib.check.algorithm.SortKeyReplacements;
 
 @Component
 class DefaultSortCreator {
@@ -27,11 +26,14 @@ class DefaultSortCreator {
     this.wpcleanerRepository = wpcleanerRepository;
   }
 
-  String create(final PageAnalysis analysis, final boolean specialCharactersReplaced) {
+  String create(
+      final PageAnalysis analysis,
+      final SortKeyReplacements replacements,
+      final boolean specialCharactersReplaced) {
     return "{{"
         + findAlias(analysis)
         + FUNCTION_SEPARATOR
-        + createSortKey(analysis, specialCharactersReplaced)
+        + createSortKey(analysis, replacements, specialCharactersReplaced)
         + "}}";
   }
 
@@ -55,20 +57,22 @@ class DefaultSortCreator {
   }
 
   private static String createSortKey(
-      final PageAnalysis analysis, final boolean specialCharactersReplaced) {
-    final WikiDefinition wiki = analysis.getWiki();
-    return StringUtils.firstLetterTitleCase(
-        analysis
-            .getPageTitle()
-            .text()
-            .chars()
-            .mapToObj(character -> (char) character)
-            .map(
-                character ->
-                    specialCharactersReplaced && !SpecialCharacters.isAuthorized(character, wiki)
-                        ? SpecialCharacters.findReplacement(character, wiki)
-                            .orElse(String.valueOf(character))
-                        : String.valueOf(character))
-            .collect(Collectors.joining()));
+      final PageAnalysis analysis,
+      final SortKeyReplacements replacements,
+      final boolean specialCharactersReplaced) {
+    final SortKeyBuilder sortKey = new SortKeyBuilder();
+    analysis
+        .getPageTitle()
+        .text()
+        .chars()
+        .mapToObj(character -> (char) character)
+        .forEach(
+            character ->
+                replacements
+                    .findReplacement(character)
+                    .filter(_ -> specialCharactersReplaced && !replacements.isAuthorized(character))
+                    .ifPresentOrElse(
+                        sortKey::append, () -> sortKey.append(String.valueOf(character))));
+    return StringUtils.firstLetterTitleCase(sortKey.toString());
   }
 }
