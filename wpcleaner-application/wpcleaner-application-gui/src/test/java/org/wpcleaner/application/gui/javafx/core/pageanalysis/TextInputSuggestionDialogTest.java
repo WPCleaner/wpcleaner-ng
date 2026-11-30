@@ -7,10 +7,13 @@ package org.wpcleaner.application.gui.javafx.core.pageanalysis;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import org.assertj.core.api.Assertions;
@@ -65,6 +68,43 @@ class TextInputSuggestionDialogTest extends JavaFxTest {
     } finally {
       runOnJavaFx(stage::close);
     }
+  }
+
+  @DisplayName("should propose the default value, unless it contains unauthorized characters")
+  @Test
+  void proposeDefaultValue() throws ExecutionException, InterruptedException, TimeoutException {
+    // GIVEN
+    final TextInput authorized =
+        new TextInput("Replace...", QUESTION, "{{Lien|fr=", "}}", "{}", "Paris");
+    final TextInput unauthorized =
+        new TextInput("Replace...", QUESTION, "{{Lien|fr=", "}}", "{}", "{{11e}} duc");
+    final List<String> values = new ArrayList<>();
+    final List<Optional<String>> replacements = new ArrayList<>();
+    final Stage stage = callOnJavaFx(TextInputSuggestionDialogTest::showStage);
+    try {
+      // WHEN
+      runLaterOnJavaFx(() -> replacements.add(TextInputSuggestionDialog.input(stage, authorized)));
+      answerDialog(stage, dialogPane -> values.add(getValue(dialogPane)));
+      runLaterOnJavaFx(
+          () -> replacements.add(TextInputSuggestionDialog.input(stage, unauthorized)));
+      answerDialog(
+          stage,
+          dialogPane -> {
+            values.add(getValue(dialogPane));
+            typeText(dialogPane, TextInputSuggestionDialog.VALUE_ID, "Lyon");
+          });
+
+      // THEN
+      Assertions.assertThat(values).containsExactly("Paris", "");
+      Assertions.assertThat(callOnJavaFx(() -> replacements))
+          .containsExactly(Optional.of("{{Lien|fr=Paris}}"), Optional.of("{{Lien|fr=Lyon}}"));
+    } finally {
+      runOnJavaFx(stage::close);
+    }
+  }
+
+  private static String getValue(final DialogPane dialogPane) {
+    return lookup(dialogPane, TextInputSuggestionDialog.VALUE_ID, TextField.class).getText();
   }
 
   private static Stage showStage() {

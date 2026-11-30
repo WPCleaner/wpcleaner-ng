@@ -114,21 +114,28 @@ class CheckAlgorithm068Test {
                 DE_HOST,
                 "Paris",
                 "Ville",
-                textInput("{{Lien}}", "{{Lien|trad=Paris|lang=de|fr=", "|texte=Ville}}"),
-                textInput("{{Ill}}", "{{Ill|titre=", "|langue=de|original=Paris|texte=Ville}}"),
-                textInput("{{X}}", "{{X|e=|a=", "|b=de|c=Paris|d=Ville}}")),
+                textInput("{{Lien}}", "{{Lien|trad=Paris|lang=de|fr=", "|texte=Ville}}", "Ville"),
+                textInput(
+                    "{{Ill}}", "{{Ill|titre=", "|langue=de|original=Paris|texte=Ville}}", "Ville"),
+                textInput("{{X}}", "{{X|e=|a=", "|b=de|c=Paris|d=Ville}}", "Ville")),
             error(
                 text,
                 EIFFEL_LINK,
                 EN_HOST,
                 "Tour Eiffel",
                 "Tour Eiffel",
-                textInput("{{Lien}}", "{{Lien|trad=Tour Eiffel|fr=", "|texte=Tour Eiffel}}"),
+                textInput(
+                    "{{Lien}}",
+                    "{{Lien|trad=Tour Eiffel|fr=",
+                    "|texte=Tour Eiffel}}",
+                    "Tour Eiffel"),
                 textInput(
                     "{{Ill}}",
                     "{{Ill|titre=",
-                    "|langue=en|original=Tour Eiffel|texte=Tour Eiffel}}"),
-                textInput("{{X}}", "{{X|e=|a=", "|b=en|c=Tour Eiffel|d=Tour Eiffel}}")));
+                    "|langue=en|original=Tour Eiffel|texte=Tour Eiffel}}",
+                    "Tour Eiffel"),
+                textInput(
+                    "{{X}}", "{{X|e=|a=", "|b=en|c=Tour Eiffel|d=Tour Eiffel}}", "Tour Eiffel")));
   }
 
   @DisplayName("should suggest templates, from the YAML configuration replacing the legacy one")
@@ -173,16 +180,55 @@ class CheckAlgorithm068Test {
                 DE_HOST,
                 "Paris",
                 "Ville",
-                textInput("{{Lien}}", "{{Lien|trad=Paris|fr=", "|texte=Ville}}"),
-                textInput("{{Link}}", "{{Link|trad=Paris|fr=", "|texte=Ville}}")),
+                textInput("{{Lien}}", "{{Lien|trad=Paris|fr=", "|texte=Ville}}", "Ville"),
+                textInput("{{Link}}", "{{Link|trad=Paris|fr=", "|texte=Ville}}", "Ville")),
             error(
                 text,
                 deprecated,
                 EN_HOST,
                 "Oslo",
                 "Oslo",
-                textInput("{{Lien}}", "{{Lien|trad=Oslo|lang=en|fr=", "|texte=Oslo}}"),
-                textInput("{{Link}}", "{{Link|trad=Oslo|lang=en|fr=", "|texte=Oslo}}")));
+                textInput("{{Lien}}", "{{Lien|trad=Oslo|lang=en|fr=", "|texte=Oslo}}", "Oslo"),
+                textInput("{{Link}}", "{{Link|trad=Oslo|lang=en|fr=", "|texte=Oslo}}", "Oslo")));
+  }
+
+  @DisplayName("should not suggest a text with formatting or a template as the title of the page")
+  @Test
+  void suggestTemplatesWithoutTitleForFormattedText() {
+    // GIVEN
+    givenLegacyConfiguration(Map.of(LEGACY_TEMPLATE, LIEN_TEMPLATE));
+    final String italic = "[[:en:Diana|''Diana'']]";
+    final String template = "[[:en:Cadaval|{{11e}} duc]]";
+    final String tag = "[[:en:Nice|<small>Nice</small>]]";
+    final String text = String.join(" ", italic, template, tag);
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                text,
+                italic,
+                EN_HOST,
+                "Diana",
+                "''Diana''",
+                textInput("{{Lien}}", "{{Lien|trad=Diana|fr=", "|texte=''Diana''}}", "")),
+            error(
+                text,
+                template,
+                EN_HOST,
+                "Cadaval",
+                "{{11e}} duc",
+                textInput("{{Lien}}", "{{Lien|trad=Cadaval|fr=", "|texte={{11e}} duc}}", "")),
+            error(
+                text,
+                tag,
+                EN_HOST,
+                "Nice",
+                "<small>Nice</small>",
+                textInput("{{Lien}}", "{{Lien|trad=Nice|fr=", "|texte=<small>Nice</small>}}", "")));
   }
 
   @DisplayName("should offer to check all the language links at once")
@@ -201,13 +247,14 @@ class CheckAlgorithm068Test {
   }
 
   private static TextInput textInput(
-      final String template, final String prefix, final String suffix) {
+      final String template, final String prefix, final String suffix, final String defaultValue) {
     return new TextInput(
         "Replace using template " + template,
         "What is the title of the page on this wiki?",
         prefix,
         suffix,
-        "[]\"");
+        "[]{}|<>#\"",
+        defaultValue);
   }
 
   private static CheckError error(

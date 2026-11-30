@@ -20,7 +20,7 @@ public final class TextInputSuggestionDialog extends TextInputDialog {
   public static final String VALUE_ID = "text-input-value";
 
   private TextInputSuggestionDialog(final Window owner, final TextInput textInput) {
-    super();
+    super(textInput.defaultValue());
     initOwner(owner);
     setTitle(textInput.label());
     getEditor().setId(VALUE_ID);

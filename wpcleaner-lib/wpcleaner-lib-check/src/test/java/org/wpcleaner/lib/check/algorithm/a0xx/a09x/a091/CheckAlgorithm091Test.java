@@ -315,8 +315,9 @@ class CheckAlgorithm091Test {
                 check("de", "Paris", "Ville"),
                 false,
                 "https://de.wikipedia.org/wiki/Paris#Geschichte",
-                textInput("{{Lien}}", "{{Lien|trad=Paris|lang=de|fr=", "|texte=Ville}}"),
-                textInput("{{Ill}}", "{{Ill|titre=", "|langue=de|original=Paris|texte=Ville}}")),
+                textInput("{{Lien}}", "{{Lien|trad=Paris|lang=de|fr=", "|texte=Ville}}", "Ville"),
+                textInput(
+                    "{{Ill}}", "{{Ill|titre=", "|langue=de|original=Paris|texte=Ville}}", "Ville")),
             error(
                 text,
                 bare,
@@ -324,11 +325,16 @@ class CheckAlgorithm091Test {
                 check("en", "Tour Eiffel", "Tour Eiffel"),
                 false,
                 bare,
-                textInput("{{Lien}}", "{{Lien|trad=Tour Eiffel|fr=", "|texte=Tour Eiffel}}"),
+                textInput(
+                    "{{Lien}}",
+                    "{{Lien|trad=Tour Eiffel|fr=",
+                    "|texte=Tour Eiffel}}",
+                    "Tour Eiffel"),
                 textInput(
                     "{{Ill}}",
                     "{{Ill|titre=",
-                    "|langue=en|original=Tour Eiffel|texte=Tour Eiffel}}")),
+                    "|langue=en|original=Tour Eiffel|texte=Tour Eiffel}}",
+                    "Tour Eiffel")),
             error(text, WIKTIONARY_LINK, "[[:wikt:chat|chat]]", null, true, WIKTIONARY_URL));
   }
 
@@ -376,7 +382,11 @@ class CheckAlgorithm091Test {
                 check("en", "Rome", "Ville éternelle"),
                 false,
                 EN_URL + "Rome",
-                textInput("{{Ill}}", "{{Ill|original=Rome|titre=", "|texte=Ville éternelle}}")));
+                textInput(
+                    "{{Ill}}",
+                    "{{Ill|original=Rome|titre=",
+                    "|texte=Ville éternelle}}",
+                    "Ville éternelle")));
   }
 
   private List<CheckError> analyze(final String title, final String text) {
@@ -414,13 +424,14 @@ class CheckAlgorithm091Test {
   }
 
   private static TextInput textInput(
-      final String template, final String prefix, final String suffix) {
+      final String template, final String prefix, final String suffix, final String defaultValue) {
     return new TextInput(
         "Replace using template " + template,
         "What is the title of the page on this wiki?",
         prefix,
         suffix,
-        "[]\"");
+        "[]{}|<>#\"",
+        defaultValue);
   }
 
   private void givenLegacyConfiguration(final Map<String, String> parameters) {

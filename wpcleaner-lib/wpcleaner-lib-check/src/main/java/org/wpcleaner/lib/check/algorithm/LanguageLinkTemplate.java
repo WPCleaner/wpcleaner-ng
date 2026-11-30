@@ -47,7 +47,8 @@ public record LanguageLinkTemplate(
   private static final String PARAMETER_SEPARATOR = "|";
   private static final String TEMPLATE_START = "{{";
   private static final String TEMPLATE_END = "}}";
-  private static final String UNAUTHORIZED_CHARACTERS = "[]\"";
+  private static final String UNAUTHORIZED_CHARACTERS = "[]{}|<>#\"";
+  private static final String ITALIC = "''";
 
   public LanguageLinkTemplate {
     order = List.copyOf(order);
@@ -127,7 +128,8 @@ public record LanguageLinkTemplate(
             + localTitleParameter
             + DEFAULT_LANGUAGE_SEPARATOR,
         format(parameters.subList(localTitleIndex + 1, parameters.size()), values) + TEMPLATE_END,
-        UNAUTHORIZED_CHARACTERS);
+        UNAUTHORIZED_CHARACTERS,
+        text.contains(ITALIC) ? "" : text.trim());
   }
 
   private String format(final List<String> parameters, final ParameterValues values) {
