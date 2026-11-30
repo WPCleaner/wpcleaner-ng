@@ -27,6 +27,10 @@ Read the legacy class and note:
 - the replacements offered by `fix`/`addReplacement`, and which ones are automatic,
 - how each parameter is used.
 
+When the page analysis can detect the problem more accurately than the legacy algorithm (e.g. error 35
+reports gallery images without a caption, not only lines without `|`), propose the stricter rule and say
+that it will cause differences in the bot comparison.
+
 ## 2. Read the current configuration on the wikis
 
 ```
