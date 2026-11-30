@@ -163,6 +163,36 @@ class CheckAlgorithm037Test {
         .containsExactly(List.of(new Replacement("{{DEFAULTSORT:EΩ}}\n" + CATEGORY, LABEL, false)));
   }
 
+  @DisplayName("should use the replacements configured for error 6")
+  @Test
+  void useConfiguredReplacements() {
+    // WHEN
+    final List<CheckError> unknownErrors = analyze("Tom&Jerry", CATEGORY);
+    givenConfiguration(
+        Map.of(
+            ACTIVE_SPECIAL_CHARACTERS,
+            "3",
+            "error_006_replacements_frwiki",
+            "&|et|true\no|0|false"),
+        Map.of());
+    final List<CheckError> errors = analyze("Tom&Jerry", CATEGORY);
+    final List<CheckError> beginErrors = analyze("&Co", CATEGORY);
+
+    // THEN
+    Assertions.assertThat(unknownErrors)
+        .extracting(CheckError::replacements)
+        .containsExactly(
+            List.of(new Replacement("{{DEFAULTSORT:Tom&Jerry}}\n" + CATEGORY, LABEL, false)));
+    Assertions.assertThat(errors)
+        .extracting(CheckError::replacements)
+        .containsExactly(
+            List.of(new Replacement("{{DEFAULTSORT:Tom et Jerry}}\n" + CATEGORY, LABEL, true)));
+    Assertions.assertThat(beginErrors)
+        .extracting(CheckError::replacements)
+        .containsExactly(
+            List.of(new Replacement("{{DEFAULTSORT:Et Co}}\n" + CATEGORY, LABEL, true)));
+  }
+
   @DisplayName("should keep special letters and fix manually when error 6 is not active")
   @Test
   void keepSpecialLettersWithoutError6() {

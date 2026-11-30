@@ -7,33 +7,34 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a03x.a037;
 
 import java.util.List;
 import java.util.Optional;
-import org.wpcleaner.api.wiki.definition.WikiDefinition;
-import org.wpcleaner.lib.check.algorithm.SpecialCharacters;
+import org.wpcleaner.lib.check.algorithm.CharacterReplacement;
+import org.wpcleaner.lib.check.algorithm.SortKeyReplacements;
 
 record SpecialCharacterScan(boolean found, boolean replaceable) {
 
-  static SpecialCharacterScan of(final String value, final WikiDefinition wiki) {
+  static SpecialCharacterScan of(final String value, final SortKeyReplacements replacements) {
     final List<Character> specialCharacters =
         value
             .chars()
             .mapToObj(character -> (char) character)
-            .filter(character -> !SpecialCharacters.isAuthorized(character, wiki))
+            .filter(character -> !replacements.isAuthorized(character))
             .toList();
     return new SpecialCharacterScan(
         !specialCharacters.isEmpty(),
         specialCharacters.stream()
             .allMatch(
-                character ->
-                    isReplaceable(SpecialCharacters.findReplacement(character, wiki), wiki)));
+                character -> isReplaceable(replacements.findReplacement(character), replacements)));
   }
 
   private static boolean isReplaceable(
-      final Optional<String> replacement, final WikiDefinition wiki) {
+      final Optional<CharacterReplacement> replacement, final SortKeyReplacements replacements) {
     return replacement
         .filter(
-            text ->
-                text.chars()
-                    .allMatch(character -> SpecialCharacters.isAuthorized((char) character, wiki)))
+            characterReplacement ->
+                characterReplacement
+                    .text()
+                    .chars()
+                    .allMatch(character -> replacements.isAuthorized((char) character)))
         .isPresent();
   }
 }

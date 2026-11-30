@@ -19,6 +19,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SortKeyReplacements;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -62,7 +63,9 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
     final String title = analysis.getPageTitle().text();
     final String checkedTitle =
         title.substring(0, Math.min(title.length(), getFirstCharacters(configuration)));
-    final SpecialCharacterScan scan = SpecialCharacterScan.of(checkedTitle, analysis.getWiki());
+    final SortKeyReplacements replacements =
+        SortKeyReplacements.of(checkWikiConfiguration, analysis.getWiki());
+    final SpecialCharacterScan scan = SpecialCharacterScan.of(checkedTitle, replacements);
     if (!scan.found() || hasDefaultSort(analysis) || !hasCategoryWithoutSortKey(analysis)) {
       return List.of();
     }
@@ -75,6 +78,7 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
         createError(
             analysis,
             configuration,
+            replacements,
             analysis.getCategories().getFirst(),
             scan.replaceable() && specialCharactersReported,
             specialCharactersReported));
@@ -102,6 +106,7 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
   private CheckError createError(
       final PageAnalysis analysis,
       final CheckAlgorithmConfiguration configuration,
+      final SortKeyReplacements replacements,
       final CategoryElement category,
       final boolean replaceable,
       final boolean specialCharactersReplaced) {
@@ -116,7 +121,7 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
             && !hasTemplate(analysis, configuration);
     final String replacement =
         (redirectSeparated ? REDIRECT_SEPARATOR : "")
-            + defaultSortCreator.create(analysis, specialCharactersReplaced)
+            + defaultSortCreator.create(analysis, replacements, specialCharactersReplaced)
             + LINE_END
             + text.substring(category.begin(), category.end());
     return new CheckError(
