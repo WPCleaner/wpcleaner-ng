@@ -25,6 +25,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.algorithm.SpecialCharacters;
 
 @Component
 public class CheckAlgorithm006 implements CheckAlgorithm {
