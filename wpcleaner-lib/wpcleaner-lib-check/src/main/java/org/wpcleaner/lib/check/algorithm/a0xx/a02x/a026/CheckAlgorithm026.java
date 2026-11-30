@@ -6,25 +6,19 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a02x.a026;
  */
 
 import java.util.List;
-import java.util.Set;
 import org.springframework.stereotype.Component;
-import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.UnwantedTags;
+import org.wpcleaner.lib.check.algorithm.UnwantedFormattingTags;
 
 @Component
 public class CheckAlgorithm026 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 26;
-  private static final UnwantedTags UNWANTED_TAGS = new UnwantedTags(Set.of(HtmlTagType.B));
-  private static final String BOLD = "'''";
-  private static final List<Replacement> DELETION = List.of(new Replacement("", false));
+  private static final UnwantedFormattingTags UNWANTED_TAGS =
+      new UnwantedFormattingTags(ALGORITHM_NUMBER, HtmlTagType.B, "'''");
 
   @Override
   public int number() {
@@ -33,27 +27,6 @@ public class CheckAlgorithm026 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    if (analysis.getPageTitle().namespace() == CommonNamespaces.FILE.id) {
-      return List.of();
-    }
-    final String text = analysis.getText();
-    return UNWANTED_TAGS.findComplete(analysis).stream()
-        .map(
-            tag ->
-                new CheckError(ALGORITHM_NUMBER, tag.begin(), tag.end(), replacements(text, tag)))
-        .toList();
-  }
-
-  private static List<Replacement> replacements(final String text, final Element tag) {
-    if (!(tag instanceof final CompleteTagElement completeTag)) {
-      return DELETION;
-    }
-    final String contents =
-        text.substring(completeTag.startTag().end(), completeTag.endTag().begin());
-    if (contents.isBlank()) {
-      return DELETION;
-    }
-    return List.of(
-        new Replacement(BOLD + contents + BOLD, false), new Replacement(contents, false));
+    return UNWANTED_TAGS.analyze(analysis);
   }
 }
