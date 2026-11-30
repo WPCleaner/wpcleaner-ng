@@ -23,6 +23,7 @@ import org.wpcleaner.lib.check.InteractiveGlobalFix;
 import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
+import org.wpcleaner.lib.check.TextInputComparison;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -107,6 +108,7 @@ class CheckAlgorithm068Test {
 
     // THEN
     Assertions.assertThat(errors)
+        .usingRecursiveFieldByFieldElementComparator(TextInputComparison.BY_REPLACEMENT)
         .containsExactly(
             error(
                 text,
@@ -173,6 +175,7 @@ class CheckAlgorithm068Test {
 
     // THEN
     Assertions.assertThat(errors)
+        .usingRecursiveFieldByFieldElementComparator(TextInputComparison.BY_REPLACEMENT)
         .containsExactly(
             error(
                 text,
@@ -207,6 +210,7 @@ class CheckAlgorithm068Test {
 
     // THEN
     Assertions.assertThat(errors)
+        .usingRecursiveFieldByFieldElementComparator(TextInputComparison.BY_REPLACEMENT)
         .containsExactly(
             error(
                 text,
