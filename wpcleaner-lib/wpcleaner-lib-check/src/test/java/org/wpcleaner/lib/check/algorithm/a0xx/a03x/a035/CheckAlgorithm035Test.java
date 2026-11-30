@@ -26,7 +26,7 @@ class CheckAlgorithm035Test {
   void reportImagesWithoutDescription() {
     // GIVEN
     final String text =
-        "<gallery>\nFile:A.jpg\nImage:B.png|Description\nC.svg\n  \nFile:D.jpg|\n</gallery>";
+        "<gallery>\nFile:A.jpg\nImage:B.png|Description\nC.svg\n  \nFile:D.jpg|thumb\n</gallery>";
 
     // WHEN
     final List<CheckError> errors = analyze(text);
@@ -37,6 +37,27 @@ class CheckAlgorithm035Test {
         .containsExactly(
             new CheckError(ALGORITHM, 10, 20, List.of()),
             new CheckError(ALGORITHM, second, second + 5, List.of()));
+  }
+
+  @DisplayName("should report gallery images with only a blank caption or options")
+  @Test
+  void reportImagesWithoutCaption() {
+    // GIVEN
+    final String text =
+        "<gallery>\nFile:A.jpg|\nFile:B.jpg| \nFile:C.jpg|alt=Text|link=Page\n"
+            + "File:D.jpg|alt=Text|Caption\n</gallery>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    final int second = text.indexOf("File:B.jpg");
+    final int third = text.indexOf("File:C.jpg");
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 10, 21, List.of()),
+            new CheckError(ALGORITHM, second, second + 12, List.of()),
+            new CheckError(ALGORITHM, third, third + 29, List.of()));
   }
 
   @DisplayName("should report images in each gallery, whatever its attributes")

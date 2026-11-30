@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.gallery.GalleryElement;
 import org.wpcleaner.api.analysis.gallery.GalleryImage;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -31,10 +32,14 @@ public class CheckAlgorithm035 implements CheckAlgorithm {
     return analysis.getGalleries().stream()
         .map(GalleryElement::images)
         .flatMap(List::stream)
-        .filter(image -> image.parameters().isEmpty())
+        .filter(CheckAlgorithm035::hasNoCaption)
         .filter(CheckAlgorithm035::isFileWithExtension)
         .map(image -> new CheckError(ALGORITHM_NUMBER, image.begin(), image.end(), List.of()))
         .toList();
+  }
+
+  private static boolean hasNoCaption(final GalleryImage image) {
+    return image.findCaption().map(ImageParameter::value).map(String::isBlank).orElse(true);
   }
 
   private static boolean isFileWithExtension(final GalleryImage image) {
