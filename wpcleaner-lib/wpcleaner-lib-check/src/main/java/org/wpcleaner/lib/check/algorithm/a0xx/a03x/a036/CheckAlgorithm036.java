@@ -1,0 +1,89 @@
+package org.wpcleaner.lib.check.algorithm.a0xx.a03x.a036;
+
+/*
+ * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.stereotype.Component;
+import org.wpcleaner.api.analysis.Element;
+import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.redirect.RedirectElement;
+import org.wpcleaner.api.repository.magicword.MagicWord;
+import org.wpcleaner.lib.check.CheckAlgorithm;
+import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.TextExclusions;
+
+@Component
+public class CheckAlgorithm036 implements CheckAlgorithm {
+
+  private static final int ALGORITHM_NUMBER = 36;
+  private static final String REDIRECT_MAGIC_WORD = "redirect";
+  private static final String END_OF_WORD = "(?![\\p{L}\\p{N}_])";
+  private static final Pattern SEPARATOR = Pattern.compile("[ \\t]*:?[ \\t]*");
+
+  @Override
+  public int number() {
+    return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<CheckError> analyze(final PageAnalysis analysis) {
+    final Optional<Pattern> redirectPattern =
+        analysis.getMagicWord(REDIRECT_MAGIC_WORD).flatMap(CheckAlgorithm036::createPattern);
+    if (redirectPattern.isEmpty()) {
+      return List.of();
+    }
+    final String text = analysis.getText();
+    final Optional<Integer> redirectBegin = analysis.getRedirect().map(RedirectElement::begin);
+    final TextExclusions exclusions = TextExclusions.of(analysis);
+    final Set<Integer> linkBegins = getLinkBegins(analysis);
+    return redirectPattern
+        .get()
+        .matcher(text)
+        .results()
+        .filter(alias -> redirectBegin.filter(begin -> begin == alias.start()).isEmpty())
+        .filter(alias -> !exclusions.contains(alias.start()))
+        .filter(alias -> !isFollowedByLink(text, alias, linkBegins))
+        .map(alias -> new CheckError(ALGORITHM_NUMBER, alias.start(), alias.end(), List.of()))
+        .toList();
+  }
+
+  private static Optional<Pattern> createPattern(final MagicWord magicWord) {
+    if (magicWord.aliases().isEmpty()) {
+      return Optional.empty();
+    }
+    final String alternatives =
+        magicWord.aliases().stream().map(Pattern::quote).collect(Collectors.joining("|"));
+    return Optional.of(
+        Pattern.compile(
+            "(?:" + alternatives + ")" + END_OF_WORD,
+            magicWord.caseSensitive() ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
+  }
+
+  private static Set<Integer> getLinkBegins(final PageAnalysis analysis) {
+    return Stream.of(
+            analysis.getInternalLinks(),
+            analysis.getCategories(),
+            analysis.getImages(),
+            analysis.getInterwikiLinks(),
+            analysis.getLanguageLinks())
+        .flatMap(List::stream)
+        .map(Element::begin)
+        .collect(Collectors.toUnmodifiableSet());
+  }
+
+  private static boolean isFollowedByLink(
+      final String text, final MatchResult alias, final Set<Integer> linkBegins) {
+    final Matcher separator = SEPARATOR.matcher(text).region(alias.end(), text.length());
+    return separator.lookingAt() && linkBegins.contains(separator.end());
+  }
+}
