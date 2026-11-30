@@ -25,6 +25,7 @@ public enum WPCleanerParameter {
   CHECK_WIKI_PROJECT_PAGE("check_wiki_project_page", true, false, false),
   CHECK_WIKI_TRANSLATION_PAGE("check_wiki_translation_page", true, false, false),
   CLOSE_SELF_CLOSING_TAGS("close_self_closing_tags", true, false, false),
+  DEFAULTSORT("general_defaultsort", true, true, false),
   TEMPLATE_GROUPS("general_template_groups", true, true, true);
 
   public final String value;

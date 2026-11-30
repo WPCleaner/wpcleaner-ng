@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-11-29 16:11+0100\n"
+"POT-Creation-Date: 2026-11-30 16:29+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -69,20 +69,20 @@ msgstr "Impossible de récupérer le jeton CSRF"
 msgid "Please check your connection and login status."
 msgstr "Veuillez vérifier votre connexion et login."
 
-#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:54
+#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:53
 msgid "Retrieving login token"
 msgstr "Récupération du jeton de connexion"
 
-#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:57
+#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:56
 #, java-printf-format
 msgid "Login for user %s"
 msgstr "Connexion de l'utilisateur %s"
 
-#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:62
+#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:61
 msgid "Login token is null"
 msgstr "Le jeton de connexion est absent"
 
-#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:69
+#: wpcleaner-application/wpcleaner-application-base/src/main/java/org/wpcleaner/application/base/processor/LoginProcessor.java:68
 #, java-printf-format
 msgid "Retrieving information about user %s"
 msgstr "Récupération des informations concernant l'utilisateur %s"
@@ -117,17 +117,17 @@ msgstr "Modifications récentes"
 msgid "Check Wiki"
 msgstr "Check Wiki"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/main/ProjectsPanel.java:96
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/main/ProjectsPanel.java:97
 #, java-printf-format
 msgid "Algorithms %s to %s"
 msgstr "Algorithmes %s à %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/main/ProjectsPanel.java:116
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/main/ProjectsPanel.java:117
 #, java-printf-format
 msgid "Check Wiki: %s"
 msgstr "Check Wiki : %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/main/ProjectsPanel.java:131
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/main/ProjectsPanel.java:132
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/main/LinterMenuButton.java:119
 #, java-printf-format
 msgid "Retrieving pages for %s"
@@ -1645,15 +1645,19 @@ msgstr "Ouvrir l’image"
 msgid "Expand"
 msgstr "Développer"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:73
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a037/CheckAlgorithm037.java:126
+msgid "Add DEFAULTSORT"
+msgstr "Ajouter DEFAULTSORT"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:74
 msgid "Remove all links to title (first in bold)"
 msgstr "Supprimer tous les liens vers le titre (le premier en gras)"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:75
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:76
 msgid "Remove all links to title"
 msgstr "Supprimer tous les liens vers le titre"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a006/CheckAlgorithm006.java:87
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a006/CheckAlgorithm006.java:88
 #, java-printf-format
 msgid "Unable to replace the characters [%s]"
 msgstr "Impossible de remplacer les caractères [%s]"
