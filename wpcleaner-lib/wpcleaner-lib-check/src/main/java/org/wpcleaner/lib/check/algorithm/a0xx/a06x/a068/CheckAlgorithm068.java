@@ -6,12 +6,14 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a068;
  */
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -28,6 +30,7 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 68;
   private static final String TITLE_PARAMETER = "$1";
+  private static final char PREFIX_SEPARATOR = ':';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -50,8 +53,12 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
     return analysis.getInterwikiLinks().stream()
         .flatMap(
             link ->
-                findLanguageInterwiki(analysis, link.prefix()).stream()
-                    .map(interwiki -> createError(link, interwiki, templates)))
+                findDistantLink(analysis, link.prefix(), link.target())
+                    .filter(
+                        distantLink ->
+                            !ArticleUrl.isWikiItself(analysis.getWiki(), distantLink.interwiki()))
+                    .stream()
+                    .map(distantLink -> createError(link, distantLink, templates)))
         .toList();
   }
 
@@ -60,37 +67,51 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
     return List.of(new InteractiveGlobalFix(GT._T("Check all language links")));
   }
 
-  private static Optional<Interwiki> findLanguageInterwiki(
-      final PageAnalysis analysis, final String prefix) {
+  private static Optional<DistantLink> findDistantLink(
+      final PageAnalysis analysis, final String prefix, final String target) {
     final List<Interwiki> interwikis = analysis.getInterwikis();
     return Interwiki.findInterwiki(interwikis, prefix)
         .flatMap(
-            interwiki ->
-                interwiki.language() != null
-                    ? Optional.of(interwiki)
-                    : interwikis.stream()
-                        .filter(other -> other.language() != null)
-                        .filter(other -> other.url().equals(interwiki.url()))
-                        .findFirst())
-        .filter(interwiki -> !ArticleUrl.isWikiItself(analysis.getWiki(), interwiki));
+            interwiki -> {
+              if (interwiki.language() != null) {
+                return Optional.of(new DistantLink(interwiki, target));
+              }
+              final int separator = target.indexOf(PREFIX_SEPARATOR);
+              if (separator > 0) {
+                final String nestedPrefix =
+                    PageTitleNormalizer.normalizeSpaces(target.substring(0, separator))
+                        .toLowerCase(Locale.ROOT);
+                if (Interwiki.findInterwiki(interwikis, nestedPrefix).isPresent()) {
+                  return findDistantLink(
+                      analysis, nestedPrefix, target.substring(separator + 1).trim());
+                }
+              }
+              return interwikis.stream()
+                  .filter(other -> other.language() != null)
+                  .filter(other -> other.url().equals(interwiki.url()))
+                  .findFirst()
+                  .map(language -> new DistantLink(language, target));
+            });
   }
 
   private static CheckError createError(
       final InterwikiLinkElement link,
-      final Interwiki interwiki,
+      final DistantLink distantLink,
       final List<LanguageLinkTemplate> templates) {
-    final String text = link.text() != null ? link.text() : link.target();
+    final Interwiki interwiki = distantLink.interwiki();
+    final String target = distantLink.target();
+    final String text = link.text() != null ? link.text() : target;
     final String url =
-        ArticleUrl.toViewedUrl(
-            interwiki.url().replace(TITLE_PARAMETER, link.target().replace(' ', '_')));
+        ArticleUrl.toViewedUrl(interwiki.url().replace(TITLE_PARAMETER, target.replace(' ', '_')));
     final List<Suggestion> suggestions =
         Stream.of(
-                LanguageLinkTemplate.toLanguageLinkCheck(interwiki, link.target(), text).stream(),
-                templates.stream()
-                    .map(template -> template.toTextInput(interwiki, link.target(), text)),
+                LanguageLinkTemplate.toLanguageLinkCheck(interwiki, target, text).stream(),
+                templates.stream().map(template -> template.toTextInput(interwiki, target, text)),
                 Stream.of(new ExternalView(GT._T("External Viewer"), url)))
             .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(ALGORITHM_NUMBER, link.begin(), link.end(), suggestions);
   }
+
+  private record DistantLink(Interwiki interwiki, String target) {}
 }

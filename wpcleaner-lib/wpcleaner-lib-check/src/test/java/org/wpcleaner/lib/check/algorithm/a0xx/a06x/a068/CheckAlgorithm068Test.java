@@ -80,6 +80,25 @@ class CheckAlgorithm068Test {
             error(text, deprecated, EN_HOST, "Oslo", "Oslo"));
   }
 
+  @DisplayName("should follow the language of a prefix nested in a prefix without language")
+  @Test
+  void followNestedPrefixes() {
+    // GIVEN
+    final String spanish = "[[w:es:Madrid]]";
+    final String english = "[[:w:Londres|Londres]]";
+    final String text =
+        String.join(" ", spanish, english, "[[w:fr:Paris|Paris]]", "[[w : Wikidata : Q90|Paris]]");
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(text, spanish, "es.wikipedia.org", "Madrid", "Madrid"),
+            error(text, english, EN_HOST, "Londres", "Londres"));
+  }
+
   @DisplayName("should ignore talk pages")
   @Test
   void ignoreTalkPages() {
