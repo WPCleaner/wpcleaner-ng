@@ -17,6 +17,10 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 010 – FIXED (#238): template in a link target `[[Lee Enfield {{n°|4}}|…]]`, `[[{{1er|régiment}} …]]` accepted by NG, reported by legacy → NG miss (legacy "only" pages with text `[[`). frwiki 2026-11.
 - 002 – FIXED (#242, revert of #240): `<hr width="100">`, `<hr width=100>`, `<hr width="100" />` reported, ~5,550 NG-only pages. `<hr>` attributes are valid; legacy checks attributes only inside `if (HtmlTagType.BR.equals(tagType))`. The legacy page that motivated #240 (*Tobias Salmelainen*) has curly quotes `<hr width=“100”>`, reported as `<hr ` because the tag is malformed → NG false positive. frwiki 2026-11 (3rd run).
 - 010 – FIXED (#243, functions excluded from the target check), side effect of #238: magic word in a link target `[[Festival X {{CURRENTYEAR}}]]`, `[[Wikipédia:Le Bistro/{{CURRENTDAY}}_…]]`, `[[{{TALKPAGENAME}}|…]]` reported (`findCurlyBracketElements` includes functions); MediaWiki expands them before parsing links, legacy does not report them → NG false positive, ~51 pages. frwiki 2026-11 (3rd run).
+- 032 – no-break space U+00A0 before the namespace colon `[[Fichier :X.jpg|vignette|…]]` not recognized as a file (MediaWiki normalizes it) → two pipes reported, NG false positive, ~27 pages. frwiki 2026-11 (4th run).
+- 034 – FIXED (`!` and `=` ignored): escape magic words `{{!}}`, `{{=}}` reported (parsed as functions; legacy treats `{{!}}` as a template) → NG false positive, ~162,000 pages. frwiki 2026-11 (4th run).
+- 036 – redirect alias anywhere in the text: URL fragment `/#redirect`, link anchor `[[Liste des codes HTTP#Redirection|…]]` → NG false positive, all 8 NG pages. frwiki 2026-11 (4th run).
+- 068 – interwiki `w:` mapped to `en` through its URL (`findLanguageInterwiki`): `[[w:fr:X]]`, `[[w:Wikidata:Q…]]` reported as English links → NG false positive, ~1,200 pages. frwiki 2026-11 (4th run).
 - 064 – `&nbsp;`, thin or narrow space in link text treated as a space (`[[12 mars|12&nbsp;mars]]`), replacement drops it → NG false positive. frwiki 2026-11.
 - 090 – revision link `index.php?oldid=…` without title not reported → NG miss. frwiki 2026-11.
 - 091 – piped external link `[https://en.wikipedia.org/wiki/X|Text]`, `lien=https://de.wikipedia.org/…` in gallery, URL without protocol not reported → NG miss. frwiki 2026-11.
@@ -34,13 +38,17 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 017 – duplicate category written with an entity (`R&amp;B` vs `R&B`) → NG only.
 - 018 – category starting with a letter without uppercase form (`[[Catégorie:ɮ]]`, `ʕ`) reported by legacy and Check Wiki → legacy only (inferred). frwiki 2026-11 (2nd run).
 - 048 – self-link with leading colon on category pages `[[:Catégorie:X|…]]` (legacy compares with the colon) → NG only, namespace 14.
-- 048 – self-link in a tag attribute (`<gallery caption="…[[X]]…">`) → NG only.
+- 048 – self-link in a tag attribute (`<gallery caption="…[[X]]…">`) → NG only (mostly taxon pages, ~59 pages in ns0).
+- 038 – epigraphic notation `<i=E>`, `<u=O>` rendered as text by MediaWiki, reported by legacy → legacy only. frwiki 2026-11 (4th run).
 - 064 – `<br>` at the end of link text `[[X|X<br>]]` (legacy off-by-one `length() - 3`) → NG only.
 
 ## Scope decisions (to ask the maintainer, not to fix)
 
 - 002 – line break inside a void tag `<br⏎/>`, `<br /⏎>` → NG only.
 - 030 – deactivated on frwiki (priority 0 in `Projet:Correction syntaxique/Traduction`): no legacy page, Check Wiki 0, NG 135,000 pages (icons, flags, logos); NG also checked categories, legacy articles only (FIXED (#239): main namespace only). DECIDED: 030 removed from `check.yaml`. Other priority 0 algorithms may raise the same question. frwiki 2026-11 (2nd run).
+- 034 – `#chart` and `#related` ignored (DECIDED: meant for articles). Still reported like legacy: `#property`, `#section`, `#section-h`, `int`, date magic words; `#invoke`, `subst`, `safesubst` are warnings in legacy and NG has no level (like 087). frwiki 2026-11 (4th run).
+- 035 – gallery lines with options: empty caption `X.jpg|`, `alt=` only, `lien=`, `page=` reported by NG; legacy reports only lines without any option (`line.getOptions().isEmpty()`) → NG only, ~6,150 pages on frwiki. frwiki 2026-11 (4th run).
+- 068 – deactivated on frwiki (priority 0), like 030: 38,000 NG pages, Check Wiki 0. frwiki 2026-11 (4th run).
 - 064 – link to another namespace / leading colon `[[:Catégorie:X|Catégorie:X]]`; comment inside the link; category sort key equal to the category name → NG only.
 - 067 – `?` or `!` before a reference (astronomy infoboxes `Sdm?<ref name="ned"/>`); punctuation between references in a list-defined block `{{Références|références=…}}` → NG only, Check Wiki lists almost none.
 - 086/090 – wikitext pasted from rendered HTML `[[//fr.wikipedia.org/wiki/Fichier:…|lien=…]]` reported under both.
@@ -55,6 +63,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - Check Wiki 027 – partial list (15 pages for 2,000+ NG detections of numeric entities `&#x2013;`, `&#201;`…). frwiki 2026-11 (2nd run).
 - Check Wiki 028 – tables closed by templates (`{{Boîte déroulante/fin}}`, `{{Col-fin}}`, `{{…/fin}}`) counted as unclosed: Check Wiki false positives, ~1,800 pages. frwiki 2026-11 (2nd run).
 - 003 – legacy reports the `<ref>` text, so a page fixed by adding `{{Références}}` after the legacy re-check is classified "NG DOES NOT DETECT": check the page history. frwiki 2026-11 (2nd run).
+- Classifier – a page fixed by completing the reported text (`=== Notes ==` → `=== Notes ===`) is classified "NG DOES NOT DETECT", because the old text is a substring of the new one: timing. frwiki 2026-11 (4th run).
 - "page edited after NG run", "no error at all in content file (never re-checked)", "page absent from content file", "fixed since", "legacy listed it first, removed at a later re-check", "error introduced after the dump" → timing, no investigation needed.
 
 ## Reporting format (same page, different text)

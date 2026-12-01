@@ -137,6 +137,23 @@ class CheckAlgorithm034Test {
     Assertions.assertThat(errors).containsExactly(error(text, "{{{1}}}", List.of()));
   }
 
+  @DisplayName("should not report escaped pipes and equal signs, charts and related articles")
+  @Test
+  void ignoreEscapesChartsAndRelatedArticles() {
+    // GIVEN
+    final String text =
+        "{{Lien|a{{!}}b}} {{Lien|c{{=}}d}} {{#chart:Population.chart}} {{#related:Lyon}}"
+            + " {{CURRENTYEAR}}";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::begin)
+        .containsExactly(text.indexOf("{{CURRENTYEAR}}"));
+  }
+
   @DisplayName("should suggest the page name for a page name variable")
   @Test
   void replacePageName() {
