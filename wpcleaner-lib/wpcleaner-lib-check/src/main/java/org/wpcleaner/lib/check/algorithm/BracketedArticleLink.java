@@ -6,19 +6,35 @@ package org.wpcleaner.lib.check.algorithm;
  */
 
 import java.util.Optional;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
+import org.wpcleaner.api.repository.interwiki.Interwiki;
 
-public record BracketedArticleLink(ArticleUrl url, @Nullable String displayedText) {
+public record BracketedArticleLink(
+    String target, ArticleUrl url, @Nullable String displayedText, int begin, int end) {
 
   private static final char PIPE = '|';
+  private static final char OPEN = '[';
   private static final char CLOSE = ']';
   private static final char SLASH = '/';
 
   public static Optional<BracketedArticleLink> of(
       final PageAnalysis analysis, final ExternalLinkElement link) {
+    return of(analysis, link, url -> ArticleUrl.of(analysis.getWiki(), url));
+  }
+
+  public static Optional<BracketedArticleLink> of(
+      final PageAnalysis analysis, final ExternalLinkElement link, final Interwiki interwiki) {
+    return of(analysis, link, url -> ArticleUrl.of(interwiki, url));
+  }
+
+  private static Optional<BracketedArticleLink> of(
+      final PageAnalysis analysis,
+      final ExternalLinkElement link,
+      final Function<String, Optional<ArticleUrl>> parser) {
     final String text = analysis.getText();
     final int pipe = link.target().indexOf(PIPE);
     final String url = pipe < 0 ? link.target() : link.target().substring(0, pipe);
@@ -26,9 +42,16 @@ public record BracketedArticleLink(ArticleUrl url, @Nullable String displayedTex
     final String content = text.substring(link.begin() + 1, contentEnd);
     final String displayedText =
         pipe < 0 ? link.text() : content.substring(content.indexOf(PIPE) + 1);
-    return ArticleUrl.of(analysis.getWiki(), url)
+    final int begin =
+        link.begin() > 0 && text.charAt(link.begin() - 1) == OPEN ? link.begin() - 1 : link.begin();
+    final int end =
+        link.end() < text.length() && text.charAt(link.end()) == CLOSE
+            ? link.end() + 1
+            : link.end();
+    return parser
+        .apply(url)
         .filter(articleUrl -> articleUrl.attributes().isEmpty())
-        .map(articleUrl -> new BracketedArticleLink(articleUrl, displayedText));
+        .map(articleUrl -> new BracketedArticleLink(url, articleUrl, displayedText, begin, end));
   }
 
   public String internalLink() {

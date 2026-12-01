@@ -127,6 +127,70 @@ class CheckAlgorithm091Test {
                 "https://en.wikipedia.org/wiki/Nice"));
   }
 
+  @DisplayName("should fix manually links to articles of other languages followed by a pipe")
+  @Test
+  void fixLanguageLinksWithPipe() {
+    // GIVEN
+    final String simple = "[" + EN_URL + "Tour_Eiffel|Eiffel tower]";
+    final String doubled = "[[https://de.wikipedia.org/wiki/Paris#Geschichte|Paris]]";
+    final String text =
+        String.join(
+            " ",
+            simple,
+            doubled,
+            "[" + EN_URL + "Oslo?oldid=1|Oslo]",
+            "[https://fr.wiktionary.org/wiki/chat|chat]",
+            "[https://example.org/a|Ex]");
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                text,
+                simple,
+                "[[:en:Tour Eiffel|Eiffel tower]]",
+                check("en", "Tour Eiffel", "Eiffel tower"),
+                false,
+                EN_URL + "Tour_Eiffel"),
+            error(
+                text,
+                doubled,
+                "[[:de:Paris#Geschichte|Paris]]",
+                check("de", "Paris", "Paris"),
+                false,
+                "https://de.wikipedia.org/wiki/Paris#Geschichte"));
+  }
+
+  @DisplayName("should fix manually image links to pages of other languages")
+  @Test
+  void fixImageLinks() {
+    // GIVEN
+    final String sameImage = "https://de.wikipedia.org/wiki/Datei:Vitosha_boulevard.jpg";
+    final String article = "https://de.wikipedia.org/wiki/Neapel#Metro";
+    final String attributes = EN_URL + "Oslo?oldid=1";
+    final String text =
+        "[[Fichier:Naples.jpg|vignette|lien="
+            + article
+            + "|A]] <gallery>\nVitosha_boulevard.jpg|lien="
+            + sameImage
+            + "|B\n</gallery> [[Fichier:C.jpg|lien="
+            + attributes
+            + "]] [[Fichier:D.jpg|lien=https://fr.wikipedia.org/wiki/Paris]] [[Fichier:E.jpg|lien=Paris]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            imageError(text, article, new Replacement("|lien=:de:Neapel#Metro", false)),
+            imageError(text, sameImage, new Replacement("", false)),
+            imageError(text, attributes));
+  }
+
   @DisplayName("should report only articles, not talk pages")
   @Test
   void ignoreTalkPages() {
@@ -414,6 +478,18 @@ class CheckAlgorithm091Test {
             .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(ALGORITHM, begin, begin + link.length(), suggestions);
+  }
+
+  private static CheckError imageError(
+      final String text, final String url, final Replacement... replacements) {
+    final int end = text.indexOf(url) + url.length();
+    return new CheckError(
+        ALGORITHM,
+        text.lastIndexOf("|lien=", end),
+        end,
+        Stream.<Suggestion>concat(
+                Stream.of(replacements), Stream.of(new ExternalView("External Viewer", url)))
+            .toList());
   }
 
   private static LanguageLinkCheck check(
