@@ -22,7 +22,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 036 – FIXED (aliases inside internal links and URLs ignored): redirect alias anywhere in the text: URL fragment `/#redirect`, link anchor `[[Liste des codes HTTP#Redirection|…]]` → NG false positive, 6 of the 8 NG pages. Still reported, like legacy: `<ref>#REDIRECTION [https://…]` (alias before an external link), broken redirect page `#REDIRECT [[Echospace#echospace [detroi…`. frwiki 2026-11 (4th run).
 - 068 – FIXED (prefix nested after a prefix without language followed, like MediaWiki: `w:es:X` is Spanish, `w:fr:X` and `w:Wikidata:` not reported; `[[w:X]]` still English, like legacy): interwiki `w:` mapped to `en` through its URL (`findLanguageInterwiki`): `[[w:fr:X]]`, `[[w:Wikidata:Q…]]` reported as English links → NG false positive, ~1,200 pages. frwiki 2026-11 (4th run).
 - 064 – FIXED (numeric character references decoded before checking unsafe characters): `[[12 mars|12&#8239;mars]]` not reported (`#` of `&#…;` taken as an anchor) → NG miss.
-- 090 – revision link `index.php?oldid=…` without title not reported → NG miss. frwiki 2026-11.
+- 090 – FIXED (reported without replacement, `oldid`, `diff` or `curid`, opened in the browser): revision link `index.php?oldid=…` without title not reported (legacy misses it too) → NG miss, 1 page. frwiki 2026-11.
 - 091 – piped external link `[https://en.wikipedia.org/wiki/X|Text]`, `lien=https://de.wikipedia.org/…` in gallery, URL without protocol not reported → NG miss. frwiki 2026-11.
 
 ## NG right, legacy wrong
@@ -61,6 +61,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 
 - Check Wiki 003 – listed pages without any `<ref>`: stale Check Wiki entries. frwiki 2026-11.
 - Check Wiki 011 – entity inside a URL; NG and legacy both ignore URLs. frwiki 2026-11.
+- Check Wiki 090 – not external links to the wiki: broken protocol (`https//`, `https : //`, `Jhttps://`, URL glued to a word), URL without protocol (`fr.wikipedia.org/w/…`, `%20fr.wikipedia.org/…`), URL inside an archive URL (`web.archive.org/web/…/https://fr.wikipedia.org/…`); also a URL with a second `#` (`&#x20;` after the fragment, rejected by `URI`) → Check Wiki false positives, 13 of the 14 Check Wiki-only pages. frwiki 2026-11 (4th run).
 - Check Wiki 027 – partial list (15 pages for 2,000+ NG detections of numeric entities `&#x2013;`, `&#201;`…). frwiki 2026-11 (2nd run).
 - Check Wiki 028 – tables closed by templates (`{{Boîte déroulante/fin}}`, `{{Col-fin}}`, `{{…/fin}}`) counted as unclosed: Check Wiki false positives, ~1,800 pages. frwiki 2026-11 (2nd run).
 - 003 – legacy reports the `<ref>` text, so a page fixed by adding `{{Références}}` after the legacy re-check is classified "NG DOES NOT DETECT": check the page history. frwiki 2026-11 (2nd run).

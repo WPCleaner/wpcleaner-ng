@@ -25,6 +25,7 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
   private static final List<String> PROTOCOLS =
       List.of("http://", "https://", PROTOCOL_RELATIVE_PREFIX);
   private static final String TITLE_ATTRIBUTE = "title";
+  private static final List<String> REVISION_ATTRIBUTES = List.of("oldid", "diff", "curid");
   private static final char SLASH = '/';
   private static final String TITLE_PARAMETER = "$1";
   private static final char ATTRIBUTE_VALUE = '=';
@@ -49,6 +50,17 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
         .flatMap(ArticleUrl::toUri)
         .flatMap(
             base -> cleanUrl(url).flatMap(ArticleUrl::toUri).flatMap(uri -> of(base, suffix, uri)));
+  }
+
+  public static boolean isRevisionWithoutTitle(final WikiDefinition wiki, final String url) {
+    return cleanUrl(url)
+        .flatMap(ArticleUrl::toUri)
+        .filter(uri -> isWikiHost(wiki, uri) && wiki.indexPath().equals(uri.getPath()))
+        .map(ArticleUrl::parseQuery)
+        .filter(
+            attributes -> Objects.requireNonNullElse(attributes.get(TITLE_ATTRIBUTE), "").isBlank())
+        .filter(attributes -> REVISION_ATTRIBUTES.stream().anyMatch(attributes::containsKey))
+        .isPresent();
   }
 
   public static Optional<String> findHost(final Interwiki interwiki) {
@@ -137,9 +149,7 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
   }
 
   private static Optional<ArticleUrl> of(final WikiDefinition wiki, final URI uri) {
-    final String host = uri.getHost();
-    if (host == null
-        || wiki.hosts().stream().noneMatch(wikiHost -> wikiHost.equalsIgnoreCase(host))) {
+    if (!isWikiHost(wiki, uri)) {
       return Optional.empty();
     }
     final Map<String, String> attributes = parseQuery(uri);
@@ -154,6 +164,11 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
       return Optional.empty();
     }
     return create(title, attributes, uri);
+  }
+
+  private static boolean isWikiHost(final WikiDefinition wiki, final URI uri) {
+    final String host = uri.getHost();
+    return host != null && wiki.hosts().stream().anyMatch(host::equalsIgnoreCase);
   }
 
   private static Optional<ArticleUrl> create(

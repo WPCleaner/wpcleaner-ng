@@ -17,6 +17,7 @@ import org.wpcleaner.api.repository.specialpage.SpecialPage;
 import org.wpcleaner.api.repository.specialpage.SpecialPageRepository;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
@@ -218,7 +219,7 @@ class CheckAlgorithm090Test {
             + WIKI_URL
             + "Nice |] [https://FR.m.wikipedia.org/wiki/Paris#Histoire B]"
             + " [http:///fr.wikipedia.org/wiki/Lyon/ C] [https://en.wikipedia.org/wiki/Paris D]"
-            + " [https://fr.wikipedia.org/w/index.php?oldid=1 E] [https://fr.wikipedia.org/wiki/ F]"
+            + " [https://fr.wikipedia.org/wiki/ F]"
             + " [https://fr.wikipedia.org/autre/Paris G]";
 
     // WHEN
@@ -265,6 +266,35 @@ class CheckAlgorithm090Test {
     Assertions.assertThat(errors)
         .extracting(error -> error.replacements().getFirst().automatic())
         .containsExactly(false, false, false, false);
+  }
+
+  @DisplayName("should report links to revisions without title, to be fixed in the browser")
+  @Test
+  void reportRevisionsWithoutTitle() {
+    // GIVEN
+    final String text =
+        "[https://fr.wikipedia.org/w/index.php?oldid=12 A]"
+            + " [//fr.m.wikipedia.org/w/index.php?diff=13 B]"
+            + " https://fr.wikipedia.org/w/index.php?curid=14&title="
+            + " [https://fr.wikipedia.org/w/index.php?action=history C]"
+            + " [https://en.wikipedia.org/w/index.php?oldid=16 D]";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::suggestions)
+        .containsExactly(
+            List.of(
+                new ExternalView(
+                    "External Viewer", "https://fr.wikipedia.org/w/index.php?oldid=12")),
+            List.of(
+                new ExternalView(
+                    "External Viewer", "https://fr.m.wikipedia.org/w/index.php?diff=13")),
+            List.of(
+                new ExternalView(
+                    "External Viewer", "https://fr.wikipedia.org/w/index.php?curid=14&title=")));
   }
 
   @DisplayName("should fix automatically links to red links or created pages")

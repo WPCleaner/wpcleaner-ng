@@ -30,6 +30,7 @@ import org.wpcleaner.api.repository.specialpage.SpecialPageRepository;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
@@ -41,6 +42,7 @@ import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 @Component
+@SuppressWarnings("PMD.ExcessiveImports")
 public class CheckAlgorithm090 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 90;
@@ -110,6 +112,7 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
                     .map(url -> ArticleLink.of(analysis, link, url, linkTemplates))
                     .map(articleLink -> analyzeLink(analysis, link, articleLink, templates))
                     .or(() -> analyzePipe(analysis, link))
+                    .or(() -> analyzeRevisionWithoutTitle(analysis, link))
                     .ifPresent(errors::add));
     analysis
         .getTimelineLinks()
@@ -186,6 +189,21 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
                     begin,
                     end,
                     List.of(new Replacement(articleLink.internalLink(), false))));
+  }
+
+  private static Optional<CheckError> analyzeRevisionWithoutTitle(
+      final PageAnalysis analysis, final ExternalLinkElement link) {
+    if (!ArticleUrl.isRevisionWithoutTitle(analysis.getWiki(), link.target())) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        new CheckError(
+            ALGORITHM_NUMBER,
+            link.begin(),
+            link.end(),
+            List.of(
+                new ExternalView(
+                    GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target())))));
   }
 
   private static boolean isLinkToHost(final PageAnalysis analysis, final InternalLinkElement link) {
