@@ -46,7 +46,8 @@ The scripts do the heavy lifting and print compact summaries: do not dump raw li
    → overview table (keep it for the report), namespaces per algorithm, `compare.json`.
 2. Start `extract-dump <work> <content_dir>` (≈7 min for frwiki, run in background) and
    `fetch-current <work>` (current texts of every differing page + a sample per namespace for algorithms
-   without legacy page) in parallel.
+   without legacy page) in parallel. Both take the same pages (same optional `[sample]`, fixed seed):
+   pages where NG and legacy agree are not analysed.
 3. `harness install <work>`, `harness run <work>`, then **always** `harness remove <work>` (even on failure).
    It analyses every dump and current text with NG (frwiki/enwiki configuration loaded from the wiki)
    into `<work>/harness/out.tsv`. Needs ≈2 min for 16,000 texts.
