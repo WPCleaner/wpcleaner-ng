@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -20,6 +21,8 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
+import org.wpcleaner.api.analysis.timeline.TimelineLinkType;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
@@ -48,6 +51,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   private static final char PIPE = '|';
   private static final char NAMESPACE_SEPARATOR = ':';
   private static final char FRAGMENT = '#';
+  private static final String INVALID_TITLE_CHARACTERS = "{}|";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -107,6 +111,14 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
                 findInterwikiUrl(interwikis, link.target())
                     .map(found -> createError(analysis, link, found, templates))
                     .or(() -> analyzePipe(analysis, interwikis, link, templates))
+                    .or(() -> analyzeInvalidTitle(interwikis, link, templates))
+                    .ifPresent(errors::add));
+    analysis
+        .getTimelineLinks()
+        .forEach(
+            link ->
+                findInterwikiUrl(interwikis, link.target())
+                    .map(found -> createTimelineError(link, found))
                     .ifPresent(errors::add));
     return errors.stream().sorted(Comparator.comparingInt(CheckError::begin)).toList();
   }
@@ -219,6 +231,32 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         .findFirst();
   }
 
+  private static Optional<CheckError> analyzeInvalidTitle(
+      final List<Interwiki> interwikis,
+      final ExternalLinkElement link,
+      final LinkTemplates templates) {
+    if (link.bracketed()) {
+      return Optional.empty();
+    }
+    final String target = link.target();
+    final int titleEnd =
+        IntStream.range(0, target.length())
+            .filter(index -> INVALID_TITLE_CHARACTERS.indexOf(target.charAt(index)) >= 0)
+            .findFirst()
+            .orElse(-1);
+    if (titleEnd <= 0) {
+      return Optional.empty();
+    }
+    final String url = target.substring(0, titleEnd);
+    return findInterwikiUrl(interwikis, url)
+        .map(
+            found ->
+                createError(
+                    new LinkLocation(link.begin(), link.begin() + titleEnd, null, false, url),
+                    found,
+                    templates));
+  }
+
   private static CheckError createError(
       final PageAnalysis analysis,
       final ExternalLinkElement link,
@@ -238,15 +276,40 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         templates);
   }
 
+  private static CheckError createTimelineError(
+      final TimelineLinkElement link, final InterwikiUrl found) {
+    final Stream<Suggestion> replacements =
+        link.type() == TimelineLinkType.LINK_ATTRIBUTE || !found.url().attributes().isEmpty()
+            ? Stream.empty()
+            : Stream.of(
+                new Replacement(
+                    createInternalLink(
+                        found, link.text() == null ? found.url().title() : link.text()),
+                    false));
+    return new CheckError(
+        ALGORITHM_NUMBER,
+        link.begin(),
+        link.end(),
+        Stream.concat(
+                replacements,
+                Stream.of(
+                    new ExternalView(
+                        GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target()))))
+            .toList());
+  }
+
+  private static String createInternalLink(final InterwikiUrl found, final String displayedText) {
+    return InternalLinkBuilder.to(found.interwiki().prefix() + ":" + found.url().title())
+        .withAnchor(found.url().fragment())
+        .withColon(true)
+        .withText(displayedText)
+        .build();
+  }
+
   private static CheckError createError(
       final LinkLocation location, final InterwikiUrl found, final LinkTemplates templates) {
     final String displayedText = location.text() == null ? found.url().title() : location.text();
-    final String replacement =
-        InternalLinkBuilder.to(found.interwiki().prefix() + ":" + found.url().title())
-            .withAnchor(found.url().fragment())
-            .withColon(true)
-            .withText(displayedText)
-            .build();
+    final String replacement = createInternalLink(found, displayedText);
     final List<LanguageLinkTemplate> languageLinkTemplates =
         found.interwiki().language() != null ? templates.languageLinkTemplates() : List.of();
     final List<Suggestion> suggestions =
