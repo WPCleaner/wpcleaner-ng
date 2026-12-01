@@ -164,6 +164,73 @@ class CheckAlgorithm091Test {
                 "https://de.wikipedia.org/wiki/Paris#Geschichte"));
   }
 
+  @DisplayName("should fix manually links to articles of other languages in timelines")
+  @Test
+  void fixTimelineLanguageLinks() {
+    // GIVEN
+    final String withText = "[" + EN_URL + "Hubble_Space_Telescope|Hubble]";
+    final String attribute = "link:" + EN_URL + "Hubble";
+    final String withAttributes = "[" + EN_URL + "Hubble?action=edit|Edit]";
+    final String text =
+        "<timeline>\n  bar:A text:\""
+            + withText
+            + "\"\n  bar:B text:Hubble "
+            + attribute
+            + "\n  bar:C text:\""
+            + withAttributes
+            + " [https://example.org/|Ex]\"\n</timeline>";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            timelineError(
+                text,
+                withText,
+                EN_URL + "Hubble_Space_Telescope",
+                new Replacement("[[:en:Hubble Space Telescope|Hubble]]", false)),
+            timelineError(text, attribute, EN_URL + "Hubble"),
+            timelineError(text, withAttributes, EN_URL + "Hubble?action=edit"));
+  }
+
+  @DisplayName(
+      "should fix manually free links to articles of other languages followed by a brace or a pipe")
+  @Test
+  void fixLanguageLinksWithInvalidTitle() {
+    // GIVEN
+    final String braced = "https://de.wikipedia.org/wiki/Georg-Cantor-Medaille";
+    final String piped = EN_URL + "Bhay:_X";
+    final String text =
+        "<ref>{"
+            + braced
+            + "}</ref> ''["
+            + piped
+            + "|[[:en:Bhay:_X|Bhay]] https://fr.wiktionary.org/wiki/chat}";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                text,
+                braced,
+                "[[:de:Georg-Cantor-Medaille|Georg-Cantor-Medaille]]",
+                check("de", "Georg-Cantor-Medaille", "Georg-Cantor-Medaille"),
+                false,
+                braced),
+            error(
+                text,
+                piped,
+                "[[:en:Bhay: X|Bhay: X]]",
+                check("en", "Bhay: X", "Bhay: X"),
+                false,
+                piped));
+  }
+
   @DisplayName("should fix manually image links to pages of other languages")
   @Test
   void fixImageLinks() {
@@ -487,6 +554,18 @@ class CheckAlgorithm091Test {
         ALGORITHM,
         text.lastIndexOf("|lien=", end),
         end,
+        Stream.<Suggestion>concat(
+                Stream.of(replacements), Stream.of(new ExternalView("External Viewer", url)))
+            .toList());
+  }
+
+  private static CheckError timelineError(
+      final String text, final String link, final String url, final Replacement... replacements) {
+    final int begin = text.indexOf(link);
+    return new CheckError(
+        ALGORITHM,
+        begin,
+        begin + link.length(),
         Stream.<Suggestion>concat(
                 Stream.of(replacements), Stream.of(new ExternalView("External Viewer", url)))
             .toList());
