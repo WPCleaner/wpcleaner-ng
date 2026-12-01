@@ -9,8 +9,9 @@ Run them in this order:
   init <work> <ng_output_dir> <wiki> <date>   record the run (wiki: frwiki|enwiki, date: 2026-11-01)
   fetch <work>                                legacy analysis pages (all revisions since the dump) + Check Wiki lists
   compare <work>                              overview table (markdown) + compare.json
-  extract-dump <work> <content_dir>           texts of the compared pages from the *.xml.bz2 content files
-  fetch-current <work> [sample]               current texts of differing pages (+ sample of unchecked NG pages)
+  extract-dump <work> <content_dir> [sample]  texts of the compared pages from the *.xml.bz2 content files
+  fetch-current <work> [sample]               current texts of the compared pages: differing pages
+                                              (+ sample of unchecked NG pages, same sample for both commands)
   harness install|run|remove <work>           temporary apiTest analysing dump and current texts with NG
   classify <work> [algos] [examples] [filter] cause classes per algorithm, examples per class
   patterns <work> <algo> <cause_filter> [length]       most frequent reported texts in matching classes
@@ -38,6 +39,7 @@ import urllib.request
 USER_AGENT = "WPCleanerNG-compare/1.0 (https://github.com/WPCleaner/wpcleaner-ng)"
 CHECKWIKI = "https://checkwiki.toolforge.org/cgi-bin/checkwiki_bots.cgi"
 CHECKWIKI_LAST_ALGORITHM = 500
+DEFAULT_SAMPLE = 60
 WIKIS = {
     "frwiki": ("https://fr.wikipedia.org/w/api.php", "Projet:Correction syntaxique/Analyse {}", "FR"),
     "enwiki": ("https://en.wikipedia.org/w/api.php", "Wikipedia:CHECKWIKI/WPC {} dump", "EN"),
@@ -185,11 +187,24 @@ def compare(work):
             print(f"{algo}: same reported text on {same} common pages")
 
 
-def wanted_titles(work):
-    titles = set()
-    for values in load(work, "compare.json").values():
-        titles |= set(values["ng"]) | set(values["lg"] or {}) | set(values["lg0"] or {}) | set(values["cw"])
-    return titles
+def compared_titles(work, sample):
+    data = load(work, "compare.json")
+    namespaces = load(work, "namespaces.json")
+    sampler = random.Random(1)
+    wanted = set()
+    for values in data.values():
+        ng, legacy, cw = values["ng"], values["lg"], set(values["cw"])
+        if legacy is not None:
+            wanted |= set(ng) ^ set(legacy)
+            wanted |= {t for t in ng if t in legacy and ng[t] != legacy[t]}
+            wanted |= set(values["lg0"]) - set(ng)
+        else:
+            unchecked = sorted(t for t in ng if t not in cw)
+            for namespace in sorted({namespaces.get(t) for t in unchecked}, key=str):
+                in_namespace = [t for t in unchecked if namespaces.get(t) == namespace]
+                wanted |= set(sampler.sample(in_namespace, min(sample, len(in_namespace))))
+        wanted |= cw - set(ng)
+    return sorted(wanted)
 
 
 def extract_file(arguments):
@@ -236,8 +251,8 @@ def extract_file(arguments):
     return count
 
 
-def extract_dump(work, content_dir):
-    wanted = wanted_titles(work)
+def extract_dump(work, content_dir, sample=DEFAULT_SAMPLE):
+    wanted = set(compared_titles(work, sample))
     folder = pathlib.Path(work) / "dump"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
@@ -255,24 +270,8 @@ def dump_pages(work):
     return pages
 
 
-def fetch_current(work, sample=60):
-    data = load(work, "compare.json")
-    namespaces = load(work, "namespaces.json")
-    random.seed(1)
-    wanted = set()
-    for values in data.values():
-        ng, legacy, cw = values["ng"], values["lg"], set(values["cw"])
-        if legacy is not None:
-            wanted |= set(ng) ^ set(legacy)
-            wanted |= {t for t in ng if t in legacy and ng[t] != legacy[t]}
-            wanted |= set(values["lg0"]) - set(ng)
-        else:
-            unchecked = sorted(t for t in ng if t not in cw)
-            for namespace in sorted({namespaces.get(t) for t in unchecked}, key=str):
-                in_namespace = [t for t in unchecked if namespaces.get(t) == namespace]
-                wanted |= set(random.sample(in_namespace, min(sample, len(in_namespace))))
-        wanted |= cw - set(ng)
-    wanted = sorted(wanted)
+def fetch_current(work, sample=DEFAULT_SAMPLE):
+    wanted = compared_titles(work, sample)
     print(len(wanted), "pages to fetch", flush=True)
     with open(f"{work}/current.jsonl", "w", encoding="utf-8") as output:
         for start in range(0, len(wanted), 40):
@@ -481,8 +480,8 @@ def main(arguments):
         fetch(rest[0])
     elif command == "compare" and len(rest) == 1:
         compare(rest[0])
-    elif command == "extract-dump" and len(rest) == 2:
-        extract_dump(*rest)
+    elif command == "extract-dump" and len(rest) in (2, 3):
+        extract_dump(rest[0], rest[1], *(int(v) for v in rest[2:]))
     elif command == "fetch-current" and len(rest) in (1, 2):
         fetch_current(rest[0], *(int(v) for v in rest[1:]))
     elif command == "harness" and len(rest) == 2 and rest[0] in ("install", "run", "remove"):
