@@ -16,6 +16,8 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
+import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.redirect.RedirectElement;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -46,12 +48,16 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
     final Optional<Integer> redirectBegin = analysis.getRedirect().map(RedirectElement::begin);
     final TextExclusions exclusions = TextExclusions.of(analysis);
     final Set<Integer> linkBegins = getLinkBegins(analysis);
+    final List<InternalLinkElement> internalLinks = analysis.getInternalLinks();
+    final List<ExternalLinkElement> externalLinks = analysis.getExternalLinks();
     return redirectPattern
         .get()
         .matcher(text)
         .results()
         .filter(alias -> redirectBegin.filter(begin -> begin == alias.start()).isEmpty())
         .filter(alias -> !exclusions.contains(alias.start()))
+        .filter(alias -> !isInsideInternalLink(alias, internalLinks))
+        .filter(alias -> !isInsideUrl(alias, externalLinks))
         .filter(alias -> !isFollowedByLink(text, alias, linkBegins))
         .map(alias -> new CheckError(ALGORITHM_NUMBER, alias.start(), alias.end(), List.of()))
         .toList();
@@ -79,6 +85,22 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
         .flatMap(List::stream)
         .map(Element::begin)
         .collect(Collectors.toUnmodifiableSet());
+  }
+
+  private static boolean isInsideInternalLink(
+      final MatchResult alias, final List<InternalLinkElement> internalLinks) {
+    return internalLinks.stream()
+        .anyMatch(link -> link.begin() < alias.start() && alias.start() < link.end());
+  }
+
+  private static boolean isInsideUrl(
+      final MatchResult alias, final List<ExternalLinkElement> externalLinks) {
+    return externalLinks.stream()
+        .anyMatch(
+            link -> {
+              final int urlBegin = link.bracketed() ? link.begin() + 1 : link.begin();
+              return urlBegin < alias.start() && alias.start() < urlBegin + link.target().length();
+            });
   }
 
   private static boolean isFollowedByLink(

@@ -111,6 +111,48 @@ class CheckAlgorithm036Test {
     Assertions.assertThat(errors).isEmpty();
   }
 
+  @DisplayName("should ignore redirect aliases in URLs")
+  @Test
+  void ignoreUrls() {
+    // GIVEN
+    final String text =
+        "[https://example.org/a/#redirect Text]"
+            + " {{Lien web|url=https://example.org/b/#redirect |titre=B}}";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
+  @DisplayName("should ignore redirect aliases in link anchors and link texts")
+  @Test
+  void ignoreInternalLinks() {
+    // GIVEN
+    final String text =
+        "#REDIRECTION[[Enhydra|#REDIRECTION]]\n[[Liste des codes HTTP#Redirection|code 301]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
+  @DisplayName("should report a redirect alias before an external link")
+  @Test
+  void reportAliasBeforeExternalLink() {
+    // GIVEN
+    final String text = "a<ref>#REDIRECTION [https://example.org/a Text]</ref>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 6, 18, List.of()));
+  }
+
   @DisplayName("should ignore redirects in comments and non-wiki tags")
   @Test
   void ignoreCommentsAndNonWikiTags() {
