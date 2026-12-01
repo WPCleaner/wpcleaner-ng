@@ -93,6 +93,28 @@ class CheckAlgorithm064Test {
                 new Replacement("[[Tour Eiffel]]", false)));
   }
 
+  @DisplayName("should keep no-break and thin spaces written as entities in the link text")
+  @Test
+  void fixLinksWithSpaceEntities() {
+    // GIVEN
+    final String text =
+        "[[12 mars|12&nbsp;mars]] [[12 mars|12&#8239;mars]] [[12 mars|12&#x2009;mars]]"
+            + " [[12 mars|12 mars&#35;Histoire]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    final int second = text.indexOf("[[12 mars|12&#8239;");
+    final int third = text.indexOf("[[12 mars|12&#x2009;");
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(0, "[[12 mars|12&nbsp;mars]]", new Replacement("[[12&nbsp;mars]]", true)),
+            error(second, "[[12 mars|12&#8239;mars]]", new Replacement("[[12&#8239;mars]]", true)),
+            error(
+                third, "[[12 mars|12&#x2009;mars]]", new Replacement("[[12&#x2009;mars]]", true)));
+  }
+
   @DisplayName("should ignore comments in links but fix them manually")
   @Test
   void fixLinksWithComments() {

@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.web.util.HtmlUtils;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.comment.CommentedText;
 import org.wpcleaner.api.analysis.formatting.FormattingElement;
@@ -211,7 +212,9 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
     return !text.isBlank()
         && text.charAt(0) != ':'
         && text.charAt(0) != '/'
-        && text.chars().noneMatch(character -> UNSAFE_CHARACTERS.indexOf(character) >= 0)
+        && HtmlUtils.htmlUnescape(text)
+            .chars()
+            .noneMatch(character -> UNSAFE_CHARACTERS.indexOf(character) >= 0)
         && analysis
             .normalizeTitle(text, CommonNamespaces.MAIN.id)
             .filter(title -> title.equals(link.title()))
