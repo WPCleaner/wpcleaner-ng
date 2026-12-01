@@ -14,11 +14,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
-import org.wpcleaner.api.analysis.image.ImageElement;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
+import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagType;
@@ -42,7 +44,7 @@ import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 @Component
-@SuppressWarnings("PMD.ExcessiveImports")
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports"})
 public class CheckAlgorithm090 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 90;
@@ -96,7 +98,18 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
             PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
     final List<CompleteTagElement> codeTags = findTags(analysis, HtmlTagType.CODE);
     final List<CheckError> errors = new ArrayList<>();
-    analysis.getImages().forEach(image -> analyzeImage(analysis, image).ifPresent(errors::add));
+    analysis
+        .getImages()
+        .forEach(
+            image ->
+                analyzeImage(analysis, image.title(), image.findParameter(IMAGE_LINK))
+                    .ifPresent(errors::add));
+    analysis.getGalleries().stream()
+        .flatMap(gallery -> gallery.images().stream())
+        .forEach(
+            image ->
+                analyzeImage(analysis, image.title(), image.findParameter(IMAGE_LINK))
+                    .ifPresent(errors::add));
     analysis.getInternalLinks().stream()
         .filter(link -> isLinkToHost(analysis, link))
         .forEach(
@@ -142,29 +155,29 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
   }
 
   private static Optional<CheckError> analyzeImage(
-      final PageAnalysis analysis, final ImageElement image) {
-    return image
-        .findParameter(IMAGE_LINK)
-        .flatMap(
-            parameter ->
-                Optional.ofNullable(parameter.argument())
-                    .flatMap(argument -> ArticleUrl.of(analysis.getWiki(), argument))
-                    .map(
-                        url -> {
-                          final boolean automatic =
-                              analysis.getPageTitle().namespace() != CommonNamespaces.USER.id
-                                  && url.attributes().isEmpty()
-                                  && url.fragment() == null
-                                  && analysis
-                                      .normalizeTitle(url.title(), CommonNamespaces.MAIN.id)
-                                      .filter(image.title()::equals)
-                                      .isPresent();
-                          return new CheckError(
-                              ALGORITHM_NUMBER,
-                              parameter.begin() - 1,
-                              parameter.end(),
-                              List.of(new Replacement("", automatic)));
-                        }));
+      final PageAnalysis analysis,
+      @Nullable final PageTitle image,
+      final Optional<ImageParameter> link) {
+    return link.flatMap(
+        parameter ->
+            Optional.ofNullable(parameter.argument())
+                .flatMap(argument -> ArticleUrl.of(analysis.getWiki(), argument))
+                .map(
+                    url -> {
+                      final boolean automatic =
+                          analysis.getPageTitle().namespace() != CommonNamespaces.USER.id
+                              && url.attributes().isEmpty()
+                              && url.fragment() == null
+                              && analysis
+                                  .normalizeTitle(url.title(), CommonNamespaces.MAIN.id)
+                                  .filter(title -> title.equals(image))
+                                  .isPresent();
+                      return new CheckError(
+                          ALGORITHM_NUMBER,
+                          parameter.begin() - 1,
+                          parameter.end(),
+                          List.of(new Replacement("", automatic)));
+                    }));
   }
 
   private static Optional<CheckError> analyzePipe(
