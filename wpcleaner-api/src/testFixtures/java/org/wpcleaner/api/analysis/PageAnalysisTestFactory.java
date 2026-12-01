@@ -175,6 +175,10 @@ public final class PageAnalysisTestFactory {
   private static @NonNull MagicWordRepository createMagicWordRepository() {
     final MagicWordRepository magicWordRepository = new MagicWordRepository();
     Stream.of(
+            new MagicWord("!", List.of("!"), true, false, false, true),
+            new MagicWord("=", List.of("="), true, false, false, true),
+            new MagicWord("chart", List.of("chart"), false, false, true, false),
+            new MagicWord("related", List.of("related"), false, false, true, false),
             new MagicWord(
                 "currentyear", List.of("ANNEEACTUELLE", "CURRENTYEAR"), true, false, false, true),
             new MagicWord(

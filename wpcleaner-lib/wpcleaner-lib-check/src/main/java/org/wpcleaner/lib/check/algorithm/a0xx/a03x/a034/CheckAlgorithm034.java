@@ -35,7 +35,7 @@ public class CheckAlgorithm034 implements CheckAlgorithm {
   private static final Set<String> REPORTED_BEHAVIOR_SWITCHES =
       Set.of("forcetoc", "index", "noindex", "nonewsectionlink");
   private static final Set<String> IGNORED_FUNCTIONS =
-      Set.of("defaultsort", "displaytitle", "formatnum");
+      Set.of("!", "=", "chart", "defaultsort", "displaytitle", "formatnum", "related");
   private static final Set<String> SUBST_MODIFIERS = Set.of("subst", "safesubst");
   private static final Set<String> SUBST_PROTECTED_TAGS =
       Stream.of(WikiTagType.GALLERY, WikiTagType.REF, WikiTagType.TIMELINE)
