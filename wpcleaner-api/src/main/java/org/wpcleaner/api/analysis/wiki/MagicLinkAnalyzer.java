@@ -11,6 +11,7 @@ import java.util.NavigableSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -19,6 +20,7 @@ import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.TextBrowser;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
+import org.wpcleaner.api.analysis.gallery.GalleryElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.magiclink.MagicLinkElement;
@@ -108,12 +110,26 @@ final class MagicLinkAnalyzer {
     return freeExternalLinks;
   }
 
-  void analyze(final List<? extends Element> links, final List<ImageElement> images) {
+  void analyze(
+      final List<? extends Element> links,
+      final List<ImageElement> images,
+      final List<GalleryElement> galleries) {
     final SortedAreas linkAreas =
         new SortedAreas(
-            Stream.concat(
+            Stream.of(
                     links.stream().map(link -> new Area(link.begin(), link.end())),
-                    images.stream().flatMap(MagicLinkAnalyzer::computeImageAreasWithoutCaption))
+                    images.stream()
+                        .flatMap(
+                            image ->
+                                computeAreasWithoutCaption(
+                                    image.begin(), image.end(), image.findCaption())),
+                    galleries.stream()
+                        .flatMap(gallery -> gallery.images().stream())
+                        .flatMap(
+                            image ->
+                                computeAreasWithoutCaption(
+                                    image.begin(), image.end(), image.findCaption())))
+                .flatMap(Function.identity())
                 .toList());
     final Matcher matcher = pattern.matcher(text);
     while (matcher.find()) {
@@ -220,13 +236,12 @@ final class MagicLinkAnalyzer {
         + "*";
   }
 
-  private static Stream<Area> computeImageAreasWithoutCaption(final ImageElement image) {
-    final Optional<ImageParameter> caption = image.findCaption();
+  private static Stream<Area> computeAreasWithoutCaption(
+      final int begin, final int end, final Optional<ImageParameter> caption) {
     if (caption.isEmpty()) {
-      return Stream.of(new Area(image.begin(), image.end()));
+      return Stream.of(new Area(begin, end));
     }
-    return Stream.of(
-        new Area(image.begin(), caption.get().begin()), new Area(caption.get().end(), image.end()));
+    return Stream.of(new Area(begin, caption.get().begin()), new Area(caption.get().end(), end));
   }
 
   private static Optional<MagicLinkElement> createMagicLink(final Matcher matcher) {

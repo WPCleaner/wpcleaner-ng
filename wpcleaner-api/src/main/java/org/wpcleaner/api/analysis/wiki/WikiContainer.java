@@ -247,6 +247,15 @@ public class WikiContainer {
         interwikiLinks.sort(Element.COMPARATOR);
         languageLinks.addAll(analyzer.getLanguageLinks());
         languageLinks.sort(Element.COMPARATOR);
+        galleries.addAll(
+            new GalleryAnalyzer(
+                    text,
+                    textBrowser,
+                    titleDecoder,
+                    ImageParameterFactory.forGallery(magicWords),
+                    preprocessor.getCurlyBracketElements(),
+                    preprocessor.getComments())
+                .analyze(preprocessor.getCompleteTags()));
         final MagicLinkAnalyzer magicLinkAnalyzer =
             new MagicLinkAnalyzer(
                 text,
@@ -259,17 +268,9 @@ public class WikiContainer {
             Stream.of(categories, externalLinks, internalLinks, interwikiLinks, languageLinks)
                 .<Element>flatMap(List::stream)
                 .toList(),
-            images);
+            images,
+            galleries);
         magicLinks.addAll(magicLinkAnalyzer.getMagicLinks());
-        galleries.addAll(
-            new GalleryAnalyzer(
-                    text,
-                    textBrowser,
-                    titleDecoder,
-                    ImageParameterFactory.forGallery(magicWords),
-                    preprocessor.getCurlyBracketElements(),
-                    preprocessor.getComments())
-                .analyze(preprocessor.getCompleteTags()));
         externalLinks.addAll(magicLinkAnalyzer.getFreeExternalLinks());
         externalLinks.sort(Element.COMPARATOR);
         analyzer.analyzeDefinitions(

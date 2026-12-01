@@ -76,6 +76,20 @@ class PageAnalysisFreeExternalLinkTest {
             new ExternalLinkElement(53, 65, "http://c.org", null, false));
   }
 
+  @DisplayName("should not analyze free external links in gallery image options")
+  @Test
+  void analyzeFreeExternalLinksInsideGalleries() {
+    // GIVEN
+    final String text = "<gallery>\nX.jpg|lien=http://b.org|Voir http://c.org\n</gallery>";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getExternalLinks())
+        .containsExactly(new ExternalLinkElement(39, 51, "http://c.org", null, false));
+  }
+
   @DisplayName("should end free external link at the end of a template parameter or at a template")
   @Test
   void analyzeFreeExternalLinksInsideTemplates() {

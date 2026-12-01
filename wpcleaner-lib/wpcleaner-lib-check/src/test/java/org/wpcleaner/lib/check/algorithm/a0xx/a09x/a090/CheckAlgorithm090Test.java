@@ -408,6 +408,30 @@ class CheckAlgorithm090Test {
                 text.lastIndexOf("|lien"), text.length() - 2, List.of(new Replacement("", false))));
   }
 
+  @DisplayName("should delete links of gallery images to their own page")
+  @Test
+  void fixGalleryImageLinks() {
+    // GIVEN
+    final String text =
+        "<gallery>\nA.jpg|lien="
+            + WIKI_URL
+            + "Fichier:A.jpg|A\nB.jpg|lien="
+            + WIKI_URL
+            + "Paris\nC.jpg|lien=Paris\n</gallery>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    final int first = text.indexOf("|lien");
+    final int second = text.indexOf("|lien", first + 1);
+    Assertions.assertThat(errors)
+        .extracting(CheckError::begin, CheckError::end, CheckError::replacements)
+        .containsExactly(
+            Assertions.tuple(first, text.indexOf("|A\n"), List.of(new Replacement("", true))),
+            Assertions.tuple(second, text.indexOf("\nC.jpg"), List.of(new Replacement("", false))));
+  }
+
   @DisplayName("should report internal links to the wiki host without replacement")
   @Test
   void reportInternalLinksToHost() {
