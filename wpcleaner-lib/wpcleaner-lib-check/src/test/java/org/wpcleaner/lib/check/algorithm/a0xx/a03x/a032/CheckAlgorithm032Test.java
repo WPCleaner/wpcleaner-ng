@@ -130,6 +130,9 @@ class CheckAlgorithm032Test {
         "[[Fichier:A.jpg|vignette|Légende]]",
         "[[Catégorie:Paris|a|b]]",
         "[[en:Paris|a|b]]",
+        "[[Fichier\u00A0:A.jpg|vignette|Légende]]",
+        "[[Catégorie\u00A0:Paris|a|b]]",
+        "[[en\u00A0:Paris|a|b]]",
       })
   void ignoredPipes(final String text) {
     // WHEN

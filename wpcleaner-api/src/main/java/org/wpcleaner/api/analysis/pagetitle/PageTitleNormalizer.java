@@ -76,7 +76,7 @@ public final class PageTitleNormalizer {
         .orElse(CaseType.FIRST_LETTER);
   }
 
-  private static String normalizeSpaces(final String value) {
+  public static String normalizeSpaces(final String value) {
     return SPACES.matcher(value).replaceAll(SPACE).strip();
   }
 }

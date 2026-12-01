@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
+import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 
@@ -115,6 +116,29 @@ class PageAnalysisNameNormalizationTest {
     Assertions.assertThat(analysis.getCategories())
         .map(CategoryElement::title)
         .containsExactly(new PageTitle(14, "Villes de France"));
+  }
+
+  @DisplayName("should recognize namespaces and interwikis followed by any kind of space")
+  @Test
+  void normalizePrefixSpaces() {
+    // GIVEN
+    final String text =
+        "[[Fichier\u00A0:A.jpg|vignette]] [[Catégorie_:Villes]] [[wikt\u202F:Paris|Paris]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getImages())
+        .map(ImageElement::title)
+        .containsExactly(new PageTitle(6, "A.jpg"));
+    Assertions.assertThat(analysis.getCategories())
+        .map(CategoryElement::title)
+        .containsExactly(new PageTitle(14, "Villes"));
+    Assertions.assertThat(analysis.getInterwikiLinks())
+        .map(InterwikiLinkElement::prefix)
+        .containsExactly("wikt");
+    Assertions.assertThat(analysis.getInternalLinks()).isEmpty();
   }
 
   @DisplayName("should decode character references in titles")

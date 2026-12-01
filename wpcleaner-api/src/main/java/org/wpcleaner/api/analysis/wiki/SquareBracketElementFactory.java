@@ -71,7 +71,8 @@ final class SquareBracketElementFactory {
       persistInternalLink(linkParts, linkTarget);
       return;
     }
-    final String beforeColumn = linkTarget.substring(0, column).trim();
+    final String beforeColumn =
+        PageTitleNormalizer.normalizeSpaces(linkTarget.substring(0, column));
     final String afterColumn = linkTarget.substring(column + 1);
     final Optional<Interwiki> interwikiOpt = Interwiki.findInterwiki(interwikis, beforeColumn);
     if (interwikiOpt.isPresent()) {
@@ -106,7 +107,8 @@ final class SquareBracketElementFactory {
     final LinkParts linkParts = new LinkParts(begin, end, value, leadingColon);
     final int column = linkTarget.indexOf(':');
     if (column > 0) {
-      final String beforeColumn = linkTarget.substring(0, column).trim();
+      final String beforeColumn =
+          PageTitleNormalizer.normalizeSpaces(linkTarget.substring(0, column));
       if (Interwiki.findInterwiki(interwikis, beforeColumn).isPresent()) {
         return persistInterwikiLink(linkParts, beforeColumn, linkTarget.substring(column + 1));
       }
