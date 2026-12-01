@@ -60,7 +60,7 @@ final class ImageAnalyzer {
     if (column <= 0 || fileNamespace == null) {
       return false;
     }
-    final String namespace = target.substring(0, column).trim();
+    final String namespace = PageTitleNormalizer.normalizeSpaces(target.substring(0, column));
     if (!fileNamespace.isPossibleName(namespace)) {
       return false;
     }
