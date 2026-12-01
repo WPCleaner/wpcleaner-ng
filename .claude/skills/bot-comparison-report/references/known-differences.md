@@ -21,7 +21,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 034 – FIXED (`!` and `=` ignored): escape magic words `{{!}}`, `{{=}}` reported (parsed as functions; legacy treats `{{!}}` as a template) → NG false positive, ~162,000 pages. frwiki 2026-11 (4th run).
 - 036 – FIXED (aliases inside internal links and URLs ignored): redirect alias anywhere in the text: URL fragment `/#redirect`, link anchor `[[Liste des codes HTTP#Redirection|…]]` → NG false positive, 6 of the 8 NG pages. Still reported, like legacy: `<ref>#REDIRECTION [https://…]` (alias before an external link), broken redirect page `#REDIRECT [[Echospace#echospace [detroi…`. frwiki 2026-11 (4th run).
 - 068 – FIXED (prefix nested after a prefix without language followed, like MediaWiki: `w:es:X` is Spanish, `w:fr:X` and `w:Wikidata:` not reported; `[[w:X]]` still English, like legacy): interwiki `w:` mapped to `en` through its URL (`findLanguageInterwiki`): `[[w:fr:X]]`, `[[w:Wikidata:Q…]]` reported as English links → NG false positive, ~1,200 pages. frwiki 2026-11 (4th run).
-- 064 – `&nbsp;`, thin or narrow space in link text treated as a space (`[[12 mars|12&nbsp;mars]]`), replacement drops it → NG false positive. frwiki 2026-11.
+- 064 – FIXED (numeric character references decoded before checking unsafe characters): `[[12 mars|12&#8239;mars]]` not reported (`#` of `&#…;` taken as an anchor) → NG miss.
 - 090 – revision link `index.php?oldid=…` without title not reported → NG miss. frwiki 2026-11.
 - 091 – piped external link `[https://en.wikipedia.org/wiki/X|Text]`, `lien=https://de.wikipedia.org/…` in gallery, URL without protocol not reported → NG miss. frwiki 2026-11.
 
@@ -40,6 +40,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 048 – self-link with leading colon on category pages `[[:Catégorie:X|…]]` (legacy compares with the colon) → NG only, namespace 14.
 - 048 – self-link in a tag attribute (`<gallery caption="…[[X]]…">`) → NG only (mostly taxon pages, ~59 pages in ns0).
 - 038 – epigraphic notation `<i=E>`, `<u=O>` rendered as text by MediaWiki, reported by legacy → legacy only. frwiki 2026-11 (4th run).
+- 064 – no-break, thin or narrow space in link text (`[[12 mars|12&nbsp;mars]]`, `&thinsp;`, U+202F): MediaWiki links `[[12&nbsp;mars]]` to *12 mars* and displays the character (checked with `action=parse`), the replacement keeps it → correct detection. frwiki 2026-11.
 - 064 – `<br>` at the end of link text `[[X|X<br>]]` (legacy off-by-one `length() - 3`) → NG only.
 
 ## Scope decisions (to ask the maintainer, not to fix)
