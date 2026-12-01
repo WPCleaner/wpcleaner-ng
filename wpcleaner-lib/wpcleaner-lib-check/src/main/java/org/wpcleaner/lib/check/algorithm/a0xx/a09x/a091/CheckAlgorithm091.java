@@ -5,6 +5,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a09x.a091;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -12,11 +13,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
+import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
+import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -25,18 +30,24 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.algorithm.ArticleLink;
 import org.wpcleaner.lib.check.algorithm.ArticleUrl;
+import org.wpcleaner.lib.check.algorithm.BracketedArticleLink;
 import org.wpcleaner.lib.check.algorithm.LanguageLinkTemplate;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 @Component
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 public class CheckAlgorithm091 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 91;
   private static final String PARAMETER_LINK_TEMPLATES = "link_templates";
   private static final String PARAMETER_ONLY_LANGUAGE = "only_language";
   private static final String PARAMETER_ONLY_LOCAL = "only_local";
+  private static final String IMAGE_LINK = "img_link";
+  private static final char PIPE = '|';
+  private static final char NAMESPACE_SEPARATOR = ':';
+  private static final char FRAGMENT = '#';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -75,30 +86,136 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
             PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
     final List<LanguageLinkTemplate> languageLinkTemplates =
         LanguageLinkTemplate.of(checkWikiRepository.getConfiguration(analysis.getWiki()));
-    return analysis.getExternalLinks().stream()
-        .flatMap(
+    final LinkTemplates templates = new LinkTemplates(linkTemplates, languageLinkTemplates);
+    final List<CheckError> errors = new ArrayList<>();
+    analysis
+        .getImages()
+        .forEach(
+            image ->
+                analyzeImage(analysis, interwikis, image.title(), image.findParameter(IMAGE_LINK))
+                    .ifPresent(errors::add));
+    analysis.getGalleries().stream()
+        .flatMap(gallery -> gallery.images().stream())
+        .forEach(
+            image ->
+                analyzeImage(analysis, interwikis, image.title(), image.findParameter(IMAGE_LINK))
+                    .ifPresent(errors::add));
+    analysis
+        .getExternalLinks()
+        .forEach(
             link ->
-                findInterwikiUrl(interwikis, link).stream()
-                    .map(
-                        found ->
-                            createError(
-                                analysis,
-                                link,
-                                found,
-                                new LinkTemplates(linkTemplates, languageLinkTemplates))))
-        .sorted(Comparator.comparingInt(CheckError::begin))
-        .toList();
+                findInterwikiUrl(interwikis, link.target())
+                    .map(found -> createError(analysis, link, found, templates))
+                    .or(() -> analyzePipe(analysis, interwikis, link, templates))
+                    .ifPresent(errors::add));
+    return errors.stream().sorted(Comparator.comparingInt(CheckError::begin)).toList();
   }
 
   private static Optional<InterwikiUrl> findInterwikiUrl(
-      final List<Interwiki> interwikis, final ExternalLinkElement link) {
+      final List<Interwiki> interwikis, final String url) {
     return interwikis.stream()
         .map(
             interwiki ->
-                ArticleUrl.of(interwiki, link.target())
-                    .map(url -> new InterwikiUrl(interwiki, url))
+                ArticleUrl.of(interwiki, url)
+                    .map(articleUrl -> new InterwikiUrl(interwiki, articleUrl))
                     .orElse(null))
         .filter(Objects::nonNull)
+        .findFirst();
+  }
+
+  private static Optional<CheckError> analyzeImage(
+      final PageAnalysis analysis,
+      final List<Interwiki> interwikis,
+      @Nullable final PageTitle image,
+      final Optional<ImageParameter> link) {
+    return link.flatMap(
+        parameter ->
+            Optional.ofNullable(parameter.argument())
+                .flatMap(
+                    argument ->
+                        findInterwikiUrl(interwikis, argument)
+                            .map(
+                                found ->
+                                    createImageError(
+                                        analysis, image, parameter, argument, found))));
+  }
+
+  private static CheckError createImageError(
+      final PageAnalysis analysis,
+      @Nullable final PageTitle image,
+      final ImageParameter parameter,
+      final String argument,
+      final InterwikiUrl found) {
+    return new CheckError(
+        ALGORITHM_NUMBER,
+        parameter.begin() - 1,
+        parameter.end(),
+        Stream.<Suggestion>concat(
+                createImageReplacement(analysis, image, parameter, argument, found).stream(),
+                Stream.of(
+                    new ExternalView(GT._T("External Viewer"), ArticleUrl.toViewedUrl(argument))))
+            .toList());
+  }
+
+  private static Optional<Replacement> createImageReplacement(
+      final PageAnalysis analysis,
+      @Nullable final PageTitle image,
+      final ImageParameter parameter,
+      final String argument,
+      final InterwikiUrl found) {
+    if (!found.url().attributes().isEmpty()) {
+      return Optional.empty();
+    }
+    if (isSameImage(analysis, image, found.url())) {
+      return Optional.of(new Replacement("", false));
+    }
+    final String fragment = found.url().fragment();
+    final String target =
+        NAMESPACE_SEPARATOR
+            + found.interwiki().prefix()
+            + NAMESPACE_SEPARATOR
+            + found.url().title()
+            + (fragment == null ? "" : FRAGMENT + fragment);
+    return Optional.of(new Replacement(PIPE + parameter.value().replace(argument, target), false));
+  }
+
+  private static boolean isSameImage(
+      final PageAnalysis analysis, @Nullable final PageTitle image, final ArticleUrl url) {
+    final int separator = url.title().indexOf(NAMESPACE_SEPARATOR);
+    return image != null
+        && separator > 0
+        && analysis
+            .normalizeTitle(url.title().substring(separator + 1), CommonNamespaces.FILE.id)
+            .filter(image::equals)
+            .isPresent();
+  }
+
+  private static Optional<CheckError> analyzePipe(
+      final PageAnalysis analysis,
+      final List<Interwiki> interwikis,
+      final ExternalLinkElement link,
+      final LinkTemplates templates) {
+    if (!link.bracketed() || link.target().indexOf(PIPE) < 0) {
+      return Optional.empty();
+    }
+    return interwikis.stream()
+        .flatMap(
+            interwiki ->
+                BracketedArticleLink.of(analysis, link, interwiki).stream()
+                    .map(
+                        articleLink ->
+                            createError(
+                                new LinkLocation(
+                                    articleLink.begin(),
+                                    articleLink.end(),
+                                    articleLink.displayedText() == null
+                                            || articleLink.displayedText().isEmpty()
+                                        ? null
+                                        : articleLink.displayedText(),
+                                    false,
+                                    articleLink.target()),
+                                new InterwikiUrl(interwiki, articleLink.url()),
+                                templates)))
         .findFirst();
   }
 
@@ -115,7 +232,15 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
             && link.bracketed()
             && text != null
             && found.url().attributes().isEmpty();
-    final String displayedText = text == null ? found.url().title() : text;
+    return createError(
+        new LinkLocation(articleLink.begin(), articleLink.end(), text, automatic, link.target()),
+        found,
+        templates);
+  }
+
+  private static CheckError createError(
+      final LinkLocation location, final InterwikiUrl found, final LinkTemplates templates) {
+    final String displayedText = location.text() == null ? found.url().title() : location.text();
     final String replacement =
         InternalLinkBuilder.to(found.interwiki().prefix() + ":" + found.url().title())
             .withAnchor(found.url().fragment())
@@ -126,7 +251,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         found.interwiki().language() != null ? templates.languageLinkTemplates() : List.of();
     final List<Suggestion> suggestions =
         Stream.of(
-                Stream.of(new Replacement(replacement, automatic)),
+                Stream.of(new Replacement(replacement, location.automatic())),
                 LanguageLinkTemplate.toLanguageLinkCheck(
                     found.interwiki(), found.url().title(), displayedText)
                     .stream(),
@@ -137,11 +262,14 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
                                 found.interwiki(), found.url().title(), displayedText)),
                 Stream.of(
                     new ExternalView(
-                        GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target()))))
+                        GT._T("External Viewer"), ArticleUrl.toViewedUrl(location.target()))))
             .<Suggestion>flatMap(Function.identity())
             .toList();
-    return new CheckError(ALGORITHM_NUMBER, articleLink.begin(), articleLink.end(), suggestions);
+    return new CheckError(ALGORITHM_NUMBER, location.begin(), location.end(), suggestions);
   }
+
+  private record LinkLocation(
+      int begin, int end, @Nullable String text, boolean automatic, String target) {}
 
   private record InterwikiUrl(Interwiki interwiki, ArticleUrl url) {}
 

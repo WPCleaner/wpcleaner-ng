@@ -53,8 +53,6 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
   private static final String IMAGE_LINK = "img_link";
   private static final String PREFIX_INDEX = "Prefixindex";
   private static final char SPACE = ' ';
-  private static final char OPEN = '[';
-  private static final char CLOSE = ']';
   private static final char PIPE = '|';
   private static final String LINK_END = "]]";
   private static final String UNAUTHORIZED_CHARACTERS = "[]\"";
@@ -174,20 +172,13 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
     if (!link.bracketed() || link.target().indexOf(PIPE) < 0) {
       return Optional.empty();
     }
-    final String text = analysis.getText();
-    final int begin =
-        link.begin() > 0 && text.charAt(link.begin() - 1) == OPEN ? link.begin() - 1 : link.begin();
-    final int end =
-        link.end() < text.length() && text.charAt(link.end()) == CLOSE
-            ? link.end() + 1
-            : link.end();
     return BracketedArticleLink.of(analysis, link)
         .map(
             articleLink ->
                 new CheckError(
                     ALGORITHM_NUMBER,
-                    begin,
-                    end,
+                    articleLink.begin(),
+                    articleLink.end(),
                     List.of(new Replacement(articleLink.internalLink(), false))));
   }
 
