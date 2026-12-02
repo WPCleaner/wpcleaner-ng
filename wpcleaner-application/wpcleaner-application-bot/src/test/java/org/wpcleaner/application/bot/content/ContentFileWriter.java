@@ -53,7 +53,7 @@ public final class ContentFileWriter {
                   escape(page.title()),
                   page.namespace(),
                   page.id(),
-                  page.id() * 100,
+                  page.revisionId(),
                   page.model(),
                   page.text().length(),
                   escape(page.text())));

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.assertj.core.api.Assertions;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ import org.wpcleaner.application.base.ApplicationLogin;
 import org.wpcleaner.application.bot.content.ContentFileWriter;
 import org.wpcleaner.application.bot.content.ContentFilesLocator;
 import org.wpcleaner.application.bot.content.ContentPage;
-import org.wpcleaner.application.bot.task.contentcurrent.CurrentRevisionChecker;
+import org.wpcleaner.application.bot.task.contentcurrent.CurrentPagesRetriever;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationLoader;
 
 @BotSpringBootTest
@@ -59,11 +60,13 @@ class BotRunnerTest {
     // GIVEN
     givenContentFiles(
         List.of(
-            new ContentPage(1, 0, "Paris", "wikitext", "Capitale : [[Paris]] & <b>[[Paris]]</b>"),
-            new ContentPage(2, 0, "Lyon", "wikitext", "Ville : [[Lyon]]"),
-            new ContentPage(3, 0, "Marseille", "wikitext", "Ville : [[Nice]]"),
-            new ContentPage(4, 2, "Utilisateur:Bot", "wikitext", "[[Utilisateur:Bot]]"),
-            new ContentPage(5, 0, "Nice", "wikitext", "Ville :\n[[Nice]]")));
+            new ContentPage(
+                1, 0, "Paris", 100, "wikitext", "Capitale : [[Paris]] & <b>[[Paris]]</b>"),
+            new ContentPage(2, 0, "Lyon", 200, "wikitext", "Ville : [[Lyon]]"),
+            new ContentPage(3, 0, "Marseille", 300, "wikitext", "Ville : [[Nice]]"),
+            new ContentPage(4, 2, "Utilisateur:Bot", 400, "wikitext", "[[Utilisateur:Bot]]"),
+            new ContentPage(5, 0, "Nice", 500, "wikitext", "Ville :\n[[Nice]]"),
+            new ContentPage(6, 0, "Lille", 600, "wikitext", "Ville :\n[[Lille]]")));
     final Path script =
         givenScript(
             """
@@ -75,13 +78,24 @@ class BotRunnerTest {
     mockApiRevisions
         .givenRetrieveRevisionsByPageId(
             BotCredentialsReader.WIKI,
-            List.of(1, 2, 5),
-            CurrentRevisionChecker.CURRENT_CONTENT_QUERY)
+            List.of(1, 2, 5, 6),
+            CurrentPagesRetriever.CURRENT_REVISION_QUERY)
         .willReturn(
             List.of(
-                createPage(1, "Paris (France)", "Capitale : [[Paris (France)]] & <b>"),
-                createPage(2, "Lyon", "Ville : Lyon"),
-                createPage(5, "Nice", "Ville :\n[[Nice]] et [[Nice|ici]]")));
+                createPage(1, 101, "Paris (France)", null),
+                createPage(2, 201, "Lyon", null),
+                createPage(5, 501, "Nice", null),
+                createPage(6, 600, "Lille", null)));
+    mockApiRevisions
+        .givenRetrieveRevisionsByPageId(
+            BotCredentialsReader.WIKI,
+            List.of(1, 2, 5),
+            CurrentPagesRetriever.CURRENT_CONTENT_QUERY)
+        .willReturn(
+            List.of(
+                createPage(1, 101, "Paris (France)", "Capitale : [[Paris (France)]] & <b>"),
+                createPage(2, 201, "Lyon", "Ville : Lyon"),
+                createPage(5, 501, "Nice", "Ville :\n[[Nice]] et [[Nice|ici]]")));
     final Path output = folder.resolve("output");
 
     // WHEN
@@ -94,12 +108,14 @@ class BotRunnerTest {
         .content(StandardCharsets.UTF_8)
         .contains("\"pageId\":1,\"namespace\":0,\"title\":\"Paris (France)\"")
         .contains("\"pageId\":5")
+        .contains("\"pageId\":6,\"namespace\":0,\"title\":\"Lille\"")
         .doesNotContain("\"pageId\":2");
     Assertions.assertThat(output.resolve("frwiki-%s-error-048.txt".formatted(DATE)))
         .content(StandardCharsets.UTF_8)
         .isEqualTo(
             """
             <!-- Generated using frwiki-%s -->
+            * [[Lille]]: <nowiki>[[Lille]]</nowiki>
             * [[Nice]]: <nowiki>[[Nice]]</nowiki>, <nowiki>[[Nice|ici]]</nowiki>
             * [[Paris (France)]]: <nowiki>[[Paris (France)]]</nowiki>
             """
@@ -195,17 +211,20 @@ class BotRunnerTest {
     return script;
   }
 
-  private static Page createPage(final int pageId, final String title, final String content) {
+  private static Page createPage(
+      final int pageId, final int revisionId, final String title, @Nullable final String content) {
     final Revision revision =
         new Revision(
             null,
             false,
             null,
             null,
-            pageId * 1000,
+            revisionId,
             null,
             null,
-            Map.of(Slot.MAIN.value, new RevisionSlot(content, "wikitext", null, null)),
+            content == null
+                ? Map.of()
+                : Map.of(Slot.MAIN.value, new RevisionSlot(content, "wikitext", null, null)),
             List.of(),
             null,
             null,

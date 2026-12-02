@@ -8,6 +8,7 @@ package org.wpcleaner.application.bot.task.contentcurrent;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -22,6 +23,7 @@ import org.wpcleaner.api.api.query.prop.revisions.ApiRevisions;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.application.bot.content.ContentFiles;
 import org.wpcleaner.application.bot.content.ContentFilesProcessor;
+import org.wpcleaner.application.bot.request.RequestLimits;
 import org.wpcleaner.application.bot.request.RequestLimitsProvider;
 import org.wpcleaner.application.bot.utils.Futures;
 
@@ -51,12 +53,16 @@ public class CurrentErrorsCollector {
       final PageErrorsDetector detector,
       final Path errorsFile)
       throws IOException, InterruptedException {
+    final RequestLimits limits = limitsProvider.getLimits();
     try (PageErrorsWriter writer = new PageErrorsWriter(errorsFile)) {
       collect(
           files,
           detector,
           new CurrentRevisionChecker(
-              wiki, apiRevisions, detector, writer, limitsProvider.getLimits()));
+              new CurrentPagesRetriever(wiki, apiRevisions, limits),
+              detector,
+              writer,
+              limits.maxPageIds()));
     }
   }
 
@@ -81,9 +87,13 @@ public class CurrentErrorsCollector {
             files,
             page -> {
               readPages.incrementAndGet();
-              if (!detector.detect(page).isEmpty()) {
+              final List<ReportedError> errors = detector.detect(page);
+              if (!errors.isEmpty()) {
                 candidatePages.incrementAndGet();
-                checker.add(page.id());
+                checker.add(
+                    new CandidatePage(
+                        page.revisionId(),
+                        new PageErrors(page.id(), page.namespace(), page.title(), errors)));
               }
             });
       } finally {
@@ -100,11 +110,12 @@ public class CurrentErrorsCollector {
       final AtomicLong candidatePages,
       final CurrentRevisionChecker checker) {
     LOGGER.info(
-        "Pages read: {}, with errors in content files: {}, checked: {}, still with errors: {},"
-            + " waiting for check: {}",
+        "Pages read: {}, with errors in content files: {}, checked: {}, unchanged: {},"
+            + " still with errors: {}, waiting for check: {}",
         readPages.get(),
         candidatePages.get(),
         checker.getCheckedPages(),
+        checker.getUnchangedPages(),
         checker.getPagesWithErrors(),
         checker.getPendingPages());
   }
