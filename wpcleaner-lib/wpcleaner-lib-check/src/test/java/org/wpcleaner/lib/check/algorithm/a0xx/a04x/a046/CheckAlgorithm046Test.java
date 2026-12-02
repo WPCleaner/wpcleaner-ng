@@ -40,6 +40,11 @@ class CheckAlgorithm046Test {
         "a [[{{b}}]] c",
         "a [[{{{b}}}]] c",
         "a [[{{#if:b|c}}]] d",
+        "a [[Festival {{CURRENTYEAR}}]] b",
+        "a [[b {{#time:Y}} c]] d",
+        "a [[b#c {1}|d]] e",
+        "a [[b<!-- c -->]] d",
+        "a [[b|c<br>d]] e",
         "a [[http://example.org b]] c",
       })
   void correctElements(final String text) {
@@ -234,6 +239,36 @@ class CheckAlgorithm046Test {
                 text,
                 "[b <ref>c</ref> d]]",
                 List.of(new Replacement("[[b <ref>c</ref> d]]", false))));
+  }
+
+  @DisplayName("should suggest deleting the end of a link with a template in its target")
+  @ParameterizedTest
+  @ValueSource(strings = {"[[Lee Enfield {{n°|4}}|a]]", "[[{{1er|régiment}} b]]", "[[C{{{1}}}]]"})
+  void deletionAfterTemplateInLinkTarget(final String link) {
+    // GIVEN
+    final String text = "a " + link + " d";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors).containsExactly(closingError(text, deletion(false)));
+  }
+
+  @DisplayName("should suggest a pipe for a curly bracket in a link title")
+  @ParameterizedTest
+  @ValueSource(strings = {"[[hébreu{hébraïque]]", "[[hébreu}hébraïque]]"})
+  void pipeForCurlyBracket(final String link) {
+    // GIVEN
+    final String text = "a " + link + " b";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(text, link, List.of(new Replacement("[[hébreu|hébraïque]]", false))));
   }
 
   @DisplayName("should suggest an internal link or a template for curly opening brackets")

@@ -19,6 +19,7 @@ import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
+import org.wpcleaner.lib.check.algorithm.SquareBracketElements;
 
 record ClosingBrackets(
     PageAnalysis analysis,
@@ -46,15 +47,7 @@ record ClosingBrackets(
   }
 
   static ClosingBrackets of(final PageAnalysis analysis, final IgnoredAreas ignoredAreas) {
-    final List<Element> squareBracketElements =
-        Stream.<List<? extends Element>>of(
-                analysis.getInternalLinks(),
-                analysis.getImages(),
-                analysis.getCategories(),
-                analysis.getLanguageLinks(),
-                analysis.getInterwikiLinks())
-            .<Element>flatMap(List::stream)
-            .toList();
+    final List<Element> squareBracketElements = SquareBracketElements.of(analysis);
     return new ClosingBrackets(
         analysis,
         ignoredAreas,
@@ -84,8 +77,26 @@ record ClosingBrackets(
   CheckError createError(final int index) {
     return findExternalLink(index)
         .map(link -> createExternalLinkError(index, link))
+        .or(() -> createPipeError(index))
         .or(() -> createOpeningError(index))
         .orElseGet(() -> createDeletionError(index));
+  }
+
+  private Optional<CheckError> createPipeError(final int index) {
+    final String text = analysis.getText();
+    return analysis.getInternalLinks().stream()
+        .filter(link -> link.end() == index + CheckAlgorithm046.LINK_END.length())
+        .findFirst()
+        .flatMap(
+            link ->
+                SquareBracketElements.replaceCurlyBracketByPipe(text, link)
+                    .map(
+                        replacement ->
+                            new CheckError(
+                                CheckAlgorithm046.ALGORITHM_NUMBER,
+                                link.begin(),
+                                link.end(),
+                                List.of(new Replacement(replacement, false)))));
   }
 
   private Optional<ExternalLinkElement> findExternalLink(final int index) {
@@ -130,6 +141,9 @@ record ClosingBrackets(
     for (int position = index - 1; position >= minBegin; position--) {
       final char character = text.charAt(position);
       if (character == LINE_END || character == SQUARE_CLOSE || character == CURLY_CLOSE) {
+        return Optional.empty();
+      }
+      if (character == SQUARE_OPEN && isAt(text, position - 1, SQUARE_OPEN)) {
         return Optional.empty();
       }
       if (character == SQUARE_OPEN) {

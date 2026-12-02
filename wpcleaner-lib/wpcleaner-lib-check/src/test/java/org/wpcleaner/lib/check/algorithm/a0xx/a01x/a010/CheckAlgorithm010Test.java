@@ -9,6 +9,8 @@ import java.util.List;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
@@ -259,6 +261,45 @@ class CheckAlgorithm010Test {
     Assertions.assertThat(errors)
         .containsExactly(
             unclosed(text, template), unclosed(text, startingTemplate), unclosed(text, parameter));
+  }
+
+  @DisplayName("should report without replacement a link with an invalid title")
+  @Test
+  void reportInvalidTitleInLinkTarget() {
+    // GIVEN
+    final String closingCurly = "[[a}b|c]]";
+    final String tag = "[[d<sup>2</sup>]]";
+    final String text =
+        String.join(
+            " ",
+            closingCurly,
+            tag,
+            "[[Utilisateur:]]",
+            "[[Zêta#Extension à ℂ \\ {1}|e]]",
+            "[[f<!-- g -->]]",
+            "[[h|i<br>j]]");
+
+    // WHEN
+    final List<CheckError> errors = analyze(ARTICLE, text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            unclosed(text, closingCurly), unclosed(text, tag), unclosed(text, "[[Utilisateur:]]"));
+  }
+
+  @DisplayName("should suggest a pipe for a curly bracket in a link title")
+  @ParameterizedTest
+  @ValueSource(strings = {"[[hébreu{hébraïque]]", "[[hébreu}hébraïque]]"})
+  void suggestPipeForCurlyBracket(final String link) {
+    // GIVEN
+    final String text = "a " + link + " b";
+
+    // WHEN
+    final List<CheckError> errors = analyze(ARTICLE, text);
+
+    // THEN
+    Assertions.assertThat(errors).containsExactly(error(text, link, "[[hébreu|hébraïque]]", false));
   }
 
   @DisplayName("should not report a link with a magic word in its target")
