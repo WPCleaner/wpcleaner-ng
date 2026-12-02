@@ -23,6 +23,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 068 – FIXED (prefix nested after a prefix without language followed, like MediaWiki: `w:es:X` is Spanish, `w:fr:X` and `w:Wikidata:` not reported; `[[w:X]]` still English, like legacy): interwiki `w:` mapped to `en` through its URL (`findLanguageInterwiki`): `[[w:fr:X]]`, `[[w:Wikidata:Q…]]` reported as English links → NG false positive, ~1,200 pages. frwiki 2026-11 (4th run); not re-checked in the 5th run (068 no longer in the frwiki output).
 - 064 – FIXED (numeric character references decoded before checking unsafe characters): `[[12 mars|12&#8239;mars]]` not reported (`#` of `&#…;` taken as an anchor) → NG miss. Fix confirmed in the 5th run (`&#160;`, `&#039;`, `&#x20;`, 6 more pages).
 - 090 – FIXED (reported without replacement, `oldid`, `diff` or `curid`, opened in the browser): revision link `index.php?oldid=…` without title not reported (legacy misses it too) → NG miss, 1 page. frwiki 2026-11; fix confirmed in the 5th run (*Margit Saad*).
+- 010/046 – FIXED (link with an invalid title no longer counted as a link: 010 reports its `[[`, 046 its `]]` or `{X]]`; both suggest `[[hébreu|hébraïque]]` for a single `{` or `}` without pipe; namespace-only `[[Projet:]]`, rendered as text, also reported): `{`, `}`, `<`, `>` in a link target `[[hébreu{hébraïque]]` (MediaWiki renders text) not reported: since #303 an invalid title keeps the link, without page title → NG miss, 1 page (*Problèmes*), confirmed with `try`. frwiki 2026-11 (6th run); fix not yet checked in a run.
 - 091 – FIXED (piped links, image `lien=` also in galleries, timeline links, free URLs cut at the first `{`, `}` or `|`): piped external link `[https://en.wikipedia.org/wiki/X|Text]`, `lien=https://de.wikipedia.org/…` in an image or a gallery, timeline `link:https://en.wikipedia.org/…`, free URL followed by `}` or `|` (`<ref>{https://de.wikipedia.org/…}</ref>`, `[https://en…/X|[[:en:X|Y]]` without closing bracket, parsed as a free link) not reported → NG miss, 17 pages. frwiki 2026-11; fix confirmed in the 5th run (+37 pages: every piped link and image link, not only the 17).
 
 ## NG right, legacy wrong
@@ -42,6 +43,11 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 038 – epigraphic notation `<i=E>`, `<u=O>` rendered as text by MediaWiki, reported by legacy → legacy only. frwiki 2026-11 (4th run).
 - 064 – no-break, thin or narrow space in link text (`[[12 mars|12&nbsp;mars]]`, `&thinsp;`, U+202F): MediaWiki links `[[12&nbsp;mars]]` to *12 mars* and displays the character (checked with `action=parse`), the replacement keeps it → correct detection. frwiki 2026-11.
 - 022 – space before the colon of the category namespace `[[Catégorie :X]]`, `[[ Catégorie:X]]`: a category for MediaWiki, recognized by NG since the 032 fix; legacy `PageElementInternalLink.java:199-203` does not trim the namespace name, so `isPossibleName("Catégorie ")` fails, the text stays an internal link and never reaches `PageElementCategory` → NG only ("LEGACY DOES NOT DETECT"), 20 pages. frwiki 2026-11 (5th run).
+- 046 – line break in a link or file target `[[Hô Chi Minh-Ville⏎|Saïgon]]`, `[[File:X.jpg⏎|vignette|…]]`: NG reports the `]]` (and the `[[` under 010) → NG only, ~520 pages. frwiki 2026-11 (6th run).
+- 046 – `[` inside a link target `[[Catégorie:X[Australie]]` → NG reports `[Australie]]`, NG only, 11 pages (mostly ns14). frwiki 2026-11 (6th run).
+- 046/010 – `{` only in the fragment `[[X#Extension à ℂ \ {1}|…]]` (MediaWiki strips the fragment first) → legacy only (inferred). frwiki 2026-11 (6th run).
+- 010 – parser functions in a link target `[[{{#time: j F|…}}]]`; `[[` inside `<nowiki>` → legacy only. frwiki 2026-11 (6th run).
+- 043/047 – template with a line break or `[` in its name (`{{Lien⏎web|…}}`, `{{Infobox X⏎tipo=…⏎|…}}`, `{{unité[45000|tonnes}}`): MediaWiki renders the braces as text, NG reports the `{{` (043) or `}}` (047); no legacy page, sample correct. frwiki 2026-11 (6th run).
 - 064 – `<br>` at the end of link text `[[X|X<br>]]` (legacy off-by-one `length() - 3`) → NG only.
 
 ## Scope decisions (to ask the maintainer, not to fix)
@@ -53,6 +59,8 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 068 – deactivated on frwiki (priority 0), like 030: 38,000 NG pages, Check Wiki 0. frwiki 2026-11 (4th run).
 - 064 – link to another namespace / leading colon `[[:Catégorie:X|Catégorie:X]]`; comment inside the link; category sort key equal to the category name → NG only.
 - 067 – `?` or `!` before a reference (astronomy infoboxes `Sdm?<ref name="ned"/>`); punctuation between references in a list-defined block `{{Références|références=…}}` → NG only, Check Wiki lists almost none.
+- 046 – template in a link target `[[{{1er|régiment}} …]]`: legacy reports `[[` under 010 and `]]` under 046, NG only `[[` under 010 → 51 legacy-only 046 pages. DECIDED: 046 must be consistent with 010 (same rule for what is a link), so it must also report the `]]`. IMPLEMENTED (`SquareBracketElements`, shared by 010 and 046), not yet checked in a run. frwiki 2026-11 (6th run).
+- 049 – portal index categories `Catégorie:Portail:X/Articles liés` with `<h2 style="…">` banners (3 pages). DECIDED: reported, as NG does. frwiki 2026-11 (6th run).
 - 086/090 – wikitext pasted from rendered HTML `[[//fr.wikipedia.org/wiki/Fichier:…|lien=…]]` reported under both.
 - 087 – URL parameters outside parsed external links (`&number=`, `&level=`, `&pid=`, `&region=`), file names, plain text `Text&Music` → same prefix logic as legacy, but legacy reports them as warnings and NG has no level.
 - 091 – file description pages (`Source = https://en.wikipedia.org/wiki/File:…`), ~80% of NG pages on frwiki.
@@ -64,9 +72,12 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - Check Wiki 011 – entity inside a URL; NG and legacy both ignore URLs. frwiki 2026-11.
 - Check Wiki 090 – not external links to the wiki: broken protocol (`https//`, `https : //`, `Jhttps://`, URL glued to a word), URL without protocol (`fr.wikipedia.org/w/…`, `%20fr.wikipedia.org/…`), URL inside an archive URL (`web.archive.org/web/…/https://fr.wikipedia.org/…`); also a URL with a second `#` (`&#x20;` after the fragment, rejected by `URI`) → Check Wiki false positives, 13 of the 14 Check Wiki-only pages. frwiki 2026-11 (4th run).
 - Check Wiki 091 – not links to an article of another language: URL without protocol (`[en.wikipedia.org/…`, `url=it.wikipedia.org/…`), URL inside another URL (`%20https://en…`, in a query or a path), URL glued to a word, URL as the text of an internal link (`[[:en:X|https://en.wikipedia.org/wiki/X]]`), interwiki followed by a URL `[[:nl:https://nl.wikipedia.org/…]]`, wiki without language (`www.wikipedia.org`) or root URL (`ko.wikipedia.org`) → Check Wiki false positives, 10 of the 13 Check Wiki-only pages NG does not detect. frwiki 2026-11.
+- Check Wiki 086 – listed pages without any `[[http…`/`[[//…` link in the current text: stale. frwiki 2026-11 (6th run).
 - Check Wiki 027 – partial list (15 pages for 2,000+ NG detections of numeric entities `&#x2013;`, `&#201;`…). frwiki 2026-11 (2nd run).
 - Check Wiki 028 – tables closed by templates (`{{Boîte déroulante/fin}}`, `{{Col-fin}}`, `{{…/fin}}`) counted as unclosed: Check Wiki false positives, ~1,800 pages. frwiki 2026-11 (2nd run).
 - 003 – legacy reports the `<ref>` text, so a page fixed by adding `{{Références}}` after the legacy re-check is classified "NG DOES NOT DETECT": check the page history. frwiki 2026-11 (2nd run).
+- Harness – `out.tsv` offsets are UTF-16 indexes into the text after the first line (the title line of the input file).
+- Unexplained (6th run): legacy reports 010 `[[` and 046 `]]` on links with `&` in the target (*Jumeaux siamois*, *Bibliothèque Sainte-Geneviève*), cause not found in `PageElementInternalLink`.
 - Classifier – a page fixed by completing the reported text (`=== Notes ==` → `=== Notes ===`) is classified "NG DOES NOT DETECT", because the old text is a substring of the new one: timing. frwiki 2026-11 (4th run).
 - "page edited after NG run", "no error at all in content file (never re-checked)", "page absent from content file", "fixed since", "legacy listed it first, removed at a later re-check", "error introduced after the dump" → timing, no investigation needed.
 
@@ -78,4 +89,5 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 028 – legacy lists every `{|`, `|}` and closing template of the page, NG only the unclosed `{|`.
 - 566 – NG also reports `<abbr>` containing a link, long `<abbr>`, and `title="A>B` attribute values.
 - 064 – legacy extends the text to following punctuation and quotes (`[[X|''X'']]'',''`).
+- 046 – legacy reports `]]` only; NG `]]`, or `[X]]`/`{X]]` when it finds the opening bracket.
 - 090 – legacy includes a trailing `.` or `)` in the URL, and the `text:` part of timeline entries.
