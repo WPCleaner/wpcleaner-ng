@@ -8,6 +8,8 @@ package org.wpcleaner.api.analysis;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
@@ -66,6 +68,47 @@ class PageAnalysisNameNormalizationTest {
 
     // THEN
     Assertions.assertThat(analysis.getTemplates()).isEmpty();
+  }
+
+  @DisplayName("should not analyze templates with invalid characters in their name")
+  @ParameterizedTest
+  @ValueSource(strings = {"{{a}|b}}", "{{a} b }}", "{{a<b>}}", "{{a&#124;b}}", "{{a\u0001b}}"})
+  void invalidTemplateName(final String text) {
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTemplates()).isEmpty();
+  }
+
+  @DisplayName("should keep templates whose name contains a template")
+  @Test
+  void templateInTemplateName() {
+    // GIVEN
+    final String text = "{{a{{b}}}}";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTemplates())
+        .map(TemplateElement::title)
+        .containsExactly(new PageTitle(10, "A{{b}}"), new PageTitle(10, "B"));
+  }
+
+  @DisplayName("should not give a title to internal links with invalid characters")
+  @Test
+  void invalidInternalLinkTitle() {
+    // GIVEN
+    final String text = "[[a<b>c]] [[a&#123;b]] [[a#b{c]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getInternalLinks())
+        .map(InternalLinkElement::title)
+        .containsExactly(null, null, new PageTitle(0, "A"));
   }
 
   @DisplayName("should normalize image names in the file namespace")

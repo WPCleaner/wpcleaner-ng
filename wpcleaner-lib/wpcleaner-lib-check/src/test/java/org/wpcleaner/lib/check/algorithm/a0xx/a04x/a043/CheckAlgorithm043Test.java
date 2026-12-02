@@ -38,6 +38,20 @@ class CheckAlgorithm043Test {
         .containsExactly(error(text, "{{b|c}", List.of(new Replacement("{{b|c}}", false))));
   }
 
+  @DisplayName("should report a template ended by a single curly bracket inside a function")
+  @Test
+  void singleCurlyBracketInsideFunction() {
+    // GIVEN
+    final String text = "a {{#if:b|{{c}|d}} }} e";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(error(text, "{{c}", List.of(new Replacement("{{c}}", false))));
+  }
+
   @DisplayName("should suggest an external link for a URL ended by a single curly bracket")
   @Test
   void singleCurlyBracketWithUrl() {
