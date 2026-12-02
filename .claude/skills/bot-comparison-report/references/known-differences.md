@@ -74,7 +74,6 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 
 - 010 – `[[Catégorie:X|Y]`: NG reports the broken link, legacy the next one; NG reports the whole image when its caption has an unpaired bracket.
 - 017 – NG reports only the duplicate occurrence, legacy every occurrence.
-- 016 – legacy shows placeholders (`[SHY]`, `[BOM]`, `[NBSP]`), NG the raw character (also legacy `[NBSP]` in 003).
 - 028 – legacy lists every `{|`, `|}` and closing template of the page, NG only the unclosed `{|`.
 - 566 – NG also reports `<abbr>` containing a link, long `<abbr>`, and `title="A>B` attribute values.
 - 064 – legacy extends the text to following punctuation and quotes (`[[X|''X'']]'',''`).

@@ -41,4 +41,28 @@ class ReportedTextFormatterTest {
     // THEN
     Assertions.assertThat(formatted).isEqualTo("<nowiki>a↵b↵c↵d</nowiki>");
   }
+
+  @DisplayName("should replace the invisible characters with a placeholder")
+  @Test
+  void formatInvisibleCharacters() {
+    // WHEN
+    final String formatted =
+        ReportedTextFormatter.format("a\u00A0b\u00ADc\u200Bd\u200Ee\uFEFFf\u007Fg");
+
+    // THEN
+    Assertions.assertThat(formatted)
+        .isEqualTo("<nowiki>a[NBSP]b[SHY]c[0WS]d[LRM]e[BOM]f[DEL]g</nowiki>");
+  }
+
+  @DisplayName("should replace the characters of the private use areas with a placeholder")
+  @Test
+  void formatPrivateUseCharacters() {
+    // WHEN
+    final String formatted =
+        ReportedTextFormatter.format(
+            "a\uE000b" + Character.toString(0xF0000) + "c" + Character.toString(0x100000) + "d😀");
+
+    // THEN
+    Assertions.assertThat(formatted).isEqualTo("<nowiki>a[PUA]b[PUA_A]c[PUA_B]d😀</nowiki>");
+  }
 }
