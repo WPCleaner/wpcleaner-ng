@@ -101,7 +101,9 @@ In the scratchpad only (the maintainer publishes):
   introduction, `== Parameters ==`, `== Configuration ==` with the YAML block). The draft is only a
   starting point: check it against the parameters implemented, and remember that WPCleanerNG reads only
   `true`/`false` as booleans (other unquoted values are strings, unlike PyYAML).
-- A row for the error in the parameter table of `Wikipedia:WPCleanerNG/Configuration`.
+- A row for the error in the parameter table of `Wikipedia:WPCleanerNG/Configuration`, only when the algorithm
+  has parameters (the table lists only those), in the format of the existing rows of the live page.
+- An algorithm without parameters needs no documentation draft.
 
 `<code>` doesn't stop MediaWiki from parsing wikitext: `<code>{{X|a}}</code>` calls the template and a
 `|` breaks a table cell. Wrap literal wiki syntax (`{{`, `}}`, `|`, `[[`, `]]`, `''`, `~~~`) in `<nowiki>`,
