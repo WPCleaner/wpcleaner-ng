@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -24,6 +23,7 @@ import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SquareBracketElements;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
 record UnclosedLinks(PageAnalysis analysis, TextExclusions exclusions) {
@@ -50,6 +50,10 @@ record UnclosedLinks(PageAnalysis analysis, TextExclusions exclusions) {
             .map(ExternalLinkElement::begin)
             .collect(Collectors.toSet());
     final List<CompleteTagElement> ignoredAreas = findIgnoredAreas();
+    final Map<Integer, InternalLinkElement> invalidLinks =
+        analysis.getInternalLinks().stream()
+            .filter(SquareBracketElements::hasInvalidTitle)
+            .collect(Collectors.toMap(InternalLinkElement::begin, link -> link));
     final List<CheckError> errors = new ArrayList<>();
     int index = text.indexOf(LINK_START);
     while (index >= 0) {
@@ -58,15 +62,35 @@ record UnclosedLinks(PageAnalysis analysis, TextExclusions exclusions) {
       if (!elements.containsKey(index)
           && !externalLinkBegins.contains(bracketsEnd - 1)
           && !exclusions.contains(index)
-          && !isInsideOne(ignoredAreas, index)
-          && !isClosed(index, bracketsEnd)) {
-        final CheckError error = createError(algorithm, index, bracketsEnd, elements);
-        errors.add(error);
-        nextIndex = error.end();
+          && !isInsideOne(ignoredAreas, index)) {
+        if (invalidLinks.containsKey(index)) {
+          final CheckError error = createInvalidLinkError(algorithm, invalidLinks.get(index));
+          errors.add(error);
+          nextIndex = error.end();
+        } else if (!isClosed(index, bracketsEnd)) {
+          final CheckError error = createError(algorithm, index, bracketsEnd, elements);
+          errors.add(error);
+          nextIndex = error.end();
+        }
       }
       index = text.indexOf(LINK_START, nextIndex);
     }
     return errors;
+  }
+
+  private CheckError createInvalidLinkError(final int algorithm, final InternalLinkElement link) {
+    return SquareBracketElements.replaceCurlyBracketByPipe(analysis.getText(), link)
+        .map(
+            replacement ->
+                new CheckError(
+                    algorithm,
+                    link.begin(),
+                    link.end(),
+                    List.of(new Replacement(replacement, false))))
+        .orElseGet(
+            () ->
+                new CheckError(
+                    algorithm, link.begin(), link.begin() + LINK_START.length(), List.of()));
   }
 
   private boolean isClosed(final int begin, final int bracketsEnd) {
@@ -77,36 +101,8 @@ record UnclosedLinks(PageAnalysis analysis, TextExclusions exclusions) {
   }
 
   private Map<Integer, Element> findSquareBracketElements() {
-    final List<Element> curlyBracketElements = findCurlyBracketElements();
-    return Stream.<List<? extends Element>>of(
-            analysis.getInternalLinks().stream()
-                .filter(link -> !hasCurlyBracketElementInTarget(link, curlyBracketElements))
-                .toList(),
-            analysis.getImages(),
-            analysis.getCategories(),
-            analysis.getLanguageLinks(),
-            analysis.getInterwikiLinks())
-        .<Element>flatMap(List::stream)
+    return SquareBracketElements.of(analysis).stream()
         .collect(Collectors.toMap(Element::begin, element -> element, (first, _) -> first));
-  }
-
-  private List<Element> findCurlyBracketElements() {
-    return Stream.<List<? extends Element>>of(analysis.getTemplates(), analysis.getParameters())
-        .<Element>flatMap(List::stream)
-        .toList();
-  }
-
-  private boolean hasCurlyBracketElementInTarget(
-      final InternalLinkElement link, final List<Element> curlyBracketElements) {
-    final String text = analysis.getText();
-    final int targetBegin = link.begin() + LINK_START.length();
-    return curlyBracketElements.stream()
-        .filter(element -> targetBegin <= element.begin() && element.begin() < link.end())
-        .min(Element.COMPARATOR)
-        .filter(first -> text.indexOf(PIPE, targetBegin, first.begin()) < 0)
-        .filter(
-            first -> first.begin() != targetBegin || first.end() != link.end() - LINK_END.length())
-        .isPresent();
   }
 
   private List<CompleteTagElement> findIgnoredAreas() {
