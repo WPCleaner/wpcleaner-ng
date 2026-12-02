@@ -21,6 +21,7 @@ import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.DeletedArea;
 import org.wpcleaner.lib.check.algorithm.IgnoredTemplates;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -145,36 +146,5 @@ public class CheckAlgorithm017 implements CheckAlgorithm {
       }
     }
     return true;
-  }
-
-  private record DeletedArea(int begin, int end) {
-
-    static DeletedArea of(final String text, final CategoryElement category) {
-      final int begin = skipSpacesBackward(text, category.begin());
-      final int end = skipSpacesForward(text, category.end());
-      final boolean lineBegin = begin == 0 || text.charAt(begin - 1) == LINE_END;
-      final boolean lineEnd = end >= text.length() || text.charAt(end) == LINE_END;
-      if (!lineBegin || !lineEnd) {
-        return new DeletedArea(
-            lineBegin ? begin : category.begin(), lineEnd ? end : category.end());
-      }
-      return new DeletedArea(begin, Math.min(end + 1, text.length()));
-    }
-
-    private static int skipSpacesBackward(final String text, final int index) {
-      int begin = index;
-      while (begin > 0 && text.charAt(begin - 1) == SPACE) {
-        begin--;
-      }
-      return begin;
-    }
-
-    private static int skipSpacesForward(final String text, final int index) {
-      int end = index;
-      while (end < text.length() && text.charAt(end) == SPACE) {
-        end++;
-      }
-      return end;
-    }
   }
 }

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-02 11:46+0100\n"
+"POT-Creation-Date: 2026-12-02 14:38+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1651,6 +1651,10 @@ msgstr "Développer"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a037/CheckAlgorithm037.java:131
 msgid "Add DEFAULTSORT"
 msgstr "Ajouter DEFAULTSORT"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a045/CheckAlgorithm045.java:38
+msgid "Delete all"
+msgstr "Tout supprimer"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a044/CheckAlgorithm044.java:40
 msgid "Fix all bold headlines"
