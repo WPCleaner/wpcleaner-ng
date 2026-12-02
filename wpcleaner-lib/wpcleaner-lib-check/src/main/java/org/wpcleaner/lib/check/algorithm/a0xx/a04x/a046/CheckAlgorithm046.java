@@ -14,6 +14,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
 @Component
