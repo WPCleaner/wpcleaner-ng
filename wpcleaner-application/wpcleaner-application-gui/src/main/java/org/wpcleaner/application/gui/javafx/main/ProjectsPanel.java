@@ -6,6 +6,7 @@ package org.wpcleaner.application.gui.javafx.main;
  */
 
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import javafx.geometry.Insets;
@@ -22,6 +23,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.application.gui.javafx.JavaFxImageLoader;
 import org.wpcleaner.lib.check.CheckAlgorithm;
+import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 import org.wpcleaner.lib.check.server.CheckWikiServer;
 import org.wpcleaner.lib.image.ImageCollection;
 import org.wpcleaner.lib.image.ImageSize;
@@ -71,7 +73,9 @@ final class ProjectsPanel extends VBox {
         .getImageView(ImageCollection.LOGO_WPCLEANER, ImageSize.BUTTON)
         .ifPresent(button::setGraphic);
     final WikiDefinition wiki = services.user().getCurrentUser().wiki();
-    services.checkAlgorithmRegistry().getActiveAlgorithms(wiki).stream()
+    final CheckAlgorithmRegistry registry = services.checkAlgorithmRegistry();
+    final Set<CheckAlgorithm> activeAlgorithms = Set.copyOf(registry.getActiveAlgorithms(wiki));
+    registry.getAlgorithms().stream()
         .filter(algorithm -> CheckWikiServer.hasList(algorithm.number()))
         .collect(
             Collectors.groupingBy(
@@ -80,16 +84,18 @@ final class ProjectsPanel extends VBox {
                 Collectors.toList()))
         .values()
         .stream()
-        .map(group -> createCheckWikiGroupItem(wiki, group))
+        .map(group -> createCheckWikiGroupItem(wiki, group, activeAlgorithms))
         .forEach(button.getItems()::add);
-    button.setDisable(button.getItems().isEmpty());
+    button.setDisable(button.getItems().stream().allMatch(MenuItem::isDisable));
     return button;
   }
 
   private MenuItem createCheckWikiGroupItem(
-      final WikiDefinition wiki, final List<CheckAlgorithm> group) {
+      final WikiDefinition wiki,
+      final List<CheckAlgorithm> group,
+      final Set<CheckAlgorithm> activeAlgorithms) {
     if (group.size() == 1) {
-      return createCheckWikiItem(wiki, group.getFirst());
+      return createCheckWikiItem(wiki, group.getFirst(), activeAlgorithms);
     }
     final Menu menu =
         new Menu(
@@ -97,8 +103,9 @@ final class ProjectsPanel extends VBox {
                 "Algorithms %s to %s",
                 formatNumber(group.getFirst()), formatNumber(group.getLast())));
     group.stream()
-        .map(algorithm -> createCheckWikiItem(wiki, algorithm))
+        .map(algorithm -> createCheckWikiItem(wiki, algorithm, activeAlgorithms))
         .forEach(menu.getItems()::add);
+    menu.setDisable(menu.getItems().stream().allMatch(MenuItem::isDisable));
     return menu;
   }
 
@@ -106,9 +113,13 @@ final class ProjectsPanel extends VBox {
     return "%03d".formatted(algorithm.number());
   }
 
-  private MenuItem createCheckWikiItem(final WikiDefinition wiki, final CheckAlgorithm algorithm) {
+  private MenuItem createCheckWikiItem(
+      final WikiDefinition wiki,
+      final CheckAlgorithm algorithm,
+      final Set<CheckAlgorithm> activeAlgorithms) {
     final String name = services.checkAlgorithmRegistry().getName(wiki, algorithm);
     final MenuItem item = new MenuItem("%s - %s".formatted(formatNumber(algorithm), name));
+    item.setDisable(!activeAlgorithms.contains(algorithm));
     item.setOnAction(
         _ ->
             services

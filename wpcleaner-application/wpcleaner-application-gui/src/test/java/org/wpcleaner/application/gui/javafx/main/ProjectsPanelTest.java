@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuButton;
@@ -19,7 +20,6 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.assertj.core.api.Assertions;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -67,7 +67,7 @@ class ProjectsPanelTest extends JavaFxTest {
     mediaWikiServer.reset();
   }
 
-  @DisplayName("should list the Check Wiki algorithms active on the wiki")
+  @DisplayName("should list the Check Wiki algorithms, disabling those not active on the wiki")
   @Test
   void listCheckWikiAlgorithms() throws InterruptedException, ExecutionException, TimeoutException {
     // GIVEN
@@ -78,9 +78,12 @@ class ProjectsPanelTest extends JavaFxTest {
 
     // THEN
     Assertions.assertThat(button.isDisable()).isFalse();
-    Assertions.assertThat(button.getItems())
-        .extracting(MenuItem::getText)
+    Assertions.assertThat(enabledItems(button.getItems())).containsExactly("Algorithms 040 to 049");
+    Assertions.assertThat(enabledItems(findMenu(button, "Algorithms 040 to 049").getItems()))
         .containsExactly("048 - " + NAME);
+    Assertions.assertThat(allItems(button.getItems()))
+        .extracting(MenuItem::getText)
+        .contains("001 - Error No. 1", "048 - " + NAME, "110 - Error No. 110");
   }
 
   @DisplayName("should group the Check Wiki algorithms sharing the same tens in a sub-menu")
@@ -104,16 +107,24 @@ class ProjectsPanelTest extends JavaFxTest {
     // THEN
     Assertions.assertThat(button.getItems())
         .extracting(MenuItem::getText)
-        .containsExactly("Algorithms 001 to 009", "017 - Name 17", "Algorithms 064 to 067");
-    Assertions.assertThat(button.getItems().getFirst())
-        .asInstanceOf(InstanceOfAssertFactories.type(Menu.class))
-        .extracting(Menu::getItems, InstanceOfAssertFactories.list(MenuItem.class))
+        .startsWith("Algorithms 001 to 009", "Algorithms 010 to 019", "Algorithms 020 to 029");
+    Assertions.assertThat(enabledItems(button.getItems()))
+        .containsExactly("Algorithms 001 to 009", "Algorithms 010 to 019", "Algorithms 061 to 068");
+    Assertions.assertThat(findMenu(button, "Algorithms 001 to 009").getItems())
         .extracting(MenuItem::getText)
+        .containsExactly(
+            "001 - Name 1",
+            "002 - Error No. 2",
+            "003 - Error No. 3",
+            "004 - Error No. 4",
+            "005 - Error No. 5",
+            "006 - Error No. 6",
+            "007 - Error No. 7",
+            "008 - Error No. 8",
+            "009 - Name 9");
+    Assertions.assertThat(enabledItems(findMenu(button, "Algorithms 001 to 009").getItems()))
         .containsExactly("001 - Name 1", "009 - Name 9");
-    Assertions.assertThat(button.getItems().getLast())
-        .asInstanceOf(InstanceOfAssertFactories.type(Menu.class))
-        .extracting(Menu::getItems, InstanceOfAssertFactories.list(MenuItem.class))
-        .extracting(MenuItem::getText)
+    Assertions.assertThat(enabledItems(findMenu(button, "Algorithms 061 to 068").getItems()))
         .containsExactly("064 - Name 64", "067 - Name 67");
   }
 
@@ -128,9 +139,9 @@ class ProjectsPanelTest extends JavaFxTest {
     final MenuButton button = displayCheckWikiButton();
 
     // THEN
-    Assertions.assertThat(button.getItems())
+    Assertions.assertThat(allItems(button.getItems()))
         .extracting(MenuItem::getText)
-        .containsExactly("048 - " + NAME);
+        .noneMatch(text -> text.startsWith("566"));
   }
 
   @DisplayName("should disable the Check Wiki button without active algorithm")
@@ -157,7 +168,7 @@ class ProjectsPanelTest extends JavaFxTest {
     givenPageContent("Paris", "[[Paris]] est une ville.");
 
     // WHEN
-    runOnJavaFx(() -> button.getItems().getFirst().fire());
+    runOnJavaFx(() -> findItem(button, "048 - " + NAME).fire());
     final JavaFxPageListWindow listWindow =
         waitForWindow(windowsRegistry, JavaFxPageListWindow.class);
     final ListView<String> pages =
@@ -189,6 +200,35 @@ class ProjectsPanelTest extends JavaFxTest {
                     .map(CheckAlgorithmErrors.class::cast));
     Assertions.assertThat(selectedErrors.algorithm().number()).isEqualTo(48);
     mediaWikiServer.verify();
+  }
+
+  private static List<MenuItem> allItems(final List<MenuItem> items) {
+    return items.stream()
+        .flatMap(
+            item ->
+                item instanceof final Menu menu
+                    ? allItems(menu.getItems()).stream()
+                    : Stream.of(item))
+        .toList();
+  }
+
+  private static List<String> enabledItems(final List<MenuItem> items) {
+    return items.stream().filter(item -> !item.isDisable()).map(MenuItem::getText).toList();
+  }
+
+  private static MenuItem findItem(final MenuButton button, final String text) {
+    return allItems(button.getItems()).stream()
+        .filter(item -> text.equals(item.getText()))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  private static Menu findMenu(final MenuButton button, final String text) {
+    return button.getItems().stream()
+        .filter(item -> text.equals(item.getText()))
+        .map(Menu.class::cast)
+        .findFirst()
+        .orElseThrow();
   }
 
   private static String activeAlgorithm(final int number) {
