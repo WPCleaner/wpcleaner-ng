@@ -6,79 +6,54 @@ package org.wpcleaner.application.bot.task.contentcurrent;
  */
 
 import java.io.IOException;
-import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Callable;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.web.client.RestClientException;
-import org.wpcleaner.api.api.ApiException;
-import org.wpcleaner.api.api.query.Slot;
-import org.wpcleaner.api.api.query.prop.revisions.ApiRevisions;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.wpcleaner.api.api.query.prop.revisions.Page;
 import org.wpcleaner.api.api.query.prop.revisions.Revision;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
-import org.wpcleaner.api.api.query.prop.revisions.RevisionsParameters;
-import org.wpcleaner.api.api.query.prop.revisions.RevisionsQuery;
-import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.application.bot.content.ContentPage;
-import org.wpcleaner.application.bot.request.RequestLimits;
-import org.wpcleaner.application.bot.request.RequestThrottle;
 
 public final class CurrentRevisionChecker implements Callable<Void> {
 
-  public static final RevisionsQuery CURRENT_CONTENT_QUERY =
-      RevisionsQuery.emptyBuilder()
-          .properties(
-              Set.of(
-                  RevisionsParameters.Properties.CONTENT,
-                  RevisionsParameters.Properties.CONTENT_MODEL))
-          .slots(Set.of(Slot.MAIN))
-          .build();
-
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-  private static final int MAX_ATTEMPTS = 3;
   private static final long POLL_SECONDS = 1;
 
-  private final WikiDefinition wiki;
-  private final ApiRevisions apiRevisions;
+  private final CurrentPagesRetriever retriever;
   private final PageErrorsDetector detector;
   private final PageErrorsWriter writer;
   private final int maxPageIds;
-  private final RequestThrottle throttle;
-  private final BlockingQueue<Integer> pageIds = new LinkedBlockingQueue<>();
+  private final BlockingQueue<CandidatePage> candidates = new LinkedBlockingQueue<>();
+  private final List<Integer> changedPageIds = new ArrayList<>();
   private final AtomicLong pending = new AtomicLong();
   private final AtomicLong checked = new AtomicLong();
   private final AtomicLong withErrors = new AtomicLong();
+  private final AtomicLong unchanged = new AtomicLong();
   private final AtomicBoolean finished = new AtomicBoolean();
 
   public CurrentRevisionChecker(
-      final WikiDefinition wiki,
-      final ApiRevisions apiRevisions,
+      final CurrentPagesRetriever retriever,
       final PageErrorsDetector detector,
       final PageErrorsWriter writer,
-      final RequestLimits limits) {
-    this.wiki = wiki;
-    this.apiRevisions = apiRevisions;
+      final int maxPageIds) {
+    this.retriever = retriever;
     this.detector = detector;
     this.writer = writer;
-    this.maxPageIds = limits.maxPageIds();
-    this.throttle = new RequestThrottle(limits.interval());
+    this.maxPageIds = maxPageIds;
   }
 
-  public void add(final int pageId) {
+  public void add(final CandidatePage candidate) {
     pending.incrementAndGet();
-    pageIds.add(pageId);
+    candidates.add(candidate);
   }
 
   public void finish() {
@@ -97,37 +72,78 @@ public final class CurrentRevisionChecker implements Callable<Void> {
     return withErrors.get();
   }
 
+  public long getUnchangedPages() {
+    return unchanged.get();
+  }
+
   @Override
   public Void call() throws IOException, InterruptedException {
-    final List<Integer> batch = new ArrayList<>(maxPageIds);
+    final List<CandidatePage> batch = new ArrayList<>(maxPageIds);
     while (!isCompleted(batch)) {
       collect(batch);
       if (isReady(batch)) {
-        check(List.copyOf(batch));
+        checkRevisions(List.copyOf(batch));
         batch.clear();
       }
+    }
+    if (!changedPageIds.isEmpty()) {
+      checkContents(List.copyOf(changedPageIds));
+      changedPageIds.clear();
     }
     return null;
   }
 
-  private boolean isCompleted(final List<Integer> batch) {
-    return finished.get() && pageIds.isEmpty() && batch.isEmpty();
+  private boolean isCompleted(final List<CandidatePage> batch) {
+    return finished.get() && candidates.isEmpty() && batch.isEmpty();
   }
 
-  private boolean isReady(final List<Integer> batch) {
-    return batch.size() >= maxPageIds || (finished.get() && pageIds.isEmpty() && !batch.isEmpty());
+  private boolean isReady(final List<CandidatePage> batch) {
+    return batch.size() >= maxPageIds
+        || (finished.get() && candidates.isEmpty() && !batch.isEmpty());
   }
 
-  private void collect(final List<Integer> batch) throws InterruptedException {
-    final Integer pageId = pageIds.poll(POLL_SECONDS, TimeUnit.SECONDS);
-    if (pageId != null) {
-      batch.add(pageId);
-      pageIds.drainTo(batch, maxPageIds - batch.size());
+  private void collect(final List<CandidatePage> batch) throws InterruptedException {
+    final CandidatePage candidate = candidates.poll(POLL_SECONDS, TimeUnit.SECONDS);
+    if (candidate != null) {
+      batch.add(candidate);
+      candidates.drainTo(batch, maxPageIds - batch.size());
     }
   }
 
-  private void check(final List<Integer> batch) throws IOException, InterruptedException {
-    final List<Page> pages = retrieveCurrentPages(batch);
+  private void checkRevisions(final List<CandidatePage> batch)
+      throws IOException, InterruptedException {
+    final Map<Integer, Page> currentPages =
+        retriever
+            .retrieveCurrentRevisions(batch.stream().map(CandidatePage::pageId).toList())
+            .stream()
+            .filter(page -> page.pageId() != null)
+            .collect(
+                Collectors.toUnmodifiableMap(Page::pageId, Function.identity(), (page, _) -> page));
+    for (final CandidatePage candidate : batch) {
+      final Optional<Integer> currentRevisionId =
+          Optional.ofNullable(currentPages.get(candidate.pageId()))
+              .filter(page -> !page.missing())
+              .flatMap(page -> page.revisions().stream().findFirst())
+              .map(Revision::revId);
+      if (currentRevisionId.isEmpty()) {
+        markChecked(1);
+      } else if (currentRevisionId.get() == candidate.revisionId()) {
+        writeErrors(candidate.errors());
+        unchanged.incrementAndGet();
+        markChecked(1);
+      } else {
+        changedPageIds.add(candidate.pageId());
+      }
+    }
+    while (changedPageIds.size() >= maxPageIds) {
+      final List<Integer> changedBatch = changedPageIds.subList(0, maxPageIds);
+      checkContents(List.copyOf(changedBatch));
+      changedBatch.clear();
+    }
+  }
+
+  private void checkContents(final List<Integer> batch) throws IOException, InterruptedException {
+    final List<Page> pages = retriever.retrieveCurrentContents(batch);
     for (final Page page : pages) {
       final Optional<ContentPage> current = toContentPage(page);
       if (current.isPresent()) {
@@ -143,23 +159,6 @@ public final class CurrentRevisionChecker implements Callable<Void> {
     pending.addAndGet(-count);
   }
 
-  private List<Page> retrieveCurrentPages(final List<Integer> batch) throws InterruptedException {
-    for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      throttle.await();
-      try {
-        return apiRevisions.retrieveRevisionsByPageId(wiki, batch, CURRENT_CONTENT_QUERY);
-      } catch (final RestClientException | ApiException e) {
-        LOGGER.warn(
-            "Attempt {} to retrieve the current revisions of {} pages failed: {}",
-            attempt,
-            batch.size(),
-            e.getMessage());
-      }
-    }
-    LOGGER.error("Unable to retrieve the current revisions of pages {}", batch);
-    return List.of();
-  }
-
   private static Optional<ContentPage> toContentPage(final Page page) {
     final Integer pageId = page.pageId();
     final Integer namespace = page.ns();
@@ -167,8 +166,8 @@ public final class CurrentRevisionChecker implements Callable<Void> {
     if (page.missing() || pageId == null || namespace == null || title == null) {
       return Optional.empty();
     }
-    final Optional<RevisionSlot> slot =
-        page.revisions().stream().findFirst().flatMap(Revision::mainSlot);
+    final Optional<Revision> revision = page.revisions().stream().findFirst();
+    final Optional<RevisionSlot> slot = revision.flatMap(Revision::mainSlot);
     final String content = slot.map(RevisionSlot::content).orElse(null);
     if (content == null) {
       return Optional.empty();
@@ -176,14 +175,19 @@ public final class CurrentRevisionChecker implements Callable<Void> {
     final String model =
         Objects.requireNonNullElse(
             slot.map(RevisionSlot::contentModel).orElse(null), ContentPage.WIKITEXT_MODEL);
-    return Optional.of(new ContentPage(pageId, namespace, title, model, content));
+    final int revisionId = revision.map(Revision::revId).orElse(0);
+    return Optional.of(new ContentPage(pageId, namespace, title, revisionId, model, content));
   }
 
   private void checkPage(final ContentPage page) throws IOException {
     final List<ReportedError> errors = detector.detect(page);
     if (!errors.isEmpty()) {
-      writer.write(new PageErrors(page.id(), page.namespace(), page.title(), errors));
-      withErrors.incrementAndGet();
+      writeErrors(new PageErrors(page.id(), page.namespace(), page.title(), errors));
     }
+  }
+
+  private void writeErrors(final PageErrors errors) throws IOException {
+    writer.write(errors);
+    withErrors.incrementAndGet();
   }
 }

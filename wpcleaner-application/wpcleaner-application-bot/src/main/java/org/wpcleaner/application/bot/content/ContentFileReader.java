@@ -30,6 +30,7 @@ public class ContentFileReader {
   private static final String NAMESPACE = "ns";
   private static final String ID = "id";
   private static final String REVISION = "revision";
+  private static final int REVISION_DEPTH = 2;
   private static final String MODEL = "model";
   private static final String TEXT = "text";
 
@@ -95,6 +96,7 @@ public class ContentFileReader {
     private int depth = 1;
     private boolean inRevision;
     private int id;
+    private int revisionId;
     private int namespace;
     @Nullable private String title;
     @Nullable private String model;
@@ -125,8 +127,16 @@ public class ContentFileReader {
     }
 
     private void readId(final String value) {
-      if (!inRevision) {
+      if (inRevision) {
+        readRevisionId(value);
+      } else {
         id = Integer.parseInt(value.strip());
+      }
+    }
+
+    private void readRevisionId(final String value) {
+      if (depth == REVISION_DEPTH) {
+        revisionId = Integer.parseInt(value.strip());
       }
     }
 
@@ -135,6 +145,7 @@ public class ContentFileReader {
           id,
           namespace,
           title == null ? "" : title,
+          revisionId,
           model == null ? ContentPage.WIKITEXT_MODEL : model,
           text == null ? "" : text);
     }

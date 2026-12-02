@@ -5,7 +5,8 @@ package org.wpcleaner.application.bot.content;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-public record ContentPage(int id, int namespace, String title, String model, String text) {
+public record ContentPage(
+    int id, int namespace, String title, int revisionId, String model, String text) {
 
   public static final String WIKITEXT_MODEL = "wikitext";
 

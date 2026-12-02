@@ -29,9 +29,9 @@ class ContentFileReaderTest {
     // GIVEN
     final List<ContentPage> pages =
         List.of(
-            new ContentPage(3, 0, "Antoine Meillet", "wikitext", "A <ref>b</ref> & [[c]]\nd"),
-            new ContentPage(12, 14, "Catégorie:Linguiste", "wikitext", ""),
-            new ContentPage(25, 8, "MediaWiki:Common.css", "css", "a { b: c; }"));
+            new ContentPage(3, 0, "Antoine Meillet", 300, "wikitext", "A <ref>b</ref> & [[c]]\nd"),
+            new ContentPage(12, 14, "Catégorie:Linguiste", 1200, "wikitext", ""),
+            new ContentPage(25, 8, "MediaWiki:Common.css", 2500, "css", "a { b: c; }"));
     final Path file = folder.resolve("frwiki-2026-11-01-p1p25.xml.bz2");
     ContentFileWriter.write(file, pages);
     final List<ContentPage> readPages = new ArrayList<>();
