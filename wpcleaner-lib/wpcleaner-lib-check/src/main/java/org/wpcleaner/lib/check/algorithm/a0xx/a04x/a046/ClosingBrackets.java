@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
 
 record ClosingBrackets(
     PageAnalysis analysis,
