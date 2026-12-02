@@ -235,7 +235,8 @@ record UnclosedLinks(PageAnalysis analysis, TextExclusions exclusions) {
 
   private boolean isAutomatic(final int begin, final int firstClose) {
     final String text = analysis.getText();
-    final String target = text.substring(begin + LINK_START.length(), firstClose);
+    final int pipe = text.indexOf(PIPE, begin, firstClose);
+    final String target = text.substring(begin + LINK_START.length(), pipe < 0 ? firstClose : pipe);
     return isArticle()
         && (begin == 0 || text.charAt(begin - 1) == LINE_END)
         && (firstClose + 1 == text.length() || text.charAt(firstClose + 1) == LINE_END)

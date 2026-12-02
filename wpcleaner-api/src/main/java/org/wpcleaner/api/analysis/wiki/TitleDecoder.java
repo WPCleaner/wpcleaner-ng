@@ -9,7 +9,6 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 
@@ -17,7 +16,6 @@ final class TitleDecoder {
 
   private static final char PERCENT = '%';
   private static final int HEX_LENGTH = 2;
-  private static final Pattern INVALID_TITLE_CHARACTERS = Pattern.compile("[<>\\[\\]{}|]");
 
   private final PageTitleNormalizer pageTitleNormalizer;
 
@@ -27,7 +25,7 @@ final class TitleDecoder {
 
   Optional<PageTitle> decode(final String name, final int defaultNamespace) {
     final String decodedName = name.indexOf(PERCENT) < 0 ? name : decodePercent(name);
-    if (INVALID_TITLE_CHARACTERS.matcher(decodedName).find()) {
+    if (PageTitleNormalizer.INVALID_CHARACTERS.matcher(decodedName.strip()).find()) {
       return Optional.empty();
     }
     return pageTitleNormalizer.normalize(decodedName, defaultNamespace);
