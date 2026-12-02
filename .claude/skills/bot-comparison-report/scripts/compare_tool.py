@@ -346,8 +346,19 @@ def try_text(work, title, text):
     (folder / f"t{number:04d}.txt").write_text(title + "\n" + text, encoding="utf-8")
 
 
+PLACEHOLDERS = {
+    "[DEL]": "\u007f", "[NBSP]": "\u00a0", "[SHY]": "\u00ad", "[3EM]": "\u2004", "[4EM]": "\u2005",
+    "[6EM]": "\u2006", "[FS]": "\u2007", "[PS]": "\u2008", "[0WS]": "\u200b", "[LRM]": "\u200e",
+    "[RLM]": "\u200f", "[LS]": "\u2028", "[LRE]": "\u202a", "[RLE]": "\u202b", "[POPD]": "\u202c",
+    "[LRO]": "\u202d", "[RLO]": "\u202e", "[BOM]": "\ufeff", "[ORC]": "\ufffc",
+}
+
+
 def unescape(text):
-    return html.unescape(text.replace("↵", "\n").replace("[NBSP]", " "))
+    text = text.replace("↵", "\n")
+    for placeholder, character in PLACEHOLDERS.items():
+        text = text.replace(placeholder, character)
+    return html.unescape(text)
 
 
 def harness_results(work):
