@@ -188,6 +188,7 @@ public final class PageAnalysisTestFactory {
                 "defaultsort", List.of("CLEFDETRI:", "DEFAULTSORT:"), true, false, true, false),
             new MagicWord(
                 "displaytitle", List.of("AFFICHERTITRE", "DISPLAYTITLE"), true, false, true, false),
+            new MagicWord("expr", List.of("expr"), false, false, true, false),
             new MagicWord(
                 "forcetoc",
                 List.of("__FORCERSOMMAIRE__", "__FORCETOC__"),
