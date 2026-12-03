@@ -19,9 +19,9 @@ class InterwikiTest {
   void findInterwiki() {
     // GIVEN
     final Interwiki en =
-        new Interwiki("en", true, "https://en.wikipedia.org/wiki/$1", "English", null);
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/$1", "English", null);
     final Interwiki fr =
-        new Interwiki("fr", true, "https://fr.wikipedia.org/wiki/$1", "French", null);
+        new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/$1", "French", null);
     final List<Interwiki> interwikis = List.of(en, fr);
 
     // WHEN

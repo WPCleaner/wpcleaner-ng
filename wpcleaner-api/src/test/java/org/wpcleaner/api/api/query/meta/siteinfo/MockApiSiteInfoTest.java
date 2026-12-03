@@ -43,7 +43,8 @@ class MockApiSiteInfoTest {
             List.of(),
             List.of(),
             null,
-            List.of(new Interwiki(null, "fr", true, "fr", "https://fr.wikipedia.org/wiki/$1")),
+            List.of(
+                new Interwiki(null, "fr", true, null, "fr", "https://fr.wikipedia.org/wiki/$1")),
             List.of(),
             Map.of(),
             List.of(),

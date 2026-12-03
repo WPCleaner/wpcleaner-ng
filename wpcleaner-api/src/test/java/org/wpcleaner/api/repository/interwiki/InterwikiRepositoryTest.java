@@ -22,10 +22,11 @@ class InterwikiRepositoryTest {
     // GIVEN
     final InterwikiRepository repository = new InterwikiRepository();
     final Interwiki first =
-        new Interwiki("en", true, "https://en.wikipedia.org/wiki/$1", "English", null);
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/$1", "English", null);
     final Interwiki second =
-        new Interwiki("fr", true, "https://fr.wikipedia.org/wiki/$1", "French", null);
-    final Interwiki duplicateEn = new Interwiki("en", false, "https://example.com/$1", null, "");
+        new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/$1", "French", null);
+    final Interwiki duplicateEn =
+        new Interwiki("en", false, false, "https://example.com/$1", null, "");
 
     // WHEN
     repository.addInterwiki(WIKI, second);
@@ -50,7 +51,7 @@ class InterwikiRepositoryTest {
     // GIVEN
     final InterwikiRepository repository = new InterwikiRepository();
     final Interwiki interwiki =
-        new Interwiki("fr", true, "https://fr.wikipedia.org/wiki/$1", "French", null);
+        new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/$1", "French", null);
 
     // WHEN
     repository.addInterwiki(WIKI, interwiki);

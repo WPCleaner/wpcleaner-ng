@@ -66,36 +66,51 @@ final class SquareBracketElementFactory {
     final String linkTarget =
         leadingColon ? targetWithoutLeadingSpaces.substring(LEADING_COLON.length()) : target;
     final LinkParts linkParts = new LinkParts(begin, end, value, leadingColon);
-    final int column = linkTarget.indexOf(':');
+    persistTarget(linkParts, linkTarget, linkTarget, leadingColon);
+  }
+
+  private void persistTarget(
+      final LinkParts linkParts,
+      final String linkTarget,
+      final String titleTarget,
+      final boolean escaped) {
+    final int column = titleTarget.indexOf(':');
     if (column <= 0) {
-      persistInternalLink(linkParts, linkTarget);
+      persistInternalLink(linkParts, linkTarget, titleTarget);
       return;
     }
     final String beforeColumn =
-        PageTitleNormalizer.normalizeSpaces(linkTarget.substring(0, column));
-    final String afterColumn = linkTarget.substring(column + 1);
+        PageTitleNormalizer.normalizeSpaces(titleTarget.substring(0, column));
+    final String afterColumn = titleTarget.substring(column + 1);
     final Optional<Interwiki> interwikiOpt = Interwiki.findInterwiki(interwikis, beforeColumn);
     if (interwikiOpt.isPresent()) {
       final Interwiki interwiki = interwikiOpt.get();
-      if (interwiki.language() != null && !leadingColon) {
+      if (interwiki.localInterwiki()) {
+        persistTarget(linkParts, linkTarget, afterColumn, true);
+      } else if (interwiki.language() != null && !escaped) {
         languageLinks.add(
-            new LanguageLinkElement(begin, end, interwiki.prefix(), afterColumn.trim(), value));
+            new LanguageLinkElement(
+                linkParts.begin(),
+                linkParts.end(),
+                interwiki.prefix(),
+                afterColumn.trim(),
+                linkParts.text()));
       } else {
         persistInterwikiLink(linkParts, interwiki.prefix(), afterColumn);
       }
-    } else if (!leadingColon
+    } else if (!escaped
         && categoryNamespace != null
         && categoryNamespace.isPossibleName(beforeColumn)) {
       categories.add(
           new CategoryElement(
-              begin,
-              end,
+              linkParts.begin(),
+              linkParts.end(),
               beforeColumn,
               afterColumn.trim(),
-              pageTitleNormalizer.normalize(linkTarget, CommonNamespaces.MAIN.id).orElse(null),
-              value));
+              pageTitleNormalizer.normalize(titleTarget, CommonNamespaces.MAIN.id).orElse(null),
+              linkParts.text()));
     } else {
-      persistInternalLink(linkParts, linkTarget);
+      persistInternalLink(linkParts, linkTarget, titleTarget);
     }
   }
 
@@ -106,17 +121,26 @@ final class SquareBracketElementFactory {
     final String linkTarget =
         leadingColon ? targetWithoutLeadingSpaces.substring(LEADING_COLON.length()) : target;
     final LinkParts linkParts = new LinkParts(begin, end, value, leadingColon);
-    final int column = linkTarget.indexOf(':');
-    if (column > 0) {
-      final String beforeColumn =
-          PageTitleNormalizer.normalizeSpaces(linkTarget.substring(0, column));
-      final Optional<Interwiki> interwiki = Interwiki.findInterwiki(interwikis, beforeColumn);
-      if (interwiki.isPresent()) {
-        return persistInterwikiLink(
-            linkParts, interwiki.get().prefix(), linkTarget.substring(column + 1));
-      }
+    return persistRedirectTarget(linkParts, linkTarget, linkTarget);
+  }
+
+  private Element persistRedirectTarget(
+      final LinkParts linkParts, final String linkTarget, final String titleTarget) {
+    final int column = titleTarget.indexOf(':');
+    if (column <= 0) {
+      return persistInternalLink(linkParts, linkTarget, titleTarget);
     }
-    return persistInternalLink(linkParts, linkTarget);
+    final String beforeColumn =
+        PageTitleNormalizer.normalizeSpaces(titleTarget.substring(0, column));
+    final Optional<Interwiki> interwiki = Interwiki.findInterwiki(interwikis, beforeColumn);
+    if (interwiki.isEmpty()) {
+      return persistInternalLink(linkParts, linkTarget, titleTarget);
+    }
+    final String afterColumn = titleTarget.substring(column + 1);
+    if (interwiki.get().localInterwiki()) {
+      return persistRedirectTarget(linkParts, linkTarget, afterColumn);
+    }
+    return persistInterwikiLink(linkParts, interwiki.get().prefix(), afterColumn);
   }
 
   private InterwikiLinkElement persistInterwikiLink(
@@ -135,14 +159,15 @@ final class SquareBracketElementFactory {
     return interwikiLink;
   }
 
-  private InternalLinkElement persistInternalLink(final LinkParts linkParts, final String target) {
+  private InternalLinkElement persistInternalLink(
+      final LinkParts linkParts, final String target, final String titleTarget) {
     final AnchoredTarget anchoredTarget = AnchoredTarget.split(target);
     final InternalLinkElement internalLink =
         new InternalLinkElement(
             linkParts.begin(),
             linkParts.end(),
             anchoredTarget.target(),
-            pageTitleNormalizer.normalize(target, CommonNamespaces.MAIN.id).orElse(null),
+            pageTitleNormalizer.normalize(titleTarget, CommonNamespaces.MAIN.id).orElse(null),
             anchoredTarget.anchor(),
             linkParts.text(),
             linkParts.leadingColon());

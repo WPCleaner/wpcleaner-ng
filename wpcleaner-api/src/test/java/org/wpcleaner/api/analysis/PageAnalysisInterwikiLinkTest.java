@@ -28,7 +28,7 @@ class PageAnalysisInterwikiLinkTest {
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
-        new Interwiki("fr", true, "https://fr.wikipedia.org/wiki/", null, null));
+        new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/", null, null));
 
     // WHEN
     final PageAnalysis analysis =
@@ -58,7 +58,7 @@ class PageAnalysisInterwikiLinkTest {
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
-        new Interwiki("wikt", true, "https://en.wiktionary.org/wiki/", null, null));
+        new Interwiki("wikt", true, false, "https://en.wiktionary.org/wiki/", null, null));
 
     // WHEN
     final PageAnalysis analysis =

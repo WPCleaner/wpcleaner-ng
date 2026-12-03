@@ -134,7 +134,8 @@ class PageAnalysisPanelLanguageLinksTest extends AbstractPageAnalysisPanelTest {
   void checkLanguageLinksOnUnknownWiki()
       throws InterruptedException, ExecutionException, TimeoutException {
     // GIVEN
-    givenLinkPage(new Interwiki("xx", true, "https://xx.example.org/wiki/$1", "Unknown", null));
+    givenLinkPage(
+        new Interwiki("xx", true, false, "https://xx.example.org/wiki/$1", "Unknown", null));
     final String text = LINK_TEXT.replace("en.wikipedia.org", "xx.example.org");
     final JavaFxAnalysisWindow analysisWindow = openPage(text);
 
@@ -149,7 +150,8 @@ class PageAnalysisPanelLanguageLinksTest extends AbstractPageAnalysisPanelTest {
   }
 
   private void givenLinkPage() {
-    givenLinkPage(new Interwiki("en", true, "https://en.wikipedia.org/wiki/$1", "English", null));
+    givenLinkPage(
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/$1", "English", null));
   }
 
   private void givenLinkPage(final Interwiki interwiki) {
