@@ -113,9 +113,10 @@ class CurrentRevisionCheckerTest {
                     1,
                     100,
                     List.of(
-                        new ReportedError(48, "[[Real]]", false),
-                        new ReportedError(48, "[[False]]", true))),
-                createCandidate(2, 200, List.of(new ReportedError(48, "[[Only false]]", true)))));
+                        new ReportedError(48, "[[Real]]", List.of(), false),
+                        new ReportedError(48, "[[False]]", List.of(), true))),
+                createCandidate(
+                    2, 200, List.of(new ReportedError(48, "[[Only false]]", List.of(), true)))));
 
     // THEN
     mediaWikiServer.verify();
@@ -189,7 +190,9 @@ class CurrentRevisionCheckerTest {
 
   private static CandidatePage createCandidate(final int pageId, final int revisionId) {
     return createCandidate(
-        pageId, revisionId, List.of(new ReportedError(48, "[[Page %d]]".formatted(pageId), false)));
+        pageId,
+        revisionId,
+        List.of(new ReportedError(48, "[[Page %d]]".formatted(pageId), List.of(), false)));
   }
 
   private static CandidatePage createCandidate(

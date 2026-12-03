@@ -16,6 +16,7 @@ import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.application.bot.content.ContentPage;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
+import org.wpcleaner.lib.check.RelatedArea;
 
 public final class PageErrorsDetector {
 
@@ -69,7 +70,16 @@ public final class PageErrorsDetector {
                             new ReportedError(
                                 selected.algorithm().number(),
                                 selected.algorithm().reportedText(analysis, error),
+                                error.relatedAreas().stream()
+                                    .map(area -> reportRelatedArea(analysis, area))
+                                    .toList(),
                                 !error.isError())))
         .toList();
+  }
+
+  private static ReportedRelatedArea reportRelatedArea(
+      final PageAnalysis analysis, final RelatedArea area) {
+    return new ReportedRelatedArea(
+        area.label(), analysis.getText().substring(area.begin(), area.end()));
   }
 }

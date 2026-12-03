@@ -20,6 +20,8 @@ Never edit the wiki. The only repository change is the temporary harness test, r
 
 - NG output: `wpcleaner-bot-output/<wiki>-<date>-error-NNN.txt` and `<wiki>-<date>-errors.jsonl`
   (namespaces of the pages). The algorithms compared are the files present.
+  An error may be followed by its related areas, `(<label>: <nowiki>text</nowiki>)` (e.g. the kept category
+  for error 017): context for explaining a difference, ignored by `compare_tool.py` when comparing lists.
   `<wiki>-<date>-false-positives.jsonl` (optional) lists the detections NG considers false positives:
   not reported, but they explain pages listed by Check Wiki or legacy only.
 - Content files: `/home/nvervelle/Perso/dev/mediawiki_content_files/mediawiki_content_current/<wiki>/<date>/*.xml.bz2`

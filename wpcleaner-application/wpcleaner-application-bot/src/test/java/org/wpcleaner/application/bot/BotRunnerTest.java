@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,10 +23,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.wpcleaner.api.api.CurrentUserService;
 import org.wpcleaner.api.api.query.Slot;
+import org.wpcleaner.api.api.query.meta.siteinfo.Namespace;
 import org.wpcleaner.api.api.query.prop.revisions.MockApiRevisions;
 import org.wpcleaner.api.api.query.prop.revisions.Page;
 import org.wpcleaner.api.api.query.prop.revisions.Revision;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
+import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.application.base.ApplicationLogin;
 import org.wpcleaner.application.bot.content.ContentFileWriter;
 import org.wpcleaner.application.bot.content.ContentFilesLocator;
@@ -37,7 +40,19 @@ import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationLoader;
 class BotRunnerTest {
 
   private static final String DATE = "2026-11-01";
-  private static final String CHECK_WIKI_CONFIGURATION = "error_048_prio_frwiki=0 END";
+  private static final List<Namespace> NAMESPACES =
+      Stream.concat(
+              ApplicationLogin.USER_NAMESPACES.stream(),
+              Stream.of(
+                  new Namespace(
+                      "Category",
+                      "first-letter",
+                      false,
+                      CommonNamespaces.CATEGORY.id,
+                      "Catégorie",
+                      "Catégorie",
+                      true)))
+          .toList();
 
   @Autowired private ApplicationLogin applicationLogin;
   @Autowired private BotRunner botRunner;
@@ -74,7 +89,7 @@ class BotRunnerTest {
               - type: processContentCurrent
                 report: [48]
             """);
-    givenLogin();
+    givenLogin(48);
     mockApiRevisions
         .givenRetrieveRevisionsByPageId(
             BotCredentialsReader.WIKI,
@@ -122,6 +137,42 @@ class BotRunnerTest {
                 .formatted(DATE));
   }
 
+  @DisplayName("should report the related areas of the errors")
+  @Test
+  void processContentCurrentWithRelatedAreas() throws IOException {
+    // GIVEN
+    final String text = "Ville\n[[Catégorie:Ville]]\n[[Catégorie:Ville|Lyon]]";
+    givenContentFiles(List.of(new ContentPage(1, 0, "Lyon", 100, "wikitext", text)));
+    final Path script =
+        givenScript(
+            """
+            tasks:
+              - type: processContentCurrent
+                report: [17]
+            """);
+    givenLogin(17);
+    mockApiRevisions
+        .givenRetrieveRevisionsByPageId(
+            BotCredentialsReader.WIKI, List.of(1), CurrentPagesRetriever.CURRENT_REVISION_QUERY)
+        .willReturn(List.of(createPage(1, 100, "Lyon", null)));
+    final Path output = folder.resolve("output");
+
+    // WHEN
+    final int exitCode = runBot(script, output);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(exitCode).isEqualTo(BotRunner.SUCCESS);
+    Assertions.assertThat(output.resolve("frwiki-%s-error-017.txt".formatted(DATE)))
+        .content(StandardCharsets.UTF_8)
+        .isEqualTo(
+            """
+            <!-- Generated using frwiki-%s -->
+            * [[Lyon]]: <nowiki>[[Catégorie:Ville]]↵</nowiki> (Kept category: <nowiki>[[Catégorie:Ville|Lyon]]</nowiki>)
+            """
+                .formatted(DATE));
+  }
+
   @DisplayName("should refuse to run without the required arguments")
   @Test
   void runWithoutArguments() {
@@ -162,7 +213,7 @@ class BotRunnerTest {
               - type: processContentCurrent
                 report: [48]
             """);
-    givenLogin();
+    givenLogin(48);
 
     // WHEN
     final int exitCode = runBot(script, folder.resolve("output"));
@@ -180,17 +231,16 @@ class BotRunnerTest {
         "--output-folder=" + output);
   }
 
-  private void givenLogin() {
-    checkWikiConfigurationLoader.addAlgorithms(Set.of(48));
+  private void givenLogin(final int algorithm) {
+    checkWikiConfigurationLoader.addAlgorithms(Set.of(algorithm));
     try {
       applicationLogin.givenLogin(
           BotCredentialsReader.WIKI,
           BotCredentialsReader.USERNAME,
-          new ApplicationLogin.LoginData(
-                  ApplicationLogin.USER_NAMESPACES, List.of(), List.of("bot"), List.of())
-              .withCheckWikiConfiguration(CHECK_WIKI_CONFIGURATION));
+          new ApplicationLogin.LoginData(NAMESPACES, List.of(), List.of("bot"), List.of())
+              .withCheckWikiConfiguration("error_%03d_prio_frwiki=0 END".formatted(algorithm)));
     } finally {
-      checkWikiConfigurationLoader.removeAlgorithms(Set.of(48));
+      checkWikiConfigurationLoader.removeAlgorithms(Set.of(algorithm));
     }
   }
 
