@@ -64,18 +64,18 @@ public final class PageAnalysisTestFactory {
   private static @NonNull InterwikiRepository createInterwikiRepository() {
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     List.of(
-            new Interwiki("aen", true, "https://en.wikipedia.org/wiki/$1", null, null),
-            new Interwiki("de", true, "https://de.wikipedia.org/wiki/$1", "Deutsch", null),
-            new Interwiki("den", true, "https://en.wikipedia.org/wiki/$1", "English", "en"),
-            new Interwiki("en", true, "https://en.wikipedia.org/wiki/$1", "English", null),
-            new Interwiki("es", true, "https://es.wikipedia.org/wiki/$1", "Español", null),
-            new Interwiki("ex", true, "https://example.org/wiki/$1", null, null),
-            new Interwiki("fr", true, "https://fr.wikipedia.org/wiki/$1", "Français", null),
-            new Interwiki("google", false, "https://www.google.com/search?q=$1", null, null),
-            new Interwiki("home", true, "https://example.org/", null, null),
-            new Interwiki("w", true, "https://en.wikipedia.org/wiki/$1", null, null),
-            new Interwiki("wikidata", true, "https://www.wikidata.org/wiki/$1", null, null),
-            new Interwiki("wikt", true, "https://fr.wiktionary.org/wiki/$1", null, null))
+            new Interwiki("aen", true, false, "https://en.wikipedia.org/wiki/$1", null, null),
+            new Interwiki("de", true, false, "https://de.wikipedia.org/wiki/$1", "Deutsch", null),
+            new Interwiki("den", true, false, "https://en.wikipedia.org/wiki/$1", "English", "en"),
+            new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/$1", "English", null),
+            new Interwiki("es", true, false, "https://es.wikipedia.org/wiki/$1", "Español", null),
+            new Interwiki("ex", true, false, "https://example.org/wiki/$1", null, null),
+            new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/$1", "Français", null),
+            new Interwiki("google", false, false, "https://www.google.com/search?q=$1", null, null),
+            new Interwiki("home", true, false, "https://example.org/", null, null),
+            new Interwiki("w", true, false, "https://en.wikipedia.org/wiki/$1", null, null),
+            new Interwiki("wikidata", true, false, "https://www.wikidata.org/wiki/$1", null, null),
+            new Interwiki("wikt", true, false, "https://fr.wiktionary.org/wiki/$1", null, null))
         .forEach(interwiki -> interwikiRepository.addInterwiki(WIKI, interwiki));
     return interwikiRepository;
   }

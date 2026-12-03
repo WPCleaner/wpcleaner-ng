@@ -8,7 +8,10 @@ package org.wpcleaner.api.analysis;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
+import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.analysis.languagelink.LanguageLinkElement;
+import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
@@ -28,10 +31,10 @@ class PageAnalysisLanguageLinkTest {
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
-        new Interwiki("en", true, "https://en.wikipedia.org/wiki/", "English", null));
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
-        new Interwiki("fr", true, "https://fr.wikipedia.org/wiki/", null, null));
+        new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/", null, null));
 
     // WHEN
     final PageAnalysis analysis =
@@ -61,7 +64,7 @@ class PageAnalysisLanguageLinkTest {
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
-        new Interwiki("en", true, "https://en.wikipedia.org/wiki/", "English", null));
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
 
     // WHEN
     final PageAnalysis analysis =
@@ -89,7 +92,7 @@ class PageAnalysisLanguageLinkTest {
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
-        new Interwiki("en", true, "https://en.wikipedia.org/wiki/", "English", null));
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
 
     // WHEN
     final PageAnalysis analysis =
@@ -125,5 +128,66 @@ class PageAnalysisLanguageLinkTest {
         .containsExactly(
             new LanguageLinkElement(0, 12, "de", "Hallo", null),
             new LanguageLinkElement(13, 24, "de", "Welt", null));
+  }
+
+  @DisplayName("should analyze link with a local interwiki prefix as an internal link")
+  @Test
+  void analyzeLocalInterwikiLinkAsInternalLink() {
+    // GIVEN
+    final String text = "[[fr:La Mascotte|opérette]]";
+
+    // WHEN
+    final PageAnalysis analysis = createPageAnalysisWithLocalInterwiki(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getLanguageLinks()).isEmpty();
+    Assertions.assertThat(analysis.getInterwikiLinks()).isEmpty();
+    Assertions.assertThat(analysis.getInternalLinks())
+        .containsExactly(
+            new InternalLinkElement(
+                0,
+                text.length(),
+                "fr:La Mascotte",
+                new PageTitle(0, "La Mascotte"),
+                null,
+                "opérette",
+                false));
+  }
+
+  @DisplayName("should analyze language prefix after a local interwiki prefix as an interwiki link")
+  @Test
+  void analyzeLanguagePrefixAfterLocalInterwikiAsInterwikiLink() {
+    // GIVEN
+    final String text = "[[FR:en:Hello]]";
+
+    // WHEN
+    final PageAnalysis analysis = createPageAnalysisWithLocalInterwiki(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getLanguageLinks()).isEmpty();
+    Assertions.assertThat(analysis.getInternalLinks()).isEmpty();
+    Assertions.assertThat(analysis.getInterwikiLinks())
+        .containsExactly(
+            new InterwikiLinkElement(0, text.length(), "en", "Hello", null, null, false));
+  }
+
+  private static PageAnalysis createPageAnalysisWithLocalInterwiki(final String text) {
+    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    interwikiRepository.addInterwiki(
+        PageAnalysisTestFactory.WIKI,
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
+    interwikiRepository.addInterwiki(
+        PageAnalysisTestFactory.WIKI,
+        new Interwiki("fr", true, true, "https://fr.wikipedia.org/wiki/", "Français", null));
+    return new PageAnalysis(
+        PageAnalysisTestFactory.WIKI,
+        "Title",
+        text,
+        new ExtensionTagRepository(),
+        interwikiRepository,
+        new MagicLinkRepository(),
+        new MagicWordRepository(),
+        new NamespaceRepository(),
+        new ProtocolRepository());
   }
 }

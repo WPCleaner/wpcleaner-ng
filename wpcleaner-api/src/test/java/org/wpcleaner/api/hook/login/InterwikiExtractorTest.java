@@ -29,7 +29,7 @@ class InterwikiExtractorTest {
 
     final org.wpcleaner.api.api.query.meta.siteinfo.Interwiki apiInterwiki =
         new org.wpcleaner.api.api.query.meta.siteinfo.Interwiki(
-            null, "English", true, "en", "https://en.wikipedia.org/wiki/$1");
+            null, "English", true, null, "en", "https://en.wikipedia.org/wiki/$1");
     final SiteInfo siteInfo =
         new SiteInfo(
             List.of(),

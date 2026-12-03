@@ -33,6 +33,7 @@ public class InterwikiExtractor {
         new Interwiki(
             interwiki.prefix(),
             Objects.requireNonNullElse(interwiki.local(), Boolean.FALSE),
+            Objects.requireNonNullElse(interwiki.localInterwiki(), Boolean.FALSE),
             interwiki.url(),
             interwiki.language(),
             interwiki.deprecated()));

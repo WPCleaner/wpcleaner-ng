@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 public record Interwiki(
     String prefix,
     boolean local,
+    boolean localInterwiki,
     String url,
     @Nullable String language,
     @Nullable String deprecated) {

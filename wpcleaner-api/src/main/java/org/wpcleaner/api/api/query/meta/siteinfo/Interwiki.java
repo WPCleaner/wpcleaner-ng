@@ -12,5 +12,6 @@ public record Interwiki(
     @JsonProperty("deprecated") @Nullable String deprecated,
     @JsonProperty("language") @Nullable String language,
     @JsonProperty("local") @Nullable Boolean local,
+    @JsonProperty("localinterwiki") @Nullable Boolean localInterwiki,
     @JsonProperty("prefix") String prefix,
     @JsonProperty("url") String url) {}

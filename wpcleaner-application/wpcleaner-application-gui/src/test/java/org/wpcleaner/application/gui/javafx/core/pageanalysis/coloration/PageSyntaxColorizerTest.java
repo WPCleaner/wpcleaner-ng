@@ -91,7 +91,7 @@ class PageSyntaxColorizerTest {
     // Given
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
-        WIKI, new Interwiki("en", true, "https://en.wikipedia.org/wiki/", "English", null));
+        WIKI, new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
     final PageAnalysisFactory factory =
         new PageAnalysisFactory(
             new ExtensionTagRepository(),
@@ -140,7 +140,7 @@ class PageSyntaxColorizerTest {
     // Given
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
-        WIKI, new Interwiki("fr", true, "https://fr.wikipedia.org/wiki/", null, null));
+        WIKI, new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/", null, null));
     final PageAnalysisFactory factory =
         new PageAnalysisFactory(
             new ExtensionTagRepository(),

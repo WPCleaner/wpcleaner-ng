@@ -121,7 +121,8 @@ class PageAnalysisPanelLanguageLinksGlobalFixTest extends AbstractPageAnalysisPa
 
   private void givenLinksPage() {
     interwikiRepository.addInterwiki(
-        WIKI, new Interwiki("en", true, "https://en.wikipedia.org/wiki/$1", "English", null));
+        WIKI,
+        new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/$1", "English", null));
     checkWikiRepository.setConfiguration(
         WIKI,
         CheckWikiConfiguration.of(
