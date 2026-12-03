@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a05x.a058;
  */
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -33,23 +32,27 @@ public class CheckAlgorithm058 implements CheckAlgorithm {
       return List.of();
     }
     return analysis.getTitles().stream()
-        .map(CheckAlgorithm058::analyzeTitle)
+        .map(title -> analyzeTitle(analysis, title))
         .flatMap(Optional::stream)
         .toList();
   }
 
-  private static Optional<CheckError> analyzeTitle(final TitleElement title) {
+  private static Optional<CheckError> analyzeTitle(
+      final PageAnalysis analysis, final TitleElement title) {
     final String text = title.title();
     if (text.chars().anyMatch(Character::isLowerCase)
         || text.chars().filter(Character::isUpperCase).count() < MIN_UPPER_CASE_COUNT) {
       return Optional.empty();
     }
-    final String fixedTitle = text.charAt(0) + text.substring(1).toLowerCase(Locale.ROOT);
+    final String fixedTitle = TitleLowerCase.lowerCase(analysis, title);
     return Optional.of(
         new CheckError(
             ALGORITHM_NUMBER,
             title.begin(),
             title.end(),
-            List.of(new Replacement(TitleBuilder.from(title.level(), fixedTitle).build(), false))));
+            fixedTitle.equals(text)
+                ? List.of()
+                : List.of(
+                    new Replacement(TitleBuilder.from(title.level(), fixedTitle).build(), false))));
   }
 }

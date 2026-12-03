@@ -49,11 +49,53 @@ class CheckAlgorithm058Test {
                 ALGORITHM, 0, 21, List.of(new Replacement("== 1 abcde-fghij 2 ==", false))));
   }
 
+  @DisplayName("should keep the case of link targets and of links without text")
+  @Test
+  void keepLinkTargets() {
+    Assertions.assertThat(suggestions("== [[NASA|ABCDE]] [[FGHIJ]] KLM =="))
+        .containsExactly("== [[NASA|Abcde]] [[FGHIJ]] klm ==");
+    Assertions.assertThat(suggestions("== [[NASA]] ABCDE FGHIJ =="))
+        .containsExactly("== [[NASA]] abcde fghij ==");
+    Assertions.assertThat(suggestions("== [HTTPS://A.ORG ABCDE] FGHIJ HTTPS://B.ORG =="))
+        .containsExactly("== [HTTPS://A.ORG Abcde] fghij HTTPS://B.ORG ==");
+  }
+
+  @DisplayName("should keep the case of templates, functions, images and tags")
+  @Test
+  void keepTemplatesAndTags() {
+    Assertions.assertThat(suggestions("== {{ABC|DEF}} {{UC:GH}} GHIJ KLM =="))
+        .containsExactly("== {{ABC|DEF}} {{UC:GH}} ghij klm ==");
+    Assertions.assertThat(suggestions("== <SPAN STYLE=\"X\">ABCDE</SPAN> <!-- FG --> HIJ =="))
+        .containsExactly("== <SPAN STYLE=\"X\">Abcde</SPAN> <!-- FG --> hij ==");
+    Assertions.assertThat(suggestions("== ''ABCDE'' <MATH>FG</MATH> HIJ =="))
+        .containsExactly("== ''Abcde'' <MATH>FG</MATH> hij ==");
+    Assertions.assertThat(suggestions("== {{LC:ABC}} {{{DEF}}} {{PAGENAME}} GHI =="))
+        .containsExactly("== {{LC:ABC}} {{{DEF}}} {{PAGENAME}} ghi ==");
+    Assertions.assertThat(suggestions("== __TOC__ [[CATÉGORIE:AB]] CDEFG PMID 1234 =="))
+        .containsExactly("== __TOC__ [[CATÉGORIE:AB]] Cdefg PMID 1234 ==");
+    Assertions.assertThat(suggestions("== [[FICHIER:A.JPG|B]] CDEFG HIJ =="))
+        .containsExactly("== [[FICHIER:A.JPG|B]] cdefg hij ==");
+  }
+
+  @DisplayName("should not suggest anything when only markup is in capitals")
+  @Test
+  void reportHeadingWithoutSuggestion() {
+    Assertions.assertThat(analyze("== {{ABCDEFGHIJ}} =="))
+        .containsExactly(new CheckError(ALGORITHM, 0, 20, List.of()));
+  }
+
   @DisplayName("should report headings in capitals in even namespaces only")
   @Test
   void checkNamespaces() {
     Assertions.assertThat(analyze("Modèle:Paris", "== ABCDEFGHIJ ==")).hasSize(1);
     Assertions.assertThat(analyze("Discussion utilisateur:Paris", "== ABCDEFGHIJ ==")).isEmpty();
+  }
+
+  private List<String> suggestions(final String text) {
+    return analyze(text).stream()
+        .flatMap(error -> error.replacements().stream())
+        .map(Replacement::text)
+        .toList();
   }
 
   private List<CheckError> analyze(final String text) {
