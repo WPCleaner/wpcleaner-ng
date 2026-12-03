@@ -49,7 +49,7 @@ class CheckAlgorithm058Test {
                 ALGORITHM, 0, 21, List.of(new Replacement("== 1 abcde-fghij 2 ==", false))));
   }
 
-  @DisplayName("should keep the case of link targets and of links without text")
+  @DisplayName("should keep the case of link targets, of links without text and of language links")
   @Test
   void keepLinkTargets() {
     Assertions.assertThat(suggestions("== [[NASA|ABCDE]] [[FGHIJ]] KLM =="))
@@ -58,6 +58,10 @@ class CheckAlgorithm058Test {
         .containsExactly("== [[NASA]] abcde fghij ==");
     Assertions.assertThat(suggestions("== [HTTPS://A.ORG ABCDE] FGHIJ HTTPS://B.ORG =="))
         .containsExactly("== [HTTPS://A.ORG Abcde] fghij HTTPS://B.ORG ==");
+    Assertions.assertThat(suggestions("== [[WIKT:ABC|DEFGH]] [[WIKT:IJK]] LMN =="))
+        .containsExactly("== [[WIKT:ABC|Defgh]] [[WIKT:IJK]] lmn ==");
+    Assertions.assertThat(suggestions("== [[DE:ABC]] DEFGH IJKLM =="))
+        .containsExactly("== [[DE:ABC]] Defgh ijklm ==");
   }
 
   @DisplayName("should keep the case of templates, functions, images and tags")

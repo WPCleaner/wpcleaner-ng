@@ -78,4 +78,22 @@ class PageAnalysisInterwikiLinkTest {
         .containsExactly(
             new InterwikiLinkElement(0, text.length(), "wikt", "hello", "English", "hello", false));
   }
+
+  @DisplayName("should analyze interwiki link whatever the case of its prefix")
+  @Test
+  void analyzeInterwikiLinkWithPrefixInUpperCase() {
+    // GIVEN
+    final String text = "[[WIKT:hello|hello]] [[:DE:Hallo]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getInternalLinks()).isEmpty();
+    Assertions.assertThat(analysis.getLanguageLinks()).isEmpty();
+    Assertions.assertThat(analysis.getInterwikiLinks())
+        .containsExactly(
+            new InterwikiLinkElement(0, 20, "wikt", "hello", null, "hello", false),
+            new InterwikiLinkElement(21, 34, "de", "Hallo", null, null, true));
+  }
 }

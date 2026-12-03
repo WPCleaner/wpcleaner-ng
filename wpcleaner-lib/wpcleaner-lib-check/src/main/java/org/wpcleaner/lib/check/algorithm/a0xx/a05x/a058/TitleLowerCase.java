@@ -37,7 +37,9 @@ final class TitleLowerCase {
     hiddenAreas.addAll(analysis.getTags());
     hiddenAreas.addAll(analysis.getBehaviorSwitches());
     hiddenAreas.addAll(analysis.getCategories());
+    hiddenAreas.addAll(analysis.getLanguageLinks());
     analysis.getInternalLinks().forEach(link -> addLink(link, link.text(), INTERNAL_LINK_END));
+    analysis.getInterwikiLinks().forEach(link -> addLink(link, link.text(), INTERNAL_LINK_END));
     analysis.getExternalLinks().stream()
         .filter(ExternalLinkElement::bracketed)
         .forEach(link -> addLink(link, link.text(), EXTERNAL_LINK_END));

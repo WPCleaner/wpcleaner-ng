@@ -76,11 +76,12 @@ final class SquareBracketElementFactory {
     final String afterColumn = linkTarget.substring(column + 1);
     final Optional<Interwiki> interwikiOpt = Interwiki.findInterwiki(interwikis, beforeColumn);
     if (interwikiOpt.isPresent()) {
-      if (interwikiOpt.get().language() != null && !leadingColon) {
+      final Interwiki interwiki = interwikiOpt.get();
+      if (interwiki.language() != null && !leadingColon) {
         languageLinks.add(
-            new LanguageLinkElement(begin, end, beforeColumn, afterColumn.trim(), value));
+            new LanguageLinkElement(begin, end, interwiki.prefix(), afterColumn.trim(), value));
       } else {
-        persistInterwikiLink(linkParts, beforeColumn, afterColumn);
+        persistInterwikiLink(linkParts, interwiki.prefix(), afterColumn);
       }
     } else if (!leadingColon
         && categoryNamespace != null
@@ -109,8 +110,10 @@ final class SquareBracketElementFactory {
     if (column > 0) {
       final String beforeColumn =
           PageTitleNormalizer.normalizeSpaces(linkTarget.substring(0, column));
-      if (Interwiki.findInterwiki(interwikis, beforeColumn).isPresent()) {
-        return persistInterwikiLink(linkParts, beforeColumn, linkTarget.substring(column + 1));
+      final Optional<Interwiki> interwiki = Interwiki.findInterwiki(interwikis, beforeColumn);
+      if (interwiki.isPresent()) {
+        return persistInterwikiLink(
+            linkParts, interwiki.get().prefix(), linkTarget.substring(column + 1));
       }
     }
     return persistInternalLink(linkParts, linkTarget);

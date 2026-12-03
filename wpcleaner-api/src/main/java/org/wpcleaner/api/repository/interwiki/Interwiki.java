@@ -6,7 +6,6 @@ package org.wpcleaner.api.repository.interwiki;
  */
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
@@ -20,7 +19,7 @@ public record Interwiki(
   public static Optional<Interwiki> findInterwiki(
       final List<Interwiki> interwikis, final String prefix) {
     return interwikis.stream()
-        .filter(interwiki -> Objects.equals(interwiki.prefix(), prefix))
+        .filter(interwiki -> interwiki.prefix().equalsIgnoreCase(prefix))
         .findFirst();
   }
 }
