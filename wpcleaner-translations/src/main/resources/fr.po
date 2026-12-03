@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-03 16:58+0100\n"
+"POT-Creation-Date: 2026-12-03 19:14+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1674,6 +1674,7 @@ msgstr "Déplacer toutes les catégories après le dernier titre"
 msgid "Remove breaks in list"
 msgstr "Supprimer les sauts de ligne dans les listes"
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a059/CheckAlgorithm059.java:52
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a045/CheckAlgorithm045.java:38
 msgid "Delete all"
 msgstr "Tout supprimer"
