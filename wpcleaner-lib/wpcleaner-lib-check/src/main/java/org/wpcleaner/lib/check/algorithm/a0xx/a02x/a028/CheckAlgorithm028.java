@@ -6,17 +6,22 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a02x.a028;
  */
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
+import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -49,20 +54,45 @@ public class CheckAlgorithm028 implements CheckAlgorithm {
             .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
     final TableLimits limits =
         TableLimits.find(analysis, findEndTemplates(analysis, configuration));
-    return findUnclosedStarts(limits).stream()
-        .map(start -> new CheckError(ALGORITHM_NUMBER, start.begin(), start.end(), List.of()))
+    final Set<TableLimit> startsClosedWithoutTemplates =
+        findClosingEnds(limits.starts(), limits.ends()).keySet();
+    final Map<TableLimit, TableLimit> closingEnds =
+        findClosingEnds(limits.starts(), limits.allEnds());
+    return limits.starts().stream()
+        .filter(start -> !startsClosedWithoutTemplates.contains(start))
+        .map(start -> createError(start, closingEnds.get(start)))
         .toList();
   }
 
-  private static List<TableLimit> findUnclosedStarts(final TableLimits limits) {
-    final List<TableLimit> unclosedStarts = new ArrayList<>(limits.starts());
-    for (final TableLimit end : limits.ends()) {
+  private static CheckError createError(
+      final TableLimit start, @Nullable final TableLimit closingEnd) {
+    if (closingEnd == null) {
+      return new CheckError(ALGORITHM_NUMBER, start.begin(), start.end(), List.of());
+    }
+    return new CheckError(
+        ALGORITHM_NUMBER,
+        start.begin(),
+        start.end(),
+        CheckErrorStatus.FALSE_POSITIVE,
+        List.of(),
+        List.of(new RelatedArea(closingEnd.begin(), closingEnd.end(), GT._T("Table end"))));
+  }
+
+  private static Map<TableLimit, TableLimit> findClosingEnds(
+      final List<TableLimit> starts, final List<TableLimit> ends) {
+    final List<TableLimit> unclosedStarts = new ArrayList<>(starts);
+    final Map<TableLimit, TableLimit> closingEnds = new HashMap<>();
+    for (final TableLimit end : ends) {
       unclosedStarts.stream()
           .filter(start -> start.end() < end.begin())
           .reduce((first, second) -> second)
-          .ifPresent(unclosedStarts::remove);
+          .ifPresent(
+              start -> {
+                unclosedStarts.remove(start);
+                closingEnds.put(start, end);
+              });
     }
-    return List.copyOf(unclosedStarts);
+    return Map.copyOf(closingEnds);
   }
 
   private static Set<PageTitle> findEndTemplates(

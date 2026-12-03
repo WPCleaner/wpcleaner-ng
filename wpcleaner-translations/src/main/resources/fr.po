@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-04 00:21+0100\n"
+"POT-Creation-Date: 2026-12-04 00:40+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1599,6 +1599,10 @@ msgstr "Visionneuse externe"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a027/CheckAlgorithm027.java:55
 msgid "Replace all"
 msgstr "Tout remplacer"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a028/CheckAlgorithm028.java:78
+msgid "Table end"
+msgstr "Fin de tableau"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a025/CheckAlgorithm025.java:39
 msgid "Fix all skipped title levels"

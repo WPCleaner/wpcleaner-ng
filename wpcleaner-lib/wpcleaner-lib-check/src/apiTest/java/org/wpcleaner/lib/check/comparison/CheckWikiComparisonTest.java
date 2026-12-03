@@ -32,6 +32,7 @@ import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
+import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.SpringBootTestConfig;
 import org.wpcleaner.lib.check.server.CheckWikiServer;
 
@@ -101,7 +102,8 @@ class CheckWikiComparisonTest {
       return new CheckWikiReport.PageResult(
           title, revisionId, CheckWikiReport.Status.WHITELISTED, 0);
     }
-    final int errorCount = algorithm.analyze(analysis).size();
+    final int errorCount =
+        (int) algorithm.analyze(analysis).stream().filter(CheckError::isError).count();
     return new CheckWikiReport.PageResult(
         title,
         revisionId,

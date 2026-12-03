@@ -17,7 +17,7 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
-record TableLimits(List<TableLimit> starts, List<TableLimit> ends) {
+record TableLimits(List<TableLimit> starts, List<TableLimit> ends, List<TableLimit> templateEnds) {
 
   private static final String WIKI_START = "{|";
   private static final String WIKI_END = "|}";
@@ -29,6 +29,11 @@ record TableLimits(List<TableLimit> starts, List<TableLimit> ends) {
   TableLimits {
     starts = List.copyOf(starts);
     ends = List.copyOf(ends);
+    templateEnds = List.copyOf(templateEnds);
+  }
+
+  List<TableLimit> allEnds() {
+    return Stream.concat(ends.stream(), templateEnds.stream()).toList();
   }
 
   static TableLimits find(final PageAnalysis analysis, final Set<PageTitle> endTemplates) {
@@ -55,13 +60,15 @@ record TableLimits(List<TableLimit> starts, List<TableLimit> ends) {
                     .filter(area::isAnalyzed)
                     .filter(index -> !isTemplateClosing(analysis, index))
                     .mapToObj(index -> new TableLimit(index, index + WIKI_END.length())),
-                findTableTags(analysis, TagKind.END, area),
-                analysis.getTemplates().stream()
-                    .filter(template -> endTemplates.contains(template.title()))
-                    .map(template -> new TableLimit(template.begin(), template.end())))
+                findTableTags(analysis, TagKind.END, area))
             .flatMap(limits -> limits)
             .toList();
-    return new TableLimits(starts, ends);
+    final List<TableLimit> templateEnds =
+        analysis.getTemplates().stream()
+            .filter(template -> endTemplates.contains(template.title()))
+            .map(template -> new TableLimit(template.begin(), template.end()))
+            .toList();
+    return new TableLimits(starts, ends, templateEnds);
   }
 
   private static IntStream findWikiLimits(final String text, final String limit) {

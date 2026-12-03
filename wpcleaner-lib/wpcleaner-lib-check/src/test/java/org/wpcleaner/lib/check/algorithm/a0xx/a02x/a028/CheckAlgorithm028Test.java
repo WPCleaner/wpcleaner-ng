@@ -16,7 +16,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -181,6 +183,29 @@ class CheckAlgorithm028Test {
     Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 0, 2, List.of()));
   }
 
+  @DisplayName("should report tables ended by a template as false positives, with their end")
+  @Test
+  void reportTablesEndedByTemplatesAsFalsePositives() {
+    // GIVEN
+    givenConfiguration(Map.of("error_028_templates_frwiki", "Fin"));
+    final String text = "{|\n|a\n{|\n|b\n|}\n{{Fin}}";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    final int end = text.indexOf("{{Fin}}");
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                0,
+                2,
+                CheckErrorStatus.FALSE_POSITIVE,
+                List.of(),
+                List.of(new RelatedArea(end, end + 7, "Table end"))));
+  }
+
   @DisplayName("should accept templates ending a table from the legacy configuration")
   @Test
   void endTablesWithLegacyTemplates() {
@@ -196,8 +221,9 @@ class CheckAlgorithm028Test {
 
     // THEN
     final int lastTable = text.lastIndexOf("{|");
-    Assertions.assertThat(errors)
+    Assertions.assertThat(errors.stream().filter(CheckError::isError).toList())
         .containsExactly(new CheckError(ALGORITHM, lastTable, lastTable + 2, List.of()));
+    Assertions.assertThat(errors.stream().filter(error -> !error.isError()).toList()).hasSize(3);
   }
 
   @DisplayName("should accept templates ending a table from the YAML configuration only")
@@ -219,8 +245,9 @@ class CheckAlgorithm028Test {
 
     // THEN
     final int lastTable = text.lastIndexOf("{|");
-    Assertions.assertThat(errors)
+    Assertions.assertThat(errors.stream().filter(CheckError::isError).toList())
         .containsExactly(new CheckError(ALGORITHM, lastTable, lastTable + 2, List.of()));
+    Assertions.assertThat(errors.stream().filter(error -> !error.isError()).toList()).hasSize(1);
   }
 
   private List<CheckError> analyze(final String text) {
