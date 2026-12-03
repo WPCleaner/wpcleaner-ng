@@ -158,6 +158,7 @@ public final class PageAnalysisTestFactory {
             "score",
             "inputbox",
             "gallery",
+            "hiero",
             "imagemap",
             "section",
             "mapframe",
