@@ -42,6 +42,7 @@ public final class CheckErrorsPane extends TitledPane {
   private final CheckErrorsListView errorsListView;
   private final ChangeListener<CheckAlgorithmErrors> selectionListener;
   private Map<CheckAlgorithm, Integer> initialErrorCounts = Map.of();
+  private Set<CheckAlgorithm> initiallyDetectedAlgorithms = Set.of();
 
   public CheckErrorsPane(
       final JavaFxImageLoader imageLoader,
@@ -149,6 +150,11 @@ public final class CheckErrorsPane extends TitledPane {
 
   public void resetInitialErrors() {
     initialErrorCounts = getErrorCounts();
+    initiallyDetectedAlgorithms =
+        errorsListView.getItems().stream()
+            .filter(algorithmErrors -> !algorithmErrors.errors().isEmpty())
+            .map(CheckAlgorithmErrors::algorithm)
+            .collect(Collectors.toUnmodifiableSet());
   }
 
   public List<CheckAlgorithm> getFixedAlgorithms() {
@@ -156,7 +162,11 @@ public final class CheckErrorsPane extends TitledPane {
   }
 
   public List<CheckAlgorithm> getFullyFixedAlgorithms() {
-    return getAlgorithms((initialCount, count) -> initialCount > 0 && count == 0);
+    final Map<CheckAlgorithm, Integer> errorCounts = getErrorCounts();
+    return initiallyDetectedAlgorithms.stream()
+        .filter(algorithm -> errorCounts.getOrDefault(algorithm, 0) == 0)
+        .sorted(Comparator.comparingInt(CheckAlgorithm::number))
+        .toList();
   }
 
   private List<CheckAlgorithm> getAlgorithms(final BiPredicate<Integer, Integer> countsFilter) {
@@ -175,12 +185,12 @@ public final class CheckErrorsPane extends TitledPane {
         .collect(
             Collectors.toMap(
                 CheckAlgorithmErrors::algorithm,
-                algorithmErrors -> algorithmErrors.errors().size()));
+                algorithmErrors -> algorithmErrors.realErrors().size()));
   }
 
   public List<AutomaticFix> findAutomaticFixes() {
     return errorsListView.getItems().stream()
-        .flatMap(algorithmErrors -> algorithmErrors.errors().stream())
+        .flatMap(algorithmErrors -> algorithmErrors.realErrors().stream())
         .flatMap(
             error ->
                 error.replacements().stream()

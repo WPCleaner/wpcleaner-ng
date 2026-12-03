@@ -14,7 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
@@ -25,6 +27,7 @@ class CheckAlgorithm017Test {
 
   private static final int ALGORITHM = 17;
   private static final String PARIS = "[[Catégorie:Paris]]";
+  private static final String PARIS_WITH_SORT_KEY = "[[Catégorie:Paris|Clé]]";
 
   @Autowired private CheckAlgorithm017 algorithm;
   @Autowired private CheckWikiConfigurationRepository checkWikiRepository;
@@ -47,8 +50,7 @@ class CheckAlgorithm017Test {
     final int duplicate = text.indexOf("\n  [[catégorie") + 1;
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(
-                ALGORITHM, duplicate, text.indexOf("Fin"), List.of(new Replacement("", true))));
+            duplicate(duplicate, text.indexOf("Fin"), true, text.indexOf(PARIS), PARIS));
   }
 
   @DisplayName("should delete the spaces before a duplicate category at the beginning of a line")
@@ -95,10 +97,11 @@ class CheckAlgorithm017Test {
 
     // THEN
     final int second = text.indexOf(PARIS);
+    final int kept = text.lastIndexOf(PARIS_WITH_SORT_KEY);
     Assertions.assertThat(errors)
         .containsExactly(
-            new CheckError(ALGORITHM, 0, "[[Catégorie:Paris|Clé]]".length(), deletion(false)),
-            new CheckError(ALGORITHM, second, second + PARIS.length(), deletion(false)));
+            duplicate(0, PARIS_WITH_SORT_KEY.length(), false, kept, PARIS_WITH_SORT_KEY),
+            duplicate(second, second + PARIS.length(), false, kept, PARIS_WITH_SORT_KEY));
   }
 
   @DisplayName(
@@ -107,7 +110,7 @@ class CheckAlgorithm017Test {
   void keepFirstCategoryOrBeforeTitles() {
     // GIVEN
     final String withoutTitle = PARIS + " " + PARIS;
-    final String withSortKey = "[[Catégorie:Paris|Clé]] " + PARIS + "\n== Titre ==";
+    final String withSortKey = PARIS_WITH_SORT_KEY + " " + PARIS + "\n== Titre ==";
     final String withoutSortKey = PARIS + " " + PARIS + "\n== Titre ==";
 
     // WHEN
@@ -117,15 +120,18 @@ class CheckAlgorithm017Test {
 
     // THEN
     Assertions.assertThat(errorsWithoutTitle)
-        .containsExactly(
-            new CheckError(ALGORITHM, PARIS.length() + 1, withoutTitle.length(), deletion(true)));
+        .containsExactly(duplicate(PARIS.length() + 1, withoutTitle.length(), true, 0, PARIS));
     final int withSortKeyBegin = withSortKey.indexOf(PARIS);
     Assertions.assertThat(errorsWithSortKey)
         .containsExactly(
-            new CheckError(
-                ALGORITHM, withSortKeyBegin, withSortKeyBegin + PARIS.length(), deletion(false)));
+            duplicate(
+                withSortKeyBegin,
+                withSortKeyBegin + PARIS.length(),
+                false,
+                0,
+                PARIS_WITH_SORT_KEY));
     Assertions.assertThat(errorsWithoutSortKey)
-        .containsExactly(new CheckError(ALGORITHM, 0, PARIS.length(), deletion(false)));
+        .containsExactly(duplicate(0, PARIS.length(), false, PARIS.length() + 1, PARIS));
   }
 
   @DisplayName("should fix manually when text or a different sort key is between the categories")
@@ -248,6 +254,21 @@ class CheckAlgorithm017Test {
 
   private static List<Replacement> deletion(final boolean automatic) {
     return List.of(new Replacement("", automatic));
+  }
+
+  private static CheckError duplicate(
+      final int begin,
+      final int end,
+      final boolean automatic,
+      final int keptBegin,
+      final String kept) {
+    return new CheckError(
+        ALGORITHM,
+        begin,
+        end,
+        CheckErrorStatus.ERROR,
+        deletion(automatic),
+        List.of(new RelatedArea(keptBegin, keptBegin + kept.length(), "Kept category")));
   }
 
   private void givenLegacyConfiguration(final Map<String, String> properties) {

@@ -195,6 +195,28 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
     Assertions.assertThat(pane.getErrorsListView().getItems()).isEmpty();
   }
 
+  @DisplayName("should highlight the related areas of the errors of the selected algorithm")
+  @Test
+  void highlightRelatedAreas() throws ExecutionException, InterruptedException, TimeoutException {
+    // GIVEN
+    paneFactory.givenCheckWikiConfiguration(Map.of("error_017_prio_frwiki", "3"));
+    final PageAnalysisCheckPane pane = createPane();
+    final String category = "[[Catégorie:Paris]]";
+    final String text = category + "\n" + category;
+    runOnJavaFx(() -> pane.updateAnalysis(PageAnalysisTestFactory.createPageAnalysis(TITLE, text)));
+
+    // WHEN
+    runOnJavaFx(() -> pane.getErrorsListView().getSelectionModel().selectFirst());
+
+    // THEN
+    final PageAnalysisArea area = pane.getArea();
+    Assertions.assertThat(callOnJavaFx(() -> area.getStyleOfChar(0)))
+        .endsWith(
+            styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_RELATED_AREA));
+    Assertions.assertThat(callOnJavaFx(() -> area.getStyleOfChar(text.lastIndexOf(category))))
+        .endsWith(styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_ERROR));
+  }
+
   @DisplayName(
       "should highlight the errors of the selected algorithm over the syntax and select the first one")
   @Test

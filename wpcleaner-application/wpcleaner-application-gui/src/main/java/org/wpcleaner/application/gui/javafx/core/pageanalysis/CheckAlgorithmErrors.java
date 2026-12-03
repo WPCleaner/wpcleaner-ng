@@ -37,6 +37,10 @@ public record CheckAlgorithmErrors(
         algorithm.analyze(analysis));
   }
 
+  public List<CheckError> realErrors() {
+    return errors.stream().filter(CheckError::isError).toList();
+  }
+
   public CheckAlgorithmErrors atPosition(final int position) {
     return new CheckAlgorithmErrors(
         algorithm,

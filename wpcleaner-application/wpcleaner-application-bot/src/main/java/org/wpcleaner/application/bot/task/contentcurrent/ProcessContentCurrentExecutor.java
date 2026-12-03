@@ -24,7 +24,7 @@ import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 public class ProcessContentCurrentExecutor {
 
   public static final String ERRORS_FILE_SUFFIX = "-errors.jsonl";
-
+  private static final String FALSE_POSITIVES_FILE_SUFFIX = "-false-positives.jsonl";
   private static final Logger LOGGER =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -54,12 +54,16 @@ public class ProcessContentCurrentExecutor {
     final List<SelectedAlgorithm> algorithms = selectAlgorithms(task);
     Files.createDirectories(context.outputFolder());
     final Path errorsFile = context.outputFolder().resolve(files.name() + ERRORS_FILE_SUFFIX);
+    final Path falsePositivesFile =
+        context.outputFolder().resolve(files.name() + FALSE_POSITIVES_FILE_SUFFIX);
     errorsCollector.collect(
         context.wiki(),
         files,
         new PageErrorsDetector(context.wiki(), analysisFactory, algorithmRegistry, algorithms),
-        errorsFile);
+        errorsFile,
+        falsePositivesFile);
     LOGGER.info("Errors still present written in {}", errorsFile);
+    LOGGER.info("False positives written in {}", falsePositivesFile);
     reportWriter.write(errorsFile, files, algorithms, context.outputFolder());
   }
 

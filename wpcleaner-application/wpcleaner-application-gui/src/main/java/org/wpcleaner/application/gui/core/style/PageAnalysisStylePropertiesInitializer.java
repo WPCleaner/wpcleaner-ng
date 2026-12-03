@@ -14,6 +14,8 @@ public class PageAnalysisStylePropertiesInitializer implements StylePropertiesIn
 
   public static final String CATEGORY = "pageAnalysis.category";
   public static final String CHECK_ERROR = "pageAnalysis.checkError";
+  public static final String CHECK_FALSE_POSITIVE = "pageAnalysis.checkFalsePositive";
+  public static final String CHECK_RELATED_AREA = "pageAnalysis.checkRelatedArea";
   public static final String COMMENT = "pageAnalysis.comment";
   public static final String EXTERNAL_LINK = "pageAnalysis.externalLink";
   public static final String IMAGE = "pageAnalysis.image";
@@ -45,6 +47,18 @@ public class PageAnalysisStylePropertiesInitializer implements StylePropertiesIn
                 .withForegroundColor(Color.WHITE)
                 .withBackground(true)
                 .withBackgroundColor(Color.RED)
+                .build()),
+        Map.entry(
+            CHECK_FALSE_POSITIVE,
+            StyleProperties.builder()
+                .withBackground(true)
+                .withBackgroundColor(new Color(204, 204, 204))
+                .build()),
+        Map.entry(
+            CHECK_RELATED_AREA,
+            StyleProperties.builder()
+                .withBackground(true)
+                .withBackgroundColor(Color.ORANGE)
                 .build()),
         Map.entry(
             COMMENT,

@@ -9,12 +9,12 @@ import java.util.List;
 import org.fxmisc.richtext.InlineCssTextArea;
 import org.fxmisc.richtext.model.StyleSpans;
 import org.jspecify.annotations.Nullable;
-import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.application.gui.javafx.core.control.RightToLeftTextWrapping;
 import org.wpcleaner.application.gui.javafx.core.pageanalysis.coloration.PageSyntaxColorizer;
+import org.wpcleaner.lib.check.CheckError;
 
 public final class PageAnalysisArea extends InlineCssTextArea {
 
@@ -41,9 +41,9 @@ public final class PageAnalysisArea extends InlineCssTextArea {
     setStyleSpans(0, syntaxSpans);
   }
 
-  public void highlight(final List<? extends Element> elements) {
+  public void highlight(final List<CheckError> errors) {
     if (syntaxSpans.length() == getLength()) {
-      setStyleSpans(0, colorizer.highlight(syntaxSpans, elements));
+      setStyleSpans(0, colorizer.highlight(syntaxSpans, errors));
     }
   }
 

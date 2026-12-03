@@ -22,6 +22,7 @@ public record GlobalFix(String label, Function<PageAnalysis, String> fixedText) 
     return ErrorReplacement.applyAll(
         analysis.getText(),
         errors.stream()
+            .filter(CheckError::isError)
             .filter(error -> !error.replacements().isEmpty())
             .map(error -> new ErrorReplacement(error, error.replacements().getFirst().text()))
             .toList());

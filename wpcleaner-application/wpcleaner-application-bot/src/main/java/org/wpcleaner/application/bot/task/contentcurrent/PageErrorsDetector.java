@@ -68,7 +68,8 @@ public final class PageErrorsDetector {
                         error ->
                             new ReportedError(
                                 selected.algorithm().number(),
-                                selected.algorithm().reportedText(analysis, error))))
+                                selected.algorithm().reportedText(analysis, error),
+                                !error.isError())))
         .toList();
   }
 }

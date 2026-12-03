@@ -51,10 +51,12 @@ public class CurrentErrorsCollector {
       final WikiDefinition wiki,
       final ContentFiles files,
       final PageErrorsDetector detector,
-      final Path errorsFile)
+      final Path errorsFile,
+      final Path falsePositivesFile)
       throws IOException, InterruptedException {
     final RequestLimits limits = limitsProvider.getLimits();
-    try (PageErrorsWriter writer = new PageErrorsWriter(errorsFile)) {
+    try (PageErrorsWriter writer = new PageErrorsWriter(errorsFile);
+        PageErrorsWriter falsePositivesWriter = new PageErrorsWriter(falsePositivesFile)) {
       collect(
           files,
           detector,
@@ -62,6 +64,7 @@ public class CurrentErrorsCollector {
               new CurrentPagesRetriever(wiki, apiRevisions, limits),
               detector,
               writer,
+              falsePositivesWriter,
               limits.maxPageIds()));
     }
   }
