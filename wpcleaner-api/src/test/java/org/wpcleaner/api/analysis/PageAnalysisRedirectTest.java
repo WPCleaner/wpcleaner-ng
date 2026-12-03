@@ -129,6 +129,20 @@ class PageAnalysisRedirectTest {
     Assertions.assertThat(analysis.getLanguageLinks()).isEmpty();
   }
 
+  @DisplayName("should analyze a redirect to an interwiki whatever the case of its prefix")
+  @Test
+  void analyzeRedirectToInterwikiInUpperCase() {
+    // GIVEN
+    final String text = "#REDIRECT [[WIKT:Paris]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getRedirect().map(RedirectElement::link))
+        .contains(new InterwikiLinkElement(10, 24, "wikt", "Paris", null, null, false));
+  }
+
   @DisplayName("should analyze a redirect to a percent-encoded target")
   @Test
   void analyzeRedirectToPercentEncodedTarget() {

@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 
 class InterwikiTest {
 
-  @DisplayName("Should find interwiki by prefix when exists, or return empty optional")
+  @DisplayName(
+      "Should find interwiki by prefix whatever its case when exists, or return empty optional")
   @Test
   void findInterwiki() {
     // GIVEN
@@ -27,10 +28,12 @@ class InterwikiTest {
     final Optional<Interwiki> foundEn = Interwiki.findInterwiki(interwikis, "en");
     final Optional<Interwiki> foundFr = Interwiki.findInterwiki(interwikis, "fr");
     final Optional<Interwiki> foundDe = Interwiki.findInterwiki(interwikis, "de");
+    final Optional<Interwiki> foundUpperCaseEn = Interwiki.findInterwiki(interwikis, "EN");
 
     // THEN
     Assertions.assertThat(foundEn).hasValue(en);
     Assertions.assertThat(foundFr).hasValue(fr);
     Assertions.assertThat(foundDe).isEmpty();
+    Assertions.assertThat(foundUpperCaseEn).hasValue(en);
   }
 }

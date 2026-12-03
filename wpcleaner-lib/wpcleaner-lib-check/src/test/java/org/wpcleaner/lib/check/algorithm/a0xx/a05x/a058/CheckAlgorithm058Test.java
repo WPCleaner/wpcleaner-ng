@@ -49,7 +49,7 @@ class CheckAlgorithm058Test {
                 ALGORITHM, 0, 21, List.of(new Replacement("== 1 abcde-fghij 2 ==", false))));
   }
 
-  @DisplayName("should keep the case of link targets and of links without text")
+  @DisplayName("should keep the case of link targets, of links without text and of language links")
   @Test
   void keepLinkTargets() {
     Assertions.assertThat(suggestions("== [[NASA|ABCDE]] [[FGHIJ]] KLM =="))
@@ -58,6 +58,10 @@ class CheckAlgorithm058Test {
         .containsExactly("== [[NASA]] abcde fghij ==");
     Assertions.assertThat(suggestions("== [HTTPS://A.ORG ABCDE] FGHIJ HTTPS://B.ORG =="))
         .containsExactly("== [HTTPS://A.ORG Abcde] fghij HTTPS://B.ORG ==");
+    Assertions.assertThat(suggestions("== [[WIKT:ABC|DEFGH]] [[WIKT:IJK]] LMN =="))
+        .containsExactly("== [[WIKT:ABC|Defgh]] [[WIKT:IJK]] lmn ==");
+    Assertions.assertThat(suggestions("== [[DE:ABC]] DEFGH IJKLM =="))
+        .containsExactly("== [[DE:ABC]] Defgh ijklm ==");
   }
 
   @DisplayName("should keep the case of templates, functions, images and tags")
@@ -65,16 +69,26 @@ class CheckAlgorithm058Test {
   void keepTemplatesAndTags() {
     Assertions.assertThat(suggestions("== {{ABC|DEF}} {{UC:GH}} GHIJ KLM =="))
         .containsExactly("== {{ABC|DEF}} {{UC:GH}} ghij klm ==");
-    Assertions.assertThat(suggestions("== <SPAN STYLE=\"X\">ABCDE</SPAN> <!-- FG --> HIJ =="))
-        .containsExactly("== <SPAN STYLE=\"X\">Abcde</SPAN> <!-- FG --> hij ==");
+    Assertions.assertThat(suggestions("== <SPAN STYLE=\"X\">ABCDE</SPAN> <!-- FG --> HIJKL =="))
+        .containsExactly("== <SPAN STYLE=\"X\">Abcde</SPAN> <!-- FG --> hijkl ==");
     Assertions.assertThat(suggestions("== ''ABCDE'' <MATH>FG</MATH> HIJ =="))
         .containsExactly("== ''Abcde'' <MATH>FG</MATH> hij ==");
     Assertions.assertThat(suggestions("== {{LC:ABC}} {{{DEF}}} {{PAGENAME}} GHI =="))
         .containsExactly("== {{LC:ABC}} {{{DEF}}} {{PAGENAME}} ghi ==");
-    Assertions.assertThat(suggestions("== __TOC__ [[CATÉGORIE:AB]] CDEFG PMID 1234 =="))
-        .containsExactly("== __TOC__ [[CATÉGORIE:AB]] Cdefg PMID 1234 ==");
+    Assertions.assertThat(suggestions("== __TOC__ [[CATÉGORIE:AB]] CDEFG HI PMID 1234 =="))
+        .containsExactly("== __TOC__ [[CATÉGORIE:AB]] Cdefg hi PMID 1234 ==");
     Assertions.assertThat(suggestions("== [[FICHIER:A.JPG|B]] CDEFG HIJ =="))
         .containsExactly("== [[FICHIER:A.JPG|B]] cdefg hij ==");
+  }
+
+  @DisplayName("should check only the text displayed in the heading")
+  @Test
+  void checkDisplayedText() {
+    Assertions.assertThat(suggestions("== ABCDE FGHIJ [[de:abc]] <!-- c --> [[Catégorie:d]] =="))
+        .containsExactly("== Abcde fghij [[de:abc]] <!-- c --> [[Catégorie:d]] ==");
+    Assertions.assertThat(suggestions("== [[nasa|ABCDE]] <span style=\"x\">FGHIJ</span> =="))
+        .containsExactly("== [[nasa|Abcde]] <span style=\"x\">fghij</span> ==");
+    Assertions.assertThat(analyze("== ABC <!-- DEFGHIJKLM --> [[DE:NOPQRSTUVW]] ==")).isEmpty();
   }
 
   @DisplayName("should not suggest anything when only markup is in capitals")

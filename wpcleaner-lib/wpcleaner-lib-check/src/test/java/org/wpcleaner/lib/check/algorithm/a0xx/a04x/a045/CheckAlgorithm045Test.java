@@ -55,6 +55,23 @@ class CheckAlgorithm045Test {
         .containsExactly(new CheckError(ALGORITHM, begin, begin + EN.length(), deletion(true)));
   }
 
+  @DisplayName("should report a duplicate language link whatever the case of its prefix")
+  @Test
+  void deleteDuplicateLanguageLinkWithPrefixInUpperCase() {
+    // GIVEN
+    final String duplicate = "[[EN:Lyon]]";
+    final String text = EN + "\nTexte " + duplicate + " suite.";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    final int begin = text.indexOf(duplicate);
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, begin, begin + duplicate.length(), deletion(true)));
+  }
+
   @DisplayName("should not report links present only once for each language and target")
   @Test
   void ignoreSingleLanguageLinks() {

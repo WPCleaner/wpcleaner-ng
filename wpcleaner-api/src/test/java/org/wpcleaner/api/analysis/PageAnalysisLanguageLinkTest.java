@@ -109,4 +109,21 @@ class PageAnalysisLanguageLinkTest {
     Assertions.assertThat(analysis.getLanguageLinks())
         .containsExactly(new LanguageLinkElement(0, text.length(), "en", "X", null));
   }
+
+  @DisplayName("should analyze language link whatever the case of its prefix")
+  @Test
+  void analyzeLanguageLinkWithPrefixInUpperCase() {
+    // GIVEN
+    final String text = "[[DE:Hallo]] [[De:Welt]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getInternalLinks()).isEmpty();
+    Assertions.assertThat(analysis.getLanguageLinks())
+        .containsExactly(
+            new LanguageLinkElement(0, 12, "de", "Hallo", null),
+            new LanguageLinkElement(13, 24, "de", "Welt", null));
+  }
 }

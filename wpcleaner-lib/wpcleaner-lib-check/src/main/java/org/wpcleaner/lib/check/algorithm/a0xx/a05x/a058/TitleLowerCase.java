@@ -23,7 +23,7 @@ final class TitleLowerCase {
   private final List<Element> keptAreas = new ArrayList<>();
   private final List<Element> hiddenAreas = new ArrayList<>();
 
-  private TitleLowerCase(final PageAnalysis analysis) {
+  TitleLowerCase(final PageAnalysis analysis) {
     this.text = analysis.getText();
     keptAreas.addAll(analysis.getTemplates());
     keptAreas.addAll(analysis.getFunctions());
@@ -37,15 +37,13 @@ final class TitleLowerCase {
     hiddenAreas.addAll(analysis.getTags());
     hiddenAreas.addAll(analysis.getBehaviorSwitches());
     hiddenAreas.addAll(analysis.getCategories());
+    hiddenAreas.addAll(analysis.getLanguageLinks());
     analysis.getInternalLinks().forEach(link -> addLink(link, link.text(), INTERNAL_LINK_END));
+    analysis.getInterwikiLinks().forEach(link -> addLink(link, link.text(), INTERNAL_LINK_END));
     analysis.getExternalLinks().stream()
         .filter(ExternalLinkElement::bracketed)
         .forEach(link -> addLink(link, link.text(), EXTERNAL_LINK_END));
     analysis.getExternalLinks().stream().filter(link -> !link.bracketed()).forEach(keptAreas::add);
-  }
-
-  static String lowerCase(final PageAnalysis analysis, final TitleElement title) {
-    return new TitleLowerCase(analysis).lowerCase(title);
   }
 
   private void addLink(final Element link, @Nullable final String linkText, final String linkEnd) {
@@ -57,8 +55,19 @@ final class TitleLowerCase {
     hiddenAreas.add(new Area(link.begin(), link.end() - linkTextWithEnd.length()));
   }
 
-  private String lowerCase(final TitleElement title) {
-    final int titleBegin = text.indexOf(title.title(), title.begin() + title.level());
+  String visibleText(final TitleElement title) {
+    final int titleBegin = titleBegin(title);
+    final StringBuilder visibleText = new StringBuilder();
+    for (int index = 0; index < title.title().length(); index++) {
+      if (!isIn(hiddenAreas, titleBegin + index)) {
+        visibleText.append(title.title().charAt(index));
+      }
+    }
+    return visibleText.toString();
+  }
+
+  String lowerCase(final TitleElement title) {
+    final int titleBegin = titleBegin(title);
     final StringBuilder fixedTitle = new StringBuilder(title.title());
     boolean firstCharacterFound = false;
     for (int index = 0; index < fixedTitle.length(); index++) {
@@ -74,6 +83,10 @@ final class TitleLowerCase {
       }
     }
     return fixedTitle.toString();
+  }
+
+  private int titleBegin(final TitleElement title) {
+    return text.indexOf(title.title(), title.begin() + title.level());
   }
 
   private static boolean isIn(final Collection<Element> areas, final int position) {
