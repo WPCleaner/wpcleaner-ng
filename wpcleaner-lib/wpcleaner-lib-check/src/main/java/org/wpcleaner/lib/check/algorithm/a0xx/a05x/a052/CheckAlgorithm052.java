@@ -11,8 +11,10 @@ import java.util.function.Predicate;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.category.CategoryElement;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredTemplates;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
@@ -34,6 +36,12 @@ public class CheckAlgorithm052 implements CheckAlgorithm {
   @Override
   public int number() {
     return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<GlobalFix> globalFixes() {
+    return List.of(
+        new GlobalFix(GT._T("Move all categories after the last title"), CategoriesMove::apply));
   }
 
   @Override

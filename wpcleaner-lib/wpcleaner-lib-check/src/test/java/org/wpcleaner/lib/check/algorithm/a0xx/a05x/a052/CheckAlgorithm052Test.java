@@ -12,9 +12,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmParameters;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
@@ -27,6 +29,8 @@ class CheckAlgorithm052Test {
   private static final String PARIS = "[[Catégorie:Paris]]";
   private static final String LYON = "[[catégorie:Lyon|clé]]";
   private static final String EMPTY = "[[Catégorie:]]";
+  private static final String NICE = "[[Catégorie:Nice]]";
+  private static final String DEFAULT_SORT = "{{DEFAULTSORT:Lyon}}";
 
   @Autowired private CheckAlgorithm052 algorithm;
   @Autowired private CheckWikiConfigurationRepository checkWikiRepository;
@@ -164,6 +168,117 @@ class CheckAlgorithm052Test {
     Assertions.assertThat(errors).hasSize(1);
   }
 
+  @DisplayName("should move the categories at the end of the page with the global fix")
+  @Test
+  void moveCategoriesToEnd() {
+    // GIVEN
+    final String text = "Intro\n" + PARIS + "\n" + LYON + "\nTexte\n== A ==\nFin\n";
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes(text);
+
+    // THEN
+    Assertions.assertThat(algorithm.globalFixes())
+        .extracting(GlobalFix::label)
+        .containsExactly("Move all categories after the last title");
+    Assertions.assertThat(fixedTexts)
+        .containsExactly("Intro\nTexte\n== A ==\nFin\n" + PARIS + "\n" + LYON);
+  }
+
+  @DisplayName(
+      "should move the categories with their comment before the first category after the last title")
+  @Test
+  void moveCategoriesBeforeCategoryAfterLastTitle() {
+    // GIVEN
+    final String text = PARIS + " <!-- c -->\nTexte\n== A ==\nFin\n" + NICE + "\n[[en:Lyon]]";
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes(text);
+
+    // THEN
+    Assertions.assertThat(fixedTexts)
+        .containsExactly(
+            "Texte\n== A ==\nFin\n" + PARIS + " <!-- c -->\n" + NICE + "\n[[en:Lyon]]");
+  }
+
+  @DisplayName("should move the categories before the first language link after the last title")
+  @Test
+  void moveCategoriesBeforeLanguageLink() {
+    // GIVEN
+    final String text = PARIS + "\n== A ==\nFin\n[[en:Lyon]]";
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes(text);
+
+    // THEN
+    Assertions.assertThat(fixedTexts).containsExactly("== A ==\nFin\n" + PARIS + "\n[[en:Lyon]]");
+  }
+
+  @DisplayName("should move the categories after the DEFAULTSORT following the last title")
+  @Test
+  void moveCategoriesAfterDefaultSort() {
+    // GIVEN
+    final String text = PARIS + "\n== A ==\nFin\n" + DEFAULT_SORT + "\nTexte";
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes(text);
+
+    // THEN
+    Assertions.assertThat(fixedTexts)
+        .containsExactly("== A ==\nFin\n" + DEFAULT_SORT + "\n" + PARIS + "\nTexte");
+  }
+
+  @DisplayName("should move a simple DEFAULTSORT placed before a moved category")
+  @Test
+  void moveDefaultSortWithCategories() {
+    // GIVEN
+    final String simple = DEFAULT_SORT + "\n" + PARIS + "\n== A ==\nFin";
+    final String complex = "{{DEFAULTSORT:{{PAGENAME}}}}\n" + PARIS + "\n== A ==\nFin";
+    final String withOption = "{{DEFAULTSORT:Lyon|noerror}}\n" + PARIS + "\n== A ==\nFin";
+    final String after = PARIS + "\n" + DEFAULT_SORT + "\n== A ==\nFin";
+
+    // WHEN
+    final List<String> fixedSimple = applyGlobalFixes(simple);
+    final List<String> fixedComplex = applyGlobalFixes(complex);
+    final List<String> fixedWithOption = applyGlobalFixes(withOption);
+    final List<String> fixedAfter = applyGlobalFixes(after);
+
+    // THEN
+    Assertions.assertThat(fixedSimple)
+        .containsExactly("== A ==\nFin\n" + DEFAULT_SORT + "\n" + PARIS);
+    Assertions.assertThat(fixedComplex)
+        .containsExactly("{{DEFAULTSORT:{{PAGENAME}}}}\n== A ==\nFin\n" + PARIS);
+    Assertions.assertThat(fixedWithOption)
+        .containsExactly("{{DEFAULTSORT:Lyon|noerror}}\n== A ==\nFin\n" + PARIS);
+    Assertions.assertThat(fixedAfter).containsExactly(DEFAULT_SORT + "\n== A ==\nFin\n" + PARIS);
+  }
+
+  @DisplayName(
+      "should not move categories sharing their line, in templates or in include areas, and remove empty ones")
+  @Test
+  void keepCategoriesNotMovable() {
+    // GIVEN
+    final String kept =
+        "Texte "
+            + PARIS
+            + "\n"
+            + LYON
+            + " texte\n{{X|\n"
+            + PARIS
+            + "\n}}\n<noinclude>\n"
+            + LYON
+            + "\n</noinclude>\n";
+    final String text = kept + EMPTY + "\n== A ==\nFin";
+
+    // WHEN
+    final List<String> fixedTexts = applyGlobalFixes(text);
+    final List<String> fixedWithoutTitle = applyGlobalFixes(PARIS + "\nFin");
+
+    // THEN
+    Assertions.assertThat(fixedTexts).containsExactly(kept + "== A ==\nFin");
+    Assertions.assertThat(fixedWithoutTitle).containsExactly(PARIS + "\nFin");
+  }
+
   private static String createTextWithTemplates() {
     return "{{Suivi|"
         + PARIS
@@ -182,6 +297,11 @@ class CheckAlgorithm052Test {
 
   private List<CheckError> analyze(final String text) {
     return algorithm.analyze(PageAnalysisTestFactory.createPageAnalysis("Lyon", text));
+  }
+
+  private List<String> applyGlobalFixes(final String text) {
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("Lyon", text);
+    return algorithm.globalFixes().stream().map(fix -> fix.fixedText().apply(analysis)).toList();
   }
 
   private void givenLegacyConfiguration(final Map<String, String> properties) {
