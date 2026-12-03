@@ -34,7 +34,10 @@ public final class SquareBracketElements {
             analysis.getImages(),
             analysis.getCategories(),
             analysis.getLanguageLinks(),
-            analysis.getInterwikiLinks())
+            analysis.getInterwikiLinks().stream()
+                .filter(
+                    link -> !hasCurlyBracketElementInTarget(analysis, link, curlyBracketElements))
+                .toList())
         .<Element>flatMap(List::stream)
         .toList();
   }
@@ -76,9 +79,7 @@ public final class SquareBracketElements {
   }
 
   private static boolean hasCurlyBracketElementInTarget(
-      final PageAnalysis analysis,
-      final InternalLinkElement link,
-      final List<Element> curlyBracketElements) {
+      final PageAnalysis analysis, final Element link, final List<Element> curlyBracketElements) {
     final String text = analysis.getText();
     final int targetBegin = link.begin() + LINK_START.length();
     return curlyBracketElements.stream()
