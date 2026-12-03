@@ -31,20 +31,22 @@ public class CheckAlgorithm058 implements CheckAlgorithm {
     if (analysis.getPageTitle().namespace() % 2 != 0) {
       return List.of();
     }
+    final TitleLowerCase titleLowerCase = new TitleLowerCase(analysis);
     return analysis.getTitles().stream()
-        .map(title -> analyzeTitle(analysis, title))
+        .map(title -> analyzeTitle(titleLowerCase, title))
         .flatMap(Optional::stream)
         .toList();
   }
 
   private static Optional<CheckError> analyzeTitle(
-      final PageAnalysis analysis, final TitleElement title) {
-    final String text = title.title();
-    if (text.chars().anyMatch(Character::isLowerCase)
-        || text.chars().filter(Character::isUpperCase).count() < MIN_UPPER_CASE_COUNT) {
+      final TitleLowerCase titleLowerCase, final TitleElement title) {
+    final String visibleText = titleLowerCase.visibleText(title);
+    if (visibleText.chars().anyMatch(Character::isLowerCase)
+        || visibleText.chars().filter(Character::isUpperCase).count() < MIN_UPPER_CASE_COUNT) {
       return Optional.empty();
     }
-    final String fixedTitle = TitleLowerCase.lowerCase(analysis, title);
+    final String text = title.title();
+    final String fixedTitle = titleLowerCase.lowerCase(title);
     return Optional.of(
         new CheckError(
             ALGORITHM_NUMBER,
