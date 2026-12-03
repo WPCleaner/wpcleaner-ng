@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-03 13:12+0100\n"
+"POT-Creation-Date: 2026-12-03 14:17+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1652,6 +1652,16 @@ msgstr "Développer"
 msgid "Add DEFAULTSORT"
 msgstr "Ajouter DEFAULTSORT"
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a055/NestedSmallTags.java:141
+#, java-printf-format
+msgid "Remove %s tags"
+msgstr "Supprimer les balises %s"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a055/NestedSmallTags.java:164
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a003/CheckAlgorithm003.java:103
+msgid "Close tag"
+msgstr "Fermer la balise"
+
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a052/CheckAlgorithm052.java:44
 msgid "Move all categories after the last title"
 msgstr "Déplacer toutes les catégories après le dernier titre"
@@ -1705,10 +1715,6 @@ msgstr "Terminer le commentaire juste avant le début du suivant"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a005/CheckAlgorithm005.java:120
 msgid "Merge comments"
 msgstr "Fusionner les commentaires"
-
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a003/CheckAlgorithm003.java:103
-msgid "Close tag"
-msgstr "Fermer la balise"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a001/CheckAlgorithm001.java:71
 #, java-printf-format
