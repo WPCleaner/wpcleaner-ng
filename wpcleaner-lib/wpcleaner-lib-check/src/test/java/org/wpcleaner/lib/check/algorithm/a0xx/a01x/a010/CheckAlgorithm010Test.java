@@ -252,7 +252,10 @@ class CheckAlgorithm010Test {
     final String template = "[[Lee Enfield {{n°|4}}|a]]";
     final String startingTemplate = "[[{{1er|régiment}} b]]";
     final String parameter = "[[C{{{1}}}]]";
-    final String text = String.join(" ", template, startingTemplate, parameter, "[[D|{{e}}]]");
+    final String interwiki = "[[w:Lee Enfield {{n°|4}}|a]]";
+    final String text =
+        String.join(
+            " ", template, startingTemplate, parameter, interwiki, "[[D|{{e}}]]", "[[w:E|{{f}}]]");
 
     // WHEN
     final List<CheckError> errors = analyze(ARTICLE, text);
@@ -260,7 +263,10 @@ class CheckAlgorithm010Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            unclosed(text, template), unclosed(text, startingTemplate), unclosed(text, parameter));
+            unclosed(text, template),
+            unclosed(text, startingTemplate),
+            unclosed(text, parameter),
+            unclosed(text, interwiki));
   }
 
   @DisplayName("should report without replacement a link with an invalid title")

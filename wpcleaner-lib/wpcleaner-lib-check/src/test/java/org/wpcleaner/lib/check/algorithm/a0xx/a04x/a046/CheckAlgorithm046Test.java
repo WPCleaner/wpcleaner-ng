@@ -243,7 +243,13 @@ class CheckAlgorithm046Test {
 
   @DisplayName("should suggest deleting the end of a link with a template in its target")
   @ParameterizedTest
-  @ValueSource(strings = {"[[Lee Enfield {{n°|4}}|a]]", "[[{{1er|régiment}} b]]", "[[C{{{1}}}]]"})
+  @ValueSource(
+      strings = {
+        "[[Lee Enfield {{n°|4}}|a]]",
+        "[[{{1er|régiment}} b]]",
+        "[[C{{{1}}}]]",
+        "[[w:Lee Enfield {{n°|4}}|a]]"
+      })
   void deletionAfterTemplateInLinkTarget(final String link) {
     // GIVEN
     final String text = "a " + link + " d";
