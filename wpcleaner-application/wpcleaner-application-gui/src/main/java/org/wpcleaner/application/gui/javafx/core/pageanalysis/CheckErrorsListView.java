@@ -88,7 +88,7 @@ public final class CheckErrorsListView extends ListView<CheckAlgorithmErrors> {
         setContextMenu(null);
       } else {
         setText(createText(item));
-        setStyle(item.errors().isEmpty() ? FIXED_STYLE : "");
+        setStyle(item.realErrors().isEmpty() ? FIXED_STYLE : "");
         setTooltip(
             Optional.ofNullable(item.description())
                 .map(CheckAlgorithmErrorsCell::createTooltip)
@@ -135,7 +135,7 @@ public final class CheckErrorsListView extends ListView<CheckAlgorithmErrors> {
 
     private static String createText(final CheckAlgorithmErrors item) {
       final String name = item.name();
-      final int errorsCount = item.errors().size();
+      final int errorsCount = item.realErrors().size();
       return errorsCount > 1 ? "%s (%d)".formatted(name, errorsCount) : name;
     }
   }

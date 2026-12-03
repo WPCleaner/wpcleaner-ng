@@ -36,6 +36,6 @@ public final class PageAnalysisAreaPane extends VBox {
 
   public void highlight(final List<CheckError> errors) {
     getArea().highlight(errors);
-    toolBar.updateErrors(errors);
+    toolBar.updateErrors(errors.stream().filter(CheckError::isError).toList());
   }
 }

@@ -40,4 +40,30 @@ class GlobalFixTest {
     // THEN
     Assertions.assertThat(fixedText).isEqualTo("AbcYfGH");
   }
+
+  @DisplayName("should not apply the replacements of false positives")
+  @Test
+  void ignoreFalsePositives() {
+    // GIVEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("Paris", "abcd");
+    final GlobalFix fix =
+        GlobalFix.firstReplacements(
+            "Label",
+            _ ->
+                List.of(
+                    new CheckError(0, 0, 1, List.of(new Replacement("A", false))),
+                    new CheckError(
+                        0,
+                        2,
+                        3,
+                        CheckErrorStatus.FALSE_POSITIVE,
+                        List.of(new Replacement("C", false)),
+                        List.of())));
+
+    // WHEN
+    final String fixedText = fix.fixedText().apply(analysis);
+
+    // THEN
+    Assertions.assertThat(fixedText).isEqualTo("Abcd");
+  }
 }

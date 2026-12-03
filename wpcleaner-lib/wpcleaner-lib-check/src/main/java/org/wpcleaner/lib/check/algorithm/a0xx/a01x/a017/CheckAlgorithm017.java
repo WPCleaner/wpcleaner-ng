@@ -18,8 +18,11 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
+import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
+import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.DeletedArea;
 import org.wpcleaner.lib.check.algorithm.IgnoredTemplates;
@@ -111,7 +114,9 @@ public class CheckAlgorithm017 implements CheckAlgorithm {
         ALGORITHM_NUMBER,
         area.begin(),
         area.end(),
-        List.of(new Replacement("", isAutomatic(analysis, categories, category, kept))));
+        CheckErrorStatus.ERROR,
+        List.of(new Replacement("", isAutomatic(analysis, categories, category, kept))),
+        List.of(new RelatedArea(kept.begin(), kept.end(), GT._T("Kept category"))));
   }
 
   private static boolean isAutomatic(

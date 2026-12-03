@@ -49,6 +49,7 @@ HARNESS_JAVA = REPO / "wpcleaner-lib/wpcleaner-lib-check/src/apiTest/java/org/wp
 HARNESS_TEMPLATE = pathlib.Path(__file__).with_name("HarnessAnalysisTest.java.template")
 LINE = re.compile(r"^\* \[\[:?(.*?)\]\]: (.*)$")
 NOWIKI = re.compile(r"<nowiki>(.*?)</nowiki>")
+RELATED_AREA = re.compile(r" \([^()<]*: <nowiki>.*?</nowiki>\)")
 TITLE = re.compile(r"<title>(.*?)</title>")
 
 
@@ -92,7 +93,7 @@ def parse_list(text):
     for line in text.splitlines():
         match = LINE.match(line)
         if match:
-            result[match.group(1).replace("_", " ")] = NOWIKI.findall(match.group(2))
+            result[match.group(1).replace("_", " ")] = NOWIKI.findall(RELATED_AREA.sub("", match.group(2)))
     return result
 
 
@@ -152,9 +153,16 @@ def compare(work):
     for line in open(f"{config['ng_dir']}/{config['wiki']}-{config['date']}-errors.jsonl", encoding="utf-8"):
         record = json.loads(line)
         namespaces[record["title"]] = record["namespace"]
+    false_positives = collections.defaultdict(set)
+    false_positives_file = pathlib.Path(f"{config['ng_dir']}/{config['wiki']}-{config['date']}-false-positives.jsonl")
+    if false_positives_file.exists():
+        for line in open(false_positives_file, encoding="utf-8"):
+            record = json.loads(line)
+            for error in record["errors"]:
+                false_positives[f"{error['algorithm']:03d}"].add(record["title"])
     data = {}
-    print("| Algo | NG | Legacy | Both | NG only | Legacy only | Legacy first | Check Wiki | CW ∩ NG | CW only |")
-    print("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    print("| Algo | NG | Legacy | Both | NG only | Legacy only | Legacy first | Check Wiki | CW ∩ NG | CW only | NG FP | CW only ∩ FP |")
+    print("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for algo in config["algos"]:
         ng = parse_list(pathlib.Path(f"{config['ng_dir']}/{config['wiki']}-{config['date']}-error-{algo}.txt")
                         .read_text(encoding="utf-8"))
@@ -170,10 +178,11 @@ def compare(work):
         else:
             row += [len(legacy), len(ng.keys() & legacy.keys()), len(ng.keys() - legacy.keys()),
                     len(legacy.keys() - ng.keys()), len(first)]
+        fp = false_positives[algo]
         if cw_titles is None:
-            row += ["–"] * 3
+            row += ["–"] * 3 + [len(fp), "–"]
         else:
-            row += [len(cw), len(cw & ng.keys()), len(cw - ng.keys())]
+            row += [len(cw), len(cw & ng.keys()), len(cw - ng.keys()), len(fp), len((cw - ng.keys()) & fp)]
         print("| " + " | ".join(str(v) for v in row) + " |")
     save(work, "compare.json", data)
     save(work, "namespaces.json", namespaces)
@@ -371,6 +380,8 @@ def harness_results(work):
             results[index[parts[0]]]["EXCEPTION"].append(parts[2])
         elif parts[2] == "WHITELISTED":
             results[index[parts[0]]][parts[1].zfill(3)].append("<<WHITELISTED>>")
+        elif len(parts) > 5 and parts[5] == "FALSE_POSITIVE":
+            results[index[parts[0]]][parts[1].zfill(3)].append("<<FALSE_POSITIVE>>")
         else:
             results[index[parts[0]]][parts[1].zfill(3)].append(parts[4] if len(parts) > 4 else "")
     return results, {key for key in index.values()}
@@ -392,8 +403,10 @@ def classify(work, algos=None, examples=3, text_filter=None):
             page = current.get(title, {})
             if page.get("missing") or "text" not in page:
                 return found[f"{label} only: page deleted or moved"].append((title, reported))
-            detections = [t for t in results[("current", title)][algo] if t != "<<WHITELISTED>>"]
+            detections = [t for t in results[("current", title)][algo]
+                          if t not in ("<<WHITELISTED>>", "<<FALSE_POSITIVE>>")]
             whitelisted = "<<WHITELISTED>>" in results[("current", title)][algo]
+            false_positive = "<<FALSE_POSITIVE>>" in results[("current", title)][algo]
             in_dump = ("dump", title) in analysed
             any_in_dump = any(a in selected and v and a != "EXCEPTION" for a, v in results[("dump", title)].items())
             if detections:
@@ -408,6 +421,8 @@ def classify(work, algos=None, examples=3, text_filter=None):
                 reported = detections
             elif whitelisted:
                 cause = "page whitelisted for NG"
+            elif false_positive:
+                cause = "NG FALSE POSITIVE on current text"
             elif reported and all(unescape(x) in page["text"] for x in reported):
                 cause = "reported text still in current page => NG DOES NOT DETECT"
             elif reported:

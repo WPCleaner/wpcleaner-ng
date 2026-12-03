@@ -15,10 +15,10 @@ import java.util.TreeSet;
 import org.fxmisc.richtext.model.StyleSpans;
 import org.fxmisc.richtext.model.StyleSpansBuilder;
 import org.springframework.stereotype.Service;
-import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.application.gui.core.style.PageAnalysisStylePropertiesInitializer;
 import org.wpcleaner.application.gui.javafx.core.style.JavaFxStylePropertiesRegistry;
+import org.wpcleaner.lib.check.CheckError;
 
 @Service
 public class PageSyntaxColorizer {
@@ -73,24 +73,43 @@ public class PageSyntaxColorizer {
   }
 
   public StyleSpans<String> highlight(
-      final StyleSpans<String> styleSpans, final List<? extends Element> elements) {
-    final String highlightStyle =
-        styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_ERROR);
+      final StyleSpans<String> styleSpans, final List<CheckError> errors) {
     final int length = styleSpans.length();
     final SpansBuilder spansBuilder = new SpansBuilder();
     int position = 0;
-    for (final Element element :
-        elements.stream().sorted(Comparator.comparingInt(Element::begin)).toList()) {
-      final int begin = Math.max(position, element.begin());
-      final int end = Math.min(length, element.end());
+    for (final StyledRange range :
+        collectHighlightedRanges(errors).stream()
+            .sorted(Comparator.comparingInt(StyledRange::begin))
+            .toList()) {
+      final int begin = Math.max(position, range.begin());
+      final int end = Math.min(length, range.end());
       if (begin < end) {
         spansBuilder.add(NO_STYLE, begin - position);
-        spansBuilder.add(highlightStyle, end - begin);
+        spansBuilder.add(range.styleName(), end - begin);
         position = end;
       }
     }
     spansBuilder.add(NO_STYLE, length - position);
     return styleSpans.overlay(spansBuilder.create(), String::concat);
+  }
+
+  private List<StyledRange> collectHighlightedRanges(final List<CheckError> errors) {
+    final String errorStyle =
+        styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_ERROR);
+    final String falsePositiveStyle =
+        styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_FALSE_POSITIVE);
+    final String relatedAreaStyle =
+        styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_RELATED_AREA);
+    final List<StyledRange> ranges = new ArrayList<>();
+    for (final CheckError error : errors) {
+      ranges.add(
+          new StyledRange(
+              error.begin(), error.end(), error.isError() ? errorStyle : falsePositiveStyle));
+      error.relatedAreas().stream()
+          .map(area -> new StyledRange(area.begin(), area.end(), relatedAreaStyle))
+          .forEach(ranges::add);
+    }
+    return ranges;
   }
 
   private List<StyledRange> collectRanges(final PageAnalysis pageAnalysis, final int length) {

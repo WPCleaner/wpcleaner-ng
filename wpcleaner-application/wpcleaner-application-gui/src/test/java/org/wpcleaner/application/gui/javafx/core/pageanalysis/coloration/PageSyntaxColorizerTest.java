@@ -25,6 +25,9 @@ import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 import org.wpcleaner.application.gui.core.style.PageAnalysisStylePropertiesInitializer;
 import org.wpcleaner.application.gui.core.style.StylePropertiesRegistry;
 import org.wpcleaner.application.gui.javafx.core.style.JavaFxStylePropertiesRegistry;
+import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
+import org.wpcleaner.lib.check.RelatedArea;
 
 class PageSyntaxColorizerTest {
 
@@ -219,5 +222,51 @@ class PageSyntaxColorizerTest {
     // Third span: " !" -> length 2, no style
     Assertions.assertThat(spans.getStyleSpan(2).getLength()).isEqualTo(2);
     Assertions.assertThat(spans.getStyleSpan(2).getStyle()).isEmpty();
+  }
+
+  @DisplayName("highlight distinguishes errors, false positives and related areas")
+  @Test
+  void highlightFalsePositives() {
+    final StylePropertiesRegistry stylePropertiesRegistry =
+        new StylePropertiesRegistry(List.of(new PageAnalysisStylePropertiesInitializer()));
+    final JavaFxStylePropertiesRegistry javaFxStyleRegistry =
+        new JavaFxStylePropertiesRegistry(stylePropertiesRegistry);
+    final PageSyntaxColorizer colorizer = new PageSyntaxColorizer(List.of(), javaFxStyleRegistry);
+    final PageAnalysisFactory factory =
+        new PageAnalysisFactory(
+            new ExtensionTagRepository(),
+            new InterwikiRepository(),
+            new MagicLinkRepository(),
+            new MagicWordRepository(),
+            new NamespaceRepository(),
+            new ProtocolRepository());
+    final StyleSpans<String> syntaxSpans =
+        colorizer.computeStyleSpans(factory.analysis(WIKI, "Title", "abcdef"));
+
+    final StyleSpans<String> spans =
+        colorizer.highlight(
+            syntaxSpans,
+            List.of(
+                new CheckError(
+                    1,
+                    0,
+                    2,
+                    CheckErrorStatus.ERROR,
+                    List.of(),
+                    List.of(new RelatedArea(4, 6, "Related"))),
+                new CheckError(1, 2, 4, CheckErrorStatus.FALSE_POSITIVE, List.of(), List.of())));
+
+    Assertions.assertThat(spans.getSpanCount()).isEqualTo(3);
+    Assertions.assertThat(spans.getStyleSpan(0).getStyle())
+        .isEqualTo(
+            javaFxStyleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_ERROR));
+    Assertions.assertThat(spans.getStyleSpan(1).getStyle())
+        .isEqualTo(
+            javaFxStyleRegistry.getStyle(
+                PageAnalysisStylePropertiesInitializer.CHECK_FALSE_POSITIVE));
+    Assertions.assertThat(spans.getStyleSpan(2).getStyle())
+        .isEqualTo(
+            javaFxStyleRegistry.getStyle(
+                PageAnalysisStylePropertiesInitializer.CHECK_RELATED_AREA));
   }
 }

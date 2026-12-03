@@ -36,6 +36,7 @@ class CurrentRevisionCheckerTest {
 
   private static final WikiDefinition WIKI = WikipediaDefinitions.FR;
   private static final String ERRORS_FILE = "errors.jsonl";
+  private static final String FALSE_POSITIVES_FILE = "false-positives.jsonl";
 
   @Autowired private ApiRevisions apiRevisions;
   @Autowired private CheckAlgorithmRegistry algorithmRegistry;
@@ -94,6 +95,42 @@ class CurrentRevisionCheckerTest {
         .contains("[[Page 1]]");
   }
 
+  @DisplayName("should write the false positives in a separate file")
+  @Test
+  void writeFalsePositives() throws IOException, InterruptedException {
+    // GIVEN
+    mockApiRevisions
+        .givenRetrieveRevisionsByPageId(
+            WIKI, List.of(1, 2), CurrentPagesRetriever.CURRENT_REVISION_QUERY)
+        .willReturn(List.of(createPage(1, 100, null), createPage(2, 200, null)));
+
+    // WHEN
+    final CurrentRevisionChecker checker =
+        check(
+            50,
+            List.of(
+                createCandidate(
+                    1,
+                    100,
+                    List.of(
+                        new ReportedError(48, "[[Real]]", List.of(), false),
+                        new ReportedError(48, "[[False]]", List.of(), true))),
+                createCandidate(
+                    2, 200, List.of(new ReportedError(48, "[[Only false]]", List.of(), true)))));
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(checker.getPagesWithErrors()).isEqualTo(1);
+    Assertions.assertThat(folder.resolve(ERRORS_FILE))
+        .content(StandardCharsets.UTF_8)
+        .contains("\"pageId\":1", "[[Real]]")
+        .doesNotContain("\"pageId\":2", "False", "false", "falsePositive");
+    Assertions.assertThat(folder.resolve(FALSE_POSITIVES_FILE))
+        .content(StandardCharsets.UTF_8)
+        .contains("\"pageId\":1", "\"pageId\":2", "[[False]]", "[[Only false]]")
+        .doesNotContain("[[Real]]");
+  }
+
   @DisplayName("should analyze the current content in full batches when the revision has changed")
   @Test
   void analyzeChangedPages() throws IOException, InterruptedException {
@@ -134,12 +171,15 @@ class CurrentRevisionCheckerTest {
 
   private CurrentRevisionChecker check(final int maxPageIds, final List<CandidatePage> candidates)
       throws IOException, InterruptedException {
-    try (PageErrorsWriter writer = new PageErrorsWriter(folder.resolve(ERRORS_FILE))) {
+    try (PageErrorsWriter writer = new PageErrorsWriter(folder.resolve(ERRORS_FILE));
+        PageErrorsWriter falsePositivesWriter =
+            new PageErrorsWriter(folder.resolve(FALSE_POSITIVES_FILE))) {
       final CurrentRevisionChecker checker =
           new CurrentRevisionChecker(
               new CurrentPagesRetriever(WIKI, apiRevisions, new RequestLimits(maxPageIds, 60_000)),
               new PageErrorsDetector(WIKI, analysisFactory, algorithmRegistry, List.of()),
               writer,
+              falsePositivesWriter,
               maxPageIds);
       candidates.forEach(checker::add);
       checker.finish();
@@ -149,13 +189,15 @@ class CurrentRevisionCheckerTest {
   }
 
   private static CandidatePage createCandidate(final int pageId, final int revisionId) {
-    return new CandidatePage(
+    return createCandidate(
+        pageId,
         revisionId,
-        new PageErrors(
-            pageId,
-            0,
-            "Page " + pageId,
-            List.of(new ReportedError(48, "[[Page %d]]".formatted(pageId)))));
+        List.of(new ReportedError(48, "[[Page %d]]".formatted(pageId), List.of(), false)));
+  }
+
+  private static CandidatePage createCandidate(
+      final int pageId, final int revisionId, final List<ReportedError> errors) {
+    return new CandidatePage(revisionId, new PageErrors(pageId, 0, "Page " + pageId, errors));
   }
 
   private static Page createPage(

@@ -62,7 +62,7 @@ class HarnessAnalysisTest {
                 algorithm.reportedText(analysis, error).replace("\n", "↵").replace("\t", " ");
             lines.add(
                 fileName + "\t" + algorithm.number() + "\t" + error.begin() + "\t" + error.end()
-                    + "\t" + text);
+                    + "\t" + text + (error.isError() ? "" : "\tFALSE_POSITIVE"));
           }
         }
       } catch (final RuntimeException exception) {

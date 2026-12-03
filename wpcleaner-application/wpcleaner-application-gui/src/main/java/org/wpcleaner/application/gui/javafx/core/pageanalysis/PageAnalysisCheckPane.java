@@ -222,7 +222,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
     interactiveGlobalFixAction.accept(
         errorsPane.getErrors().stream()
             .filter(algorithmErrors -> algorithmErrors.algorithm().equals(algorithm))
-            .flatMap(algorithmErrors -> algorithmErrors.errors().stream())
+            .flatMap(algorithmErrors -> algorithmErrors.realErrors().stream())
             .toList());
   }
 

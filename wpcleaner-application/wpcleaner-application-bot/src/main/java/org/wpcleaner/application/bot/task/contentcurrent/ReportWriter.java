@@ -85,8 +85,16 @@ public class ReportWriter {
         .formatted(
             InternalLinkBuilder.to(page.title()).withColon(page.namespace() != 0).build(),
             page.errors().stream()
-                .map(ReportedError::text)
-                .map(ReportedTextFormatter::format)
+                .map(ReportWriter::formatError)
                 .collect(Collectors.joining(", ")));
+  }
+
+  private static String formatError(final ReportedError error) {
+    return ReportedTextFormatter.format(error.text())
+        + error.relatedAreas().stream()
+            .map(
+                area ->
+                    " (%s: %s)".formatted(area.label(), ReportedTextFormatter.format(area.text())))
+            .collect(Collectors.joining());
   }
 }

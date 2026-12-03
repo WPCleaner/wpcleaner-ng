@@ -31,6 +31,7 @@ public final class CurrentRevisionChecker implements Callable<Void> {
   private final CurrentPagesRetriever retriever;
   private final PageErrorsDetector detector;
   private final PageErrorsWriter writer;
+  private final PageErrorsWriter falsePositivesWriter;
   private final int maxPageIds;
   private final BlockingQueue<CandidatePage> candidates = new LinkedBlockingQueue<>();
   private final List<Integer> changedPageIds = new ArrayList<>();
@@ -44,10 +45,12 @@ public final class CurrentRevisionChecker implements Callable<Void> {
       final CurrentPagesRetriever retriever,
       final PageErrorsDetector detector,
       final PageErrorsWriter writer,
+      final PageErrorsWriter falsePositivesWriter,
       final int maxPageIds) {
     this.retriever = retriever;
     this.detector = detector;
     this.writer = writer;
+    this.falsePositivesWriter = falsePositivesWriter;
     this.maxPageIds = maxPageIds;
   }
 
@@ -187,7 +190,14 @@ public final class CurrentRevisionChecker implements Callable<Void> {
   }
 
   private void writeErrors(final PageErrors errors) throws IOException {
-    writer.write(errors);
-    withErrors.incrementAndGet();
+    final PageErrors realErrors = errors.filter(error -> !error.falsePositive());
+    if (!realErrors.errors().isEmpty()) {
+      writer.write(realErrors);
+      withErrors.incrementAndGet();
+    }
+    final PageErrors falsePositives = errors.filter(ReportedError::falsePositive);
+    if (!falsePositives.errors().isEmpty()) {
+      falsePositivesWriter.write(falsePositives);
+    }
   }
 }

@@ -7,6 +7,7 @@ package org.wpcleaner.application.bot.task.contentcurrent;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import java.util.function.Predicate;
 
 public record PageErrors(
     @JsonProperty("pageId") int pageId,
@@ -16,5 +17,9 @@ public record PageErrors(
 
   public PageErrors {
     errors = List.copyOf(errors);
+  }
+
+  public PageErrors filter(final Predicate<ReportedError> predicate) {
+    return new PageErrors(pageId, namespace, title, errors.stream().filter(predicate).toList());
   }
 }

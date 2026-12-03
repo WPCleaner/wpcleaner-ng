@@ -8,11 +8,30 @@ package org.wpcleaner.lib.check;
 import java.util.List;
 import org.wpcleaner.api.analysis.Element;
 
-public record CheckError(int algorithm, int begin, int end, List<? extends Suggestion> suggestions)
+public record CheckError(
+    int algorithm,
+    int begin,
+    int end,
+    CheckErrorStatus status,
+    List<? extends Suggestion> suggestions,
+    List<RelatedArea> relatedAreas)
     implements Element {
 
   public CheckError {
     suggestions = List.copyOf(suggestions);
+    relatedAreas = List.copyOf(relatedAreas);
+  }
+
+  public CheckError(
+      final int algorithm,
+      final int begin,
+      final int end,
+      final List<? extends Suggestion> suggestions) {
+    this(algorithm, begin, end, CheckErrorStatus.ERROR, suggestions, List.of());
+  }
+
+  public boolean isError() {
+    return status == CheckErrorStatus.ERROR;
   }
 
   public List<Replacement> replacements() {
