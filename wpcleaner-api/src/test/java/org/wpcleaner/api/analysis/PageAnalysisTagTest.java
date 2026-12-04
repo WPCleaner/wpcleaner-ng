@@ -20,6 +20,7 @@ import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 
@@ -421,12 +422,14 @@ class PageAnalysisTagTest {
             PageAnalysisTestFactory.WIKI,
             "Title",
             text,
-            new ExtensionTagRepository(),
-            new InterwikiRepository(),
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                new InterwikiRepository(),
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
 
     // THEN
     Assertions.assertThat(analysis.getInternalLinks())

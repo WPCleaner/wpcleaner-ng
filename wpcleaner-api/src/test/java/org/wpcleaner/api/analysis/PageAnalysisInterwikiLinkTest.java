@@ -14,6 +14,7 @@ import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 
@@ -36,12 +37,14 @@ class PageAnalysisInterwikiLinkTest {
             PageAnalysisTestFactory.WIKI,
             "Title",
             text,
-            new ExtensionTagRepository(),
-            interwikiRepository,
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            namespaceRepository,
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                interwikiRepository,
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                namespaceRepository,
+                new ProtocolRepository()));
 
     // THEN
     Assertions.assertThat(analysis.getLanguageLinks()).isEmpty();
@@ -66,12 +69,14 @@ class PageAnalysisInterwikiLinkTest {
             PageAnalysisTestFactory.WIKI,
             "Title",
             text,
-            new ExtensionTagRepository(),
-            interwikiRepository,
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                interwikiRepository,
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
 
     // THEN
     Assertions.assertThat(analysis.getInterwikiLinks())

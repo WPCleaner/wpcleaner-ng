@@ -25,8 +25,10 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.SquareBracketElements;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
+import org.wpcleaner.lib.check.algorithm.TitleTemplateLinks;
 
-record UnclosedLinks(PageAnalysis analysis, TextExclusions exclusions) {
+record UnclosedLinks(
+    PageAnalysis analysis, TextExclusions exclusions, TitleTemplateLinks titleTemplateLinks) {
 
   private static final String LINK_START = "[[";
   private static final String LINK_END = "]]";
@@ -63,7 +65,13 @@ record UnclosedLinks(PageAnalysis analysis, TextExclusions exclusions) {
           && !externalLinkBegins.contains(bracketsEnd - 1)
           && !exclusions.contains(index)
           && !isInsideOne(ignoredAreas, index)) {
-        if (invalidLinks.containsKey(index)) {
+        if (titleTemplateLinks.byBegin().containsKey(index)) {
+          errors.add(
+              titleTemplateLinks
+                  .byBegin()
+                  .get(index)
+                  .createFalsePositive(algorithm, index, index + LINK_START.length()));
+        } else if (invalidLinks.containsKey(index)) {
           final CheckError error = createInvalidLinkError(algorithm, invalidLinks.get(index));
           errors.add(error);
           nextIndex = error.end();

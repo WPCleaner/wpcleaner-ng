@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WPCleaner NG\n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-04 00:40+0100\n"
+"POT-Creation-Date: 2026-12-04 09:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1560,6 +1560,10 @@ msgstr ""
 msgid "Value \"%s\" in %s is not a name, write it between quotes"
 msgstr ""
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/TitleTemplateLinks.java:123
+msgid "Template producing a title"
+msgstr ""
+
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/LanguageLinkTemplate.java:97
 msgid "Check language links"
 msgstr ""
@@ -1808,7 +1812,7 @@ msgstr ""
 msgid "Remove all control characters"
 msgstr ""
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a010/UnclosedLinks.java:206
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a010/UnclosedLinks.java:214
 msgid "Remove surrounding brackets"
 msgstr ""
 

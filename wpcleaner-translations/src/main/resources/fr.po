@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-04 00:40+0100\n"
+"POT-Creation-Date: 2026-12-04 09:37+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1574,6 +1574,10 @@ msgstr "Valeur vide dans %s"
 msgid "Value \"%s\" in %s is not a name, write it between quotes"
 msgstr "La valeur « %s » dans %s n'est pas un nom, écrivez-la entre guillemets"
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/TitleTemplateLinks.java:123
+msgid "Template producing a title"
+msgstr "Modèle produisant un titre"
+
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/LanguageLinkTemplate.java:97
 msgid "Check language links"
 msgstr "Vérifier les liens interlangues"
@@ -1822,7 +1826,7 @@ msgstr "Zone d’usage privé B"
 msgid "Remove all control characters"
 msgstr "Supprimer tous les caractères de contrôle"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a010/UnclosedLinks.java:206
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a010/UnclosedLinks.java:214
 msgid "Remove surrounding brackets"
 msgstr "Supprimer les crochets autour"
 

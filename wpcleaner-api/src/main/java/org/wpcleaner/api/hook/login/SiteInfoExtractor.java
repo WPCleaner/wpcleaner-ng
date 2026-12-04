@@ -17,6 +17,7 @@ public class SiteInfoExtractor {
   private final LinterCategoryExtractor linterCategoryExtractor;
   private final MagicLinkExtractor magicLinkExtractor;
   private final MagicWordExtractor magicWordExtractor;
+  private final MainPageExtractor mainPageExtractor;
   private final NamespaceExtractor namespaceExtractor;
   private final ProtocolExtractor protocolExtractor;
   private final SpecialPageExtractor specialPageExtractor;
@@ -27,6 +28,7 @@ public class SiteInfoExtractor {
       final LinterCategoryExtractor linterCategoryExtractor,
       final MagicLinkExtractor magicLinkExtractor,
       final MagicWordExtractor magicWordExtractor,
+      final MainPageExtractor mainPageExtractor,
       final NamespaceExtractor namespaceExtractor,
       final ProtocolExtractor protocolExtractor,
       final SpecialPageExtractor specialPageExtractor) {
@@ -35,6 +37,7 @@ public class SiteInfoExtractor {
     this.linterCategoryExtractor = linterCategoryExtractor;
     this.magicLinkExtractor = magicLinkExtractor;
     this.magicWordExtractor = magicWordExtractor;
+    this.mainPageExtractor = mainPageExtractor;
     this.namespaceExtractor = namespaceExtractor;
     this.protocolExtractor = protocolExtractor;
     this.specialPageExtractor = specialPageExtractor;
@@ -47,6 +50,7 @@ public class SiteInfoExtractor {
     extensionTagExtractor.extract(wiki, siteInfo);
     magicWordExtractor.extract(wiki, siteInfo);
     magicLinkExtractor.extract(wiki, siteInfo);
+    mainPageExtractor.extract(wiki, siteInfo);
     linterCategoryExtractor.extract(wiki, siteInfo);
     specialPageExtractor.extract(wiki, siteInfo);
   }

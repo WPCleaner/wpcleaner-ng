@@ -16,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
+import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.repository.CaseType;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
@@ -23,6 +24,7 @@ import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
@@ -170,12 +172,14 @@ class PageSyntaxRulesTest {
         new Namespace(
             CommonNamespaces.FILE.id, "File", "Fichier", List.of(), CaseType.FIRST_LETTER));
     return new PageAnalysisFactory(
-            extensionTagRepository,
-            new InterwikiRepository(),
-            new MagicLinkRepository(),
-            magicWordRepository,
-            namespaceRepository,
-            new ProtocolRepository())
+            new PageAnalysisRepositories(
+                extensionTagRepository,
+                new InterwikiRepository(),
+                new MagicLinkRepository(),
+                magicWordRepository,
+                new MainPageRepository(),
+                namespaceRepository,
+                new ProtocolRepository()))
         .analysis(WIKI, "Title", text);
   }
 

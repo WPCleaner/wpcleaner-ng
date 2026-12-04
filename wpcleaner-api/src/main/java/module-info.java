@@ -76,6 +76,7 @@ module org.wpcleaner.api {
   exports org.wpcleaner.api.repository.linter;
   exports org.wpcleaner.api.repository.magiclink;
   exports org.wpcleaner.api.repository.magicword;
+  exports org.wpcleaner.api.repository.mainpage;
   exports org.wpcleaner.api.repository.namespace;
   exports org.wpcleaner.api.repository.protocol;
   exports org.wpcleaner.api.repository.specialpage;
@@ -144,6 +145,7 @@ module org.wpcleaner.api {
   opens org.wpcleaner.api.repository.linter;
   opens org.wpcleaner.api.repository.magiclink;
   opens org.wpcleaner.api.repository.magicword;
+  opens org.wpcleaner.api.repository.mainpage;
   opens org.wpcleaner.api.repository.namespace;
   opens org.wpcleaner.api.repository.protocol;
   opens org.wpcleaner.api.repository.specialpage;

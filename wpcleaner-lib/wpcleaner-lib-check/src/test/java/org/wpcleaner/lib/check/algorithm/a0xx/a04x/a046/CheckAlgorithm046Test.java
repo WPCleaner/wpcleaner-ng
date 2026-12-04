@@ -6,7 +6,9 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a04x.a046;
  */
 
 import java.util.List;
+import java.util.Map;
 import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,8 +16,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
+import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @CheckSpringBootTest
 class CheckAlgorithm046Test {
@@ -24,6 +30,12 @@ class CheckAlgorithm046Test {
   private static final String ARTICLE = "Paris";
 
   @Autowired private CheckAlgorithm046 algorithm;
+  @Autowired private CheckWikiConfigurationRepository checkWikiRepository;
+
+  @BeforeEach
+  void setUp() {
+    givenConfiguration(Map.of());
+  }
 
   @DisplayName("should not report correctly opened elements")
   @ParameterizedTest
@@ -359,6 +371,56 @@ class CheckAlgorithm046Test {
 
     // THEN
     Assertions.assertThat(errors).containsExactly(closingError(text, externalLinkEnd(false)));
+  }
+
+  @DisplayName("should report as false positives links with only title templates in their target")
+  @Test
+  void reportTitleTemplatesAsFalsePositives() {
+    // GIVEN
+    givenConfiguration(Map.of("error_046_templates_frwiki", "Wikidata"));
+    final String interwiki = "[[commons:Category:{{Wikidata|1=P373}}]]";
+    final String internal = "[[A {{wikidata|P1}}|b]]";
+    final String other = "[[w:Lee Enfield {{n°|4}}|a]]";
+    final String mixed = "[[w:C {{Wikidata|P2}} {{n°|4}}]]";
+    final String text = String.join(" ", interwiki, internal, other, mixed);
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            titleTemplateFalsePositive(text, interwiki, "{{Wikidata|1=P373}}"),
+            titleTemplateFalsePositive(text, internal, "{{wikidata|P1}}"),
+            closingAt(text, other),
+            closingAt(text, mixed));
+  }
+
+  private static CheckError closingAt(final String text, final String link) {
+    final int begin = text.indexOf(link) + link.length() - 2;
+    return new CheckError(ALGORITHM, begin, begin + 2, deletion(false));
+  }
+
+  private static CheckError titleTemplateFalsePositive(
+      final String text, final String link, final String template) {
+    final int linkBegin = text.indexOf(link);
+    final int templateBegin = text.indexOf(template);
+    final int begin = linkBegin + link.length() - 2;
+    return new CheckError(
+        ALGORITHM,
+        begin,
+        begin + 2,
+        CheckErrorStatus.FALSE_POSITIVE,
+        List.of(),
+        List.of(
+            new RelatedArea(
+                templateBegin, templateBegin + template.length(), "Template producing a title")));
+  }
+
+  private void givenConfiguration(final Map<String, String> checkWikiProperties) {
+    checkWikiRepository.setConfiguration(
+        PageAnalysisTestFactory.WIKI,
+        CheckWikiConfiguration.of(checkWikiProperties, Map.of(), "frwiki"));
   }
 
   private List<CheckError> analyze(final String text) {
