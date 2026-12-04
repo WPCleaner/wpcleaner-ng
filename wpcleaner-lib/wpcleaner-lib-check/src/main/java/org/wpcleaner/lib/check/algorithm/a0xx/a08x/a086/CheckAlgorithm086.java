@@ -15,7 +15,7 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.BracketedArticleLink;
+import org.wpcleaner.lib.check.algorithm.link.BracketedArticleLink;
 
 @Component
 public class CheckAlgorithm086 implements CheckAlgorithm {

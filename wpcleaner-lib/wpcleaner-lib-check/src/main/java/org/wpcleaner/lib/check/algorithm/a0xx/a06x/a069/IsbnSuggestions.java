@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
 final class IsbnSuggestions {
 

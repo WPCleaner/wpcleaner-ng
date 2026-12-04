@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
-import org.wpcleaner.lib.check.algorithm.ArticleLink;
+import org.wpcleaner.lib.check.algorithm.link.ArticleLink;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 record ArticleLinkTemplates(

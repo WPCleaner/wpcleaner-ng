@@ -7,8 +7,8 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a03x.a037;
 
 import java.util.List;
 import java.util.Optional;
-import org.wpcleaner.lib.check.algorithm.CharacterReplacement;
-import org.wpcleaner.lib.check.algorithm.SortKeyReplacements;
+import org.wpcleaner.lib.check.algorithm.sortkey.CharacterReplacement;
+import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyReplacements;
 
 record SpecialCharacterScan(boolean found, boolean replaceable) {
 

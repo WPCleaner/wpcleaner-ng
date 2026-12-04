@@ -12,7 +12,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.algorithm.UnclosedTags;
+import org.wpcleaner.lib.check.algorithm.tag.UnclosedTags;
 
 @Component
 public class CheckAlgorithm023 implements CheckAlgorithm {

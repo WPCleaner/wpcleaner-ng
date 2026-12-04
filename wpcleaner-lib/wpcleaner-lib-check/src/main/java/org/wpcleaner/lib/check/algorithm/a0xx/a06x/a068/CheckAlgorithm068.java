@@ -21,8 +21,8 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.InteractiveGlobalFix;
 import org.wpcleaner.lib.check.Suggestion;
-import org.wpcleaner.lib.check.algorithm.ArticleUrl;
-import org.wpcleaner.lib.check.algorithm.LanguageLinkTemplate;
+import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
+import org.wpcleaner.lib.check.algorithm.link.LanguageLinkTemplate;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component

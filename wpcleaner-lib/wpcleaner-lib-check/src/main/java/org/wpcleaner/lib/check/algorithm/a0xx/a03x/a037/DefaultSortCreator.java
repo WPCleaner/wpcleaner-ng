@@ -10,8 +10,8 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.utils.StringUtils;
-import org.wpcleaner.lib.check.algorithm.SortKeyBuilder;
-import org.wpcleaner.lib.check.algorithm.SortKeyReplacements;
+import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyBuilder;
+import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyReplacements;
 
 @Component
 class DefaultSortCreator {

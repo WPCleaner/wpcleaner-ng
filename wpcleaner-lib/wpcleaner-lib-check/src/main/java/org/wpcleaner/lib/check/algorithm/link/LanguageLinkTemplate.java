@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm;
+package org.wpcleaner.lib.check.algorithm.link;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>

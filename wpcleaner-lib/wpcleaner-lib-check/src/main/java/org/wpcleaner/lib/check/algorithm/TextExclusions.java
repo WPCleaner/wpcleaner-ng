@@ -37,7 +37,7 @@ public record TextExclusions(List<Area> areas) {
 
   public record Area(int begin, int end) {
 
-    static Area inside(final CompleteTagElement tag) {
+    public static Area inside(final CompleteTagElement tag) {
       final int begin = tag.startTag().end();
       final int end = tag.endTag().begin();
       return new Area(begin, end);

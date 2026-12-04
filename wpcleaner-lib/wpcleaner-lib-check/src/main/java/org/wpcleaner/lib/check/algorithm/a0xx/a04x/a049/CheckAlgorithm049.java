@@ -18,7 +18,7 @@ import org.wpcleaner.api.analysis.title.TitleBuilder;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.UnwantedTags;
+import org.wpcleaner.lib.check.algorithm.tag.UnwantedTags;
 
 @Component
 public class CheckAlgorithm049 implements CheckAlgorithm {

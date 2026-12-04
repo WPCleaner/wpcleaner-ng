@@ -23,7 +23,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.LanguageLinkCheck;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
-import org.wpcleaner.lib.check.algorithm.ArticleUrl;
+import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
 
 @Component
 public class CheckAlgorithm021 implements CheckAlgorithm {

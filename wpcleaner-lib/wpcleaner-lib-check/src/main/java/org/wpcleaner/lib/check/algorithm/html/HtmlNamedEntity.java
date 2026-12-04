@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm;
+package org.wpcleaner.lib.check.algorithm.html;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
 public record HtmlNamedEntity(int begin, int end, HtmlCharacter character) {
 

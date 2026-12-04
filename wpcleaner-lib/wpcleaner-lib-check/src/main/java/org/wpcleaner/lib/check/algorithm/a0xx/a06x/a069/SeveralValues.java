@@ -11,7 +11,7 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
 final class SeveralValues {
 

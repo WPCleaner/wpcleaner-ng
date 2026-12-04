@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm;
+package org.wpcleaner.lib.check.algorithm.sortkey;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 
-public final class SpecialCharacters {
+final class SpecialCharacters {
 
   private static final String AUTHORIZED_CHARACTERS =
       "abcdefghijklmnopqrstuvwxyz" + "ABCDEFGHIJKLMNOPQRSTUVWXYZ" + " 0123456789-:,.!?'#/()*";
@@ -134,12 +134,12 @@ public final class SpecialCharacters {
 
   private SpecialCharacters() {}
 
-  public static boolean isAuthorized(final char character, final WikiDefinition wiki) {
+  static boolean isAuthorized(final char character, final WikiDefinition wiki) {
     return AUTHORIZED_CHARACTERS.indexOf(character) >= 0
         || LOCAL_AUTHORIZED_CHARACTERS.getOrDefault(wiki, "").indexOf(character) >= 0;
   }
 
-  public static Optional<String> findReplacement(final char character, final WikiDefinition wiki) {
+  static Optional<String> findReplacement(final char character, final WikiDefinition wiki) {
     return Optional.ofNullable(LOCAL_REPLACEMENTS.getOrDefault(wiki, Map.of()).get(character))
         .or(() -> Optional.ofNullable(REPLACEMENTS.get(character)));
   }
