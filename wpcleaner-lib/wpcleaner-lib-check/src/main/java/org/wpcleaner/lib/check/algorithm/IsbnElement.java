@@ -25,8 +25,8 @@ public record IsbnElement(
     @Nullable TemplateElement template)
     implements Element {
 
-  static final String POSSIBLE_CHARACTERS = "0123456789X";
-  static final String EXTRA_CHARACTERS = "-  ";
+  public static final String POSSIBLE_CHARACTERS = "0123456789X";
+  public static final String EXTRA_CHARACTERS = "-  ";
   static final String INCORRECT_CHARACTERS = ":‐\t—=–#";
 
   private static final int ISBN_10_LENGTH = 10;
