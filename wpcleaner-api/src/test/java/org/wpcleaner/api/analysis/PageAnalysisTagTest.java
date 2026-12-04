@@ -422,13 +422,14 @@ class PageAnalysisTagTest {
             PageAnalysisTestFactory.WIKI,
             "Title",
             text,
-            new ExtensionTagRepository(),
-            new InterwikiRepository(),
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                new InterwikiRepository(),
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
 
     // THEN
     Assertions.assertThat(analysis.getInternalLinks())

@@ -38,18 +38,11 @@ import org.wpcleaner.api.analysis.timeline.TimelineContainer;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.api.analysis.wiki.WikiContainer;
-import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
-import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
-import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
-import org.wpcleaner.api.repository.magicword.MagicWordRepository;
-import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
-import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.Protocol;
-import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
 @SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports"})
@@ -73,21 +66,14 @@ public final class PageAnalysis {
   private final List<Protocol> protocols;
   private final Function<String, PageAnalysis> otherTextAnalyzer;
 
-  @SuppressWarnings("PMD.ExcessiveParameterList")
   public PageAnalysis(
       final WikiDefinition wiki,
       final String title,
       final String text,
-      final ExtensionTagRepository extensionTagRepository,
-      final InterwikiRepository interwikiRepository,
-      final MagicLinkRepository magicLinkRepository,
-      final MagicWordRepository magicWordRepository,
-      final MainPageRepository mainPageRepository,
-      final NamespaceRepository namespaceRepository,
-      final ProtocolRepository protocolRepository) {
+      final PageAnalysisRepositories repositories) {
     this.wiki = wiki;
     this.title = title;
-    this.namespaces = namespaceRepository.getNamespaces(wiki);
+    this.namespaces = repositories.namespaceRepository().getNamespaces(wiki);
     this.titleNormalizer = new PageTitleNormalizer(namespaces);
     this.pageTitle =
         titleNormalizer
@@ -96,37 +82,18 @@ public final class PageAnalysis {
     this.text = text.replace(WINDOWS_LINE_END, LINE_END);
     this.preprocessor =
         new PreprocessorContainer(
-            wiki, this.text, extensionTagRepository, magicWordRepository, namespaceRepository);
-    this.tags = new TagContainer(this.text, preprocessor);
-    this.wikiElements =
-        new WikiContainer(
             wiki,
             this.text,
-            preprocessor,
-            tags,
-            interwikiRepository,
-            magicLinkRepository,
-            magicWordRepository,
-            mainPageRepository,
-            namespaceRepository,
-            protocolRepository);
+            repositories.extensionTagRepository(),
+            repositories.magicWordRepository(),
+            repositories.namespaceRepository());
+    this.tags = new TagContainer(this.text, preprocessor);
+    this.wikiElements = new WikiContainer(wiki, this.text, preprocessor, tags, repositories);
     this.timelines = new TimelineContainer(this.text, preprocessor);
-    this.interwikis = interwikiRepository.getInterwikis(wiki);
-    this.magicWords = magicWordRepository.getMagicWords(wiki);
-    this.protocols = protocolRepository.getProtocols(wiki);
-    this.otherTextAnalyzer =
-        otherText ->
-            new PageAnalysis(
-                wiki,
-                title,
-                otherText,
-                extensionTagRepository,
-                interwikiRepository,
-                magicLinkRepository,
-                magicWordRepository,
-                mainPageRepository,
-                namespaceRepository,
-                protocolRepository);
+    this.interwikis = repositories.interwikiRepository().getInterwikis(wiki);
+    this.magicWords = repositories.magicWordRepository().getMagicWords(wiki);
+    this.protocols = repositories.protocolRepository().getProtocols(wiki);
+    this.otherTextAnalyzer = otherText -> new PageAnalysis(wiki, title, otherText, repositories);
   }
 
   public PageAnalysis withText(final String otherText) {

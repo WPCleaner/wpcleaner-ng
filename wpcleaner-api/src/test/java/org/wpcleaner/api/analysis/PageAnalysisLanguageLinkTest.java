@@ -45,13 +45,14 @@ class PageAnalysisLanguageLinkTest {
             PageAnalysisTestFactory.WIKI,
             "Title",
             text,
-            new ExtensionTagRepository(),
-            interwikiRepository,
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            namespaceRepository,
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                interwikiRepository,
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                namespaceRepository,
+                new ProtocolRepository()));
 
     // THEN
     Assertions.assertThat(analysis.getLanguageLinks()).hasSize(1);
@@ -76,13 +77,14 @@ class PageAnalysisLanguageLinkTest {
             PageAnalysisTestFactory.WIKI,
             "Title",
             text,
-            new ExtensionTagRepository(),
-            interwikiRepository,
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                interwikiRepository,
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
 
     // THEN
     Assertions.assertThat(analysis.getLanguageLinks())
@@ -105,13 +107,14 @@ class PageAnalysisLanguageLinkTest {
             PageAnalysisTestFactory.WIKI,
             "Title",
             text,
-            new ExtensionTagRepository(),
-            interwikiRepository,
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                interwikiRepository,
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
 
     // THEN
     Assertions.assertThat(analysis.getInternalLinks()).isEmpty();
@@ -210,12 +213,13 @@ class PageAnalysisLanguageLinkTest {
         PageAnalysisTestFactory.WIKI,
         "Title",
         text,
-        new ExtensionTagRepository(),
-        interwikiRepository,
-        new MagicLinkRepository(),
-        new MagicWordRepository(),
-        mainPageRepository,
-        new NamespaceRepository(),
-        new ProtocolRepository());
+        new PageAnalysisRepositories(
+            new ExtensionTagRepository(),
+            interwikiRepository,
+            new MagicLinkRepository(),
+            new MagicWordRepository(),
+            mainPageRepository,
+            new NamespaceRepository(),
+            new ProtocolRepository()));
   }
 }

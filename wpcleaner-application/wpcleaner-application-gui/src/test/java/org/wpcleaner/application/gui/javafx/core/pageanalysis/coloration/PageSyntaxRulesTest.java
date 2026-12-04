@@ -16,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
+import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.repository.CaseType;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
@@ -171,13 +172,14 @@ class PageSyntaxRulesTest {
         new Namespace(
             CommonNamespaces.FILE.id, "File", "Fichier", List.of(), CaseType.FIRST_LETTER));
     return new PageAnalysisFactory(
-            extensionTagRepository,
-            new InterwikiRepository(),
-            new MagicLinkRepository(),
-            magicWordRepository,
-            new MainPageRepository(),
-            namespaceRepository,
-            new ProtocolRepository())
+            new PageAnalysisRepositories(
+                extensionTagRepository,
+                new InterwikiRepository(),
+                new MagicLinkRepository(),
+                magicWordRepository,
+                new MainPageRepository(),
+                namespaceRepository,
+                new ProtocolRepository()))
         .analysis(WIKI, "Title", text);
   }
 

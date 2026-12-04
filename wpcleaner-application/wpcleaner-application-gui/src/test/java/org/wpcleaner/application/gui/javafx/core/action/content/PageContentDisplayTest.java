@@ -15,6 +15,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
+import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
@@ -45,13 +46,14 @@ class PageContentDisplayTest extends JavaFxTest {
                   new JavaFxStylePropertiesRegistry(new StylePropertiesRegistry(List.of())));
           final PageAnalysisFactory pageAnalysisFactory =
               new PageAnalysisFactory(
-                  new ExtensionTagRepository(),
-                  new InterwikiRepository(),
-                  new MagicLinkRepository(),
-                  new MagicWordRepository(),
-                  new MainPageRepository(),
-                  new NamespaceRepository(),
-                  new ProtocolRepository());
+                  new PageAnalysisRepositories(
+                      new ExtensionTagRepository(),
+                      new InterwikiRepository(),
+                      new MagicLinkRepository(),
+                      new MagicWordRepository(),
+                      new MainPageRepository(),
+                      new NamespaceRepository(),
+                      new ProtocolRepository()));
 
           final PageContentDisplay display =
               new PageContentDisplay(

@@ -55,13 +55,14 @@ public final class PageAnalysisTestFactory {
 
   public static PageAnalysisFactory createPageAnalysisFactory() {
     return new PageAnalysisFactory(
-        createExtensionTagRepository(),
-        createInterwikiRepository(),
-        createMagicLingRepository(),
-        createMagicWordRepository(),
-        createMainPageRepository(),
-        createNamespaceRepository(),
-        createProtocolRepository());
+        new PageAnalysisRepositories(
+            createExtensionTagRepository(),
+            createInterwikiRepository(),
+            createMagicLingRepository(),
+            createMagicWordRepository(),
+            createMainPageRepository(),
+            createNamespaceRepository(),
+            createProtocolRepository()));
   }
 
   private static @NonNull InterwikiRepository createInterwikiRepository() {

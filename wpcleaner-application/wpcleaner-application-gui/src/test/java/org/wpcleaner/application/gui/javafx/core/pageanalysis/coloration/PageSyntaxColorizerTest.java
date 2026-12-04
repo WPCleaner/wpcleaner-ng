@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
+import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
@@ -50,13 +51,14 @@ class PageSyntaxColorizerTest {
     // Given
     final PageAnalysisFactory factory =
         new PageAnalysisFactory(
-            new ExtensionTagRepository(),
-            new InterwikiRepository(),
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                new InterwikiRepository(),
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
     final String text = "Hello <!-- world --> !";
     final PageAnalysis analysis = factory.analysis(WIKI, "Title", text);
 
@@ -99,13 +101,14 @@ class PageSyntaxColorizerTest {
         WIKI, new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
     final PageAnalysisFactory factory =
         new PageAnalysisFactory(
-            new ExtensionTagRepository(),
-            interwikiRepository,
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                interwikiRepository,
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
     final String text = "Hello [[en:World]] !";
     final PageAnalysis analysis = factory.analysis(WIKI, "Title", text);
 
@@ -149,13 +152,14 @@ class PageSyntaxColorizerTest {
         WIKI, new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/", null, null));
     final PageAnalysisFactory factory =
         new PageAnalysisFactory(
-            new ExtensionTagRepository(),
-            interwikiRepository,
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                interwikiRepository,
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
     final String text = "Hello [[fr:World]] !";
     final PageAnalysis analysis = factory.analysis(WIKI, "Title", text);
 
@@ -198,13 +202,14 @@ class PageSyntaxColorizerTest {
     protocolRepository.addProtocol(WIKI, new Protocol("https://"));
     final PageAnalysisFactory factory =
         new PageAnalysisFactory(
-            new ExtensionTagRepository(),
-            new InterwikiRepository(),
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            protocolRepository);
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                new InterwikiRepository(),
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                protocolRepository));
     final String text = "Hello [https://example.com World] !";
     final PageAnalysis analysis = factory.analysis(WIKI, "Title", text);
 
@@ -239,13 +244,14 @@ class PageSyntaxColorizerTest {
     final PageSyntaxColorizer colorizer = new PageSyntaxColorizer(List.of(), javaFxStyleRegistry);
     final PageAnalysisFactory factory =
         new PageAnalysisFactory(
-            new ExtensionTagRepository(),
-            new InterwikiRepository(),
-            new MagicLinkRepository(),
-            new MagicWordRepository(),
-            new MainPageRepository(),
-            new NamespaceRepository(),
-            new ProtocolRepository());
+            new PageAnalysisRepositories(
+                new ExtensionTagRepository(),
+                new InterwikiRepository(),
+                new MagicLinkRepository(),
+                new MagicWordRepository(),
+                new MainPageRepository(),
+                new NamespaceRepository(),
+                new ProtocolRepository()));
     final StyleSpans<String> syntaxSpans =
         colorizer.computeStyleSpans(factory.analysis(WIKI, "Title", "abcdef"));
 

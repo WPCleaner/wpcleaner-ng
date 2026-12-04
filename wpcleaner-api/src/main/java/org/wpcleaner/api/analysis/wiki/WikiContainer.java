@@ -13,6 +13,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
+import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.analysis.TextBrowser;
 import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
@@ -33,26 +34,15 @@ import org.wpcleaner.api.analysis.preprocessor.PreprocessorContainer;
 import org.wpcleaner.api.analysis.redirect.RedirectElement;
 import org.wpcleaner.api.analysis.table.TableElement;
 import org.wpcleaner.api.analysis.tag.TagContainer;
-import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
-import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
-import org.wpcleaner.api.repository.magicword.MagicWordRepository;
-import org.wpcleaner.api.repository.mainpage.MainPageRepository;
-import org.wpcleaner.api.repository.namespace.NamespaceRepository;
-import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
-@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.DataClass", "PMD.ExcessiveImports"})
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.DataClass"})
 public class WikiContainer {
 
   private final WikiDefinition wiki;
   private final String text;
-  private final InterwikiRepository interwikiRepository;
-  private final MagicLinkRepository magicLinkRepository;
-  private final MagicWordRepository magicWordRepository;
-  private final MainPageRepository mainPageRepository;
-  private final NamespaceRepository namespaceRepository;
-  private final ProtocolRepository protocolRepository;
+  private final PageAnalysisRepositories repositories;
   private final PreprocessorContainer preprocessor;
   private final TagContainer tags;
   private final List<BehaviorSwitchElement> behaviorSwitches;
@@ -73,26 +63,15 @@ public class WikiContainer {
   private final Lock lock = new ReentrantLock();
   private boolean done;
 
-  @SuppressWarnings("PMD.ExcessiveParameterList")
   public WikiContainer(
       final WikiDefinition wiki,
       final String text,
       final PreprocessorContainer preprocessor,
       final TagContainer tags,
-      final InterwikiRepository interwikiRepository,
-      final MagicLinkRepository magicLinkRepository,
-      final MagicWordRepository magicWordRepository,
-      final MainPageRepository mainPageRepository,
-      final NamespaceRepository namespaceRepository,
-      final ProtocolRepository protocolRepository) {
+      final PageAnalysisRepositories repositories) {
     this.wiki = wiki;
     this.text = text;
-    this.interwikiRepository = interwikiRepository;
-    this.magicLinkRepository = magicLinkRepository;
-    this.magicWordRepository = magicWordRepository;
-    this.mainPageRepository = mainPageRepository;
-    this.namespaceRepository = namespaceRepository;
-    this.protocolRepository = protocolRepository;
+    this.repositories = repositories;
     this.preprocessor = preprocessor;
     this.tags = tags;
     this.behaviorSwitches = new ArrayList<>();
@@ -191,9 +170,10 @@ public class WikiContainer {
     lock.lock();
     try {
       if (!done) {
-        final List<MagicWord> magicWords = magicWordRepository.getMagicWords(wiki);
+        final List<MagicWord> magicWords = repositories.magicWordRepository().getMagicWords(wiki);
         final TitleDecoder titleDecoder =
-            new TitleDecoder(new PageTitleNormalizer(namespaceRepository.getNamespaces(wiki)));
+            new TitleDecoder(
+                new PageTitleNormalizer(repositories.namespaceRepository().getNamespaces(wiki)));
         final Optional<RedirectAnalyzer.Redirect> redirectArea =
             new RedirectAnalyzer(text, magicWords, titleDecoder).analyze();
         final int contentBegin =
@@ -208,7 +188,7 @@ public class WikiContainer {
             new ImageAnalyzer(
                 text,
                 textBrowser,
-                namespaceRepository.getNamespaces(wiki),
+                repositories.namespaceRepository().getNamespaces(wiki),
                 new ImageParameterFactory(magicWords),
                 preprocessor.getCurlyBracketElements());
         final TextContainers containers = new TextContainers(text, preprocessor);
@@ -216,10 +196,10 @@ public class WikiContainer {
             new SquareBracketAnalyzer(
                 text,
                 new CommentedText(text, preprocessor.getComments()),
-                interwikiRepository.getInterwikis(wiki),
-                mainPageRepository.getMainPage(wiki).orElse(null),
-                namespaceRepository.getNamespaces(wiki),
-                protocolRepository.getProtocols(wiki),
+                repositories.interwikiRepository().getInterwikis(wiki),
+                repositories.mainPageRepository().getMainPage(wiki).orElse(null),
+                repositories.namespaceRepository().getNamespaces(wiki),
+                repositories.protocolRepository().getProtocols(wiki),
                 imageAnalyzer,
                 containers,
                 preprocessor.getCurlyBracketElements());
@@ -266,8 +246,8 @@ public class WikiContainer {
             new MagicLinkAnalyzer(
                 text,
                 textBrowser,
-                magicLinkRepository.getMagicLinks(wiki),
-                protocolRepository.getProtocols(wiki),
+                repositories.magicLinkRepository().getMagicLinks(wiki),
+                repositories.protocolRepository().getProtocols(wiki),
                 containers,
                 preprocessor.getCurlyBracketElements());
         magicLinkAnalyzer.analyze(
