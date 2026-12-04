@@ -24,9 +24,9 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
-import org.wpcleaner.lib.check.algorithm.CharacterReplacement;
-import org.wpcleaner.lib.check.algorithm.SortKeyBuilder;
-import org.wpcleaner.lib.check.algorithm.SortKeyReplacements;
+import org.wpcleaner.lib.check.algorithm.sortkey.CharacterReplacement;
+import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyBuilder;
+import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyReplacements;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component

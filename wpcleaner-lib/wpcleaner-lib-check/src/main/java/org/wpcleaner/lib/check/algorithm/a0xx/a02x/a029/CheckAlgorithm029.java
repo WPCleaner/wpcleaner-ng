@@ -19,7 +19,7 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.UnclosedTags;
+import org.wpcleaner.lib.check.algorithm.tag.UnclosedTags;
 
 @Component
 public class CheckAlgorithm029 implements CheckAlgorithm {

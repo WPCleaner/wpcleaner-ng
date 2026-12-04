@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.wpcleaner.lib.check.algorithm.HtmlCharacter;
+import org.wpcleaner.lib.check.algorithm.html.HtmlCharacter;
 
 final class HtmlEntityDecoder {
 

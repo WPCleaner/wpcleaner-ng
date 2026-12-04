@@ -14,7 +14,7 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
 final class IsbnLinkFinder {
 

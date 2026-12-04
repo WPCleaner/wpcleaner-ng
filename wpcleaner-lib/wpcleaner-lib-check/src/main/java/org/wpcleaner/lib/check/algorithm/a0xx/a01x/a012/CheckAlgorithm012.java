@@ -13,7 +13,7 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.algorithm.UnwantedTags;
+import org.wpcleaner.lib.check.algorithm.tag.UnwantedTags;
 
 @Component
 public class CheckAlgorithm012 implements CheckAlgorithm {

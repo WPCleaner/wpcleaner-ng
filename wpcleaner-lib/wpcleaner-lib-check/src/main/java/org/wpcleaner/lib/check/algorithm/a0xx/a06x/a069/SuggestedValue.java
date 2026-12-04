@@ -6,7 +6,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
  */
 
 import java.util.Locale;
-import org.wpcleaner.lib.check.algorithm.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
 final class SuggestedValue {
 

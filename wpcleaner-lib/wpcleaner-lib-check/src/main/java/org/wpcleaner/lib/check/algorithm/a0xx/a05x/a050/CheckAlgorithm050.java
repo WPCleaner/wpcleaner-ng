@@ -11,8 +11,8 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.HtmlCharacter;
-import org.wpcleaner.lib.check.algorithm.HtmlNamedEntity;
+import org.wpcleaner.lib.check.algorithm.html.HtmlCharacter;
+import org.wpcleaner.lib.check.algorithm.html.HtmlNamedEntity;
 
 @Component
 public class CheckAlgorithm050 implements CheckAlgorithm {

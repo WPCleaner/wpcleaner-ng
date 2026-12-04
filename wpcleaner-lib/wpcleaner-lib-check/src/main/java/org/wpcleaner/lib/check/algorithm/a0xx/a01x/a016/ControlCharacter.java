@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.wpcleaner.api.utils.GT;
-import org.wpcleaner.lib.check.algorithm.HtmlCharacter;
+import org.wpcleaner.lib.check.algorithm.html.HtmlCharacter;
 
 @SuppressWarnings("ImmutableEnumChecker")
 enum ControlCharacter {

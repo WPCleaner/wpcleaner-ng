@@ -18,7 +18,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.HtmlCharacter;
+import org.wpcleaner.lib.check.algorithm.html.HtmlCharacter;
 
 @Component
 public class CheckAlgorithm027 implements CheckAlgorithm {

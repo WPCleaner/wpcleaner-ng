@@ -24,7 +24,7 @@ import org.wpcleaner.api.repository.protocol.Protocol;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.ArticleUrl;
+import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
 
 @Component
 public class CheckAlgorithm004 implements CheckAlgorithm {

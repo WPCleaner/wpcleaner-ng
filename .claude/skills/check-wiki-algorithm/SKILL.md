@@ -58,9 +58,9 @@ around it: fixing the analysis is usually a separate step.
   `@Component` implementing `CheckAlgorithm`; `number()` returns `N`; `analyze` returns `CheckError`s
   (`algorithm`, `begin`, `end`, `replacements`), each `Replacement(text, automatic)`.
 - Helpers used only by this algorithm go in its package and stay package-private. Helpers shared by
-  several algorithms (`ArticleUrl`, `ArticleLink`, `BracketedArticleLink`, `ReferenceGrouper`) are in
-  `org.wpcleaner.lib.check.algorithm` and public; move a helper there only when a second algorithm
-  needs it.
+  several algorithms are public, in `org.wpcleaner.lib.check.algorithm` or in the sub-package of their
+  topic (`isbn`, `link`, `html`, `sortkey`, `tag`, e.g. `link.ArticleUrl`, `isbn.IsbnScanner`); move a
+  helper there only when a second algorithm needs it, into a topic sub-package when one fits.
 - Override `name()` only if needed: the name displayed comes from the `head` setting of the wiki.
 - Read parameters only through `CheckAlgorithmConfiguration` (from `CheckWikiConfigurationRepository`),
   so that both the YAML page and the legacy `error_NNN_<parameter>_<code>` properties work:

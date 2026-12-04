@@ -11,7 +11,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.algorithm.UnwantedFormattingTags;
+import org.wpcleaner.lib.check.algorithm.tag.UnwantedFormattingTags;
 
 @Component
 public class CheckAlgorithm038 implements CheckAlgorithm {
