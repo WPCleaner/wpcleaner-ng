@@ -21,6 +21,9 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.TagType;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
+import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -36,6 +39,12 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       Set.of(HtmlTagType.SMALL, HtmlTagType.SUB, HtmlTagType.SUP);
   private static final Set<TagType> SUB_SUP_SURROUNDINGS =
       Set.of(HtmlTagType.SMALL, WikiTagType.REF);
+
+  private final WPCleanerConfigurationRepository wpcleanerRepository;
+
+  public CheckAlgorithm063(final WPCleanerConfigurationRepository wpcleanerRepository) {
+    this.wpcleanerRepository = wpcleanerRepository;
+  }
 
   @Override
   public int number() {
@@ -54,7 +63,7 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
             .collect(Collectors.toSet());
     return Stream.of(
             analyzeSmallTags(analysis, completeTags, matchedTags),
-            analyzeReferences(analysis, completeTags),
+            analyzeReferences(analysis, completeTags, getReferenceSeparators(analysis)),
             analyzeSubSupTags(completeTags))
         .flatMap(errors -> errors)
         .distinct()
@@ -86,16 +95,6 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
     return Stream.concat(completeSmallErrors, unmatchedSmallErrors);
   }
 
-  private static Stream<CheckError> analyzeReferences(
-      final PageAnalysis analysis, final List<CompleteTagElement> completeTags) {
-    return Stream.concat(
-            completeTags.stream().filter(completeTag -> isOfType(completeTag, WikiTagType.REF)),
-            analysis.getTags().stream()
-                .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                .filter(tag -> isOfType(tag, WikiTagType.REF)))
-        .flatMap(reference -> analyzeReference(analysis, completeTags, reference).stream());
-  }
-
   private static Stream<CheckError> analyzeSubSupTags(final List<CompleteTagElement> completeTags) {
     return completeTags.stream()
         .filter(
@@ -107,26 +106,105 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
         .map(surrounding -> createError(surrounding, List.of()));
   }
 
-  private static Optional<CheckError> analyzeReference(
+  private List<String> getReferenceSeparators(final PageAnalysis analysis) {
+    final WPCleanerConfiguration configuration =
+        wpcleanerRepository.getConfiguration(analysis.getWiki());
+    return Stream.concat(
+            configuration.getString(WPCleanerParameter.REF_SEPARATOR).stream(),
+            configuration.getLines(WPCleanerParameter.REF_OTHER_SEPARATORS).stream())
+        .map(String::strip)
+        .filter(separator -> !separator.isEmpty())
+        .distinct()
+        .toList();
+  }
+
+  private static Stream<CheckError> analyzeReferences(
       final PageAnalysis analysis,
       final List<CompleteTagElement> completeTags,
-      final Element reference) {
+      final List<String> separators) {
+    final List<Element> references =
+        Stream.concat(
+                completeTags.stream()
+                    .filter(completeTag -> isOfType(completeTag, WikiTagType.REF))
+                    .map(Element.class::cast),
+                analysis.getTags().stream()
+                    .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
+                    .filter(tag -> isOfType(tag, WikiTagType.REF)))
+            .sorted(Element.COMPARATOR)
+            .toList();
+    return Stream.concat(
+        completeTags.stream()
+            .filter(
+                completeTag ->
+                    completeTag
+                        .startTag()
+                        .type()
+                        .filter(REFERENCE_SURROUNDINGS::contains)
+                        .isPresent())
+            .flatMap(
+                surrounding ->
+                    analyzeReferenceGroup(analysis, surrounding, references, separators).stream()),
+        references.stream()
+            .flatMap(reference -> analyzeOverlappingReference(completeTags, reference).stream()));
+  }
+
+  private static Optional<CheckError> analyzeReferenceGroup(
+      final PageAnalysis analysis,
+      final CompleteTagElement surrounding,
+      final List<Element> references,
+      final List<String> separators) {
+    final List<Element> contained =
+        references.stream()
+            .filter(reference -> surrounding.startTag().end() <= reference.begin())
+            .filter(reference -> reference.end() <= surrounding.endTag().begin())
+            .toList();
+    final List<Element> group =
+        contained.stream()
+            .filter(reference -> contained.stream().noneMatch(other -> contains(other, reference)))
+            .toList();
+    if (group.isEmpty()) {
+      return Optional.empty();
+    }
+    final String text = analysis.getText();
+    int previousEnd = surrounding.startTag().end();
+    for (final Element reference : group) {
+      final String gap = text.substring(previousEnd, reference.begin()).strip();
+      final boolean first = previousEnd == surrounding.startTag().end();
+      if (!gap.isEmpty() && (first || !separators.contains(gap))) {
+        return Optional.empty();
+      }
+      previousEnd = reference.end();
+    }
+    if (!text.substring(previousEnd, surrounding.endTag().begin()).isBlank()) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        createError(
+            surrounding,
+            List.of(createRemoval(analysis, surrounding, group.getFirst().begin(), previousEnd))));
+  }
+
+  private static boolean contains(final Element container, final Element element) {
+    return !container.equals(element)
+        && container.begin() <= element.begin()
+        && element.end() <= container.end();
+  }
+
+  private static Optional<CheckError> analyzeOverlappingReference(
+      final List<CompleteTagElement> completeTags, final Element reference) {
     return findSurrounding(completeTags, reference.begin(), REFERENCE_SURROUNDINGS)
         .filter(surrounding -> surrounding.startTag().end() == reference.begin())
-        .filter(surrounding -> surrounding.endTag().begin() <= reference.end())
-        .map(
-            surrounding ->
-                createError(
-                    surrounding,
-                    surrounding.endTag().begin() == reference.end()
-                        ? List.of(createRemoval(analysis, surrounding, reference))
-                        : List.of()));
+        .filter(surrounding -> surrounding.endTag().begin() < reference.end())
+        .map(surrounding -> createError(surrounding, List.of()));
   }
 
   private static Replacement createRemoval(
-      final PageAnalysis analysis, final CompleteTagElement surrounding, final Element reference) {
+      final PageAnalysis analysis,
+      final CompleteTagElement surrounding,
+      final int begin,
+      final int end) {
     return new Replacement(
-        analysis.getText().substring(reference.begin(), reference.end()),
+        analysis.getText().substring(begin, end),
         GT._T("Remove %s tags", TagBuilder.from(surrounding.startTag().normalizedName()).build()),
         true);
   }

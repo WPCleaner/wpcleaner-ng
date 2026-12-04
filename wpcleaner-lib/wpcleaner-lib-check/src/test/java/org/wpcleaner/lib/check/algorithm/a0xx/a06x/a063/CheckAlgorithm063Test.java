@@ -6,12 +6,16 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a063;
  */
 
 import java.util.List;
+import java.util.Map;
 import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Replacement;
@@ -29,6 +33,12 @@ class CheckAlgorithm063Test {
   private static final String SUP_END = "</sup>";
 
   @Autowired private CheckAlgorithm063 algorithm;
+  @Autowired private WPCleanerConfigurationRepository wpcleanerRepository;
+
+  @BeforeEach
+  void setUp() {
+    givenConfiguration(Map.of());
+  }
 
   @DisplayName("should report a reference containing small text")
   @Test
@@ -190,6 +200,57 @@ class CheckAlgorithm063Test {
                 new Replacement("<ref name=\"d\"/>", "Remove <sup> tags", true)));
   }
 
+  @DisplayName("should offer to remove small tags around references and configured separators")
+  @Test
+  void reportReferenceGroupInSmall() {
+    // GIVEN
+    givenConfiguration(
+        Map.of("general_ref_separator", "{{,}}", "general_ref_other_separators", ",\n{{-}}"));
+    final String group =
+        "<ref name=\"a\"/>{{,}} <ref>b</ref> , <ref name=\"c\"/>{{-}}<ref name=\"d\"/>";
+    final String text = "x<small>" + group + "</small>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(TITLE, text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(1, text.length(), new Replacement(group, "Remove <small> tags", true)));
+  }
+
+  @DisplayName("should offer to remove small tags around a reference with spaces")
+  @Test
+  void reportReferenceWithSpacesInSmall() {
+    // GIVEN
+    final String text = "x<small> <ref name=RNE/>\n</small>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(TITLE, text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                1, text.length(), new Replacement("<ref name=RNE/>", "Remove <small> tags", true)));
+  }
+
+  @DisplayName("should not report references with separators not configured or misplaced")
+  @Test
+  void ignoreReferencesWithOtherSeparators() {
+    // GIVEN
+    givenConfiguration(Map.of("general_ref_separator", "{{,}}"));
+    final String text =
+        "<small><ref name=\"a\"/>;<ref name=\"b\"/></small>"
+            + " <small>{{,}}<ref name=\"a\"/></small> <small><ref name=\"a\"/>{{,}}</small>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(TITLE, text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should not report a reference sharing small text with other text")
   @Test
   void ignoreReferenceWithMargin() {
@@ -255,6 +316,11 @@ class CheckAlgorithm063Test {
 
     // THEN
     Assertions.assertThat(errors).isEmpty();
+  }
+
+  private void givenConfiguration(final Map<String, String> generalProperties) {
+    wpcleanerRepository.setConfiguration(
+        PageAnalysisTestFactory.WIKI, new WPCleanerConfiguration(generalProperties, Map.of()));
   }
 
   private List<CheckError> analyze(final String title, final String text) {
