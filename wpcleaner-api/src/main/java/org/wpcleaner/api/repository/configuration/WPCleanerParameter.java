@@ -12,6 +12,8 @@ import java.util.stream.Stream;
 
 public enum WPCleanerParameter {
   ABBREVIATIONS("general_abbreviations", true, true, true),
+  ACCEPT_THIS_AS_WRITTEN_PREFIX("accept_this_as_written_prefix", false, true, false),
+  ACCEPT_THIS_AS_WRITTEN_SUFFIX("accept_this_as_written_suffix", false, true, false),
   ANCHOR_TEMPLATES("general_anchor_templates", true, true, true),
   APOSTROPHE_TEMPLATE("general_apostrophe_template", true, true, false),
   AUTO_ACTIVE("auto_active", true, true, false),
@@ -29,6 +31,7 @@ public enum WPCleanerParameter {
   ISBN_HELP_NEEDED_TEMPLATES("general_isbn_help_needed_templates", true, true, true),
   ISBN_IGNORE_INCORRECT_TEMPLATES("isbn_ignore_incorrect_templates", true, true, true),
   ISBN_IGNORE_TEMPLATES("isbn_ignore_templates", true, true, true),
+  ISBN_SPECIAL_VALUES("isbn_special_values", true, true, true),
   ISBN_TEMPLATES("general_isbn_templates", true, true, true),
   REF_OTHER_SEPARATORS("general_ref_other_separators", true, true, true),
   REF_SEPARATOR("general_ref_separator", true, true, false),
