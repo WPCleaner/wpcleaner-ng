@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import org.assertj.core.api.Assertions;
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -62,6 +63,11 @@ class CheckWikiConfigurationLoaderTest {
     final ConnectedUser user = new ConnectedUser(false, WIKI, "", false, List.of(), List.of());
     repository.logout(user);
     wpcleanerRepository.logout(user);
+  }
+
+  @AfterEach
+  void tearDown() {
+    loader.removeAlgorithms(Set.of(48));
   }
 
   @DisplayName("should load the configuration of the algorithms for the wiki")
@@ -231,11 +237,7 @@ class CheckWikiConfigurationLoaderTest {
     loader.addAlgorithms(Set.of(48));
 
     // WHEN
-    try {
-      loader.execute(WIKI, ProgressTracker.NOOP);
-    } finally {
-      loader.removeAlgorithms(Set.of(48));
-    }
+    loader.execute(WIKI, ProgressTracker.NOOP);
 
     // THEN
     mediaWikiServer.verify();

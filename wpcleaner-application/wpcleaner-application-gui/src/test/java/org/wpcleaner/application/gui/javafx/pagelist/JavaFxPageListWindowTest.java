@@ -79,14 +79,16 @@ class JavaFxPageListWindowTest extends JavaFxTest {
                 new JavaFxPageListWindow(
                     services,
                     "Pages",
-                    _ -> {
-                      throw new ApiException("Server unavailable", "No details");
-                    },
+                    _ -> retrievePagesFromUnavailableServer(),
                     openedPages::add));
 
     // THEN
     Assertions.assertThat(closeAlert(window))
         .isEqualTo("Error retrieving the pages: Server unavailable");
     Assertions.assertThat(openedPages).isEmpty();
+  }
+
+  private static List<String> retrievePagesFromUnavailableServer() {
+    throw new ApiException("Server unavailable", "No details");
   }
 }

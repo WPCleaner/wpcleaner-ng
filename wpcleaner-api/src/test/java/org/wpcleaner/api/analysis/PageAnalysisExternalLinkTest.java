@@ -5,6 +5,7 @@ package org.wpcleaner.api.analysis;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.Optional;
 import org.assertj.core.api.Assertions;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -167,7 +168,8 @@ class PageAnalysisExternalLinkTest {
     Assertions.assertThat(analysis.getExternalLinks())
         .extracting(ExternalLinkElement::target, ExternalLinkElement::text)
         .containsExactly(
-            Assertions.tuple(target, linkText == null ? null : linkText.translateEscapes()));
+            Assertions.tuple(
+                target, Optional.ofNullable(linkText).map(String::translateEscapes).orElse(null)));
   }
 
   @DisplayName("should analyze external link with a pipe in its URL")

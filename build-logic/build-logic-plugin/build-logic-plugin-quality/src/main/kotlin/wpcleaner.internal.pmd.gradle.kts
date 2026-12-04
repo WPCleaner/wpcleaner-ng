@@ -5,7 +5,7 @@ plugins { id("pmd") }
 val qualityExtension: QualityExtension = QualityExtension.create(project)
 
 pmd {
-    toolVersion = "7.29.0"
+    toolVersion = "7.30.0"
     isConsoleOutput = true
     ruleSetFiles = project.rootProject.files("config/pmd/pmd-test.xml")
     ruleSets = listOf()

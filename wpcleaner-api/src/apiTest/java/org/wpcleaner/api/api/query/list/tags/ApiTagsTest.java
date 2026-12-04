@@ -28,11 +28,10 @@ class ApiTagsTest {
     final List<Tag> tags = apiTags.retrieveTags(WikimediaDefinitions.META, null, null, null);
 
     // THEN
-    Assertions.assertThat(tags).as("tags").isNotNull();
-    if (!tags.isEmpty()) {
-      final Tag first = tags.getFirst();
-      Assertions.assertThat(first.name()).as("name").isNotNull().isNotEmpty();
-    }
+    Assertions.assertThat(tags)
+        .as("tags")
+        .isNotNull()
+        .allSatisfy(tag -> Assertions.assertThat(tag.name()).as("name").isNotNull().isNotEmpty());
   }
 
   @DisplayName("Retrieve tags with specific limit")

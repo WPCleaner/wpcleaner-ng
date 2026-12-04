@@ -76,22 +76,27 @@ class PageAnalysisPerformanceTest {
     final PerformanceReport report = new PerformanceReport(WARMUP_RUNS, MEASURED_RUNS);
 
     // WHEN
-    for (final WikiDefinition wiki : List.of(WikipediaDefinitions.FR, WikipediaDefinitions.EN)) {
-      loginHook.executeHook(
-          wiki, WPCleanerConfigurationLoader.GENERAL_USERNAME, ProgressTracker.NOOP);
-      final Map<String, String> contents = retrieveContents(wiki, PAGES.get(wiki));
-      contents.forEach(
-          (title, content) ->
-              report.add(measure(wiki, "%s: %s".formatted(wiki.code(), title), content)));
-      if (WikipediaDefinitions.EN.equals(wiki)) {
-        report.add(measure(wiki, SYNTHETIC_LABEL, createSyntheticPage(contents.values())));
-      }
-    }
+    measurePages(WikipediaDefinitions.FR, report);
+    final Map<String, String> enContents = measurePages(WikipediaDefinitions.EN, report);
+    report.add(
+        measure(
+            WikipediaDefinitions.EN, SYNTHETIC_LABEL, createSyntheticPage(enContents.values())));
     Files.createDirectories(REPORT.getParent());
     Files.writeString(REPORT, report.toMarkdown());
 
     // THEN
     Assertions.assertThat(report.getMeasures()).as("measured pages").isNotEmpty();
+  }
+
+  private Map<String, String> measurePages(
+      final WikiDefinition wiki, final PerformanceReport report) {
+    loginHook.executeHook(
+        wiki, WPCleanerConfigurationLoader.GENERAL_USERNAME, ProgressTracker.NOOP);
+    final Map<String, String> contents = retrieveContents(wiki, PAGES.get(wiki));
+    contents.forEach(
+        (title, content) ->
+            report.add(measure(wiki, "%s: %s".formatted(wiki.code(), title), content)));
+    return contents;
   }
 
   private PageMeasure measure(final WikiDefinition wiki, final String label, final String text) {

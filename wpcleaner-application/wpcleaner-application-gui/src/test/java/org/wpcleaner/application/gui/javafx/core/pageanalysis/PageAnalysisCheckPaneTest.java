@@ -30,6 +30,8 @@ import javafx.scene.paint.Paint;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.assertj.core.api.Assertions;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,10 +67,19 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
   @Autowired private JavaFxStylePropertiesRegistry styleRegistry;
   @Autowired private DesktopService desktopService;
 
+  @Nullable private Stage stageToClose;
+
   @BeforeEach
   void setUp() {
     paneFactory.givenCheckWikiConfiguration(Map.of("error_048_prio_frwiki", "3"));
     paneFactory.givenWPCleanerConfiguration(Map.of());
+  }
+
+  @AfterEach
+  void closeStage() throws ExecutionException, InterruptedException, TimeoutException {
+    if (stageToClose != null) {
+      runOnJavaFx(stageToClose::close);
+    }
   }
 
   @DisplayName("should list only the algorithms detected in the page")
@@ -504,31 +515,25 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
     // GIVEN
     paneFactory.givenCheckWikiConfiguration(Map.of("error_030_prio_frwiki", "3"));
     final PageAnalysisCheckPane pane = createPane();
-    final Stage stage = callOnJavaFx(() -> showInStage(pane));
-    try {
-      final String text = "Voir [[File:A.jpg|thumb]].";
-      runOnJavaFx(
-          () -> pane.updateAnalysis(PageAnalysisTestFactory.createPageAnalysis(TITLE, text)));
-      final MenuItem item =
-          callOnJavaFx(() -> pane.createContextMenu(text.indexOf("File")).getItems().get(1));
+    final Stage stage = closeAfterTest(callOnJavaFx(() -> showInStage(pane)));
+    final String text = "Voir [[File:A.jpg|thumb]].";
+    runOnJavaFx(() -> pane.updateAnalysis(PageAnalysisTestFactory.createPageAnalysis(TITLE, text)));
+    final MenuItem item =
+        callOnJavaFx(() -> pane.createContextMenu(text.indexOf("File")).getItems().get(1));
 
-      // WHEN
-      runLaterOnJavaFx(item::fire);
-      answerDialog(
-          stage,
-          dialogPane -> typeText(dialogPane, TextInputSuggestionDialog.VALUE_ID, "Une ville"));
+    // WHEN
+    runLaterOnJavaFx(item::fire);
+    answerDialog(
+        stage, dialogPane -> typeText(dialogPane, TextInputSuggestionDialog.VALUE_ID, "Une ville"));
 
-      // THEN
-      Assertions.assertThat(item.getText()).isEqualTo("Add a description...");
-      Assertions.assertThat(
-              waitForJavaFx(
-                  () ->
-                      Optional.of(pane.getArea().getText())
-                          .filter(areaText -> !text.equals(areaText))))
-          .isEqualTo("Voir [[File:A.jpg|thumb|Une ville]].");
-    } finally {
-      runOnJavaFx(stage::close);
-    }
+    // THEN
+    Assertions.assertThat(item.getText()).isEqualTo("Add a description...");
+    Assertions.assertThat(
+            waitForJavaFx(
+                () ->
+                    Optional.of(pane.getArea().getText())
+                        .filter(areaText -> !text.equals(areaText))))
+        .isEqualTo("Voir [[File:A.jpg|thumb|Une ville]].");
   }
 
   @DisplayName("should suggest nothing outside of the errors")
@@ -553,23 +558,17 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
       throws ExecutionException, InterruptedException, TimeoutException {
     // GIVEN
     final PageAnalysisCheckPane pane = createPane();
-    final Stage stage = callOnJavaFx(() -> showInStage(pane));
-    try {
-      runOnJavaFx(
-          () ->
-              PageAnalysisCheckPaneFactory.requestContextMenu(
-                  pane.getArea(), SECOND_LINK_BEGIN + 1));
-      Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus))
-          .hasSize(1);
+    closeAfterTest(callOnJavaFx(() -> showInStage(pane)));
+    runOnJavaFx(
+        () ->
+            PageAnalysisCheckPaneFactory.requestContextMenu(pane.getArea(), SECOND_LINK_BEGIN + 1));
+    Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus)).hasSize(1);
 
-      // WHEN
-      runOnJavaFx(() -> pressMouse(pane, OTHER_LINK_BEGIN));
+    // WHEN
+    runOnJavaFx(() -> pressMouse(pane, OTHER_LINK_BEGIN));
 
-      // THEN
-      Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus)).isEmpty();
-    } finally {
-      runOnJavaFx(stage::close);
-    }
+    // THEN
+    Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus)).isEmpty();
   }
 
   @DisplayName("should hide the suggestions when the escape key is pressed")
@@ -577,35 +576,22 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
   void hideContextMenuOnEscape() throws ExecutionException, InterruptedException, TimeoutException {
     // GIVEN
     final PageAnalysisCheckPane pane = createPane();
-    final Stage stage = callOnJavaFx(() -> showInStage(pane));
-    try {
-      runOnJavaFx(
-          () ->
-              PageAnalysisCheckPaneFactory.requestContextMenu(
-                  pane.getArea(), SECOND_LINK_BEGIN + 1));
-      Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus))
-          .hasSize(1);
+    closeAfterTest(callOnJavaFx(() -> showInStage(pane)));
+    runOnJavaFx(
+        () ->
+            PageAnalysisCheckPaneFactory.requestContextMenu(pane.getArea(), SECOND_LINK_BEGIN + 1));
+    Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus)).hasSize(1);
 
-      // WHEN
-      runOnJavaFx(
-          () ->
-              pane.getArea()
-                  .fireEvent(
-                      new KeyEvent(
-                          KeyEvent.KEY_PRESSED,
-                          "",
-                          "",
-                          KeyCode.ESCAPE,
-                          false,
-                          false,
-                          false,
-                          false)));
+    // WHEN
+    runOnJavaFx(
+        () ->
+            pane.getArea()
+                .fireEvent(
+                    new KeyEvent(
+                        KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false)));
 
-      // THEN
-      Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus)).isEmpty();
-    } finally {
-      runOnJavaFx(stage::close);
-    }
+    // THEN
+    Assertions.assertThat(callOnJavaFx(PageAnalysisCheckPaneTest::showingContextMenus)).isEmpty();
   }
 
   @DisplayName("should apply the chosen replacement and analyze the text again")
@@ -712,7 +698,7 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
   void selectFixedAlgorithm() throws ExecutionException, InterruptedException, TimeoutException {
     // GIVEN
     final PageAnalysisCheckPane pane = createPane();
-    final Stage stage =
+    closeAfterTest(
         callOnJavaFx(
             () -> {
               final Stage created = new Stage();
@@ -723,22 +709,19 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
               PageAnalysisCheckPaneFactory.show(pane);
               lookup(pane, CheckErrorsPane.AUTOMATIC_FIXES_ID, Button.class).fire();
               return created;
-            });
-    try {
-      // WHEN
-      runOnJavaFx(
-          () -> {
-            pane.getErrorsListView().requestFocus();
-            pane.getErrorsListView().getSelectionModel().selectFirst();
-          });
+            }));
 
-      // THEN
-      Assertions.assertThat(callOnJavaFx(() -> pane.getErrorsListView().isFocused())).isTrue();
-      Assertions.assertThat(callOnJavaFx(() -> displayedTextFills(pane)))
-          .containsExactly(FIXED_TEXT_FILL);
-    } finally {
-      runOnJavaFx(stage::close);
-    }
+    // WHEN
+    runOnJavaFx(
+        () -> {
+          pane.getErrorsListView().requestFocus();
+          pane.getErrorsListView().getSelectionModel().selectFirst();
+        });
+
+    // THEN
+    Assertions.assertThat(callOnJavaFx(() -> pane.getErrorsListView().isFocused())).isTrue();
+    Assertions.assertThat(callOnJavaFx(() -> displayedTextFills(pane)))
+        .containsExactly(FIXED_TEXT_FILL);
   }
 
   @DisplayName("should display an icon with a tooltip for the automatic fixes")
@@ -818,6 +801,11 @@ class PageAnalysisCheckPaneTest extends JavaFxTest {
   private PageAnalysisCheckPane createPane()
       throws ExecutionException, InterruptedException, TimeoutException {
     return callOnJavaFx(paneFactory::createPane);
+  }
+
+  private Stage closeAfterTest(final Stage stage) {
+    stageToClose = stage;
+    return stage;
   }
 
   private static Stage showInStage(final PageAnalysisCheckPane pane) {

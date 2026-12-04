@@ -194,8 +194,7 @@ class CheckAlgorithm008Test {
       strings = {"{{T|a\n=b|c}}", "{{#if:|a\n=b|c}}", "{{{1|a\n=b|c}}}", "{{T|a\n=b|c\n}}"})
   void reportInsideArgumentWithoutReplacement(final String text) {
     final int begin = text.indexOf("=b");
-    final int newLine = text.indexOf('\n', begin);
-    final int end = newLine < 0 ? text.length() : newLine;
+    final int end = begin + text.substring(begin).lines().findFirst().orElseThrow().length();
     Assertions.assertThat(analyze(text))
         .containsExactly(new CheckError(ALGORITHM, begin, end, List.of()));
   }
