@@ -131,10 +131,7 @@ class JavaFxWindowTest extends JavaFxTest {
     runOnJavaFx(
         () -> {
           final TestWindow window = new TestWindow(services);
-          final LongRunningTask<String> task =
-              _ -> {
-                throw new IllegalStateException("Task failed");
-              };
+          final LongRunningTask<String> task = _ -> failTask();
 
           window.executeAsync(
               task,
@@ -196,5 +193,9 @@ class JavaFxWindowTest extends JavaFxTest {
     Assertions.assertThat(loadingAfterFuture.get(5, TimeUnit.SECONDS)).isFalse();
     Assertions.assertThat(threadFuture.get(5, TimeUnit.SECONDS)).isTrue();
     Assertions.assertThat(resultFuture.get(5, TimeUnit.SECONDS)).isEqualTo("background-done");
+  }
+
+  private static String failTask() {
+    throw new IllegalStateException("Task failed");
   }
 }

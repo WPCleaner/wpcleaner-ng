@@ -5,7 +5,6 @@ package org.wpcleaner.application.gui.javafx;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.concurrent.atomic.AtomicReference;
 import javafx.scene.text.Text;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -28,19 +27,18 @@ class JavaFxRtlTextLayoutBugTest extends JavaFxTest {
   @DisplayName("Reproduces ArrayIndexOutOfBoundsException when wrapping complex RTL text in JavaFX")
   @Test
   void reproducesArrayIndexOutOfBoundsExceptionOnComplexRtlTextWrapping() throws Exception {
-    final AtomicReference<IndexOutOfBoundsException> exceptionReference = new AtomicReference<>();
-    runOnJavaFx(
-        () -> {
-          try {
-            final Text text = new Text(ARABIC_TEXT);
-            text.setWrappingWidth(400);
-            text.getBoundsInLocal();
-          } catch (final IndexOutOfBoundsException exception) {
-            exceptionReference.set(exception);
-          }
-        });
+    final IndexOutOfBoundsException exception =
+        callOnJavaFx(
+            () ->
+                Assertions.catchThrowableOfType(
+                    IndexOutOfBoundsException.class,
+                    () -> {
+                      final Text text = new Text(ARABIC_TEXT);
+                      text.setWrappingWidth(400);
+                      text.getBoundsInLocal();
+                    }));
 
-    Assertions.assertThat(exceptionReference.get())
+    Assertions.assertThat(exception)
         .isInstanceOf(ArrayIndexOutOfBoundsException.class)
         .hasMessageContaining("out of bounds for length 527");
   }

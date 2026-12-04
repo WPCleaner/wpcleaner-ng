@@ -29,12 +29,14 @@ class ApiRecentChangesTest {
         apiRecentChanges.retrieveRecentChanges(WikimediaDefinitions.META, null);
 
     // THEN
-    Assertions.assertThat(recentChanges).as("recentChanges").isNotNull();
-    if (!recentChanges.isEmpty()) {
-      final RecentChange first = recentChanges.getFirst();
-      Assertions.assertThat(first.title()).as("title").isNotNull();
-      Assertions.assertThat(first.timestamp()).as("timestamp").isNotNull();
-    }
+    Assertions.assertThat(recentChanges)
+        .as("recentChanges")
+        .isNotNull()
+        .allSatisfy(
+            rc -> {
+              Assertions.assertThat(rc.title()).as("title").isNotNull();
+              Assertions.assertThat(rc.timestamp()).as("timestamp").isNotNull();
+            });
   }
 
   @DisplayName("Retrieve recent changes with specific limit and properties")

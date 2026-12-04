@@ -175,7 +175,6 @@ public final class RecentChangesDifferencesPanel extends HBox {
     }
   }
 
-  @SuppressWarnings("PMD.UnusedAssignment")
   private void selectDelta(final int index) {
     if (deltas.isEmpty()) {
       return;

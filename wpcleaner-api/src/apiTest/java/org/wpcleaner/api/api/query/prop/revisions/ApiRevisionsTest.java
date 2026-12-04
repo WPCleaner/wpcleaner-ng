@@ -31,17 +31,12 @@ class ApiRevisionsTest {
             WikimediaDefinitions.META, List.of("Main Page"), null);
 
     // THEN
-    Assertions.assertThat(pages).as("pages").isNotNull();
-    if (!pages.isEmpty()) {
-      final Page page = pages.getFirst();
-      Assertions.assertThat(page.title()).as("title").isEqualTo("Main Page");
-      final List<Revision> revisions = page.revisions();
-      Assertions.assertThat(revisions).as("revisions").isNotNull();
-      if (!revisions.isEmpty()) {
-        final Revision revision = revisions.getFirst();
-        Assertions.assertThat(revision.revId()).as("revId").isNotNull();
-      }
-    }
+    Assertions.assertThat(pages).as("pages").hasSize(1);
+    final Page page = pages.getFirst();
+    Assertions.assertThat(page.title()).as("title").isEqualTo("Main Page");
+    final List<Revision> revisions = page.revisions();
+    Assertions.assertThat(revisions).as("revisions").isNotEmpty();
+    Assertions.assertThat(revisions.getFirst().revId()).as("revId").isNotNull();
   }
 
   @DisplayName("Retrieve revisions by revision ID")
@@ -111,25 +106,23 @@ class ApiRevisionsTest {
             WikimediaDefinitions.META, List.of("Main Page"), options);
 
     // THEN
-    Assertions.assertThat(pages).as("pages").isNotNull();
-    if (!pages.isEmpty()) {
-      final Page page = pages.getFirst();
-      Assertions.assertThat(page.title()).as("title").isEqualTo("Main Page");
-      final List<Revision> revisions = page.revisions();
-      Assertions.assertThat(revisions).as("revisions").isNotEmpty();
-      final Revision revision = revisions.getFirst();
-      Assertions.assertThat(revision.revId()).as("revId").isNotNull();
-      Assertions.assertThat(revision.timestamp()).as("timestamp").isNotNull();
-      Assertions.assertThat(revision.user()).as("user").isNotNull();
-      Assertions.assertThat(revision.userId()).as("userId").isNotNull();
+    Assertions.assertThat(pages).as("pages").hasSize(1);
+    final Page page = pages.getFirst();
+    Assertions.assertThat(page.title()).as("title").isEqualTo("Main Page");
+    final List<Revision> revisions = page.revisions();
+    Assertions.assertThat(revisions).as("revisions").isNotEmpty();
+    final Revision revision = revisions.getFirst();
+    Assertions.assertThat(revision.revId()).as("revId").isNotNull();
+    Assertions.assertThat(revision.timestamp()).as("timestamp").isNotNull();
+    Assertions.assertThat(revision.user()).as("user").isNotNull();
+    Assertions.assertThat(revision.userId()).as("userId").isNotNull();
 
-      // Slots
-      Assertions.assertThat(revision.slots()).as("slots").containsKey(Slot.MAIN.value);
-      final RevisionSlot mainSlot = revision.mainSlot().orElseThrow();
-      Assertions.assertThat(mainSlot.content()).as("content").isNotNull();
-      Assertions.assertThat(mainSlot.contentModel()).as("contentModel").isNotNull();
-      Assertions.assertThat(mainSlot.sha1()).as("sha1").isNotNull();
-      Assertions.assertThat(mainSlot.size()).as("size").isNotNull();
-    }
+    // Slots
+    Assertions.assertThat(revision.slots()).as("slots").containsKey(Slot.MAIN.value);
+    final RevisionSlot mainSlot = revision.mainSlot().orElseThrow();
+    Assertions.assertThat(mainSlot.content()).as("content").isNotNull();
+    Assertions.assertThat(mainSlot.contentModel()).as("contentModel").isNotNull();
+    Assertions.assertThat(mainSlot.sha1()).as("sha1").isNotNull();
+    Assertions.assertThat(mainSlot.size()).as("size").isNotNull();
   }
 }

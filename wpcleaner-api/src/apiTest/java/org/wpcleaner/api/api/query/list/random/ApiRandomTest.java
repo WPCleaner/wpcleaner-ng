@@ -28,12 +28,14 @@ class ApiRandomTest {
     final List<RandomPage> randomPages =
         apiRandom.retrieveRandomPages(WikimediaDefinitions.META, null);
 
-    Assertions.assertThat(randomPages).as("randomPages").isNotNull();
-    if (!randomPages.isEmpty()) {
-      final RandomPage first = randomPages.getFirst();
-      Assertions.assertThat(first.title()).as("title").isNotNull();
-      Assertions.assertThat(first.id()).as("id").isNotZero();
-    }
+    Assertions.assertThat(randomPages)
+        .as("randomPages")
+        .isNotNull()
+        .allSatisfy(
+            page -> {
+              Assertions.assertThat(page.title()).as("title").isNotNull();
+              Assertions.assertThat(page.id()).as("id").isNotZero();
+            });
   }
 
   @DisplayName("Retrieve random pages with specific limit, namespace, and redirect filter")
