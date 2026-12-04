@@ -13,13 +13,13 @@ tasks.test {
   useJUnitPlatform()
 }
 
-tasks.withType<JavaCompile> {
+tasks.withType<JavaCompile>().configureEach {
   options.encoding = StandardCharsets.UTF_8.name()
   options.compilerArgs.addAll(
-      listOf(
-          "-parameters",
-          "-Xlint:all,-processing",
-          "-Werror"
-      )
+    listOf(
+      "-parameters",
+      "-Xlint:all,-processing",
+      "-Werror",
+    ),
   )
 }

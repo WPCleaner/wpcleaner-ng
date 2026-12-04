@@ -14,8 +14,7 @@ class AnnotationOrderFormatterStep : FormatterStep {
 
   companion object {
 
-    @Serial
-    private const val serialVersionUID: Long = -5703078450016482427L
+    @Serial private const val serialVersionUID: Long = -5703078450016482427L
 
     private val annotationName = Regex("""@([a-zA-Z0-9]++)""")
   }
@@ -45,8 +44,8 @@ class AnnotationOrderFormatterStep : FormatterStep {
         while (lineBegin > 0 && this[lineBegin - 1] == ' ') lineBegin--
         val newRaw =
           substring(0, nextAtSign) +
-                  sortedAnnotations.joinToString("\n${" ".repeat(nextAtSign - lineBegin)}") +
-                  substring(currentBlock)
+            sortedAnnotations.joinToString("\n${" ".repeat(nextAtSign - lineBegin)}") +
+            substring(currentBlock)
         return newRaw.formatStartingAt(nextAtSign + 1, file)
       }
     } while (true)

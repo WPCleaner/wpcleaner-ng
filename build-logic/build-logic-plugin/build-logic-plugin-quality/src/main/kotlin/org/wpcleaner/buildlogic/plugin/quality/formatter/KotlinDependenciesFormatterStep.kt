@@ -13,8 +13,7 @@ import java.io.Serial
 class KotlinDependenciesFormatterStep : FormatterStep {
 
   companion object {
-    @Serial
-    private const val serialVersionUID: Long = 3874688281103261436L
+    @Serial private const val serialVersionUID: Long = 3874688281103261436L
     private val dependenciesSectionRegexp = Regex("\ndependencies \\{\n([^{\\\\/]*)\n}")
   }
 

@@ -13,8 +13,7 @@ import java.io.Serial
 class JavaModuleFormatterStep : FormatterStep {
 
   companion object {
-    @Serial
-    private const val serialVersionUID: Long = 6311385752802144483L
+    @Serial private const val serialVersionUID: Long = 6311385752802144483L
     private val dependenciesSectionRegexp = Regex("module (.*) \\{\n([^}]*)\n}")
   }
 

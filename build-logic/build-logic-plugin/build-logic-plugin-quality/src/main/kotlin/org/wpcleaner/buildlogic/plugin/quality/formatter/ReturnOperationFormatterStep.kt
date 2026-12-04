@@ -11,8 +11,7 @@ import java.io.Serial
 class ReturnOperationFormatterStep : FormatterStep {
 
   companion object {
-    @Serial
-    private const val serialVersionUID: Long = 2653773819122036784L
+    @Serial private const val serialVersionUID: Long = 2653773819122036784L
     private val returnRegExp = Regex("\n\n( +)return")
   }
 

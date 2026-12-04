@@ -8,8 +8,7 @@ import java.io.Serial
 class JavaTestStepFormatterStep : FormatterStep {
 
   companion object {
-    @Serial
-    private const val serialVersionUID: Long = -6448050460362820846L
+    @Serial private const val serialVersionUID: Long = -6448050460362820846L
     private val testStep = Regex("(\\n+)( +)// (GIVEN|WHEN|THEN)(\\n+)")
     private val emptyLineAtMethodBeginning = Regex("\\{\n\n( +)// (GIVEN|WHEN|THEN)(\\n+)")
   }

@@ -22,6 +22,8 @@ subprojects {
 }
 
 tasks {
+  named("spotlessApply") { dependsOn(gradle.includedBuild("build-logic").task(":spotlessApply")) }
+  named("spotlessCheck") { dependsOn(gradle.includedBuild("build-logic").task(":spotlessCheck")) }
   register("publishToMavenLocal") {
     description = "Publishes to local Maven repository"
     dependsOn(gradle.includedBuild("build-logic").task(":publishToMavenLocal"))
@@ -55,7 +57,7 @@ tasks {
     mustRunAfter(
       provider {
         subprojects.map { proj ->
-          proj.tasks.matching { it.name.startsWith("spotless") }
+          proj.tasks.names.filter { it == "spotlessJavaApply" }.map { proj.tasks.named(it) }
         }
       },
     )

@@ -12,12 +12,11 @@ import java.io.Serial
 class EmptyLineFormatterStep : FormatterStep {
 
   companion object {
-    @Serial
-    private const val serialVersionUID: Long = 967764207558673214L
+    @Serial private const val serialVersionUID: Long = 967764207558673214L
     private val classOrRecordStartRegexp = Regex("([\\n ])(class|interface) ([A-Z])([^{]*\\{)\\n+ ")
     private val recordRegexp =
       Regex(
-        "\\) \\{\\n( +)(public |private |protected |static |[A-Z]\\w+ \\{|[A-Z]\\w+ \\w+\\(|[A-Z]\\w+\\()"
+        "\\) \\{\\n( +)(public |private |protected |static |[A-Z]\\w+ \\{|[A-Z]\\w+ \\w+\\(|[A-Z]\\w+\\()",
       )
     private val privateFinalFieldRegexp = Regex("(private final .*;)(\\n\\n)( +)(private final)")
     private val privateStaticFinalFieldRegexp =

@@ -11,8 +11,7 @@ import java.io.Serial
 class PreconditionsFormatterStep : FormatterStep {
 
   companion object {
-    @Serial
-    private const val serialVersionUID: Long = -7794004079824051648L
+    @Serial private const val serialVersionUID: Long = -7794004079824051648L
     private val preconditionLine = Regex("(\n+)( +)Objects\\.requireNonNull([^;]*);")
     private val endOfPreconditionBlock =
       Regex("([{;])\n( +)Objects\\.requireNonNull([^;]*);(\n +)( +)([a-zA-NP-Z])")
