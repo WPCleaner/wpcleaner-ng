@@ -57,6 +57,47 @@ class CheckAlgorithm063Test {
         .containsExactly(error(1, text.indexOf(" c")), error(text.indexOf(SUP), text.length()));
   }
 
+  @DisplayName("should report small text containing sub or sup")
+  @Test
+  void reportSubOrSupInSmall() {
+    // GIVEN
+    final String text = "a<small>19<sup>e</sup> siècle</small> b<small><sub>1A</sub></small>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(TITLE, text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(1, text.indexOf(" b")), error(text.lastIndexOf(SMALL), text.length()));
+  }
+
+  @DisplayName("should report small text once when it contains several sub or sup")
+  @Test
+  void reportSmallOnceWithSeveralSubOrSup() {
+    // GIVEN
+    final String text = "<small>H<sub>2</sub>O, 19<sup>e</sup></small>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(TITLE, text);
+
+    // THEN
+    Assertions.assertThat(errors).containsExactly(error(0, text.length()));
+  }
+
+  @DisplayName("should not report sub or sup in a reference inside small text")
+  @Test
+  void ignoreSubOrSupInReferenceInsideSmall() {
+    // GIVEN
+    final String text = "<small>a<ref>19<sup>e</sup></ref></small> <sup>b</sup><small>c</small>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(TITLE, text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should report the surrounding element once when it contains several small tags")
   @Test
   void reportSurroundingOnce() {

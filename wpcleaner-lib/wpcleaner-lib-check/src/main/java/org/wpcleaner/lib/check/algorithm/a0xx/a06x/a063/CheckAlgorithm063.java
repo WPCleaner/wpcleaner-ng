@@ -34,6 +34,8 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       Set.of(WikiTagType.REF, HtmlTagType.SUB, HtmlTagType.SUP);
   private static final Set<TagType> REFERENCE_SURROUNDINGS =
       Set.of(HtmlTagType.SMALL, HtmlTagType.SUB, HtmlTagType.SUP);
+  private static final Set<TagType> SUB_SUP_SURROUNDINGS =
+      Set.of(HtmlTagType.SMALL, WikiTagType.REF);
 
   @Override
   public int number() {
@@ -50,9 +52,11 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
         completeTags.stream()
             .flatMap(completeTag -> Stream.of(completeTag.startTag(), completeTag.endTag()))
             .collect(Collectors.toSet());
-    return Stream.concat(
+    return Stream.of(
             analyzeSmallTags(analysis, completeTags, matchedTags),
-            analyzeReferences(analysis, completeTags))
+            analyzeReferences(analysis, completeTags),
+            analyzeSubSupTags(completeTags))
+        .flatMap(errors -> errors)
         .distinct()
         .sorted(Element.COMPARATOR)
         .toList();
@@ -90,6 +94,17 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
                 .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
                 .filter(tag -> isOfType(tag, WikiTagType.REF)))
         .flatMap(reference -> analyzeReference(analysis, completeTags, reference).stream());
+  }
+
+  private static Stream<CheckError> analyzeSubSupTags(final List<CompleteTagElement> completeTags) {
+    return completeTags.stream()
+        .filter(
+            completeTag ->
+                isOfType(completeTag, HtmlTagType.SUB) || isOfType(completeTag, HtmlTagType.SUP))
+        .flatMap(
+            subSup -> findSurrounding(completeTags, subSup.begin(), SUB_SUP_SURROUNDINGS).stream())
+        .filter(surrounding -> isOfType(surrounding, HtmlTagType.SMALL))
+        .map(surrounding -> createError(surrounding, List.of()));
   }
 
   private static Optional<CheckError> analyzeReference(
