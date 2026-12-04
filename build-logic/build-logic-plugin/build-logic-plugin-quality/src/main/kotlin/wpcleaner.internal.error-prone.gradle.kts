@@ -24,11 +24,7 @@ tasks.withType<JavaCompile>().configureEach {
     }
 }
 
-afterEvaluate {
-    qualityExtension.getDisabledSourceSet(project).forEach { sourceSet ->
-        project.logger.info("Disable error-prone for {}:{}", project.name, sourceSet.name)
-        project.tasks.named<JavaCompile>(sourceSet.compileJavaTaskName) {
-            options.errorprone.enabled.set(false)
-        }
-    }
+sourceSets.configureEach {
+    val qualityEnabled = qualityExtension.isEnabled(project, name)
+    tasks.named<JavaCompile>(compileJavaTaskName) { options.errorprone.enabled.set(qualityEnabled) }
 }

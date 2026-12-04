@@ -20,9 +20,8 @@ allprojects {
 }
 
 fun aggregateSubModuleTask(taskName: String) {
-  val task = tasks.findByPath(taskName)
-  if (task != null) {
-    task.dependsOn(subprojects.map { "${it.name}:$taskName" })
+  if (taskName in tasks.names) {
+    tasks.named(taskName) { dependsOn(subprojects.map { "${it.name}:$taskName" }) }
   } else {
     tasks.register(taskName) {
       description = "Aggregated task for $taskName"

@@ -55,7 +55,7 @@ tasks {
     mustRunAfter(
       provider {
         subprojects.map { proj ->
-          proj.tasks.matching { it.name.startsWith("spotless") }
+          proj.tasks.names.filter { it == "spotlessJavaApply" }.map { proj.tasks.named(it) }
         }
       },
     )

@@ -32,10 +32,9 @@ dependencies {
 
 tasks.named<Pmd>("pmdMain") { ruleSetFiles = project.rootProject.files("config/pmd/pmd.xml") }
 
-afterEvaluate {
-    qualityExtension.getDisabledSourceSet(project).forEach {
-        val taskName = it.getTaskName("pmd", null)
-        project.logger.info("Disable pmd for {}:{}", project.name, it.name)
-        project.tasks.named<Pmd>(taskName) { isEnabled = false }
+javaExtension.sourceSets.configureEach {
+    val qualityEnabled = qualityExtension.isEnabled(project, name)
+    tasks.named<Pmd>(getTaskName("pmd", null)) {
+        onlyIf("quality checks are enabled for this source set") { qualityEnabled.get() }
     }
 }

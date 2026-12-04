@@ -3,8 +3,8 @@ package org.wpcleaner.buildlogic.plugin.quality
 import org.gradle.api.NamedDomainObjectContainer
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.SourceSet
-import org.gradle.api.tasks.SourceSetContainer
 
 interface QualityExtension : NamedDomainObjectContainer<QualityConfiguration> {
 
@@ -24,17 +24,9 @@ interface QualityExtension : NamedDomainObjectContainer<QualityConfiguration> {
           NAME,
           QualityExtensionImpl::class.java
         )
-      val sourceSet: SourceSetContainer? =
-        project.extensions.findByType(JavaPluginExtension::class.java)?.sourceSets
-
-      sourceSet?.forEach {
-        project.logger.info("Add quality configuration for {}:{}", project.name, it.name)
-        qualityExtension.register(it.name)
-      }
-
-      sourceSet?.whenObjectAdded {
-        project.logger.info("Add quality configuration for {}:{} when object added", project.name, this.name)
-        qualityExtension.register(this.name)
+      project.extensions.findByType(JavaPluginExtension::class.java)?.sourceSets?.configureEach {
+        project.logger.info("Add quality configuration for {}:{}", project.name, name)
+        qualityExtension.register(name)
       }
 
       return qualityExtension
@@ -43,5 +35,5 @@ interface QualityExtension : NamedDomainObjectContainer<QualityConfiguration> {
 
   fun getDisabledSourceSet(project: Project): Iterable<SourceSet>
 
-  fun getEnabledSourceSet(project: Project): Iterable<SourceSet>
+  fun isEnabled(project: Project, sourceSetName: String): Provider<Boolean>
 }
