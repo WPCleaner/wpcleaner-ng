@@ -14,6 +14,7 @@ import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 
@@ -40,6 +41,7 @@ class PageAnalysisInterwikiLinkTest {
             interwikiRepository,
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             namespaceRepository,
             new ProtocolRepository());
 
@@ -70,6 +72,7 @@ class PageAnalysisInterwikiLinkTest {
             interwikiRepository,
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             new ProtocolRepository());
 

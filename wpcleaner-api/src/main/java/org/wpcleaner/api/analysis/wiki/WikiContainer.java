@@ -37,6 +37,7 @@ import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -49,6 +50,7 @@ public class WikiContainer {
   private final InterwikiRepository interwikiRepository;
   private final MagicLinkRepository magicLinkRepository;
   private final MagicWordRepository magicWordRepository;
+  private final MainPageRepository mainPageRepository;
   private final NamespaceRepository namespaceRepository;
   private final ProtocolRepository protocolRepository;
   private final PreprocessorContainer preprocessor;
@@ -71,6 +73,7 @@ public class WikiContainer {
   private final Lock lock = new ReentrantLock();
   private boolean done;
 
+  @SuppressWarnings("PMD.ExcessiveParameterList")
   public WikiContainer(
       final WikiDefinition wiki,
       final String text,
@@ -79,6 +82,7 @@ public class WikiContainer {
       final InterwikiRepository interwikiRepository,
       final MagicLinkRepository magicLinkRepository,
       final MagicWordRepository magicWordRepository,
+      final MainPageRepository mainPageRepository,
       final NamespaceRepository namespaceRepository,
       final ProtocolRepository protocolRepository) {
     this.wiki = wiki;
@@ -86,6 +90,7 @@ public class WikiContainer {
     this.interwikiRepository = interwikiRepository;
     this.magicLinkRepository = magicLinkRepository;
     this.magicWordRepository = magicWordRepository;
+    this.mainPageRepository = mainPageRepository;
     this.namespaceRepository = namespaceRepository;
     this.protocolRepository = protocolRepository;
     this.preprocessor = preprocessor;
@@ -212,6 +217,7 @@ public class WikiContainer {
                 text,
                 new CommentedText(text, preprocessor.getComments()),
                 interwikiRepository.getInterwikis(wiki),
+                mainPageRepository.getMainPage(wiki).orElse(null),
                 namespaceRepository.getNamespaces(wiki),
                 protocolRepository.getProtocols(wiki),
                 imageAnalyzer,

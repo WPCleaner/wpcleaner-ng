@@ -51,6 +51,7 @@ final class SquareBracketAnalyzer {
       final String text,
       final CommentedText commentedText,
       final List<Interwiki> interwikis,
+      @Nullable final String mainPage,
       final List<Namespace> namespaces,
       final List<Protocol> protocols,
       final ImageAnalyzer imageAnalyzer,
@@ -62,7 +63,7 @@ final class SquareBracketAnalyzer {
     this.imageAnalyzer = imageAnalyzer;
     this.containers = containers;
     this.curlyBracketEnds = new CurlyBracketEnds(curlyBracketElements);
-    this.elementFactory = new SquareBracketElementFactory(interwikis, namespaces);
+    this.elementFactory = new SquareBracketElementFactory(interwikis, mainPage, namespaces);
     this.externalLinks = new ArrayList<>();
   }
 

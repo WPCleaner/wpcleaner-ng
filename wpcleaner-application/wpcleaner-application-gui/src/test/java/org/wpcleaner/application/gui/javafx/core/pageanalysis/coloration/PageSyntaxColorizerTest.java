@@ -17,6 +17,7 @@ import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.Protocol;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
@@ -53,6 +54,7 @@ class PageSyntaxColorizerTest {
             new InterwikiRepository(),
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             new ProtocolRepository());
     final String text = "Hello <!-- world --> !";
@@ -101,6 +103,7 @@ class PageSyntaxColorizerTest {
             interwikiRepository,
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             new ProtocolRepository());
     final String text = "Hello [[en:World]] !";
@@ -150,6 +153,7 @@ class PageSyntaxColorizerTest {
             interwikiRepository,
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             new ProtocolRepository());
     final String text = "Hello [[fr:World]] !";
@@ -198,6 +202,7 @@ class PageSyntaxColorizerTest {
             new InterwikiRepository(),
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             protocolRepository);
     final String text = "Hello [https://example.com World] !";
@@ -238,6 +243,7 @@ class PageSyntaxColorizerTest {
             new InterwikiRepository(),
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             new ProtocolRepository());
     final StyleSpans<String> syntaxSpans =

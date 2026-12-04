@@ -10,6 +10,7 @@ import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -21,6 +22,7 @@ public class PageAnalysisFactory {
   private final InterwikiRepository interwikiRepository;
   private final MagicLinkRepository magicLinkRepository;
   private final MagicWordRepository magicWordRepository;
+  private final MainPageRepository mainPageRepository;
   private final NamespaceRepository namespaceRepository;
   private final ProtocolRepository protocolRepository;
 
@@ -29,12 +31,14 @@ public class PageAnalysisFactory {
       final InterwikiRepository interwikiRepository,
       final MagicLinkRepository magicLinkRepository,
       final MagicWordRepository magicWordRepository,
+      final MainPageRepository mainPageRepository,
       final NamespaceRepository namespaceRepository,
       final ProtocolRepository protocolRepository) {
     this.extensionTagRepository = extensionTagRepository;
     this.interwikiRepository = interwikiRepository;
     this.magicLinkRepository = magicLinkRepository;
     this.magicWordRepository = magicWordRepository;
+    this.mainPageRepository = mainPageRepository;
     this.namespaceRepository = namespaceRepository;
     this.protocolRepository = protocolRepository;
   }
@@ -48,6 +52,7 @@ public class PageAnalysisFactory {
         interwikiRepository,
         magicLinkRepository,
         magicWordRepository,
+        mainPageRepository,
         namespaceRepository,
         protocolRepository);
   }

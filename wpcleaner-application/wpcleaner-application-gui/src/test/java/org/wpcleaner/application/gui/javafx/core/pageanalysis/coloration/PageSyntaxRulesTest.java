@@ -23,6 +23,7 @@ import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
@@ -174,6 +175,7 @@ class PageSyntaxRulesTest {
             new InterwikiRepository(),
             new MagicLinkRepository(),
             magicWordRepository,
+            new MainPageRepository(),
             namespaceRepository,
             new ProtocolRepository())
         .analysis(WIKI, "Title", text);

@@ -17,6 +17,7 @@ import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkType;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
@@ -30,6 +31,7 @@ public final class PageAnalysisTestFactory {
   public static final WikiDefinition WIKI = WikipediaDefinitions.FR;
   public static final WikiDefinition CASE_SENSITIVE_WIKI = WikipediaDefinitions.DE;
   public static final WikiDefinition ENGLISH_WIKI = WikipediaDefinitions.EN;
+  public static final String MAIN_PAGE = "Wikipédia:Accueil principal";
   private static final String DEFAULT_TITLE = "Title";
 
   private PageAnalysisTestFactory() {}
@@ -57,6 +59,7 @@ public final class PageAnalysisTestFactory {
         createInterwikiRepository(),
         createMagicLingRepository(),
         createMagicWordRepository(),
+        createMainPageRepository(),
         createNamespaceRepository(),
         createProtocolRepository());
   }
@@ -174,6 +177,12 @@ public final class PageAnalysisTestFactory {
     magicLinkRepository.enableMagicLink(WIKI, MagicLinkType.ISBN);
     magicLinkRepository.enableMagicLink(WIKI, MagicLinkType.PMID);
     return magicLinkRepository;
+  }
+
+  private static @NonNull MainPageRepository createMainPageRepository() {
+    final MainPageRepository mainPageRepository = new MainPageRepository();
+    mainPageRepository.setMainPage(WIKI, MAIN_PAGE);
+    return mainPageRepository;
   }
 
   private static @NonNull MagicWordRepository createMagicWordRepository() {

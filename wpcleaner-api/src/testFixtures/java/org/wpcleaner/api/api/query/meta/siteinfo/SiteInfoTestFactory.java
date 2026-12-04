@@ -64,4 +64,10 @@ public final class SiteInfoTestFactory {
         null,
         null);
   }
+
+  public static General createGeneral(final String mainPage) {
+    return new General(
+        null, null, null, null, null, null, null, Map.of(), null, Map.of(), mainPage, null, null,
+        null, null, null, null);
+  }
 }

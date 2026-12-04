@@ -27,16 +27,21 @@ final class SquareBracketElementFactory {
 
   @Nullable private final Namespace categoryNamespace;
   private final List<Interwiki> interwikis;
+  @Nullable private final String mainPage;
   private final PageTitleNormalizer pageTitleNormalizer;
   private final List<CategoryElement> categories;
   private final List<InternalLinkElement> internalLinks;
   private final List<InterwikiLinkElement> interwikiLinks;
   private final List<LanguageLinkElement> languageLinks;
 
-  SquareBracketElementFactory(final List<Interwiki> interwikis, final List<Namespace> namespaces) {
+  SquareBracketElementFactory(
+      final List<Interwiki> interwikis,
+      @Nullable final String mainPage,
+      final List<Namespace> namespaces) {
     this.categoryNamespace =
         Namespace.findNamespace(namespaces, CommonNamespaces.CATEGORY.id).orElse(null);
     this.interwikis = interwikis;
+    this.mainPage = mainPage;
     this.pageTitleNormalizer = new PageTitleNormalizer(namespaces);
     this.categories = new ArrayList<>();
     this.internalLinks = new ArrayList<>();
@@ -86,7 +91,7 @@ final class SquareBracketElementFactory {
     if (interwikiOpt.isPresent()) {
       final Interwiki interwiki = interwikiOpt.get();
       if (interwiki.localInterwiki()) {
-        persistTarget(linkParts, linkTarget, afterColumn, true);
+        persistTarget(linkParts, linkTarget, localTitle(afterColumn), true);
       } else if (interwiki.language() != null && !escaped) {
         languageLinks.add(
             new LanguageLinkElement(
@@ -138,9 +143,13 @@ final class SquareBracketElementFactory {
     }
     final String afterColumn = titleTarget.substring(column + 1);
     if (interwiki.get().localInterwiki()) {
-      return persistRedirectTarget(linkParts, linkTarget, afterColumn);
+      return persistRedirectTarget(linkParts, linkTarget, localTitle(afterColumn));
     }
     return persistInterwikiLink(linkParts, interwiki.get().prefix(), afterColumn);
+  }
+
+  private String localTitle(final String afterColumn) {
+    return mainPage != null && afterColumn.isBlank() ? mainPage : afterColumn;
   }
 
   private InterwikiLinkElement persistInterwikiLink(

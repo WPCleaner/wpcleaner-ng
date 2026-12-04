@@ -44,6 +44,7 @@ import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
@@ -72,6 +73,7 @@ public final class PageAnalysis {
   private final List<Protocol> protocols;
   private final Function<String, PageAnalysis> otherTextAnalyzer;
 
+  @SuppressWarnings("PMD.ExcessiveParameterList")
   public PageAnalysis(
       final WikiDefinition wiki,
       final String title,
@@ -80,6 +82,7 @@ public final class PageAnalysis {
       final InterwikiRepository interwikiRepository,
       final MagicLinkRepository magicLinkRepository,
       final MagicWordRepository magicWordRepository,
+      final MainPageRepository mainPageRepository,
       final NamespaceRepository namespaceRepository,
       final ProtocolRepository protocolRepository) {
     this.wiki = wiki;
@@ -104,6 +107,7 @@ public final class PageAnalysis {
             interwikiRepository,
             magicLinkRepository,
             magicWordRepository,
+            mainPageRepository,
             namespaceRepository,
             protocolRepository);
     this.timelines = new TimelineContainer(this.text, preprocessor);
@@ -120,6 +124,7 @@ public final class PageAnalysis {
                 interwikiRepository,
                 magicLinkRepository,
                 magicWordRepository,
+                mainPageRepository,
                 namespaceRepository,
                 protocolRepository);
   }

@@ -7,6 +7,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a01x.a010;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -15,11 +16,20 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
+import org.wpcleaner.lib.check.algorithm.TitleTemplateLinks;
+import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
 public class CheckAlgorithm010 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 10;
+
+  private final CheckWikiConfigurationRepository checkWikiRepository;
+
+  public CheckAlgorithm010(final CheckWikiConfigurationRepository checkWikiRepository) {
+    this.checkWikiRepository = checkWikiRepository;
+  }
 
   @Override
   public int number() {
@@ -30,13 +40,23 @@ public class CheckAlgorithm010 implements CheckAlgorithm {
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final TextExclusions exclusions = TextExclusions.of(analysis);
     return Stream.of(
-            new UnclosedLinks(analysis, exclusions).analyze(ALGORITHM_NUMBER),
+            new UnclosedLinks(analysis, exclusions, findTitleTemplateLinks(analysis))
+                .analyze(ALGORITHM_NUMBER),
             new UnpairedBrackets(analysis, SingleBrackets.of(analysis, exclusions))
                 .analyze(ALGORITHM_NUMBER),
             analyzeExternalLinks(analysis))
         .flatMap(List::stream)
         .sorted(Comparator.comparingInt(CheckError::begin))
         .toList();
+  }
+
+  private TitleTemplateLinks findTitleTemplateLinks(final PageAnalysis analysis) {
+    return TitleTemplateLinks.of(
+        analysis,
+        checkWikiRepository
+            .getConfiguration(analysis.getWiki())
+            .getAlgorithm(ALGORITHM_NUMBER)
+            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of())));
   }
 
   private static List<CheckError> analyzeExternalLinks(final PageAnalysis analysis) {

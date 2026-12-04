@@ -17,10 +17,13 @@ import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
+import org.wpcleaner.api.repository.mainpage.MainPageRepository;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 
 class PageAnalysisLanguageLinkTest {
+
+  private static final String MAIN_PAGE = "Accueil principal";
 
   @DisplayName("should analyze language link when interwiki has language attribute")
   @Test
@@ -46,6 +49,7 @@ class PageAnalysisLanguageLinkTest {
             interwikiRepository,
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             namespaceRepository,
             new ProtocolRepository());
 
@@ -76,6 +80,7 @@ class PageAnalysisLanguageLinkTest {
             interwikiRepository,
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             new ProtocolRepository());
 
@@ -104,6 +109,7 @@ class PageAnalysisLanguageLinkTest {
             interwikiRepository,
             new MagicLinkRepository(),
             new MagicWordRepository(),
+            new MainPageRepository(),
             new NamespaceRepository(),
             new ProtocolRepository());
 
@@ -171,6 +177,25 @@ class PageAnalysisLanguageLinkTest {
             new InterwikiLinkElement(0, text.length(), "en", "Hello", null, null, false));
   }
 
+  @DisplayName("should analyze a local interwiki prefix without title as a link to the main page")
+  @Test
+  void analyzeLocalInterwikiWithoutTitleAsMainPageLink() {
+    // GIVEN
+    final String text = "[[:fr:|fr]] [[fr:|fr]]";
+
+    // WHEN
+    final PageAnalysis analysis = createPageAnalysisWithLocalInterwiki(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getLanguageLinks()).isEmpty();
+    Assertions.assertThat(analysis.getInterwikiLinks()).isEmpty();
+    Assertions.assertThat(analysis.getInternalLinks())
+        .containsExactly(
+            new InternalLinkElement(0, 11, "fr:", new PageTitle(0, MAIN_PAGE), null, "fr", true),
+            new InternalLinkElement(
+                12, text.length(), "fr:", new PageTitle(0, MAIN_PAGE), null, "fr", false));
+  }
+
   private static PageAnalysis createPageAnalysisWithLocalInterwiki(final String text) {
     final InterwikiRepository interwikiRepository = new InterwikiRepository();
     interwikiRepository.addInterwiki(
@@ -179,6 +204,8 @@ class PageAnalysisLanguageLinkTest {
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
         new Interwiki("fr", true, true, "https://fr.wikipedia.org/wiki/", "Français", null));
+    final MainPageRepository mainPageRepository = new MainPageRepository();
+    mainPageRepository.setMainPage(PageAnalysisTestFactory.WIKI, MAIN_PAGE);
     return new PageAnalysis(
         PageAnalysisTestFactory.WIKI,
         "Title",
@@ -187,6 +214,7 @@ class PageAnalysisLanguageLinkTest {
         interwikiRepository,
         new MagicLinkRepository(),
         new MagicWordRepository(),
+        mainPageRepository,
         new NamespaceRepository(),
         new ProtocolRepository());
   }
