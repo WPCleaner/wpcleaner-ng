@@ -109,7 +109,7 @@ class ProjectsPanelTest extends JavaFxTest {
         .extracting(MenuItem::getText)
         .startsWith("Algorithms 001 to 009", "Algorithms 010 to 019", "Algorithms 020 to 029");
     Assertions.assertThat(enabledItems(button.getItems()))
-        .containsExactly("Algorithms 001 to 009", "Algorithms 010 to 019", "Algorithms 061 to 068");
+        .containsExactly("Algorithms 001 to 009", "Algorithms 010 to 019", "Algorithms 060 to 068");
     Assertions.assertThat(findMenu(button, "Algorithms 001 to 009").getItems())
         .extracting(MenuItem::getText)
         .containsExactly(
@@ -124,7 +124,7 @@ class ProjectsPanelTest extends JavaFxTest {
             "009 - Name 9");
     Assertions.assertThat(enabledItems(findMenu(button, "Algorithms 001 to 009").getItems()))
         .containsExactly("001 - Name 1", "009 - Name 9");
-    Assertions.assertThat(enabledItems(findMenu(button, "Algorithms 061 to 068").getItems()))
+    Assertions.assertThat(enabledItems(findMenu(button, "Algorithms 060 to 068").getItems()))
         .containsExactly("064 - Name 64", "067 - Name 67");
   }
 
