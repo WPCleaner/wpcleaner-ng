@@ -1,9 +1,9 @@
+import java.io.File
+import java.nio.charset.StandardCharsets
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
-import java.io.File
-import java.nio.charset.StandardCharsets
 
 plugins {
   id("java-library")
@@ -13,7 +13,7 @@ plugins {
 }
 
 val javaVersion: String =
-    System.getProperty("build.java-version", JavaVersion.VERSION_25.toString())
+  System.getProperty("build.java-version", JavaVersion.VERSION_25.toString())
 
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(javaVersion)) } }
 
@@ -57,14 +57,14 @@ tasks.withType<Test>().configureEach {
     "-Xshare:off",
     "-XX:+ShowCodeDetailsInExceptionMessages",
     "--enable-native-access=ALL-UNNAMED",
-    "--sun-misc-unsafe-memory-access=allow"
+    "--sun-misc-unsafe-memory-access=allow",
   )
   if (providers.gradleProperty("wpcleaner.test.headless").orNull != "false") {
     jvmArgs("-Dglass.platform=Headless")
   }
   systemProperty(
     "wpcleaner.home",
-    layout.buildDirectory.dir("wpcleaner-home/$name").get().asFile.absolutePath
+    layout.buildDirectory.dir("wpcleaner-home/$name").get().asFile.absolutePath,
   )
   testLogging {
     events(TestLogEvent.FAILED)
@@ -76,9 +76,9 @@ tasks.javadoc {
   options {
     this as StandardJavadocDocletOptions
     links =
-        listOf(
-            "https://docs.oracle.com/en/java/javase/14/docs/api/",
-            "https://docs.spring.io/spring-boot/docs/current/api/"
-        )
+      listOf(
+        "https://docs.oracle.com/en/java/javase/14/docs/api/",
+        "https://docs.spring.io/spring-boot/docs/current/api/",
+      )
   }
 }

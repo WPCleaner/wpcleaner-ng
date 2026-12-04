@@ -8,14 +8,16 @@ tasks.bootRun {
     val javafxFiles = classpath.filter { it.name.contains("javafx-") }
     if (!javafxFiles.isEmpty) {
       jvmArgs(
-        "--module-path", javafxFiles.asPath,
-        "--add-modules", "javafx.controls"
+        "--module-path",
+        javafxFiles.asPath,
+        "--add-modules",
+        "javafx.controls",
       )
     }
   }
   jvmArgs(
     "--enable-native-access=ALL-UNNAMED,javafx.graphics",
-    "--sun-misc-unsafe-memory-access=allow"
+    "--sun-misc-unsafe-memory-access=allow",
   )
 }
 

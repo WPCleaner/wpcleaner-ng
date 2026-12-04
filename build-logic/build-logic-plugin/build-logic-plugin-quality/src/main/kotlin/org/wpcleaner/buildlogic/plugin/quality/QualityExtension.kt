@@ -22,7 +22,7 @@ interface QualityExtension : NamedDomainObjectContainer<QualityConfiguration> {
         project.extensions.create(
           QualityExtension::class.java,
           NAME,
-          QualityExtensionImpl::class.java
+          QualityExtensionImpl::class.java,
         )
       project.extensions.findByType(JavaPluginExtension::class.java)?.sourceSets?.configureEach {
         project.logger.info("Add quality configuration for {}:{}", project.name, name)

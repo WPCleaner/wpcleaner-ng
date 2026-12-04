@@ -16,7 +16,7 @@ open class QualityExtensionImpl @Inject constructor(instantiator: Instantiator) 
     QualityConfiguration::class.java,
     instantiator,
     Namer { obj: QualityConfiguration -> obj.name },
-    CollectionCallbackActionDecorator.NOOP
+    CollectionCallbackActionDecorator.NOOP,
   ),
   QualityExtension {
 
@@ -29,7 +29,9 @@ open class QualityExtensionImpl @Inject constructor(instantiator: Instantiator) 
     getAvailableSourceSet(project).filter { isDisabled(it) }
 
   override fun isEnabled(project: Project, sourceSetName: String): Provider<Boolean> =
-    project.provider { !isDisabled(sourceSetName) }
+    project.provider {
+      !isDisabled(sourceSetName)
+    }
 
   private fun isDisabled(sourceSet: SourceSet): Boolean = isDisabled(sourceSet.name)
 

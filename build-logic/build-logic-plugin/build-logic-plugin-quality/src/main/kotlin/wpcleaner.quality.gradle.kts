@@ -15,4 +15,4 @@ project.plugins.withId("java") {
   }
 }
 
-project.plugins.withId("java-library") { }
+project.plugins.withId("java-library") {}
