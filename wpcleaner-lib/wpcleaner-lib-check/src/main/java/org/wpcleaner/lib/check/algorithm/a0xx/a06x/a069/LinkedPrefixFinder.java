@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
+import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.CheckError;
@@ -28,6 +29,7 @@ final class LinkedPrefixFinder {
   private static final char SPACE = ' ';
   private static final String CX2_TARGET = "ISBN (identifier)";
   private static final String FIRST_PARAMETER = "1";
+  private static final List<String> TAGS_IN_NOWIKI = List.of("<bdi>");
 
   private final PageAnalysis analysis;
   private final String text;
@@ -128,7 +130,22 @@ final class LinkedPrefixFinder {
   }
 
   private Optional<Integer> findTagEnd(final int index) {
-    return Innermost.findBeginningAt(analysis.getTags(), index).map(Element::end);
+    return Innermost.findBeginningAt(analysis.getTags(), index)
+        .map(Element::end)
+        .or(() -> findTagInNowikiEnd(index));
+  }
+
+  private Optional<Integer> findTagInNowikiEnd(final int index) {
+    return TAGS_IN_NOWIKI.stream()
+        .filter(tag -> text.startsWith(tag, index) && isInNowiki(index))
+        .map(tag -> index + tag.length())
+        .findFirst();
+  }
+
+  private boolean isInNowiki(final int index) {
+    return analysis.getCompleteTags().stream()
+        .filter(tag -> tag.startTag().type().filter(WikiTagType.NOWIKI::equals).isPresent())
+        .anyMatch(tag -> tag.startTag().end() <= index && index < tag.endTag().begin());
   }
 
   private int skipIsbnCharacters(final int begin) {

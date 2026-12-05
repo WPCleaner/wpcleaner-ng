@@ -334,6 +334,19 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 90, 110, List.of(new Replacement("(" + TEXT_ISBN, false))));
   }
 
+  @DisplayName("should report a link to ISBN followed by a number in bdi inside nowiki")
+  @Test
+  void reportLinkedPrefixWithBdiInNowiki() {
+    // WHEN
+    final List<CheckError> errors = analyze("A [[ISBN]] <nowiki><bdi>2266111566</bdi></nowiki> b");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 2, 34, List.of(new Replacement("ISBN <nowiki><bdi>2266111566", false))));
+  }
+
   @DisplayName("should remove automatically a link to ISBN repeating the previous ISBN")
   @Test
   void removeRepeatedLinkedPrefix() {
