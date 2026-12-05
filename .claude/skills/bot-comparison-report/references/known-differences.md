@@ -89,6 +89,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 091 – file description pages (`Source = https://en.wikipedia.org/wiki/File:…`), ~80% of NG pages on frwiki.
 - Whitelists – legacy does not apply whitelist entries to titles with a namespace (category pages listed by legacy, whitelisted for NG: "page whitelisted for NG").
 - 070 – TO CHECK in the first comparison run: legacy gives the WARNING level (not ERROR) to an ISBN of wrong length in a help-requested template (`general_isbn_help_needed_templates`, e.g. `{{ISBN à vérifier|…}}` on frwiki) or followed by a comment; NG has no warning level and reports it as an error. Legacy search-engine actions (OCLC, LCCN, ISSN, similar ISBNs) are not ported.
+- 071 – TO CHECK in the first comparison run: same WARNING level difference as 070 (help-requested template or comment after the ISBN). NG ignores a template parameter containing a function in the Template namespace; legacy `CheckErrorAlgorithm071` computes this exclusion but never uses it (`found` is not checked again), so legacy reports it → legacy only on Template pages.
 
 ## Timing and stale data
 

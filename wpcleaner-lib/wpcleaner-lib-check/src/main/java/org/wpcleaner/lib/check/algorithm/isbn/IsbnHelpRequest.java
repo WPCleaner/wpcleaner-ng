@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a07x.a070;
+package org.wpcleaner.lib.check.algorithm.isbn;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -14,9 +14,8 @@ import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
-final class IsbnHelpRequest {
+public final class IsbnHelpRequest {
 
   private static final int ISBN_FIELD = 1;
   private static final int REASON_FIELD = 2;
@@ -27,7 +26,7 @@ final class IsbnHelpRequest {
   private final List<List<String>> helpNeededTemplates;
   private final Optional<String> helpNeededComment;
 
-  IsbnHelpRequest(final WPCleanerConfiguration configuration) {
+  public IsbnHelpRequest(final WPCleanerConfiguration configuration) {
     this.helpNeededTemplates =
         configuration.getLines(WPCleanerParameter.ISBN_HELP_NEEDED_TEMPLATES).stream()
             .map(ConfigurationParser::splitLine)
@@ -36,7 +35,7 @@ final class IsbnHelpRequest {
     this.helpNeededComment = configuration.getString(WPCleanerParameter.ISBN_HELP_NEEDED_COMMENT);
   }
 
-  List<Replacement> replacements(
+  public List<Replacement> replacements(
       final IsbnElement isbn, final String isbnText, final Optional<String> reason) {
     final List<Replacement> replacements = new ArrayList<>();
     if (!isbn.isTemplateParameter()) {
