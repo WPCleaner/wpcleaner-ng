@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 
 @Component
-class IsbnRanges {
+public class IsbnRanges {
 
   private static final String RESOURCE = "isbn-ranges.txt";
   private static final String COMMENT = "#";
@@ -27,6 +27,7 @@ class IsbnRanges {
   private static final String EAN_PREFIX = "prefix";
   private static final String REGISTRATION_GROUP = "group";
   private static final String RULE = "rule";
+  private static final String ISBN_10_EAN_PREFIX = "978";
 
   private final List<IsbnRange> eanPrefixes;
   private final List<IsbnRange> registrationGroups;
@@ -38,16 +39,21 @@ class IsbnRanges {
   }
 
   boolean isInAssignedRange(final String isbn13) {
-    return isInAssignedRange(isbn13, eanPrefixes) && isInAssignedRange(isbn13, registrationGroups);
+    return findStatus(isbn13, eanPrefixes) == IsbnRangeStatus.ASSIGNED
+        && findStatus(isbn13, registrationGroups) == IsbnRangeStatus.ASSIGNED;
   }
 
-  private static boolean isInAssignedRange(final String isbn, final List<IsbnRange> ranges) {
+  public IsbnRangeStatus findIsbn10Status(final String isbn10) {
+    return findStatus(ISBN_10_EAN_PREFIX + isbn10, registrationGroups);
+  }
+
+  private static IsbnRangeStatus findStatus(final String isbn13, final List<IsbnRange> ranges) {
     return ranges.stream()
-        .filter(range -> range.matches(isbn))
+        .filter(range -> range.matches(isbn13))
         .findFirst()
-        .flatMap(range -> range.findRule(isbn))
-        .filter(rule -> !rule.isReserved())
-        .isPresent();
+        .flatMap(range -> range.findRule(isbn13))
+        .map(rule -> rule.isReserved() ? IsbnRangeStatus.RESERVED : IsbnRangeStatus.ASSIGNED)
+        .orElse(IsbnRangeStatus.UNKNOWN);
   }
 
   private static Map<String, List<IsbnRange>> load() {
