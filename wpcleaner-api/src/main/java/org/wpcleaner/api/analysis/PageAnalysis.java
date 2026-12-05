@@ -89,9 +89,10 @@ public final class PageAnalysis {
             this.text,
             repositories.extensionTagRepository(),
             repositories.magicWordRepository(),
-            repositories.namespaceRepository());
+            titleNormalizer);
     this.tags = new TagContainer(this.text, preprocessor);
-    this.wikiElements = new WikiContainer(wiki, this.text, preprocessor, tags, repositories);
+    this.wikiElements =
+        new WikiContainer(wiki, this.text, preprocessor, tags, titleNormalizer, repositories);
     this.timelines = new TimelineContainer(this.text, preprocessor);
     this.interwikis = repositories.interwikiRepository().getInterwikis(wiki);
     this.magicWords = repositories.magicWordRepository().getMagicWords(wiki);

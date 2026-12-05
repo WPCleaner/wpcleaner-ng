@@ -37,12 +37,13 @@ final class SquareBracketElementFactory {
   SquareBracketElementFactory(
       final List<Interwiki> interwikis,
       @Nullable final String mainPage,
-      final List<Namespace> namespaces) {
+      final List<Namespace> namespaces,
+      final PageTitleNormalizer pageTitleNormalizer) {
     this.categoryNamespace =
         Namespace.findNamespace(namespaces, CommonNamespaces.CATEGORY.id).orElse(null);
     this.interwikis = interwikis;
     this.mainPage = mainPage;
-    this.pageTitleNormalizer = new PageTitleNormalizer(namespaces);
+    this.pageTitleNormalizer = pageTitleNormalizer;
     this.categories = new ArrayList<>();
     this.internalLinks = new ArrayList<>();
     this.interwikiLinks = new ArrayList<>();
