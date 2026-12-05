@@ -18,6 +18,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnHelpRequest;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnScanner;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
