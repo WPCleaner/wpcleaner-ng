@@ -18,7 +18,6 @@ final class IsbnTextScanner {
   private static final String PREFIX = "ISBN";
   private static final List<String> INCORRECT_PREFIXES = List.of("ISNB", "isbn");
   private static final List<String> EAN_PREFIXES = List.of("EAN-13", "EAN13", "EAN");
-  private static final List<String> EAN_ISBN_PREFIXES = List.of("978", "979");
   private static final int EAN_LENGTH = 13;
   private static final String PREFIX_FIRST_CHARACTERS = "IiEe";
   private static final List<String> NUMBER_PREFIXES = List.of("10-", "13-");
@@ -30,18 +29,21 @@ final class IsbnTextScanner {
   private final List<IsbnIgnoredTemplate> ignoredIncorrectTemplates;
   private final List<IsbnElement> isbns;
   private final boolean checkEan;
+  private final IsbnRanges ranges;
 
   IsbnTextScanner(
       final PageAnalysis analysis,
       final List<IsbnIgnoredTemplate> ignoredIncorrectTemplates,
       final List<IsbnElement> templateIsbns,
-      final boolean checkEan) {
+      final boolean checkEan,
+      final IsbnRanges ranges) {
     this.analysis = analysis;
     this.text = analysis.getText();
     this.areas = new IsbnTextAreas(analysis);
     this.ignoredIncorrectTemplates = List.copyOf(ignoredIncorrectTemplates);
     this.isbns = new ArrayList<>(templateIsbns);
     this.checkEan = checkEan;
+    this.ranges = ranges;
   }
 
   List<IsbnElement> scan() {
@@ -159,8 +161,8 @@ final class IsbnTextScanner {
     return end;
   }
 
-  private static boolean isIsbnInEan(final String number) {
-    return number.length() == EAN_LENGTH && EAN_ISBN_PREFIXES.stream().anyMatch(number::startsWith);
+  private boolean isIsbnInEan(final String number) {
+    return number.length() == EAN_LENGTH && ranges.isInAssignedRange(number);
   }
 
   private IsbnBounds findBounds(final IsbnCandidate candidate) {

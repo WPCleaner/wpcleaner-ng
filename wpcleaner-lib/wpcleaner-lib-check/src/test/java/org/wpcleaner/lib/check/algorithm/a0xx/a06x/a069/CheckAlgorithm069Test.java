@@ -86,6 +86,19 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 22, 47, textOrTemplate("978-2-266-11156-0")));
   }
 
+  @DisplayName("should report EAN only in the assigned ISBN ranges")
+  @Test
+  void reportEanInAssignedIsbnRanges() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "A EAN 9791090636071 b EAN 9790230100006 c EAN 9786700000006 d EAN 9783045000004 e");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 2, 19, textOrTemplate("9791090636071")));
+  }
+
   @DisplayName("should not report ISBN behind an EAN prefix when EAN are not checked")
   @Test
   void ignoreEanWhenNotChecked() {
