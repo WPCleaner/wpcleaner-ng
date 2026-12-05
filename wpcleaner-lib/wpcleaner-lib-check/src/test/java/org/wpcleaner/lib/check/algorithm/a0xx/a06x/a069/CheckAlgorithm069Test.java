@@ -408,6 +408,18 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 101, 125, List.of()));
   }
 
+  @DisplayName("should report ISBN glued to its prefix in nowiki")
+  @Test
+  void reportNowikiGluedToPrefix() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze("A <nowiki>ISBN2266111566</nowiki> b <nowiki>ISBNX</nowiki>");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 2, 33, textOrTemplate(ISBN)));
+  }
+
   @DisplayName("should report a number prefix before an ISBN template")
   @Test
   void reportNumberPrefix() {
