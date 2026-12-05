@@ -315,6 +315,21 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 106, 170, template));
   }
 
+  @DisplayName("should fix automatically a link to ISBN followed by a number label and a number")
+  @Test
+  void fixLinkedPrefixWithNumberLabel() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze("A [[ISBN]] 13: 978-2-266-11156-0 b [[ISBN]] 10 : 2266111566 c");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 2, 32, List.of(new Replacement("{{ISBN|978-2-266-11156-0}}", true))),
+            new CheckError(ALGORITHM, 35, 59, List.of(new Replacement(TEMPLATE_ISBN, true))));
+  }
+
   @DisplayName("should not fix automatically a link to ISBN without a matching template")
   @Test
   void suggestLinkedPrefixWithoutTemplate() {
