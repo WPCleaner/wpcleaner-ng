@@ -29,9 +29,11 @@ public class IsbnScanner {
   private static final String PARAMETER_SEPARATOR = ",";
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final IsbnRanges ranges;
 
-  public IsbnScanner(final WPCleanerConfigurationRepository wpcleanerRepository) {
+  IsbnScanner(final WPCleanerConfigurationRepository wpcleanerRepository, final IsbnRanges ranges) {
     this.wpcleanerRepository = wpcleanerRepository;
+    this.ranges = ranges;
   }
 
   public List<IsbnElement> scan(final PageAnalysis analysis) {
@@ -61,7 +63,8 @@ public class IsbnScanner {
             configuration
                 .getString(WPCleanerParameter.ISBN_CHECK_EAN)
                 .map(Boolean::parseBoolean)
-                .orElse(true));
+                .orElse(true),
+            ranges);
     return textScanner.scan().stream().sorted(Comparator.comparingInt(Element::begin)).toList();
   }
 

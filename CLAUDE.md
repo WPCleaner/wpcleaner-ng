@@ -33,6 +33,8 @@ If Gradle reports "ambiguous matches", the error lists the valid module names.
 - Tests calling a real MediaWiki server (`src/apiTest` source set, not run by `test` nor `build`):
   `./gradlew :wpcleaner-api:apiTest --tests <full.package.TestClass>`
   (also in `:wpcleaner-lib-check`, comparing detected errors with the Check Wiki lists)
+- ISBN ranges (`isbn-ranges.txt` in `wpcleaner-lib-check`), downloaded from the International ISBN Agency:
+  `./gradlew :wpcleaner-lib-check:updateIsbnRanges`
 - Format: `./gradlew :<module>:spotlessApply` (run before declaring work done)
 - Static analysis (mandatory, must pass): `./gradlew :<module>:pmdMain :<module>:pmdTest`
 - Full build: `./gradlew build`
