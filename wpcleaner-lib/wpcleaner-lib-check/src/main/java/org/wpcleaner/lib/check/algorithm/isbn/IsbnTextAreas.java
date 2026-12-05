@@ -5,8 +5,6 @@ package org.wpcleaner.lib.check.algorithm.isbn;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -28,14 +26,14 @@ final class IsbnTextAreas {
       return findSkippedTagEnd(index);
     }
     if (character == LINK_BEGIN) {
-      return findBeginningAt(analysis.getInterwikiLinks(), index).map(Element::end);
+      return Innermost.findBeginningAt(analysis.getInterwikiLinks(), index).map(Element::end);
     }
     return Optional.empty();
   }
 
   Optional<Integer> findSkippedNameEnd(final int index) {
     final Optional<Integer> templateNameEnd =
-        findInnermost(analysis.getTemplates(), index)
+        Innermost.find(analysis.getTemplates(), index)
             .flatMap(
                 template ->
                     template.parameters().isEmpty()
@@ -44,7 +42,7 @@ final class IsbnTextAreas {
     if (templateNameEnd.isPresent()) {
       return templateNameEnd;
     }
-    return findInnermost(analysis.getImages(), index)
+    return Innermost.find(analysis.getImages(), index)
         .flatMap(
             image ->
                 image.parameters().isEmpty()
@@ -54,11 +52,11 @@ final class IsbnTextAreas {
 
   private Optional<Integer> findSkippedTagEnd(final int index) {
     final Optional<Integer> commentEnd =
-        findInnermost(analysis.getComments(), index).map(Element::end);
+        Innermost.find(analysis.getComments(), index).map(Element::end);
     if (commentEnd.isPresent()) {
       return commentEnd;
     }
-    return findInnermost(analysis.getTags(), index)
+    return Innermost.find(analysis.getTags(), index)
         .map(
             tag ->
                 analysis.getCompleteTags().stream()
@@ -74,15 +72,5 @@ final class IsbnTextAreas {
 
   private static Optional<Integer> findPipeEnd(final int pipeIndex, final int index) {
     return index < pipeIndex ? Optional.of(pipeIndex + 1) : Optional.empty();
-  }
-
-  static <T extends Element> Optional<T> findInnermost(final List<T> elements, final int index) {
-    return elements.stream()
-        .filter(element -> element.begin() <= index && index < element.end())
-        .max(Comparator.comparingInt(Element::begin));
-  }
-
-  static <T extends Element> Optional<T> findBeginningAt(final List<T> elements, final int index) {
-    return elements.stream().filter(element -> element.begin() == index).findFirst();
   }
 }

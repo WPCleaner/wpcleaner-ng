@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.lib.check.algorithm.isbn.Innermost;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
 final class LinkedValueScanner {

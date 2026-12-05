@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
+package org.wpcleaner.lib.check.algorithm.isbn;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -11,7 +11,6 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
 final class SeveralValues {
 

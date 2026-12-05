@@ -14,7 +14,9 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.isbn.Innermost;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
 
 final class IsbnLinkFinder {
 
@@ -97,7 +99,7 @@ final class IsbnLinkFinder {
       replacements.addAll(toReplacements(isbnCorrections));
       replacements.add(new Replacement(isbnText, false));
     }
-    return IncorrectIsbnFinder.distinct(replacements);
+    return IsbnSuggestions.distinct(replacements);
   }
 
   private List<Replacement> movedReplacements(

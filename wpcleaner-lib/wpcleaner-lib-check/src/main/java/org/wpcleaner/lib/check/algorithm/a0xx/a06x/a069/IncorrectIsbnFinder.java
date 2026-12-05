@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
@@ -19,18 +18,18 @@ import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnIgnoreRules;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
 
 final class IncorrectIsbnFinder {
 
-  private static final String FUNCTION_INVOKE = "invoke";
-  private static final Pattern COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
   private static final int SPECIAL_VALUE_FIELDS = 3;
 
   private final PageAnalysis analysis;
   private final String text;
   private final IsbnCorrections corrections;
-  private final String acceptPrefix;
-  private final String acceptSuffix;
+  private final IsbnIgnoreRules ignoreRules;
   private final List<List<String>> specialValues;
 
   IncorrectIsbnFinder(
@@ -40,10 +39,7 @@ final class IncorrectIsbnFinder {
     this.analysis = analysis;
     this.text = analysis.getText();
     this.corrections = corrections;
-    this.acceptPrefix =
-        configuration.getString(WPCleanerParameter.ACCEPT_THIS_AS_WRITTEN_PREFIX).orElse("");
-    this.acceptSuffix =
-        configuration.getString(WPCleanerParameter.ACCEPT_THIS_AS_WRITTEN_SUFFIX).orElse("");
+    this.ignoreRules = new IsbnIgnoreRules(analysis, configuration);
     this.specialValues =
         configuration.getLines(WPCleanerParameter.ISBN_SPECIAL_VALUES).stream()
             .map(ConfigurationParser::splitLine)
@@ -76,42 +72,18 @@ final class IncorrectIsbnFinder {
         replacements.add(new Replacement(correction, false));
       }
     }
-    return new CheckError(algorithm, begin, end, distinct(replacements));
-  }
-
-  static List<Replacement> distinct(final List<Replacement> replacements) {
-    final List<Replacement> distinctReplacements = new ArrayList<>();
-    for (final Replacement replacement : replacements) {
-      if (distinctReplacements.stream()
-          .noneMatch(existing -> existing.text().equals(replacement.text()))) {
-        distinctReplacements.add(replacement);
-      }
-    }
-    return List.copyOf(distinctReplacements);
+    return new CheckError(algorithm, begin, end, IsbnSuggestions.distinct(replacements));
   }
 
   private boolean isIgnored(final IsbnElement isbn) {
-    if (!isbn.isTemplateParameter()) {
-      return Innermost.find(analysis.getFunctions(), isbn.begin())
-          .filter(function -> FUNCTION_INVOKE.equals(function.magicWord()))
-          .isPresent();
+    if (ignoreRules.isIgnored(isbn)) {
+      return true;
     }
     final TemplateElement template = isbn.template();
     final Optional<TemplateParameter> parameter = IsbnValues.findParameter(isbn);
-    if (template == null || parameter.isEmpty()) {
-      return false;
-    }
-    return isAcceptedAsWritten(parameter.get())
-        || isSpecialValue(isbn, template, parameter.get())
-        || hasFunctionInTemplatePage(template, parameter.get());
-  }
-
-  private boolean isAcceptedAsWritten(final TemplateParameter parameter) {
-    if (acceptPrefix.isEmpty() || acceptSuffix.isEmpty()) {
-      return false;
-    }
-    final String value = COMMENT.matcher(parameter.value()).replaceAll("").trim();
-    return value.startsWith(acceptPrefix) && value.endsWith(acceptSuffix);
+    return template != null
+        && parameter.isPresent()
+        && isSpecialValue(isbn, template, parameter.get());
   }
 
   private boolean isSpecialValue(
@@ -129,18 +101,5 @@ final class IncorrectIsbnFinder {
                         .isPresent()
                     && name.trim().equals(fields.get(1))
                     && isbn.value().equals(fields.get(2)));
-  }
-
-  private boolean hasFunctionInTemplatePage(
-      final TemplateElement template, final TemplateParameter parameter) {
-    return analysis.getPageTitle().namespace() == CommonNamespaces.TEMPLATE.id
-        && analysis.getFunctions().stream()
-            .anyMatch(
-                function ->
-                    parameter.begin() <= function.begin()
-                        && function.begin() < parameter.end()
-                        && Innermost.find(analysis.getTemplates(), function.begin())
-                            .filter(template::equals)
-                            .isPresent());
   }
 }

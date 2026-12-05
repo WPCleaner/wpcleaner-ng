@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
+package org.wpcleaner.lib.check.algorithm.isbn;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -7,9 +7,9 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
 
 import java.util.List;
 
-record NumberPrefix(String prefix, int isbnLength) {
+public record NumberPrefix(String prefix, int isbnLength) {
 
-  static final List<NumberPrefix> ALL =
+  public static final List<NumberPrefix> ALL =
       List.of(
           new NumberPrefix("10", IsbnValues.ISBN_10_LENGTH),
           new NumberPrefix("13", IsbnValues.ISBN_13_LENGTH));
@@ -18,7 +18,7 @@ record NumberPrefix(String prefix, int isbnLength) {
     return ALL.stream().anyMatch(numberPrefix -> numberPrefix.prefixes(number));
   }
 
-  boolean prefixes(final String number) {
+  public boolean prefixes(final String number) {
     return number.length() == prefix.length() + isbnLength && number.startsWith(prefix);
   }
 }

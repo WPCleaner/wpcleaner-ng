@@ -94,15 +94,14 @@ final class IsbnTextScanner {
     if (nameEnd.isPresent()) {
       return nameEnd.get();
     }
-    final Optional<TemplateElement> template =
-        IsbnTextAreas.findInnermost(analysis.getTemplates(), prefixBegin);
+    final Optional<TemplateElement> template = Innermost.find(analysis.getTemplates(), prefixBegin);
     final Optional<IsbnTemplateParameter> parameter =
         template.flatMap(templateElement -> findParameter(templateElement, prefixBegin));
     if (parameter.isPresent() && parameter.get().valueBegin(text) >= prefixBegin) {
       return prefixBegin + prefix.text().length();
     }
     final boolean valid =
-        IsbnTextAreas.findInnermost(analysis.getExternalLinks(), prefixBegin)
+        Innermost.find(analysis.getExternalLinks(), prefixBegin)
             .map(link -> isInLinkText(link, prefixBegin))
             .orElse(true);
     return scanNumber(

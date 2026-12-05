@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
+package org.wpcleaner.lib.check.algorithm.isbn;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -9,18 +9,17 @@ import java.util.Locale;
 import java.util.Optional;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
-final class IsbnValues {
+public final class IsbnValues {
 
-  static final String PREFIX = "ISBN";
-  static final String PREFIX_WITH_SPACE = PREFIX + " ";
-  static final int ISBN_10_LENGTH = 10;
-  static final int ISBN_13_LENGTH = 13;
+  public static final String PREFIX = "ISBN";
+  public static final String PREFIX_WITH_SPACE = PREFIX + " ";
+  public static final int ISBN_10_LENGTH = 10;
+  public static final int ISBN_13_LENGTH = 13;
 
   private IsbnValues() {}
 
-  static String clean(final String value) {
+  public static String clean(final String value) {
     final StringBuilder number = new StringBuilder();
     final String upperCaseValue = value.toUpperCase(Locale.ROOT);
     for (int index = 0; index < upperCaseValue.length(); index++) {
@@ -31,11 +30,11 @@ final class IsbnValues {
     return number.toString();
   }
 
-  static boolean hasIsbnLength(final String number) {
+  public static boolean hasIsbnLength(final String number) {
     return number.length() == ISBN_10_LENGTH || number.length() == ISBN_13_LENGTH;
   }
 
-  static boolean isValid(final String value) {
+  public static boolean isValid(final String value) {
     final String number = clean(value);
     return hasIsbnLength(number)
         && IsbnElement.computeChecksum(number)
@@ -43,7 +42,7 @@ final class IsbnValues {
             .isPresent();
   }
 
-  static Optional<TemplateParameter> findParameter(final IsbnElement isbn) {
+  public static Optional<TemplateParameter> findParameter(final IsbnElement isbn) {
     final TemplateElement template = isbn.template();
     if (template == null) {
       return Optional.empty();
@@ -53,7 +52,7 @@ final class IsbnValues {
         .findFirst();
   }
 
-  static boolean hasOnlyIsbnCharacters(final String value) {
+  public static boolean hasOnlyIsbnCharacters(final String value) {
     return value
         .chars()
         .allMatch(

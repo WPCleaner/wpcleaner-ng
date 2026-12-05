@@ -50,7 +50,9 @@ public class IsbnScanner {
     isbns.addAll(scanIsbnTemplates(analysis, configuration, templateScanner));
     isbns.addAll(scanHelpNeededTemplates(analysis, configuration, templateScanner));
     for (final TemplateElement template : analysis.getTemplates()) {
-      isbns.addAll(templateScanner.scanIsbnParameters(template));
+      templateScanner.scanIsbnParameters(template).stream()
+          .filter(isbn -> isbns.stream().noneMatch(found -> found.begin() == isbn.begin()))
+          .forEach(isbns::add);
     }
     final IsbnTextScanner textScanner =
         new IsbnTextScanner(

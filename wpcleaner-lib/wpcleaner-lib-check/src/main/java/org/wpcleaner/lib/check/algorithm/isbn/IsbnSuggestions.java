@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
+package org.wpcleaner.lib.check.algorithm.isbn;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -11,9 +11,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
-final class IsbnSuggestions {
+public final class IsbnSuggestions {
 
   private static final List<Pattern> SPLITS =
       List.of(Pattern.compile("[,/]"), Pattern.compile("[,/ ]"));
@@ -21,7 +20,7 @@ final class IsbnSuggestions {
 
   private IsbnSuggestions() {}
 
-  static List<Replacement> of(final IsbnElement isbn) {
+  public static List<Replacement> of(final IsbnElement isbn) {
     final List<Replacement> replacements = new ArrayList<>();
     if (!isbn.isTemplateParameter()) {
       suggest(isbn, List.of(isbn.value()), false).ifPresent(replacements::add);
@@ -33,7 +32,18 @@ final class IsbnSuggestions {
       suggest(isbn, values, values.size() == 1).ifPresent(replacements::add);
     }
     suggest(isbn, splitOnLetters(trimmedValue), false).ifPresent(replacements::add);
-    return List.copyOf(replacements);
+    return distinct(replacements);
+  }
+
+  public static List<Replacement> distinct(final List<Replacement> replacements) {
+    final List<Replacement> distinctReplacements = new ArrayList<>();
+    for (final Replacement replacement : replacements) {
+      if (distinctReplacements.stream()
+          .noneMatch(existing -> existing.text().equals(replacement.text()))) {
+        distinctReplacements.add(replacement);
+      }
+    }
+    return List.copyOf(distinctReplacements);
   }
 
   private static List<String> splitOnLetters(final String value) {
