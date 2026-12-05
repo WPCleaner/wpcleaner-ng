@@ -5,14 +5,18 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a03x.a036;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -31,6 +35,9 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
   private static final String REDIRECT_MAGIC_WORD = "redirect";
   private static final String END_OF_WORD = "(?![\\p{L}\\p{N}_])";
   private static final Pattern SEPARATOR = Pattern.compile("[ \\t]*:?[ \\t]*");
+  private static final int ASCII_LIMIT = 0x80;
+  private static final Map<MagicWord, Optional<RedirectPattern>> REDIRECT_PATTERNS =
+      new ConcurrentHashMap<>();
 
   @Override
   public int number() {
@@ -39,8 +46,12 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final Optional<Pattern> redirectPattern =
-        analysis.getMagicWord(REDIRECT_MAGIC_WORD).flatMap(CheckAlgorithm036::createPattern);
+    final Optional<RedirectPattern> redirectPattern =
+        analysis
+            .getMagicWord(REDIRECT_MAGIC_WORD)
+            .flatMap(
+                magicWord ->
+                    REDIRECT_PATTERNS.computeIfAbsent(magicWord, CheckAlgorithm036::createPattern));
     if (redirectPattern.isEmpty()) {
       return List.of();
     }
@@ -50,10 +61,7 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
     final Set<Integer> linkBegins = getLinkBegins(analysis);
     final List<InternalLinkElement> internalLinks = analysis.getInternalLinks();
     final List<ExternalLinkElement> externalLinks = analysis.getExternalLinks();
-    return redirectPattern
-        .get()
-        .matcher(text)
-        .results()
+    return findAliases(redirectPattern.get(), text)
         .filter(alias -> redirectBegin.filter(begin -> begin == alias.start()).isEmpty())
         .filter(alias -> !exclusions.contains(alias.start()))
         .filter(alias -> !isInsideInternalLink(alias, internalLinks))
@@ -63,16 +71,61 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
         .toList();
   }
 
-  private static Optional<Pattern> createPattern(final MagicWord magicWord) {
+  private static Optional<RedirectPattern> createPattern(final MagicWord magicWord) {
     if (magicWord.aliases().isEmpty()) {
       return Optional.empty();
     }
     final String alternatives =
         magicWord.aliases().stream().map(Pattern::quote).collect(Collectors.joining("|"));
     return Optional.of(
-        Pattern.compile(
-            "(?:" + alternatives + ")" + END_OF_WORD,
-            magicWord.caseSensitive() ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
+        new RedirectPattern(
+            Pattern.compile(
+                "(?:" + alternatives + ")" + END_OF_WORD,
+                magicWord.caseSensitive() ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
+            findFirstCharacters(magicWord)));
+  }
+
+  private static @Nullable String findFirstCharacters(final MagicWord magicWord) {
+    if (magicWord.aliases().stream().anyMatch(String::isEmpty)) {
+      return null;
+    }
+    final String firstCharacters =
+        magicWord.aliases().stream()
+            .map(alias -> alias.substring(0, 1))
+            .distinct()
+            .collect(Collectors.joining());
+    final boolean caseIndependent =
+        magicWord.caseSensitive()
+            || firstCharacters
+                .chars()
+                .allMatch(character -> character < ASCII_LIMIT && !Character.isLetter(character));
+    return caseIndependent ? firstCharacters : null;
+  }
+
+  private static Stream<MatchResult> findAliases(
+      final RedirectPattern redirectPattern, final String text) {
+    final String firstCharacters = redirectPattern.firstCharacters();
+    if (firstCharacters == null) {
+      return redirectPattern.pattern().matcher(text).results();
+    }
+    final Matcher matcher =
+        redirectPattern
+            .pattern()
+            .matcher(text)
+            .useTransparentBounds(true)
+            .useAnchoringBounds(false);
+    final List<MatchResult> aliases = new ArrayList<>();
+    int index = 0;
+    while (index < text.length()) {
+      if (firstCharacters.indexOf(text.charAt(index)) >= 0
+          && matcher.region(index, text.length()).lookingAt()) {
+        aliases.add(matcher.toMatchResult());
+        index = Math.max(matcher.end(), index + 1);
+      } else {
+        index++;
+      }
+    }
+    return aliases.stream();
   }
 
   private static Set<Integer> getLinkBegins(final PageAnalysis analysis) {
@@ -108,4 +161,6 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
     final Matcher separator = SEPARATOR.matcher(text).region(alias.end(), text.length());
     return separator.lookingAt() && linkBegins.contains(separator.end());
   }
+
+  private record RedirectPattern(Pattern pattern, @Nullable String firstCharacters) {}
 }
