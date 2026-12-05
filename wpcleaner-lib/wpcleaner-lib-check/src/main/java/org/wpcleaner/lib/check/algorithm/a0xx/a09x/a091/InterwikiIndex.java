@@ -15,12 +15,7 @@ import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
 
-record InterwikiIndex(
-    List<Interwiki> source,
-    WikiDefinition wiki,
-    boolean onlyLanguage,
-    boolean onlyLocal,
-    Map<String, List<Interwiki>> interwikisByHost) {
+record InterwikiIndex(Map<String, List<Interwiki>> interwikisByHost) {
 
   InterwikiIndex {
     interwikisByHost = Map.copyOf(interwikisByHost);
@@ -32,10 +27,6 @@ record InterwikiIndex(
       final boolean onlyLanguage,
       final boolean onlyLocal) {
     return new InterwikiIndex(
-        source,
-        wiki,
-        onlyLanguage,
-        onlyLocal,
         source.stream()
             .filter(interwiki -> !onlyLanguage || interwiki.language() != null)
             .filter(interwiki -> !onlyLocal || interwiki.local())
@@ -52,18 +43,6 @@ record InterwikiIndex(
                     Map.Entry::getKey,
                     LinkedHashMap::new,
                     Collectors.mapping(Map.Entry::getValue, Collectors.toUnmodifiableList()))));
-  }
-
-  @SuppressWarnings({"ReferenceEquality", "PMD.CompareObjectsWithEquals"})
-  boolean isBuiltFor(
-      final List<Interwiki> otherSource,
-      final WikiDefinition otherWiki,
-      final boolean otherOnlyLanguage,
-      final boolean otherOnlyLocal) {
-    return source == otherSource
-        && wiki.equals(otherWiki)
-        && onlyLanguage == otherOnlyLanguage
-        && onlyLocal == otherOnlyLocal;
   }
 
   List<Interwiki> findInterwikis(final URI uri) {

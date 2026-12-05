@@ -14,6 +14,7 @@ import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 
 public final class IsbnHelpRequest {
 
@@ -22,17 +23,23 @@ public final class IsbnHelpRequest {
   private static final int FIRST_EXTRA_FIELD = 3;
   private static final char EQUAL = '=';
   private static final String REASON_SEPARATOR = " - ";
+  private static final ConfigurationCache<IsbnHelpRequest> HELP_REQUESTS =
+      new ConfigurationCache<>();
 
   private final List<List<String>> helpNeededTemplates;
   private final Optional<String> helpNeededComment;
 
-  public IsbnHelpRequest(final WPCleanerConfiguration configuration) {
+  private IsbnHelpRequest(final WPCleanerConfiguration configuration) {
     this.helpNeededTemplates =
         configuration.getLines(WPCleanerParameter.ISBN_HELP_NEEDED_TEMPLATES).stream()
             .map(ConfigurationParser::splitLine)
             .filter(fields -> !fields.getFirst().isBlank())
             .toList();
     this.helpNeededComment = configuration.getString(WPCleanerParameter.ISBN_HELP_NEEDED_COMMENT);
+  }
+
+  public static IsbnHelpRequest of(final WPCleanerConfiguration configuration) {
+    return HELP_REQUESTS.get(List.of(configuration), () -> new IsbnHelpRequest(configuration));
   }
 
   public List<Replacement> replacements(

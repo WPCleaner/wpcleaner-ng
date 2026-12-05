@@ -10,13 +10,20 @@ import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
+import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 
 record SuggestedIsbnTemplate(String name, String parameter) {
 
   private static final int FIELD_SUGGESTED = 2;
   private static final String PARAMETER_SEPARATOR = ",";
+  private static final ConfigurationCache<List<SuggestedIsbnTemplate>> SUGGESTED_TEMPLATES =
+      new ConfigurationCache<>();
 
   static List<SuggestedIsbnTemplate> of(final WPCleanerConfiguration configuration) {
+    return SUGGESTED_TEMPLATES.get(List.of(configuration), () -> parse(configuration));
+  }
+
+  private static List<SuggestedIsbnTemplate> parse(final WPCleanerConfiguration configuration) {
     return configuration.getLines(WPCleanerParameter.ISBN_TEMPLATES).stream()
         .map(ConfigurationParser::splitLine)
         .filter(fields -> fields.size() > FIELD_SUGGESTED)

@@ -60,7 +60,7 @@ public class CheckAlgorithm071 implements CheckAlgorithm {
             .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
             .getString(PARAMETER_REASON);
     final IsbnIgnoreRules ignoreRules = new IsbnIgnoreRules(analysis, wpcleanerConfiguration);
-    final IsbnHelpRequest helpRequest = new IsbnHelpRequest(wpcleanerConfiguration);
+    final IsbnHelpRequest helpRequest = IsbnHelpRequest.of(wpcleanerConfiguration);
     final List<CheckError> errors = new ArrayList<>();
     for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
       if (isbn.valid() && hasMisplacedX(isbn.number()) && !ignoreRules.isIgnored(isbn)) {

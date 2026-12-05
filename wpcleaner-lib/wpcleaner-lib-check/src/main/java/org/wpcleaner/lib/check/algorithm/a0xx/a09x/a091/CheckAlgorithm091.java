@@ -9,9 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -37,7 +35,9 @@ import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
 import org.wpcleaner.lib.check.algorithm.link.BracketedArticleLink;
 import org.wpcleaner.lib.check.algorithm.link.LanguageLinkTemplate;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
+import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 @Component
@@ -55,7 +55,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   private static final String INVALID_TITLE_CHARACTERS = "{}|";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
-  private final AtomicReference<@Nullable InterwikiIndex> interwikiIndex = new AtomicReference<>();
+  private final ConfigurationCache<InterwikiIndex> interwikiIndex = new ConfigurationCache<>();
 
   public CheckAlgorithm091(final CheckWikiConfigurationRepository checkWikiRepository) {
     this.checkWikiRepository = checkWikiRepository;
@@ -71,19 +71,25 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     if (analysis.getPageTitle().namespace() % 2 != 0) {
       return List.of();
     }
+    final CheckWikiConfiguration checkWikiConfiguration =
+        checkWikiRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
+        checkWikiConfiguration
             .getAlgorithm(ALGORITHM_NUMBER)
             .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
     final boolean onlyLanguage = configuration.getBoolean(PARAMETER_ONLY_LANGUAGE, true);
     final boolean onlyLocal = configuration.getBoolean(PARAMETER_ONLY_LOCAL, true);
-    final InterwikiIndex interwikis = findInterwikiIndex(analysis, onlyLanguage, onlyLocal);
+    final InterwikiIndex interwikis =
+        interwikiIndex.get(
+            List.of(analysis.getInterwikis(), checkWikiConfiguration),
+            () ->
+                InterwikiIndex.of(
+                    analysis.getInterwikis(), analysis.getWiki(), onlyLanguage, onlyLocal));
     final List<TemplateDefinition> linkTemplates =
         configuration.getTemplateDefinitions(
             PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
     final List<LanguageLinkTemplate> languageLinkTemplates =
-        LanguageLinkTemplate.of(checkWikiRepository.getConfiguration(analysis.getWiki()));
+        LanguageLinkTemplate.of(checkWikiConfiguration);
     final LinkTemplates templates = new LinkTemplates(linkTemplates, languageLinkTemplates);
     final List<CheckError> errors = new ArrayList<>();
     analysis
@@ -117,32 +123,17 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     return errors.stream().sorted(Comparator.comparingInt(CheckError::begin)).toList();
   }
 
-  private InterwikiIndex findInterwikiIndex(
-      final PageAnalysis analysis, final boolean onlyLanguage, final boolean onlyLocal) {
-    final InterwikiIndex cached = interwikiIndex.get();
-    if (cached != null
-        && cached.isBuiltFor(
-            analysis.getInterwikis(), analysis.getWiki(), onlyLanguage, onlyLocal)) {
-      return cached;
-    }
-    final InterwikiIndex built =
-        InterwikiIndex.of(analysis.getInterwikis(), analysis.getWiki(), onlyLanguage, onlyLocal);
-    interwikiIndex.set(built);
-    return built;
-  }
-
   private static Optional<InterwikiUrl> findInterwikiUrl(
       final InterwikiIndex interwikis, final String url) {
     return ArticleUrl.parse(url)
         .flatMap(
             uri ->
                 interwikis.findInterwikis(uri).stream()
-                    .map(
+                    .flatMap(
                         interwiki ->
                             ArticleUrl.of(interwiki, uri)
                                 .map(articleUrl -> new InterwikiUrl(interwiki, articleUrl))
-                                .orElse(null))
-                    .filter(Objects::nonNull)
+                                .stream())
                     .findFirst());
   }
 

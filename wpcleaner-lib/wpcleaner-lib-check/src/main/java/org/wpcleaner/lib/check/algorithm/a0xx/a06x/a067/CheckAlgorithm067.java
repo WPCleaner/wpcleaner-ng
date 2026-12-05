@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
@@ -27,6 +28,7 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.ReferenceGrouper;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
+import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 
 @Component
 public class CheckAlgorithm067 implements CheckAlgorithm {
@@ -49,6 +51,8 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final ConfigurationCache<List<GeneralAbbreviation>> generalAbbreviations =
+      new ConfigurationCache<>();
 
   public CheckAlgorithm067(
       final CheckWikiConfigurationRepository checkWikiRepository,
@@ -80,6 +84,8 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
                     .normalizeTitle(name, CommonNamespaces.TEMPLATE.id)
                     .ifPresent(title -> safeTemplates.put(title, parameters)));
     final int namespace = analysis.getPageTitle().namespace();
+    final WPCleanerConfiguration wpcleanerConfiguration =
+        wpcleanerRepository.getConfiguration(analysis.getWiki());
     final Context context =
         new Context(
             analysis,
@@ -88,10 +94,11 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
                 .map(String::trim)
                 .filter(abbreviation -> !abbreviation.isEmpty())
                 .toList(),
-            GeneralAbbreviation.of(
-                wpcleanerRepository
-                    .getConfiguration(analysis.getWiki())
-                    .getLines(WPCleanerParameter.ABBREVIATIONS)),
+            generalAbbreviations.get(
+                List.of(wpcleanerConfiguration),
+                () ->
+                    GeneralAbbreviation.of(
+                        wpcleanerConfiguration.getLines(WPCleanerParameter.ABBREVIATIONS))),
             Map.copyOf(safeTemplates),
             namespace % 2 == 0 && namespace != CommonNamespaces.USER.id);
     final ReferenceGrouper grouper =

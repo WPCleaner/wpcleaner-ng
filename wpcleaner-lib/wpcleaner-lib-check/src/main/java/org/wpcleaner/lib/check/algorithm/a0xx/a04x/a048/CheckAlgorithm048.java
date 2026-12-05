@@ -34,6 +34,7 @@ import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
+import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
 
 @Component
@@ -49,6 +50,7 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final ConfigurationCache<Set<String>> ignoredTemplateNames = new ConfigurationCache<>();
 
   public CheckAlgorithm048(
       final CheckWikiConfigurationRepository checkWikiRepository,
@@ -173,8 +175,20 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
         .toList();
   }
 
-  private static Set<PageTitle> findIgnoredTemplates(
+  private Set<PageTitle> findIgnoredTemplates(
       final PageAnalysis analysis,
+      final CheckAlgorithmConfiguration configuration,
+      final WPCleanerConfiguration wpcleanerConfiguration) {
+    return ignoredTemplateNames
+        .get(
+            List.of(configuration, wpcleanerConfiguration),
+            () -> findIgnoredTemplateNames(configuration, wpcleanerConfiguration))
+        .stream()
+        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
+        .collect(Collectors.toSet());
+  }
+
+  private static Set<String> findIgnoredTemplateNames(
       final CheckAlgorithmConfiguration configuration,
       final WPCleanerConfiguration wpcleanerConfiguration) {
     final TemplateGroups groups =
@@ -183,11 +197,9 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
             .merge(
                 TemplateGroups.of(
                     wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS)));
-    return configuration
-        .getTemplateNames(PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_GROUPS, groups)
-        .stream()
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-        .collect(Collectors.toSet());
+    return Set.copyOf(
+        configuration.getTemplateNames(
+            PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_GROUPS, groups));
   }
 
   private static boolean isInIgnoredTemplate(
