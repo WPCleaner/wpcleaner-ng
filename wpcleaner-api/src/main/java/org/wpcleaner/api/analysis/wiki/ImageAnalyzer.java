@@ -38,12 +38,13 @@ final class ImageAnalyzer {
       final String text,
       final TextBrowser textBrowser,
       final List<Namespace> namespaces,
+      final PageTitleNormalizer pageTitleNormalizer,
       final ImageParameterFactory parameterFactory,
       final List<? extends Element> curlyBracketElements) {
     this.text = text;
     this.textBrowser = textBrowser;
     this.fileNamespace = Namespace.findNamespace(namespaces, CommonNamespaces.FILE.id).orElse(null);
-    this.pageTitleNormalizer = new PageTitleNormalizer(namespaces);
+    this.pageTitleNormalizer = pageTitleNormalizer;
     this.parameterFactory = parameterFactory;
     this.curlyBracketEnds = new HashMap<>();
     curlyBracketElements.forEach(

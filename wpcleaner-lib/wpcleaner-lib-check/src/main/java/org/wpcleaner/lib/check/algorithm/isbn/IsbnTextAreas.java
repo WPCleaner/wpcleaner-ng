@@ -5,9 +5,14 @@ package org.wpcleaner.lib.check.algorithm.isbn;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.comment.CommentElement;
+import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
+import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.TagElement;
 
 final class IsbnTextAreas {
@@ -15,9 +20,22 @@ final class IsbnTextAreas {
   private static final char LINK_BEGIN = '[';
 
   private final PageAnalysis analysis;
+  private final InnermostFinder<CommentElement> comments;
+  private final InnermostFinder<TagElement> tags;
+  private final InnermostFinder<InterwikiLinkElement> interwikiLinks;
+  private final Map<TagElement, Integer> nonWikiContentEnds;
 
   IsbnTextAreas(final PageAnalysis analysis) {
     this.analysis = analysis;
+    this.comments = new InnermostFinder<>(analysis.getComments());
+    this.tags = new InnermostFinder<>(analysis.getTags());
+    this.interwikiLinks = new InnermostFinder<>(analysis.getInterwikiLinks());
+    this.nonWikiContentEnds =
+        analysis.getCompleteTags().stream()
+            .filter(complete -> hasNonWikiContent(complete.startTag()))
+            .collect(
+                Collectors.toMap(
+                    CompleteTagElement::startTag, Element::end, (first, second) -> first));
   }
 
   Optional<Integer> findSkippedEnd(final int index) {
@@ -26,7 +44,7 @@ final class IsbnTextAreas {
       return findSkippedTagEnd(index);
     }
     if (character == LINK_BEGIN) {
-      return Innermost.findBeginningAt(analysis.getInterwikiLinks(), index).map(Element::end);
+      return interwikiLinks.findBeginningAt(index).map(Element::end);
     }
     return Optional.empty();
   }
@@ -51,19 +69,11 @@ final class IsbnTextAreas {
   }
 
   private Optional<Integer> findSkippedTagEnd(final int index) {
-    final Optional<Integer> commentEnd =
-        Innermost.find(analysis.getComments(), index).map(Element::end);
+    final Optional<Integer> commentEnd = comments.find(index).map(Element::end);
     if (commentEnd.isPresent()) {
       return commentEnd;
     }
-    return Innermost.find(analysis.getTags(), index)
-        .map(
-            tag ->
-                analysis.getCompleteTags().stream()
-                    .filter(complete -> complete.startTag().equals(tag) && hasNonWikiContent(tag))
-                    .map(Element::end)
-                    .findFirst()
-                    .orElse(tag.end()));
+    return tags.find(index).map(tag -> nonWikiContentEnds.getOrDefault(tag, tag.end()));
   }
 
   private static boolean hasNonWikiContent(final TagElement tag) {

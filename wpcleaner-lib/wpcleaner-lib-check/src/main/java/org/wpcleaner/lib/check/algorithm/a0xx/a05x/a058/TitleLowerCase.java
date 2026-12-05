@@ -57,9 +57,10 @@ final class TitleLowerCase {
 
   String visibleText(final TitleElement title) {
     final int titleBegin = titleBegin(title);
+    final List<Element> titleHiddenAreas = overlapping(hiddenAreas, titleBegin, title);
     final StringBuilder visibleText = new StringBuilder();
     for (int index = 0; index < title.title().length(); index++) {
-      if (!isIn(hiddenAreas, titleBegin + index)) {
+      if (!isIn(titleHiddenAreas, titleBegin + index)) {
         visibleText.append(title.title().charAt(index));
       }
     }
@@ -68,17 +69,19 @@ final class TitleLowerCase {
 
   String lowerCase(final TitleElement title) {
     final int titleBegin = titleBegin(title);
+    final List<Element> titleHiddenAreas = overlapping(hiddenAreas, titleBegin, title);
+    final List<Element> titleKeptAreas = overlapping(keptAreas, titleBegin, title);
     final StringBuilder fixedTitle = new StringBuilder(title.title());
     boolean firstCharacterFound = false;
     for (int index = 0; index < fixedTitle.length(); index++) {
       final int position = titleBegin + index;
       final char character = fixedTitle.charAt(index);
-      if (isIn(hiddenAreas, position)) {
+      if (isIn(titleHiddenAreas, position)) {
         continue;
       }
       if (!firstCharacterFound && Character.isLetterOrDigit(character)) {
         firstCharacterFound = true;
-      } else if (!isIn(keptAreas, position)) {
+      } else if (!isIn(titleKeptAreas, position)) {
         fixedTitle.setCharAt(index, Character.toLowerCase(character));
       }
     }
@@ -87,6 +90,14 @@ final class TitleLowerCase {
 
   private int titleBegin(final TitleElement title) {
     return text.indexOf(title.title(), title.begin() + title.level());
+  }
+
+  private static List<Element> overlapping(
+      final Collection<Element> areas, final int titleBegin, final TitleElement title) {
+    final int titleEnd = titleBegin + title.title().length();
+    return areas.stream()
+        .filter(area -> area.begin() < titleEnd && titleBegin < area.end())
+        .toList();
   }
 
   private static boolean isIn(final Collection<Element> areas, final int position) {

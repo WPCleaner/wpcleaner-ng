@@ -5,32 +5,56 @@ package org.wpcleaner.api.analysis.pagetitle;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.springframework.web.util.HtmlUtils;
 import org.wpcleaner.api.repository.CaseType;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
 public final class PageTitleNormalizer {
 
-  private static final Pattern SPACES =
-      Pattern.compile(
-          "[ _\\u00A0\\u1680\\u180E\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]+");
   public static final Pattern INVALID_CHARACTERS = Pattern.compile("[<>\\[\\]{}|\\p{Cntrl}]");
-  private static final String SPACE = " ";
+  private static final char SPACE = ' ';
   private static final String TEMPLATE_START = "{{";
   private static final char FRAGMENT = '#';
   private static final char CHARACTER_REFERENCE = '&';
   private static final char NAMESPACE_SEPARATOR = ':';
+  private static final ConfigurationCache<PageTitleNormalizer> NORMALIZERS =
+      new ConfigurationCache<>();
 
   private final List<Namespace> namespaces;
+  private final Map<String, Namespace> namespacesByLowerCaseName;
 
   public PageTitleNormalizer(final List<Namespace> namespaces) {
     this.namespaces = namespaces;
+    this.namespacesByLowerCaseName = mapNamespacesByLowerCaseName(namespaces);
+  }
+
+  public static PageTitleNormalizer of(final List<Namespace> namespaces) {
+    return NORMALIZERS.get(List.of(namespaces), () -> new PageTitleNormalizer(namespaces));
+  }
+
+  private static Map<String, Namespace> mapNamespacesByLowerCaseName(
+      final List<Namespace> namespaces) {
+    final Map<String, Namespace> namespacesByName = new HashMap<>();
+    namespaces.stream()
+        .filter(namespace -> namespace.id() != CommonNamespaces.MAIN.id)
+        .forEach(
+            namespace ->
+                Stream.concat(
+                        Stream.of(namespace.canonical(), namespace.name()),
+                        namespace.aliases().stream())
+                    .map(PageTitleNormalizer::normalizeSpaces)
+                    .map(value -> value.toLowerCase(Locale.ROOT))
+                    .forEach(value -> namespacesByName.putIfAbsent(value, namespace)));
+    return Map.copyOf(namespacesByName);
   }
 
   public Optional<PageTitle> normalize(final String name, final int defaultNamespace) {
@@ -66,17 +90,7 @@ public final class PageTitleNormalizer {
   }
 
   private Optional<Namespace> findNamespace(final String prefix) {
-    final String lowerCasePrefix = prefix.toLowerCase(Locale.ROOT);
-    return namespaces.stream()
-        .filter(namespace -> namespace.id() != CommonNamespaces.MAIN.id)
-        .filter(
-            namespace ->
-                Stream.concat(
-                        Stream.of(namespace.canonical(), namespace.name()),
-                        namespace.aliases().stream())
-                    .map(PageTitleNormalizer::normalizeSpaces)
-                    .anyMatch(value -> value.toLowerCase(Locale.ROOT).equals(lowerCasePrefix)))
-        .findFirst();
+    return Optional.ofNullable(namespacesByLowerCaseName.get(prefix.toLowerCase(Locale.ROOT)));
   }
 
   private CaseType findCaseType(final int namespace) {
@@ -86,6 +100,49 @@ public final class PageTitleNormalizer {
   }
 
   public static String normalizeSpaces(final String value) {
-    return SPACES.matcher(value).replaceAll(SPACE).strip();
+    if (!hasSpacesToReplace(value)) {
+      return value.strip();
+    }
+    final StringBuilder normalized = new StringBuilder(value.length());
+    boolean previousSpace = false;
+    for (int index = 0; index < value.length(); index++) {
+      final char character = value.charAt(index);
+      final boolean space = isSpace(character);
+      if (space) {
+        if (!previousSpace) {
+          normalized.append(SPACE);
+        }
+      } else {
+        normalized.append(character);
+      }
+      previousSpace = space;
+    }
+    return normalized.toString().strip();
+  }
+
+  private static boolean hasSpacesToReplace(final String value) {
+    for (int index = 0; index < value.length(); index++) {
+      final char character = value.charAt(index);
+      if (character == SPACE
+          ? index + 1 < value.length() && isSpace(value.charAt(index + 1))
+          : isSpace(character)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean isSpace(final char character) {
+    return character == SPACE
+        || character == '_'
+        || character == '\u00A0'
+        || character == '\u1680'
+        || character == '\u180E'
+        || (character >= '\u2000' && character <= '\u200A')
+        || character == '\u2028'
+        || character == '\u2029'
+        || character == '\u202F'
+        || character == '\u205F'
+        || character == '\u3000';
   }
 }

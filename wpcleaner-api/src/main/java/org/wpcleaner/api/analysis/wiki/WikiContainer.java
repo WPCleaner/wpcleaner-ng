@@ -43,6 +43,7 @@ public class WikiContainer {
   private final WikiDefinition wiki;
   private final String text;
   private final PageAnalysisRepositories repositories;
+  private final PageTitleNormalizer titleNormalizer;
   private final PreprocessorContainer preprocessor;
   private final TagContainer tags;
   private final List<BehaviorSwitchElement> behaviorSwitches;
@@ -68,10 +69,12 @@ public class WikiContainer {
       final String text,
       final PreprocessorContainer preprocessor,
       final TagContainer tags,
+      final PageTitleNormalizer titleNormalizer,
       final PageAnalysisRepositories repositories) {
     this.wiki = wiki;
     this.text = text;
     this.repositories = repositories;
+    this.titleNormalizer = titleNormalizer;
     this.preprocessor = preprocessor;
     this.tags = tags;
     this.behaviorSwitches = new ArrayList<>();
@@ -171,9 +174,7 @@ public class WikiContainer {
     try {
       if (!done) {
         final List<MagicWord> magicWords = repositories.magicWordRepository().getMagicWords(wiki);
-        final TitleDecoder titleDecoder =
-            new TitleDecoder(
-                new PageTitleNormalizer(repositories.namespaceRepository().getNamespaces(wiki)));
+        final TitleDecoder titleDecoder = new TitleDecoder(titleNormalizer);
         final Optional<RedirectAnalyzer.Redirect> redirectArea =
             new RedirectAnalyzer(text, magicWords, titleDecoder).analyze();
         final int contentBegin =
@@ -189,6 +190,7 @@ public class WikiContainer {
                 text,
                 textBrowser,
                 repositories.namespaceRepository().getNamespaces(wiki),
+                titleNormalizer,
                 new ImageParameterFactory(magicWords),
                 preprocessor.getCurlyBracketElements());
         final TextContainers containers = new TextContainers(text, preprocessor);
@@ -196,9 +198,11 @@ public class WikiContainer {
             new SquareBracketAnalyzer(
                 text,
                 new CommentedText(text, preprocessor.getComments()),
-                repositories.interwikiRepository().getInterwikis(wiki),
-                repositories.mainPageRepository().getMainPage(wiki).orElse(null),
-                repositories.namespaceRepository().getNamespaces(wiki),
+                new SquareBracketElementFactory(
+                    repositories.interwikiRepository().getInterwikis(wiki),
+                    repositories.mainPageRepository().getMainPage(wiki).orElse(null),
+                    repositories.namespaceRepository().getNamespaces(wiki),
+                    titleNormalizer),
                 repositories.protocolRepository().getProtocols(wiki),
                 imageAnalyzer,
                 containers,

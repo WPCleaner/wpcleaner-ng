@@ -5,14 +5,12 @@ package org.wpcleaner.api.repository.protocol;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
@@ -21,41 +19,28 @@ import org.wpcleaner.api.wiki.definition.WikiDefinition;
 @Service
 public class ProtocolRepository implements LogoutHook {
 
-  private final Map<WikiDefinition, List<Protocol>> protocols = new HashMap<>();
-  private final Lock protocolsLock = new ReentrantLock();
+  private final Map<WikiDefinition, List<Protocol>> protocols = new ConcurrentHashMap<>();
 
   public void addProtocol(final WikiDefinition wiki, final Protocol protocol) {
-    protocolsLock.lock();
-    try {
-      final List<Protocol> wikiProtocols = protocols.computeIfAbsent(wiki, _ -> new ArrayList<>());
-      if (wikiProtocols.stream()
-          .map(Protocol::value)
-          .anyMatch(value -> Objects.equals(value, protocol.value()))) {
-        return;
-      }
-      wikiProtocols.add(protocol);
-      wikiProtocols.sort(Comparator.comparing(Protocol::value));
-    } finally {
-      protocolsLock.unlock();
-    }
+    protocols.merge(
+        wiki,
+        List.of(protocol),
+        (wikiProtocols, _) ->
+            wikiProtocols.stream()
+                    .map(Protocol::value)
+                    .anyMatch(value -> Objects.equals(value, protocol.value()))
+                ? wikiProtocols
+                : Stream.concat(wikiProtocols.stream(), Stream.of(protocol))
+                    .sorted(Comparator.comparing(Protocol::value))
+                    .toList());
   }
 
   public List<Protocol> getProtocols(final WikiDefinition wiki) {
-    protocolsLock.lock();
-    try {
-      return List.copyOf(protocols.getOrDefault(wiki, List.of()));
-    } finally {
-      protocolsLock.unlock();
-    }
+    return protocols.getOrDefault(wiki, List.of());
   }
 
   @Override
   public void logout(final ConnectedUser user) {
-    protocolsLock.lock();
-    try {
-      protocols.clear();
-    } finally {
-      protocolsLock.unlock();
-    }
+    protocols.clear();
   }
 }

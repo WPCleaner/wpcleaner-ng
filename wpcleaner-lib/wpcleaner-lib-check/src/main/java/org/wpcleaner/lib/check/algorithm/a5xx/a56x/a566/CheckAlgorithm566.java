@@ -58,6 +58,10 @@ public class CheckAlgorithm566 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
+    final List<Element> tags = UNWANTED_TAGS.findComplete(analysis);
+    if (tags.isEmpty()) {
+      return List.of();
+    }
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository
             .getConfiguration(analysis.getWiki())
@@ -70,9 +74,7 @@ public class CheckAlgorithm566 implements CheckAlgorithm {
             TemplateConfiguration.of(configuration),
             createCategoryViews(analysis, configuration),
             analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id);
-    return UNWANTED_TAGS.findComplete(analysis).stream()
-        .map(tag -> createError(context, tag))
-        .toList();
+    return tags.stream().map(tag -> createError(context, tag)).toList();
   }
 
   private static CheckError createError(final Context context, final Element tag) {

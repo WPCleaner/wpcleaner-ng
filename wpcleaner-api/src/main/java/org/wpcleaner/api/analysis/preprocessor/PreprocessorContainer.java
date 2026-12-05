@@ -24,7 +24,6 @@ import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
-import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
 @SuppressWarnings("PMD.DataClass")
@@ -34,7 +33,7 @@ public class PreprocessorContainer {
   private final String text;
   private final ExtensionTagRepository extensionTagRepository;
   private final MagicWordRepository magicWordRepository;
-  private final NamespaceRepository namespaceRepository;
+  private final PageTitleNormalizer titleNormalizer;
   private final List<CommentElement> comments;
   private final List<TagElement> tags;
   private final List<CompleteTagElement> completeTags;
@@ -52,12 +51,12 @@ public class PreprocessorContainer {
       final String text,
       final ExtensionTagRepository extensionTagRepository,
       final MagicWordRepository magicWordRepository,
-      final NamespaceRepository namespaceRepository) {
+      final PageTitleNormalizer titleNormalizer) {
     this.wiki = wiki;
     this.text = text;
     this.extensionTagRepository = extensionTagRepository;
     this.magicWordRepository = magicWordRepository;
-    this.namespaceRepository = namespaceRepository;
+    this.titleNormalizer = titleNormalizer;
     this.comments = new ArrayList<>();
     this.tags = new ArrayList<>();
     this.completeTags = new ArrayList<>();
@@ -133,9 +132,7 @@ public class PreprocessorContainer {
                 .collect(Collectors.toUnmodifiableSet());
         final CurlyBracketElementFactory curlyBracketElementFactory =
             new CurlyBracketElementFactory(
-                text,
-                magicWordRepository.getMagicWords(wiki),
-                new PageTitleNormalizer(namespaceRepository.getNamespaces(wiki)));
+                text, magicWordRepository.getMagicWords(wiki), titleNormalizer);
         final TitleElementFactory titleElementFactory = new TitleElementFactory(text);
         final PreprocessorAnalyzer analyzer =
             new PreprocessorAnalyzer(

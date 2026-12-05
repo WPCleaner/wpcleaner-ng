@@ -15,7 +15,6 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.TextBrowser;
@@ -24,29 +23,13 @@ import org.wpcleaner.api.analysis.gallery.GalleryElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.magiclink.MagicLinkElement;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.magiclink.MagicLinkType;
 import org.wpcleaner.api.repository.protocol.Protocol;
 
 final class MagicLinkAnalyzer {
 
   private static final String RELATIVE_PROTOCOL = "//";
-  private static final String NO_MATCH = "(?!)";
-  private static final String URL_CHARACTER = "[^\\]\\[<>\"\\x00-\\x20\\x7F\\p{Zs}\\x{FFFD}]";
-  private static final String ADDRESS = "(?:[0-9.]+|\\[(?i:[0-9a-f:.]+)\\]|" + URL_CHARACTER + ")";
-  private static final String SPACE = "(?:[\\x20\\t]|&nbsp;|&#0*160;|&#[Xx]0*[Aa]0;|\\p{Zs})";
-  private static final String SPACES = "(?>" + SPACE + "+)";
-  private static final String SPACE_OR_DASH = "(?:-|" + SPACE + ")";
-  private static final String MAGIC_LINK =
-      "(?:(RFC|PMID)"
-          + SPACES
-          + "([0-9]+)\\b|(ISBN)"
-          + SPACES
-          + "((?:97[89]"
-          + SPACE_OR_DASH
-          + "?)?(?:[0-9]"
-          + SPACE_OR_DASH
-          + "?){9}[0-9Xx]\\b))";
-  private static final String MAGIC_LINK_FIRST_LETTERS = "RPI";
   private static final Pattern URL_END_ENTITY =
       Pattern.compile("&(lt|gt|nbsp|#x0*(3[CcEe]|[Aa]0)|#0*(60|62|160));");
   private static final Pattern TRAILING_ENTITY =
@@ -61,6 +44,7 @@ final class MagicLinkAnalyzer {
   private static final int NUMBERED_NUMBER_GROUP = 3;
   private static final int ISBN_TYPE_GROUP = 4;
   private static final int ISBN_NUMBER_GROUP = 5;
+  private static final ConfigurationCache<MagicLinkPattern> PATTERNS = new ConfigurationCache<>();
 
   private final String text;
   private final TextBrowser textBrowser;
@@ -68,7 +52,7 @@ final class MagicLinkAnalyzer {
   private final List<Protocol> protocols;
   private final TextContainers containers;
   private final NavigableSet<Integer> curlyBracketElementBegins;
-  private final Pattern pattern;
+  private final MagicLinkPattern pattern;
   private final List<MagicLinkElement> magicLinks;
   private final List<ExternalLinkElement> freeExternalLinks;
 
@@ -89,15 +73,7 @@ final class MagicLinkAnalyzer {
         curlyBracketElements.stream()
             .map(Element::begin)
             .collect(Collectors.toCollection(TreeSet::new));
-    this.pattern =
-        Pattern.compile(
-            "(?=["
-                + createFirstLetters()
-                + "])\\b(?:("
-                + createUrlPattern()
-                + ")|"
-                + MAGIC_LINK
-                + ")");
+    this.pattern = PATTERNS.get(protocols, () -> MagicLinkPattern.of(this.protocols));
     this.magicLinks = new ArrayList<>();
     this.freeExternalLinks = new ArrayList<>();
   }
@@ -131,17 +107,26 @@ final class MagicLinkAnalyzer {
                                     image.begin(), image.end(), image.findCaption())))
                 .flatMap(Function.identity())
                 .toList());
-    final Matcher matcher = pattern.matcher(text);
-    while (matcher.find()) {
-      final int begin = matcher.start();
-      if (isOutsideOtherElements(begin, matcher.end(), linkAreas)) {
-        if (matcher.group(URL_GROUP) == null) {
-          createMagicLink(matcher)
-              .filter(magicLink -> enabledMagicLinks.contains(magicLink.type()))
-              .ifPresent(magicLinks::add);
-        } else {
-          createFreeExternalLink(begin, matcher.end()).ifPresent(freeExternalLinks::add);
-        }
+    final Matcher matcher =
+        pattern.pattern().matcher(text).useTransparentBounds(true).useAnchoringBounds(false);
+    int end = 0;
+    for (final int begin : pattern.findPossibleBegins(text)) {
+      if (begin >= end && matcher.region(begin, text.length()).lookingAt()) {
+        addLink(matcher, linkAreas);
+        end = matcher.end();
+      }
+    }
+  }
+
+  private void addLink(final Matcher matcher, final SortedAreas linkAreas) {
+    final int begin = matcher.start();
+    if (isOutsideOtherElements(begin, matcher.end(), linkAreas)) {
+      if (matcher.group(URL_GROUP) == null) {
+        createMagicLink(matcher)
+            .filter(magicLink -> enabledMagicLinks.contains(magicLink.type()))
+            .ifPresent(magicLinks::add);
+      } else {
+        createFreeExternalLink(begin, matcher.end()).ifPresent(freeExternalLinks::add);
       }
     }
   }
@@ -205,35 +190,6 @@ final class MagicLinkAnalyzer {
         .mapToInt(String::length)
         .max()
         .orElse(0);
-  }
-
-  private String createFirstLetters() {
-    return Stream.concat(
-            protocols.stream().map(Protocol::value), Stream.of(MAGIC_LINK_FIRST_LETTERS.split("")))
-        .mapToInt(value -> value.codePointAt(0))
-        .flatMap(
-            firstLetter ->
-                IntStream.of(
-                    firstLetter,
-                    Character.toLowerCase(firstLetter),
-                    Character.toUpperCase(firstLetter)))
-        .distinct()
-        .mapToObj(firstLetter -> "\\x{" + Integer.toHexString(firstLetter) + "}")
-        .collect(Collectors.joining());
-  }
-
-  private String createUrlPattern() {
-    if (protocols.isEmpty()) {
-      return NO_MATCH;
-    }
-    return "(?i:"
-        + protocols.stream()
-            .map(protocol -> Pattern.quote(protocol.value()))
-            .collect(Collectors.joining("|"))
-        + ")"
-        + ADDRESS
-        + URL_CHARACTER
-        + "*";
   }
 
   private static Stream<Area> computeAreasWithoutCaption(

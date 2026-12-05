@@ -16,8 +16,6 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.analysis.languagelink.LanguageLinkElement;
-import org.wpcleaner.api.repository.interwiki.Interwiki;
-import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.repository.protocol.Protocol;
 
 final class SquareBracketAnalyzer {
@@ -50,9 +48,7 @@ final class SquareBracketAnalyzer {
   SquareBracketAnalyzer(
       final String text,
       final CommentedText commentedText,
-      final List<Interwiki> interwikis,
-      @Nullable final String mainPage,
-      final List<Namespace> namespaces,
+      final SquareBracketElementFactory elementFactory,
       final List<Protocol> protocols,
       final ImageAnalyzer imageAnalyzer,
       final TextContainers containers,
@@ -63,7 +59,7 @@ final class SquareBracketAnalyzer {
     this.imageAnalyzer = imageAnalyzer;
     this.containers = containers;
     this.curlyBracketEnds = new CurlyBracketEnds(curlyBracketElements);
-    this.elementFactory = new SquareBracketElementFactory(interwikis, mainPage, namespaces);
+    this.elementFactory = elementFactory;
     this.externalLinks = new ArrayList<>();
   }
 

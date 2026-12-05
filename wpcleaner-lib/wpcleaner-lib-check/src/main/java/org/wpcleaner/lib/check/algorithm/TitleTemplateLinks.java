@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -43,10 +44,14 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
     if (titleTemplates.isEmpty()) {
       return new TitleTemplateLinks(Map.of(), Map.of());
     }
-    final List<Element> curlyBracketElements =
+    final Map<Integer, Element> curlyBracketElements =
         Stream.<List<? extends Element>>of(analysis.getTemplates(), analysis.getParameters())
             .<Element>flatMap(List::stream)
-            .toList();
+            .collect(
+                Collectors.toMap(
+                    Element::begin,
+                    Function.identity(),
+                    BinaryOperator.maxBy(Comparator.comparingInt(Element::end))));
     final List<Link> links =
         Stream.<List<? extends Element>>of(
                 analysis.getInternalLinks(), analysis.getInterwikiLinks())
@@ -73,20 +78,16 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
   private static Optional<Link> findLink(
       final String text,
       final Element link,
-      final List<Element> curlyBracketElements,
+      final Map<Integer, Element> curlyBracketElements,
       final Set<PageTitle> titleTemplates) {
     final List<Element> elementsInTarget = new ArrayList<>();
     final int targetEnd = link.end() - LINK_END.length();
     int index = link.begin() + LINK_START.length();
     while (index < targetEnd && text.charAt(index) != PIPE) {
-      final int position = index;
-      final Optional<Element> element =
-          curlyBracketElements.stream()
-              .filter(candidate -> candidate.begin() == position)
-              .max(Comparator.comparingInt(Element::end));
-      if (element.isPresent()) {
-        elementsInTarget.add(element.get());
-        index = element.get().end();
+      final Element element = curlyBracketElements.get(index);
+      if (element != null) {
+        elementsInTarget.add(element);
+        index = element.end();
       } else {
         index++;
       }

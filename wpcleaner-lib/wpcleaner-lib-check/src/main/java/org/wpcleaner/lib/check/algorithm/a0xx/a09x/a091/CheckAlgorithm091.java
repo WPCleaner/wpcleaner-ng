@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
@@ -23,6 +22,7 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkType;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
@@ -36,6 +36,7 @@ import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
 import org.wpcleaner.lib.check.algorithm.link.BracketedArticleLink;
 import org.wpcleaner.lib.check.algorithm.link.LanguageLinkTemplate;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
@@ -54,6 +55,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   private static final String INVALID_TITLE_CHARACTERS = "{}|";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final ConfigurationCache<InterwikiIndex> interwikiIndex = new ConfigurationCache<>();
 
   public CheckAlgorithm091(final CheckWikiConfigurationRepository checkWikiRepository) {
     this.checkWikiRepository = checkWikiRepository;
@@ -69,27 +71,25 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     if (analysis.getPageTitle().namespace() % 2 != 0) {
       return List.of();
     }
+    final CheckWikiConfiguration checkWikiConfiguration =
+        checkWikiRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
+        checkWikiConfiguration
             .getAlgorithm(ALGORITHM_NUMBER)
             .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
     final boolean onlyLanguage = configuration.getBoolean(PARAMETER_ONLY_LANGUAGE, true);
     final boolean onlyLocal = configuration.getBoolean(PARAMETER_ONLY_LOCAL, true);
-    final List<Interwiki> interwikis =
-        analysis.getInterwikis().stream()
-            .filter(interwiki -> !onlyLanguage || interwiki.language() != null)
-            .filter(interwiki -> !onlyLocal || interwiki.local())
-            .filter(interwiki -> !ArticleUrl.isWikiItself(analysis.getWiki(), interwiki))
-            .sorted(
-                Comparator.comparing((Interwiki interwiki) -> interwiki.language() == null)
-                    .thenComparing(interwiki -> interwiki.deprecated() != null))
-            .toList();
+    final InterwikiIndex interwikis =
+        interwikiIndex.get(
+            List.of(analysis.getInterwikis(), checkWikiConfiguration),
+            () ->
+                InterwikiIndex.of(
+                    analysis.getInterwikis(), analysis.getWiki(), onlyLanguage, onlyLocal));
     final List<TemplateDefinition> linkTemplates =
         configuration.getTemplateDefinitions(
             PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
     final List<LanguageLinkTemplate> languageLinkTemplates =
-        LanguageLinkTemplate.of(checkWikiRepository.getConfiguration(analysis.getWiki()));
+        LanguageLinkTemplate.of(checkWikiConfiguration);
     final LinkTemplates templates = new LinkTemplates(linkTemplates, languageLinkTemplates);
     final List<CheckError> errors = new ArrayList<>();
     analysis
@@ -124,20 +124,22 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   }
 
   private static Optional<InterwikiUrl> findInterwikiUrl(
-      final List<Interwiki> interwikis, final String url) {
-    return interwikis.stream()
-        .map(
-            interwiki ->
-                ArticleUrl.of(interwiki, url)
-                    .map(articleUrl -> new InterwikiUrl(interwiki, articleUrl))
-                    .orElse(null))
-        .filter(Objects::nonNull)
-        .findFirst();
+      final InterwikiIndex interwikis, final String url) {
+    return ArticleUrl.parse(url)
+        .flatMap(
+            uri ->
+                interwikis.findInterwikis(uri).stream()
+                    .flatMap(
+                        interwiki ->
+                            ArticleUrl.of(interwiki, uri)
+                                .map(articleUrl -> new InterwikiUrl(interwiki, articleUrl))
+                                .stream())
+                    .findFirst());
   }
 
   private static Optional<CheckError> analyzeImage(
       final PageAnalysis analysis,
-      final List<Interwiki> interwikis,
+      final InterwikiIndex interwikis,
       @Nullable final PageTitle image,
       final Optional<ImageParameter> link) {
     return link.flatMap(
@@ -204,13 +206,14 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
 
   private static Optional<CheckError> analyzePipe(
       final PageAnalysis analysis,
-      final List<Interwiki> interwikis,
+      final InterwikiIndex interwikis,
       final ExternalLinkElement link,
       final LinkTemplates templates) {
     if (!link.bracketed() || link.target().indexOf(PIPE) < 0) {
       return Optional.empty();
     }
-    return interwikis.stream()
+    return ArticleUrl.parse(link.target().substring(0, link.target().indexOf(PIPE))).stream()
+        .flatMap(uri -> interwikis.findInterwikis(uri).stream())
         .flatMap(
             interwiki ->
                 BracketedArticleLink.of(analysis, link, interwiki).stream()
@@ -232,7 +235,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   }
 
   private static Optional<CheckError> analyzeInvalidTitle(
-      final List<Interwiki> interwikis,
+      final InterwikiIndex interwikis,
       final ExternalLinkElement link,
       final LinkTemplates templates) {
     if (link.bracketed()) {

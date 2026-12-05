@@ -6,7 +6,9 @@ package org.wpcleaner.api.analysis;
  */
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
@@ -65,6 +67,7 @@ public final class PageAnalysis {
   private final List<MagicWord> magicWords;
   private final List<Protocol> protocols;
   private final Function<String, PageAnalysis> otherTextAnalyzer;
+  private final Map<PageAnalysisCacheKey<?>, Object> cache = new ConcurrentHashMap<>();
 
   public PageAnalysis(
       final WikiDefinition wiki,
@@ -74,7 +77,7 @@ public final class PageAnalysis {
     this.wiki = wiki;
     this.title = title;
     this.namespaces = repositories.namespaceRepository().getNamespaces(wiki);
-    this.titleNormalizer = new PageTitleNormalizer(namespaces);
+    this.titleNormalizer = PageTitleNormalizer.of(namespaces);
     this.pageTitle =
         titleNormalizer
             .normalize(title, CommonNamespaces.MAIN.id)
@@ -86,9 +89,10 @@ public final class PageAnalysis {
             this.text,
             repositories.extensionTagRepository(),
             repositories.magicWordRepository(),
-            repositories.namespaceRepository());
+            titleNormalizer);
     this.tags = new TagContainer(this.text, preprocessor);
-    this.wikiElements = new WikiContainer(wiki, this.text, preprocessor, tags, repositories);
+    this.wikiElements =
+        new WikiContainer(wiki, this.text, preprocessor, tags, titleNormalizer, repositories);
     this.timelines = new TimelineContainer(this.text, preprocessor);
     this.interwikis = repositories.interwikiRepository().getInterwikis(wiki);
     this.magicWords = repositories.magicWordRepository().getMagicWords(wiki);
@@ -98,6 +102,17 @@ public final class PageAnalysis {
 
   public PageAnalysis withText(final String otherText) {
     return otherTextAnalyzer.apply(otherText);
+  }
+
+  @SuppressWarnings("unchecked")
+  public <T> T getCached(final PageAnalysisCacheKey<T> key) {
+    final Object cached = cache.get(key);
+    if (cached != null) {
+      return (T) cached;
+    }
+    final T computed = key.compute(this);
+    final Object previous = cache.putIfAbsent(key, computed);
+    return previous == null ? computed : (T) previous;
   }
 
   public List<Interwiki> getInterwikis() {

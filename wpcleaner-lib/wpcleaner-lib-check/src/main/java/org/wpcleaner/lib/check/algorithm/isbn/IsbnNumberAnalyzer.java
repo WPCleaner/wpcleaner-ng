@@ -52,7 +52,7 @@ public class IsbnNumberAnalyzer {
             .getAlgorithm(algorithmNumber)
             .orElseGet(() -> new CheckAlgorithmConfiguration(algorithmNumber, Map.of()));
     final IsbnIgnoreRules ignoreRules = new IsbnIgnoreRules(analysis, wpcleanerConfiguration);
-    final IsbnHelpRequest helpRequest = new IsbnHelpRequest(wpcleanerConfiguration);
+    final IsbnHelpRequest helpRequest = IsbnHelpRequest.of(wpcleanerConfiguration);
     final List<CheckError> errors = new ArrayList<>();
     for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
       if (isbn.valid() && isbn.number().length() == length) {
