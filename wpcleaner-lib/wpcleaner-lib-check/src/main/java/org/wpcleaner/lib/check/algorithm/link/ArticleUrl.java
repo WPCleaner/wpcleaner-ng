@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -31,30 +32,34 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
   private static final char ATTRIBUTE_VALUE = '=';
   private static final char HOST_SEPARATOR = '.';
   private static final String MOBILE_HOST = ".m";
+  private static final Map<String, Optional<InterwikiBase>> INTERWIKI_BASES =
+      new ConcurrentHashMap<>();
+  private static final Map<String, Optional<String>> INTERWIKI_HOSTS = new ConcurrentHashMap<>();
 
   public ArticleUrl {
     attributes = Map.copyOf(attributes);
   }
 
   public static Optional<ArticleUrl> of(final WikiDefinition wiki, final String url) {
-    return cleanUrl(url).flatMap(ArticleUrl::toUri).flatMap(uri -> of(wiki, uri));
+    return parse(url).flatMap(uri -> of(wiki, uri));
   }
 
   public static Optional<ArticleUrl> of(final Interwiki interwiki, final String url) {
-    final int parameter = interwiki.url().indexOf(TITLE_PARAMETER);
-    if (parameter < 0) {
-      return Optional.empty();
-    }
-    final String suffix = interwiki.url().substring(parameter + TITLE_PARAMETER.length());
-    return cleanUrl(interwiki.url().substring(0, parameter))
-        .flatMap(ArticleUrl::toUri)
-        .flatMap(
-            base -> cleanUrl(url).flatMap(ArticleUrl::toUri).flatMap(uri -> of(base, suffix, uri)));
+    return parse(url).flatMap(uri -> of(interwiki, uri));
+  }
+
+  public static Optional<ArticleUrl> of(final Interwiki interwiki, final URI uri) {
+    return INTERWIKI_BASES
+        .computeIfAbsent(interwiki.url(), InterwikiBase::of)
+        .flatMap(base -> base.find(uri));
+  }
+
+  public static Optional<URI> parse(final String url) {
+    return cleanUrl(url).flatMap(ArticleUrl::toUri);
   }
 
   public static boolean isRevisionWithoutTitle(final WikiDefinition wiki, final String url) {
-    return cleanUrl(url)
-        .flatMap(ArticleUrl::toUri)
+    return parse(url)
         .filter(uri -> isWikiHost(wiki, uri) && wiki.indexPath().equals(uri.getPath()))
         .map(ArticleUrl::parseQuery)
         .filter(
@@ -64,7 +69,8 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
   }
 
   public static Optional<String> findHost(final Interwiki interwiki) {
-    return cleanUrl(interwiki.url()).flatMap(ArticleUrl::toUri).map(URI::getHost);
+    return INTERWIKI_HOSTS.computeIfAbsent(
+        interwiki.url(), interwikiUrl -> parse(interwikiUrl).map(URI::getHost));
   }
 
   public static boolean isWikiItself(final WikiDefinition wiki, final Interwiki interwiki) {
@@ -77,31 +83,50 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
     return url.startsWith(PROTOCOL_RELATIVE_PREFIX) ? "https:" + url : url;
   }
 
-  private static Optional<ArticleUrl> of(final URI base, final String suffix, final URI uri) {
-    final String host = uri.getHost();
-    if (host == null || !isSameHost(host, base.getHost())) {
-      return Optional.empty();
-    }
-    final Map<String, String> attributes = parseQuery(uri);
-    final String path = Objects.requireNonNullElse(uri.getPath(), "");
-    final String basePath = Objects.requireNonNullElse(base.getPath(), "");
-    final Optional<String> title =
-        base.getRawQuery() == null
-            ? findTitleInPath(path, basePath, suffix)
-            : findTitleInQuery(path, basePath, base.getRawQuery() + suffix, attributes);
-    return create(title.orElse(null), attributes, uri);
-  }
+  private record InterwikiBase(URI base, String suffix, @Nullable String mobileHost) {
 
-  private static boolean isSameHost(final String host, @Nullable final String baseHost) {
-    if (baseHost == null) {
-      return false;
+    private static Optional<InterwikiBase> of(final String interwikiUrl) {
+      final int parameter = interwikiUrl.indexOf(TITLE_PARAMETER);
+      if (parameter < 0) {
+        return Optional.empty();
+      }
+      final String suffix = interwikiUrl.substring(parameter + TITLE_PARAMETER.length());
+      return parse(interwikiUrl.substring(0, parameter))
+          .map(base -> new InterwikiBase(base, suffix, findMobileHost(base.getHost())));
     }
-    final int firstDot = baseHost.indexOf(HOST_SEPARATOR);
-    return host.equalsIgnoreCase(baseHost)
-        || (firstDot > 0
-            && baseHost.indexOf(HOST_SEPARATOR, firstDot + 1) > 0
-            && host.equalsIgnoreCase(
-                baseHost.substring(0, firstDot) + MOBILE_HOST + baseHost.substring(firstDot)));
+
+    private static @Nullable String findMobileHost(@Nullable final String baseHost) {
+      if (baseHost == null) {
+        return null;
+      }
+      final int firstDot = baseHost.indexOf(HOST_SEPARATOR);
+      if (firstDot <= 0 || baseHost.indexOf(HOST_SEPARATOR, firstDot + 1) <= 0) {
+        return null;
+      }
+      return baseHost.substring(0, firstDot) + MOBILE_HOST + baseHost.substring(firstDot);
+    }
+
+    private Optional<ArticleUrl> find(final URI uri) {
+      final String host = uri.getHost();
+      if (host == null || !isSameHost(host)) {
+        return Optional.empty();
+      }
+      final Map<String, String> attributes = parseQuery(uri);
+      final String path = Objects.requireNonNullElse(uri.getPath(), "");
+      final String basePath = Objects.requireNonNullElse(base.getPath(), "");
+      final Optional<String> title =
+          base.getRawQuery() == null
+              ? findTitleInPath(path, basePath, suffix)
+              : findTitleInQuery(path, basePath, base.getRawQuery() + suffix, attributes);
+      return create(title.orElse(null), attributes, uri);
+    }
+
+    private boolean isSameHost(final String host) {
+      final String baseHost = base.getHost();
+      return baseHost != null
+          && (host.equalsIgnoreCase(baseHost)
+              || (mobileHost != null && host.equalsIgnoreCase(mobileHost)));
+    }
   }
 
   private static Optional<String> findTitleInPath(

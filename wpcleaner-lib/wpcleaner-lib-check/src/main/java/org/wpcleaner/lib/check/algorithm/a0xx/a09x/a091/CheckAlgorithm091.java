@@ -125,14 +125,17 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
 
   private static Optional<InterwikiUrl> findInterwikiUrl(
       final List<Interwiki> interwikis, final String url) {
-    return interwikis.stream()
-        .map(
-            interwiki ->
-                ArticleUrl.of(interwiki, url)
-                    .map(articleUrl -> new InterwikiUrl(interwiki, articleUrl))
-                    .orElse(null))
-        .filter(Objects::nonNull)
-        .findFirst();
+    return ArticleUrl.parse(url)
+        .flatMap(
+            uri ->
+                interwikis.stream()
+                    .map(
+                        interwiki ->
+                            ArticleUrl.of(interwiki, uri)
+                                .map(articleUrl -> new InterwikiUrl(interwiki, articleUrl))
+                                .orElse(null))
+                    .filter(Objects::nonNull)
+                    .findFirst());
   }
 
   private static Optional<CheckError> analyzeImage(

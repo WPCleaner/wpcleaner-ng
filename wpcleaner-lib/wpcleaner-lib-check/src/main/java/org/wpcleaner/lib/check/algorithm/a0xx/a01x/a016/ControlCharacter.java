@@ -5,7 +5,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a01x.a016;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -87,6 +86,9 @@ enum ControlCharacter {
 
   private static final int CHECK_MARK_SYMBOL = 0xF0FC;
   private static final List<String> CHECK_MARK_ALTERNATIVES = List.of("*", "✓");
+  private static final List<ControlCharacter> CONTROLS = List.of(values());
+  private static final int FIRST_CODE_POINT =
+      CONTROLS.stream().mapToInt(control -> control.first).min().orElseThrow();
 
   private final int first;
   private final int last;
@@ -108,9 +110,15 @@ enum ControlCharacter {
   }
 
   static Optional<ControlCharacter> of(final int codePoint) {
-    return Arrays.stream(values())
-        .filter(control -> control.first <= codePoint && codePoint <= control.last)
-        .findFirst();
+    if (codePoint < FIRST_CODE_POINT) {
+      return Optional.empty();
+    }
+    for (final ControlCharacter control : CONTROLS) {
+      if (control.first <= codePoint && codePoint <= control.last) {
+        return Optional.of(control);
+      }
+    }
+    return Optional.empty();
   }
 
   boolean isRemovable() {

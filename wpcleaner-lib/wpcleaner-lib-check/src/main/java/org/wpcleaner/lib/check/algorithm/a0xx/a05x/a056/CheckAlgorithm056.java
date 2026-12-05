@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
@@ -69,6 +70,11 @@ public class CheckAlgorithm056 implements CheckAlgorithm {
           new Arrow("===>", "⇒"),
           new Arrow("==>", "⇒"),
           new Arrow(ATTRIBUTE_ARROW, "⇒", "≥"));
+  private static final String ARROW_FIRST_CHARACTERS =
+      ARROWS.stream()
+          .map(arrow -> arrow.text().substring(0, 1))
+          .distinct()
+          .collect(Collectors.joining());
 
   @Override
   public int number() {
@@ -96,7 +102,15 @@ public class CheckAlgorithm056 implements CheckAlgorithm {
   }
 
   private static Optional<Arrow> findArrow(final String text, final int index) {
-    return ARROWS.stream().filter(arrow -> text.startsWith(arrow.text(), index)).findFirst();
+    if (ARROW_FIRST_CHARACTERS.indexOf(text.charAt(index)) < 0) {
+      return Optional.empty();
+    }
+    for (final Arrow arrow : ARROWS) {
+      if (text.startsWith(arrow.text(), index)) {
+        return Optional.of(arrow);
+      }
+    }
+    return Optional.empty();
   }
 
   private static IgnoredAreas findIgnoredAreas(final PageAnalysis analysis) {
