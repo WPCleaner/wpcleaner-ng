@@ -5,7 +5,7 @@ package org.wpcleaner.lib.check.algorithm.isbn;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-public enum IsbnRangeStatus {
+enum IsbnRangeStatus {
   ASSIGNED,
   RESERVED,
   UNKNOWN
