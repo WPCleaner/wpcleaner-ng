@@ -17,7 +17,7 @@ final class IsbnSeparatorScanner {
 
   private static final char SPACE = ' ';
   private static final char LINK_BEGIN = '[';
-  private static final String INCORRECT_BEGIN_CHARACTERS = ":;‐\t—=–#('|.";
+  private static final String INCORRECT_BEGIN_CHARACTERS = ":;‐\t—=–#('|.\u202F";
   private static final List<String> INCORRECT_BEGIN_STRINGS = List.of("&nbsp;");
 
   private final PageAnalysis analysis;
