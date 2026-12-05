@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
+package org.wpcleaner.lib.check.algorithm.isbn;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
  */
 
 import java.util.Locale;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
 
 final class SuggestedValue {
 

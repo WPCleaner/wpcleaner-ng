@@ -1,0 +1,83 @@
+package org.wpcleaner.lib.check.algorithm.a0xx.a07x.a070;
+
+/*
+ * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.stereotype.Component;
+import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
+import org.wpcleaner.lib.check.CheckAlgorithm;
+import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnIgnoreRules;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnScanner;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
+import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
+import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
+import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
+
+@Component
+public class CheckAlgorithm070 implements CheckAlgorithm {
+
+  static final int ALGORITHM_NUMBER = 70;
+  static final String PARAMETER_REASON = "reason";
+
+  private final IsbnScanner isbnScanner;
+  private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final WPCleanerConfigurationRepository wpcleanerRepository;
+
+  public CheckAlgorithm070(
+      final IsbnScanner isbnScanner,
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WPCleanerConfigurationRepository wpcleanerRepository) {
+    this.isbnScanner = isbnScanner;
+    this.checkWikiRepository = checkWikiRepository;
+    this.wpcleanerRepository = wpcleanerRepository;
+  }
+
+  @Override
+  public int number() {
+    return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<CheckError> analyze(final PageAnalysis analysis) {
+    final WPCleanerConfiguration wpcleanerConfiguration =
+        wpcleanerRepository.getConfiguration(analysis.getWiki());
+    final Optional<String> reasonPattern =
+        checkWikiRepository
+            .getConfiguration(analysis.getWiki())
+            .getAlgorithm(ALGORITHM_NUMBER)
+            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
+            .getString(PARAMETER_REASON);
+    final IsbnIgnoreRules ignoreRules = new IsbnIgnoreRules(analysis, wpcleanerConfiguration);
+    final IsbnHelpRequest helpRequest = new IsbnHelpRequest(wpcleanerConfiguration);
+    final List<CheckError> errors = new ArrayList<>();
+    for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
+      if (hasWrongLength(isbn) && !ignoreRules.isIgnored(isbn)) {
+        final Optional<String> reason =
+            reasonPattern.map(
+                pattern -> MessageFormat.format(pattern, Integer.toString(isbn.number().length())));
+        final List<Replacement> replacements = new ArrayList<>(IsbnSuggestions.of(isbn));
+        replacements.addAll(
+            helpRequest.replacements(
+                isbn, analysis.getText().substring(isbn.begin(), isbn.end()), reason));
+        errors.add(new CheckError(ALGORITHM_NUMBER, isbn.begin(), isbn.end(), replacements));
+      }
+    }
+    return List.copyOf(errors);
+  }
+
+  private static boolean hasWrongLength(final IsbnElement isbn) {
+    return isbn.valid() && !isbn.number().isEmpty() && !IsbnValues.hasIsbnLength(isbn.number());
+  }
+}

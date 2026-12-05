@@ -88,6 +88,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 087 – URL parameters outside parsed external links (`&number=`, `&level=`, `&pid=`, `&region=`), file names, plain text `Text&Music` → same prefix logic as legacy, but legacy reports them as warnings and NG has no level.
 - 091 – file description pages (`Source = https://en.wikipedia.org/wiki/File:…`), ~80% of NG pages on frwiki.
 - Whitelists – legacy does not apply whitelist entries to titles with a namespace (category pages listed by legacy, whitelisted for NG: "page whitelisted for NG").
+- 070 – TO CHECK in the first comparison run: legacy gives the WARNING level (not ERROR) to an ISBN of wrong length in a help-requested template (`general_isbn_help_needed_templates`, e.g. `{{ISBN à vérifier|…}}` on frwiki) or followed by a comment; NG has no warning level and reports it as an error. Legacy search-engine actions (OCLC, LCCN, ISSN, similar ISBNs) are not ported.
 
 ## Timing and stale data
 
