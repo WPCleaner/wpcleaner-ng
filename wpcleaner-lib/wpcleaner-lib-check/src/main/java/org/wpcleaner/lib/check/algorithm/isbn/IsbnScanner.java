@@ -57,7 +57,11 @@ public class IsbnScanner {
                 .map(ConfigurationParser::splitLine)
                 .flatMap(line -> IsbnIgnoredTemplate.ofIncorrect(analysis, line).stream())
                 .toList(),
-            isbns);
+            isbns,
+            configuration
+                .getString(WPCleanerParameter.ISBN_CHECK_EAN)
+                .map(Boolean::parseBoolean)
+                .orElse(true));
     return textScanner.scan().stream().sorted(Comparator.comparingInt(Element::begin)).toList();
   }
 

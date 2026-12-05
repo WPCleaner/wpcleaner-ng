@@ -59,6 +59,37 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 39, 57, textOrTemplate("2-07-036822-8")));
   }
 
+  @DisplayName("should report ISBN behind an EAN prefix, but not other EAN")
+  @Test
+  void reportIsbnBehindEan() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "A EAN 9782266111560 b ean-13: 978-2-266-11156-0 c EAN 3017620422003 d"
+                + " JEAN 9782266111560 e EAN 2266111566 f");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 2, 19, textOrTemplate("9782266111560")),
+            new CheckError(ALGORITHM, 22, 47, textOrTemplate("978-2-266-11156-0")));
+  }
+
+  @DisplayName("should not report ISBN behind an EAN prefix when EAN are not checked")
+  @Test
+  void ignoreEanWhenNotChecked() {
+    // GIVEN
+    givenConfiguration(
+        Map.of(USE_TEMPLATE, DEFAULT_USE_TEMPLATE),
+        Map.of(ISBN_TEMPLATES, DEFAULT_ISBN_TEMPLATES, "isbn_check_ean", "false"));
+
+    // WHEN
+    final List<CheckError> errors = analyze("A EAN 9782266111560 b");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should suggest corrections keeping the delimiters on both sides of the ISBN")
   @Test
   void keepDelimiters() {

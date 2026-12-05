@@ -17,6 +17,9 @@ final class IsbnTextScanner {
 
   private static final String PREFIX = "ISBN";
   private static final List<String> INCORRECT_PREFIXES = List.of("ISNB", "isbn");
+  private static final List<String> EAN_PREFIXES = List.of("EAN-13", "EAN13", "EAN");
+  private static final List<String> EAN_ISBN_PREFIXES = List.of("978", "979");
+  private static final int EAN_LENGTH = 13;
   private static final String PREFIX_FIRST_CHARACTERS = "IiEe";
   private static final List<String> NUMBER_PREFIXES = List.of("10-", "13-");
   private static final String ANCHOR_LINK = "[[ISBN#";
@@ -26,16 +29,19 @@ final class IsbnTextScanner {
   private final IsbnTextAreas areas;
   private final List<IsbnIgnoredTemplate> ignoredIncorrectTemplates;
   private final List<IsbnElement> isbns;
+  private final boolean checkEan;
 
   IsbnTextScanner(
       final PageAnalysis analysis,
       final List<IsbnIgnoredTemplate> ignoredIncorrectTemplates,
-      final List<IsbnElement> templateIsbns) {
+      final List<IsbnElement> templateIsbns,
+      final boolean checkEan) {
     this.analysis = analysis;
     this.text = analysis.getText();
     this.areas = new IsbnTextAreas(analysis);
     this.ignoredIncorrectTemplates = List.copyOf(ignoredIncorrectTemplates);
     this.isbns = new ArrayList<>(templateIsbns);
+    this.checkEan = checkEan;
   }
 
   List<IsbnElement> scan() {
@@ -59,11 +65,22 @@ final class IsbnTextScanner {
 
   private Optional<IsbnPrefix> findPrefix(final int index) {
     if (text.startsWith(PREFIX, index)) {
-      return Optional.of(new IsbnPrefix(PREFIX, true));
+      return Optional.of(new IsbnPrefix(PREFIX, true, false));
     }
     return INCORRECT_PREFIXES.stream()
         .filter(prefix -> text.regionMatches(true, index, prefix, 0, prefix.length()))
-        .map(prefix -> new IsbnPrefix(prefix, false))
+        .map(prefix -> new IsbnPrefix(prefix, false, false))
+        .findFirst()
+        .or(() -> findEanPrefix(index));
+  }
+
+  private Optional<IsbnPrefix> findEanPrefix(final int index) {
+    if (!checkEan || (index > 0 && Character.isLetter(text.charAt(index - 1)))) {
+      return Optional.empty();
+    }
+    return EAN_PREFIXES.stream()
+        .filter(prefix -> text.regionMatches(true, index, prefix, 0, prefix.length()))
+        .map(prefix -> new IsbnPrefix(prefix, false, true))
         .findFirst();
   }
 
@@ -111,13 +128,19 @@ final class IsbnTextScanner {
     final IsbnNumber number =
         IsbnNumber.scan(text, separator.end(), bounds.correct() && separator.correct());
     if (number.isEmpty()) {
-      if (text.startsWith(candidate.prefix().text(), number.end())
+      if (!candidate.prefix().ean()
+          && text.startsWith(candidate.prefix().text(), number.end())
           && !text.startsWith(ANCHOR_LINK, bounds.begin())) {
         isbns.add(
             new IsbnElement(
                 bounds.begin(), number.end(), "", "", candidate.valid(), false, false, null));
       }
       return number.end();
+    }
+    final String cleanNumber =
+        IsbnElement.cleanNumber(analysis, number.numberBegin(), number.numberEnd());
+    if (candidate.prefix().ean() && !isIsbnInEan(cleanNumber)) {
+      return number.numberEnd();
     }
     final int end = separator.extendEnd(text, bounds.begin(), number.numberEnd());
     final boolean correctIsbn = number.correct() && candidate.prefix().correct();
@@ -127,13 +150,17 @@ final class IsbnTextScanner {
               bounds.begin(),
               end,
               text.substring(number.numberBegin(), number.numberEnd()),
-              IsbnElement.cleanNumber(analysis, number.numberBegin(), number.numberEnd()),
+              cleanNumber,
               candidate.valid(),
               correctIsbn,
               false,
               null));
     }
     return end;
+  }
+
+  private static boolean isIsbnInEan(final String number) {
+    return number.length() == EAN_LENGTH && EAN_ISBN_PREFIXES.stream().anyMatch(number::startsWith);
   }
 
   private IsbnBounds findBounds(final IsbnCandidate candidate) {
@@ -170,7 +197,7 @@ final class IsbnTextScanner {
             .anyMatch(ignored -> ignored.ignoresParameter(template, parameter.name()));
   }
 
-  private record IsbnPrefix(String text, boolean correct) {}
+  private record IsbnPrefix(String text, boolean correct, boolean ean) {}
 
   private record IsbnCandidate(
       int prefixBegin,
