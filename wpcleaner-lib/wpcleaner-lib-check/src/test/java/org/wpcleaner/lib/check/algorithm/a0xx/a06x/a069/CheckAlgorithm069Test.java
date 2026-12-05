@@ -443,6 +443,21 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 2, 24, List.of(new Replacement(TEMPLATE_ISBN, false))));
   }
 
+  @DisplayName("should report a text prefix before an ISBN template")
+  @Test
+  void reportTextPrefix() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "A ISBN : {{ISBN|2266111566}} b ISBN{{ISBN|2266111566}} c XISBN {{ISBN|2266111566}} d");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 2, 28, List.of(new Replacement(TEMPLATE_ISBN, false))),
+            new CheckError(ALGORITHM, 31, 54, List.of(new Replacement(TEMPLATE_ISBN, false))));
+  }
+
   @DisplayName("should read the templates to use from legacy properties")
   @Test
   void useTemplateFromLegacy() {

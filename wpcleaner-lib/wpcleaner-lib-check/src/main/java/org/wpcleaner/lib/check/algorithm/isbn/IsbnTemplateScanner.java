@@ -21,6 +21,8 @@ final class IsbnTemplateScanner {
   private static final Set<String> WIKIDATA_VALUES =
       Set.of("{{#property:p212}}", "{{#property:p957}}");
   private static final List<String> NUMBER_PREFIXES = List.of("10", "13");
+  private static final String TEXT_PREFIX = "ISBN";
+  private static final char TEXT_PREFIX_END = ':';
 
   private final PageAnalysis analysis;
   private final List<IsbnIgnoredTemplate> ignoredTemplates;
@@ -110,6 +112,7 @@ final class IsbnTemplateScanner {
     }
     return Optional.of(
         findNumberPrefixBegin(template)
+            .or(() -> findTextPrefixBegin(template))
             .map(
                 prefixBegin ->
                     new IsbnElement(
@@ -180,6 +183,21 @@ final class IsbnTemplateScanner {
     final boolean isNumberPrefix =
         NUMBER_PREFIXES.stream().anyMatch(prefix -> text.startsWith(prefix, prefixBegin));
     if (!isNumberPrefix || (prefixBegin > 0 && Character.isDigit(text.charAt(prefixBegin - 1)))) {
+      return Optional.empty();
+    }
+    return Optional.of(prefixBegin);
+  }
+
+  private Optional<Integer> findTextPrefixBegin(final TemplateElement template) {
+    final String text = analysis.getText();
+    int index = skipSpacesBackward(text, template.begin());
+    if (index > 0 && text.charAt(index - 1) == TEXT_PREFIX_END) {
+      index = skipSpacesBackward(text, index - 1);
+    }
+    final int prefixBegin = index - TEXT_PREFIX.length();
+    if (prefixBegin < 0
+        || !text.startsWith(TEXT_PREFIX, prefixBegin)
+        || (prefixBegin > 0 && Character.isLetterOrDigit(text.charAt(prefixBegin - 1)))) {
       return Optional.empty();
     }
     return Optional.of(prefixBegin);
