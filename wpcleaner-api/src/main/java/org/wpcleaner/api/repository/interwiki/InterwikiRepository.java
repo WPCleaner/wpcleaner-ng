@@ -5,7 +5,6 @@ package org.wpcleaner.api.repository.interwiki;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
@@ -27,15 +27,17 @@ public class InterwikiRepository implements LogoutHook {
   public void addInterwiki(final WikiDefinition wiki, final Interwiki interwiki) {
     interwikisLock.lock();
     try {
-      final List<Interwiki> wikiInterwikis =
-          interwikis.computeIfAbsent(wiki, _ -> new ArrayList<>());
+      final List<Interwiki> wikiInterwikis = interwikis.getOrDefault(wiki, List.of());
       if (wikiInterwikis.stream()
           .map(Interwiki::prefix)
           .anyMatch(prefix -> Objects.equals(prefix, interwiki.prefix()))) {
         return;
       }
-      wikiInterwikis.add(interwiki);
-      wikiInterwikis.sort(Comparator.comparing(Interwiki::prefix));
+      interwikis.put(
+          wiki,
+          Stream.concat(wikiInterwikis.stream(), Stream.of(interwiki))
+              .sorted(Comparator.comparing(Interwiki::prefix))
+              .toList());
     } finally {
       interwikisLock.unlock();
     }
@@ -44,7 +46,7 @@ public class InterwikiRepository implements LogoutHook {
   public List<Interwiki> getInterwikis(final WikiDefinition wiki) {
     interwikisLock.lock();
     try {
-      return List.copyOf(interwikis.getOrDefault(wiki, List.of()));
+      return interwikis.getOrDefault(wiki, List.of());
     } finally {
       interwikisLock.unlock();
     }

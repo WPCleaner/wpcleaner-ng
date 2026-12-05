@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -54,6 +55,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   private static final String INVALID_TITLE_CHARACTERS = "{}|";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final AtomicReference<@Nullable InterwikiIndex> interwikiIndex = new AtomicReference<>();
 
   public CheckAlgorithm091(final CheckWikiConfigurationRepository checkWikiRepository) {
     this.checkWikiRepository = checkWikiRepository;
@@ -76,15 +78,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
             .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
     final boolean onlyLanguage = configuration.getBoolean(PARAMETER_ONLY_LANGUAGE, true);
     final boolean onlyLocal = configuration.getBoolean(PARAMETER_ONLY_LOCAL, true);
-    final List<Interwiki> interwikis =
-        analysis.getInterwikis().stream()
-            .filter(interwiki -> !onlyLanguage || interwiki.language() != null)
-            .filter(interwiki -> !onlyLocal || interwiki.local())
-            .filter(interwiki -> !ArticleUrl.isWikiItself(analysis.getWiki(), interwiki))
-            .sorted(
-                Comparator.comparing((Interwiki interwiki) -> interwiki.language() == null)
-                    .thenComparing(interwiki -> interwiki.deprecated() != null))
-            .toList();
+    final InterwikiIndex interwikis = findInterwikiIndex(analysis, onlyLanguage, onlyLocal);
     final List<TemplateDefinition> linkTemplates =
         configuration.getTemplateDefinitions(
             PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
@@ -123,12 +117,26 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     return errors.stream().sorted(Comparator.comparingInt(CheckError::begin)).toList();
   }
 
+  private InterwikiIndex findInterwikiIndex(
+      final PageAnalysis analysis, final boolean onlyLanguage, final boolean onlyLocal) {
+    final InterwikiIndex cached = interwikiIndex.get();
+    if (cached != null
+        && cached.isBuiltFor(
+            analysis.getInterwikis(), analysis.getWiki(), onlyLanguage, onlyLocal)) {
+      return cached;
+    }
+    final InterwikiIndex built =
+        InterwikiIndex.of(analysis.getInterwikis(), analysis.getWiki(), onlyLanguage, onlyLocal);
+    interwikiIndex.set(built);
+    return built;
+  }
+
   private static Optional<InterwikiUrl> findInterwikiUrl(
-      final List<Interwiki> interwikis, final String url) {
+      final InterwikiIndex interwikis, final String url) {
     return ArticleUrl.parse(url)
         .flatMap(
             uri ->
-                interwikis.stream()
+                interwikis.findInterwikis(uri).stream()
                     .map(
                         interwiki ->
                             ArticleUrl.of(interwiki, uri)
@@ -140,7 +148,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
 
   private static Optional<CheckError> analyzeImage(
       final PageAnalysis analysis,
-      final List<Interwiki> interwikis,
+      final InterwikiIndex interwikis,
       @Nullable final PageTitle image,
       final Optional<ImageParameter> link) {
     return link.flatMap(
@@ -207,13 +215,14 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
 
   private static Optional<CheckError> analyzePipe(
       final PageAnalysis analysis,
-      final List<Interwiki> interwikis,
+      final InterwikiIndex interwikis,
       final ExternalLinkElement link,
       final LinkTemplates templates) {
     if (!link.bracketed() || link.target().indexOf(PIPE) < 0) {
       return Optional.empty();
     }
-    return interwikis.stream()
+    return ArticleUrl.parse(link.target().substring(0, link.target().indexOf(PIPE))).stream()
+        .flatMap(uri -> interwikis.findInterwikis(uri).stream())
         .flatMap(
             interwiki ->
                 BracketedArticleLink.of(analysis, link, interwiki).stream()
@@ -235,7 +244,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   }
 
   private static Optional<CheckError> analyzeInvalidTitle(
-      final List<Interwiki> interwikis,
+      final InterwikiIndex interwikis,
       final ExternalLinkElement link,
       final LinkTemplates templates) {
     if (link.bracketed()) {

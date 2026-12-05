@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -49,9 +50,19 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
   }
 
   public static Optional<ArticleUrl> of(final Interwiki interwiki, final URI uri) {
-    return INTERWIKI_BASES
-        .computeIfAbsent(interwiki.url(), InterwikiBase::of)
-        .flatMap(base -> base.find(uri));
+    return findBase(interwiki).flatMap(base -> base.find(uri));
+  }
+
+  public static List<String> findArticleHosts(final Interwiki interwiki) {
+    return findBase(interwiki).map(InterwikiBase::hosts).orElse(List.of());
+  }
+
+  public static Optional<String> findArticleHost(final URI uri) {
+    return Optional.ofNullable(uri.getHost()).map(host -> host.toLowerCase(Locale.ROOT));
+  }
+
+  private static Optional<InterwikiBase> findBase(final Interwiki interwiki) {
+    return INTERWIKI_BASES.computeIfAbsent(interwiki.url(), InterwikiBase::of);
   }
 
   public static Optional<URI> parse(final String url) {
@@ -119,6 +130,13 @@ public record ArticleUrl(String title, Map<String, String> attributes, @Nullable
               ? findTitleInPath(path, basePath, suffix)
               : findTitleInQuery(path, basePath, base.getRawQuery() + suffix, attributes);
       return create(title.orElse(null), attributes, uri);
+    }
+
+    private List<String> hosts() {
+      return Stream.of(base.getHost(), mobileHost)
+          .filter(Objects::nonNull)
+          .map(host -> host.toLowerCase(Locale.ROOT))
+          .toList();
     }
 
     private boolean isSameHost(final String host) {
