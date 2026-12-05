@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.configuration;
+package org.wpcleaner.api.repository.configuration;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>

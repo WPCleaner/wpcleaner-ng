@@ -7,10 +7,10 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
 
 import java.util.List;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
-import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 
 record SuggestedIsbnTemplate(String name, String parameter) {
 

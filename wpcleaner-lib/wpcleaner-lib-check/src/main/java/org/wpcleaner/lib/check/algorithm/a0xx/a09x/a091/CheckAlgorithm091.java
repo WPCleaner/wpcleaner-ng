@@ -22,6 +22,7 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkType;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
@@ -37,7 +38,6 @@ import org.wpcleaner.lib.check.algorithm.link.LanguageLinkTemplate;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
-import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 @Component

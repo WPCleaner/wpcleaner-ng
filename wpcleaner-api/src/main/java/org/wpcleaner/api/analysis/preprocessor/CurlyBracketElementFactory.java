@@ -8,8 +8,6 @@ package org.wpcleaner.api.analysis.preprocessor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.comment.CommentedText;
@@ -17,6 +15,7 @@ import org.wpcleaner.api.analysis.function.FunctionElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.parameter.ParameterElement;
+import org.wpcleaner.api.analysis.preprocessor.MagicWordIndex.ModifierAlias;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.api.repository.magicword.MagicWord;
@@ -27,12 +26,9 @@ final class CurlyBracketElementFactory {
   private static final char FUNCTION_SEPARATOR = ':';
   private static final String FUNCTION_PREFIX = "#";
   private static final int PARAMETER_COUNT = 3;
-  private static final Set<String> SUBST_MODIFIERS = Set.of("subst", "safesubst");
-  private static final Set<String> MESSAGE_MODIFIERS = Set.of("msgnw", "msg");
-  private static final Set<String> RAW_MODIFIERS = Set.of("raw");
 
   private final String text;
-  private final List<MagicWord> magicWords;
+  private final MagicWordIndex magicWords;
   private final PageTitleNormalizer pageTitleNormalizer;
   private final List<TemplateElement> templates;
   private final List<FunctionElement> functions;
@@ -43,7 +39,7 @@ final class CurlyBracketElementFactory {
       final List<MagicWord> magicWords,
       final PageTitleNormalizer pageTitleNormalizer) {
     this.text = text;
-    this.magicWords = magicWords;
+    this.magicWords = MagicWordIndex.of(magicWords);
     this.pageTitleNormalizer = pageTitleNormalizer;
     this.templates = new ArrayList<>();
     this.functions = new ArrayList<>();
@@ -98,10 +94,15 @@ final class CurlyBracketElementFactory {
     final CurlyBrackets.Part namePart = curlyBrackets.parts().getFirst();
     final List<String> modifiers = new ArrayList<>();
     int nameBegin =
-        stripModifier(SUBST_MODIFIERS, namePart.begin(), namePart.end(), commentedText, modifiers);
+        stripModifier(
+            magicWords.substModifiers(),
+            namePart.begin(),
+            namePart.end(),
+            commentedText,
+            modifiers);
     if (curlyBrackets.parts().size() == 1) {
       final String name = commentedText.withoutComments(nameBegin, namePart.end()).trim();
-      final Optional<MagicWord> variable = findMagicWord(name, MagicWord::variable);
+      final Optional<MagicWord> variable = magicWords.findVariable(name);
       if (variable.isPresent()) {
         functions.add(
             new FunctionElement(
@@ -115,8 +116,11 @@ final class CurlyBracketElementFactory {
       }
     }
     nameBegin =
-        stripModifier(MESSAGE_MODIFIERS, nameBegin, namePart.end(), commentedText, modifiers);
-    nameBegin = stripModifier(RAW_MODIFIERS, nameBegin, namePart.end(), commentedText, modifiers);
+        stripModifier(
+            magicWords.messageModifiers(), nameBegin, namePart.end(), commentedText, modifiers);
+    nameBegin =
+        stripModifier(
+            magicWords.rawModifiers(), nameBegin, namePart.end(), commentedText, modifiers);
     final int separator =
         commentedText.indexOutsideComments(FUNCTION_SEPARATOR, nameBegin, namePart.end());
     if (separator >= 0) {
@@ -132,22 +136,19 @@ final class CurlyBracketElementFactory {
   }
 
   private int stripModifier(
-      final Set<String> modifierNames,
+      final List<ModifierAlias> modifierAliases,
       final int begin,
       final int end,
       final CommentedText commentedText,
       final List<String> modifiers) {
     final int aliasBegin = commentedText.skipWhitespaceAndComments(begin, end);
-    for (final MagicWord magicWord : magicWords) {
-      if (modifierNames.contains(magicWord.name())) {
-        for (final String alias : magicWord.aliases()) {
-          if (aliasBegin + alias.length() <= end
-              && text.regionMatches(
-                  !magicWord.caseSensitive(), aliasBegin, alias, 0, alias.length())) {
-            modifiers.add(magicWord.name());
-            return aliasBegin + alias.length();
-          }
-        }
+    for (final ModifierAlias modifierAlias : modifierAliases) {
+      final String alias = modifierAlias.alias();
+      if (aliasBegin + alias.length() <= end
+          && text.regionMatches(
+              !modifierAlias.caseSensitive(), aliasBegin, alias, 0, alias.length())) {
+        modifiers.add(modifierAlias.name());
+        return aliasBegin + alias.length();
       }
     }
     return begin;
@@ -219,15 +220,9 @@ final class CurlyBracketElementFactory {
   private Optional<MagicWord> findFunctionHook(final String name) {
     final String nameWithoutPrefix =
         name.startsWith(FUNCTION_PREFIX) ? name.substring(FUNCTION_PREFIX.length()) : name;
-    return findMagicWord(name, MagicWord::functionHook)
-        .or(() -> findMagicWord(nameWithoutPrefix, MagicWord::functionHook));
-  }
-
-  private Optional<MagicWord> findMagicWord(final String name, final Predicate<MagicWord> filter) {
-    return magicWords.stream()
-        .filter(filter)
-        .filter(magicWord -> magicWord.isPossibleAlias(name))
-        .findFirst();
+    return magicWords
+        .findFunctionHook(name)
+        .or(() -> magicWords.findFunctionHook(nameWithoutPrefix));
   }
 
   private String rawText(final CurlyBrackets.Part part) {

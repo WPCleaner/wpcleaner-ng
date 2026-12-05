@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
@@ -28,7 +29,6 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.ReferenceGrouper;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
-import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 
 @Component
 public class CheckAlgorithm067 implements CheckAlgorithm {

@@ -10,11 +10,11 @@ import java.util.List;
 import java.util.Optional;
 import org.wpcleaner.api.analysis.comment.CommentBuilder;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.configuration.ConfigurationCache;
 
 public final class IsbnHelpRequest {
 
