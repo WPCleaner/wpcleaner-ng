@@ -59,6 +59,48 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 39, 57, textOrTemplate("2-07-036822-8")));
   }
 
+  @DisplayName("should report ISBN with a narrow no-break space before the colon")
+  @Test
+  void reportNarrowNoBreakSpaceBeforeColon() {
+    // WHEN
+    final List<CheckError> errors = analyze("A ISBN\u202F: 2266111566 b");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 2, 19, textOrTemplate(ISBN)));
+  }
+
+  @DisplayName("should report ISBN behind an EAN prefix, but not other EAN")
+  @Test
+  void reportIsbnBehindEan() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "A EAN 9782266111560 b ean-13: 978-2-266-11156-0 c EAN 3017620422003 d"
+                + " JEAN 9782266111560 e EAN 2266111566 f");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 2, 19, textOrTemplate("9782266111560")),
+            new CheckError(ALGORITHM, 22, 47, textOrTemplate("978-2-266-11156-0")));
+  }
+
+  @DisplayName("should not report ISBN behind an EAN prefix when EAN are not checked")
+  @Test
+  void ignoreEanWhenNotChecked() {
+    // GIVEN
+    givenConfiguration(
+        Map.of(USE_TEMPLATE, DEFAULT_USE_TEMPLATE),
+        Map.of(ISBN_TEMPLATES, DEFAULT_ISBN_TEMPLATES, "isbn_check_ean", "false"));
+
+    // WHEN
+    final List<CheckError> errors = analyze("A EAN 9782266111560 b");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should suggest corrections keeping the delimiters on both sides of the ISBN")
   @Test
   void keepDelimiters() {
@@ -284,6 +326,21 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 106, 170, template));
   }
 
+  @DisplayName("should fix automatically a link to ISBN followed by a number label and a number")
+  @Test
+  void fixLinkedPrefixWithNumberLabel() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze("A [[ISBN]] 13: 978-2-266-11156-0 b [[ISBN]] 10 : 2266111566 c");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 2, 32, List.of(new Replacement("{{ISBN|978-2-266-11156-0}}", true))),
+            new CheckError(ALGORITHM, 35, 59, List.of(new Replacement(TEMPLATE_ISBN, true))));
+  }
+
   @DisplayName("should not fix automatically a link to ISBN without a matching template")
   @Test
   void suggestLinkedPrefixWithoutTemplate() {
@@ -301,6 +358,19 @@ class CheckAlgorithm069Test {
             new CheckError(
                 ALGORITHM, 50, 80, List.of(new Replacement("ISBN <span>2266111566", false))),
             new CheckError(ALGORITHM, 90, 110, List.of(new Replacement("(" + TEXT_ISBN, false))));
+  }
+
+  @DisplayName("should report a link to ISBN followed by a number in bdi inside nowiki")
+  @Test
+  void reportLinkedPrefixWithBdiInNowiki() {
+    // WHEN
+    final List<CheckError> errors = analyze("A [[ISBN]] <nowiki><bdi>2266111566</bdi></nowiki> b");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 2, 34, List.of(new Replacement("ISBN <nowiki><bdi>2266111566", false))));
   }
 
   @DisplayName("should remove automatically a link to ISBN repeating the previous ISBN")
@@ -349,6 +419,18 @@ class CheckAlgorithm069Test {
             new CheckError(ALGORITHM, 101, 125, List.of()));
   }
 
+  @DisplayName("should report ISBN glued to its prefix in nowiki")
+  @Test
+  void reportNowikiGluedToPrefix() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze("A <nowiki>ISBN2266111566</nowiki> b <nowiki>ISBNX</nowiki>");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 2, 33, textOrTemplate(ISBN)));
+  }
+
   @DisplayName("should report a number prefix before an ISBN template")
   @Test
   void reportNumberPrefix() {
@@ -359,6 +441,21 @@ class CheckAlgorithm069Test {
     Assertions.assertThat(errors)
         .containsExactly(
             new CheckError(ALGORITHM, 2, 24, List.of(new Replacement(TEMPLATE_ISBN, false))));
+  }
+
+  @DisplayName("should report a text prefix before an ISBN template")
+  @Test
+  void reportTextPrefix() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "A ISBN : {{ISBN|2266111566}} b ISBN{{ISBN|2266111566}} c XISBN {{ISBN|2266111566}} d");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 2, 28, List.of(new Replacement(TEMPLATE_ISBN, false))),
+            new CheckError(ALGORITHM, 31, 54, List.of(new Replacement(TEMPLATE_ISBN, false))));
   }
 
   @DisplayName("should read the templates to use from legacy properties")

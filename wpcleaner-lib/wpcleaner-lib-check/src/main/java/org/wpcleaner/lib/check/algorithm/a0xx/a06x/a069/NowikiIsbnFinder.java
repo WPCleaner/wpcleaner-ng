@@ -50,7 +50,8 @@ final class NowikiIsbnFinder {
         final int separatorBegin = index + IsbnValues.PREFIX.length();
         final int valueBegin = skip(separatorBegin, contentEnd, IsbnElement.EXTRA_CHARACTERS);
         final int valueEnd = findValueEnd(valueBegin, contentEnd);
-        if (valueBegin > separatorBegin && valueEnd > valueBegin) {
+        if ((valueBegin > separatorBegin || isGluedValue(valueBegin, contentEnd))
+            && valueEnd > valueBegin) {
           errors.add(createError(nowiki, index, valueBegin, valueEnd, algorithm));
           index = valueEnd;
         } else {
@@ -61,6 +62,10 @@ final class NowikiIsbnFinder {
       }
     }
     return List.copyOf(errors);
+  }
+
+  private boolean isGluedValue(final int valueBegin, final int contentEnd) {
+    return valueBegin < contentEnd && Character.isDigit(text.charAt(valueBegin));
   }
 
   private int findValueEnd(final int valueBegin, final int contentEnd) {
@@ -95,7 +100,11 @@ final class NowikiIsbnFinder {
     final int end = extendAfter(valueEnd);
     final List<Replacement> replacements = new ArrayList<>();
     if (begin <= nowiki.begin() && end >= nowiki.end()) {
-      replacements.add(new Replacement(text.substring(isbnBegin, valueEnd), false));
+      final String separatedText =
+          valueBegin > isbnBegin + IsbnValues.PREFIX.length()
+              ? text.substring(isbnBegin, valueEnd)
+              : IsbnValues.PREFIX_WITH_SPACE + text.substring(valueBegin, valueEnd);
+      replacements.add(new Replacement(separatedText, false));
       for (final SuggestedIsbnTemplate suggestedTemplate : suggestedTemplates) {
         replacements.add(
             new Replacement(suggestedTemplate.build(text.substring(valueBegin, valueEnd)), false));
