@@ -69,21 +69,24 @@ final class IsbnTextScanner {
     if (text.startsWith(PREFIX, index)) {
       return Optional.of(new IsbnPrefix(PREFIX, true, false));
     }
-    return INCORRECT_PREFIXES.stream()
-        .filter(prefix -> text.regionMatches(true, index, prefix, 0, prefix.length()))
-        .map(prefix -> new IsbnPrefix(prefix, false, false))
-        .findFirst()
-        .or(() -> findEanPrefix(index));
+    for (final String prefix : INCORRECT_PREFIXES) {
+      if (text.regionMatches(true, index, prefix, 0, prefix.length())) {
+        return Optional.of(new IsbnPrefix(prefix, false, false));
+      }
+    }
+    return findEanPrefix(index);
   }
 
   private Optional<IsbnPrefix> findEanPrefix(final int index) {
     if (!checkEan || (index > 0 && Character.isLetter(text.charAt(index - 1)))) {
       return Optional.empty();
     }
-    return EAN_PREFIXES.stream()
-        .filter(prefix -> text.regionMatches(true, index, prefix, 0, prefix.length()))
-        .map(prefix -> new IsbnPrefix(prefix, false, true))
-        .findFirst();
+    for (final String prefix : EAN_PREFIXES) {
+      if (text.regionMatches(true, index, prefix, 0, prefix.length())) {
+        return Optional.of(new IsbnPrefix(prefix, false, true));
+      }
+    }
+    return Optional.empty();
   }
 
   private int scanPrefix(final int prefixBegin, final IsbnPrefix prefix) {
