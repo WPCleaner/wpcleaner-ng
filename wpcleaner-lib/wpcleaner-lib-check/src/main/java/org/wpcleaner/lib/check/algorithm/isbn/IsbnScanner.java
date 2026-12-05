@@ -13,6 +13,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.PageAnalysisCacheKey;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
@@ -30,6 +31,8 @@ public class IsbnScanner {
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
   private final IsbnRanges ranges;
+  private final PageAnalysisCacheKey<List<IsbnElement>> cachedIsbns =
+      new PageAnalysisCacheKey<>(this::findIsbns);
 
   IsbnScanner(final WPCleanerConfigurationRepository wpcleanerRepository, final IsbnRanges ranges) {
     this.wpcleanerRepository = wpcleanerRepository;
@@ -37,6 +40,10 @@ public class IsbnScanner {
   }
 
   public List<IsbnElement> scan(final PageAnalysis analysis) {
+    return analysis.getCached(cachedIsbns);
+  }
+
+  private List<IsbnElement> findIsbns(final PageAnalysis analysis) {
     final WPCleanerConfiguration configuration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
     final IsbnTemplateScanner templateScanner =

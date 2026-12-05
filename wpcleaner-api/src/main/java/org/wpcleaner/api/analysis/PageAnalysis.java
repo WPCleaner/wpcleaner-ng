@@ -6,7 +6,9 @@ package org.wpcleaner.api.analysis;
  */
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
@@ -65,6 +67,7 @@ public final class PageAnalysis {
   private final List<MagicWord> magicWords;
   private final List<Protocol> protocols;
   private final Function<String, PageAnalysis> otherTextAnalyzer;
+  private final Map<PageAnalysisCacheKey<?>, Object> cache = new ConcurrentHashMap<>();
 
   public PageAnalysis(
       final WikiDefinition wiki,
@@ -98,6 +101,17 @@ public final class PageAnalysis {
 
   public PageAnalysis withText(final String otherText) {
     return otherTextAnalyzer.apply(otherText);
+  }
+
+  @SuppressWarnings("unchecked")
+  public <T> T getCached(final PageAnalysisCacheKey<T> key) {
+    final Object cached = cache.get(key);
+    if (cached != null) {
+      return (T) cached;
+    }
+    final T computed = key.compute(this);
+    final Object previous = cache.putIfAbsent(key, computed);
+    return previous == null ? computed : (T) previous;
   }
 
   public List<Interwiki> getInterwikis() {
