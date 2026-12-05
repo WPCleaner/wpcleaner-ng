@@ -77,7 +77,7 @@ public final class PageAnalysis {
     this.wiki = wiki;
     this.title = title;
     this.namespaces = repositories.namespaceRepository().getNamespaces(wiki);
-    this.titleNormalizer = new PageTitleNormalizer(namespaces);
+    this.titleNormalizer = PageTitleNormalizer.of(namespaces);
     this.pageTitle =
         titleNormalizer
             .normalize(title, CommonNamespaces.MAIN.id)

@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.springframework.web.util.HtmlUtils;
 import org.wpcleaner.api.repository.CaseType;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
@@ -25,6 +26,8 @@ public final class PageTitleNormalizer {
   private static final char FRAGMENT = '#';
   private static final char CHARACTER_REFERENCE = '&';
   private static final char NAMESPACE_SEPARATOR = ':';
+  private static final ConfigurationCache<PageTitleNormalizer> NORMALIZERS =
+      new ConfigurationCache<>();
 
   private final List<Namespace> namespaces;
   private final Map<String, Namespace> namespacesByLowerCaseName;
@@ -32,6 +35,10 @@ public final class PageTitleNormalizer {
   public PageTitleNormalizer(final List<Namespace> namespaces) {
     this.namespaces = namespaces;
     this.namespacesByLowerCaseName = mapNamespacesByLowerCaseName(namespaces);
+  }
+
+  public static PageTitleNormalizer of(final List<Namespace> namespaces) {
+    return NORMALIZERS.get(List.of(namespaces), () -> new PageTitleNormalizer(namespaces));
   }
 
   private static Map<String, Namespace> mapNamespacesByLowerCaseName(
