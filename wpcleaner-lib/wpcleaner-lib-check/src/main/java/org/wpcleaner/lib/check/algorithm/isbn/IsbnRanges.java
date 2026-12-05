@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 
 @Component
-public class IsbnRanges {
+class IsbnRanges {
 
   private static final String RESOURCE = "isbn-ranges.txt";
   private static final String COMMENT = "#";
@@ -43,8 +43,12 @@ public class IsbnRanges {
         && findStatus(isbn13, registrationGroups) == IsbnRangeStatus.ASSIGNED;
   }
 
-  public IsbnRangeStatus findIsbn10Status(final String isbn10) {
-    return findStatus(ISBN_10_EAN_PREFIX + isbn10, registrationGroups);
+  IsbnRangeStatus findIsbn10Status(final String isbn10) {
+    return findIsbn13Status(ISBN_10_EAN_PREFIX + isbn10);
+  }
+
+  IsbnRangeStatus findIsbn13Status(final String isbn13) {
+    return findStatus(isbn13, registrationGroups);
   }
 
   private static IsbnRangeStatus findStatus(final String isbn13, final List<IsbnRange> ranges) {
