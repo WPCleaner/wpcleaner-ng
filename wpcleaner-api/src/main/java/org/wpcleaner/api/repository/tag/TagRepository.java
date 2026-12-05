@@ -5,16 +5,14 @@ package org.wpcleaner.api.repository.tag;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
@@ -24,21 +22,18 @@ import org.wpcleaner.api.wiki.definition.WikiDefinition;
 @Service
 public class TagRepository implements LogoutHook {
 
-  private final Map<WikiDefinition, List<Tag>> tags = new HashMap<>();
-  private final Lock tagsLock = new ReentrantLock();
+  private final Map<WikiDefinition, List<Tag>> tags = new ConcurrentHashMap<>();
 
   public void addTag(final WikiDefinition wiki, final Tag tag) {
-    tagsLock.lock();
-    try {
-      final List<Tag> wikiTags = tags.computeIfAbsent(wiki, _ -> new ArrayList<>());
-      if (wikiTags.stream().map(Tag::name).anyMatch(name -> Objects.equals(name, tag.name()))) {
-        return;
-      }
-      wikiTags.add(tag);
-      wikiTags.sort(Comparator.comparing(Tag::name));
-    } finally {
-      tagsLock.unlock();
-    }
+    tags.merge(
+        wiki,
+        List.of(tag),
+        (wikiTags, _) ->
+            wikiTags.stream().map(Tag::name).anyMatch(name -> Objects.equals(name, tag.name()))
+                ? wikiTags
+                : Stream.concat(wikiTags.stream(), Stream.of(tag))
+                    .sorted(Comparator.comparing(Tag::name))
+                    .toList());
   }
 
   public void addTags(final WikiDefinition wiki, final Collection<Tag> newTags) {
@@ -48,12 +43,7 @@ public class TagRepository implements LogoutHook {
   }
 
   public List<Tag> getTags(final WikiDefinition wiki) {
-    tagsLock.lock();
-    try {
-      return List.copyOf(tags.getOrDefault(wiki, List.of()));
-    } finally {
-      tagsLock.unlock();
-    }
+    return tags.getOrDefault(wiki, List.of());
   }
 
   public Optional<Tag> getSimilarTag(final WikiDefinition wiki, final String name) {
@@ -62,11 +52,6 @@ public class TagRepository implements LogoutHook {
 
   @Override
   public void logout(final ConnectedUser user) {
-    tagsLock.lock();
-    try {
-      tags.clear();
-    } finally {
-      tagsLock.unlock();
-    }
+    tags.clear();
   }
 }

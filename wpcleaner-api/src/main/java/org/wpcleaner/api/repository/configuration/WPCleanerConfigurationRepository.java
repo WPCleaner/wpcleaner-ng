@@ -5,10 +5,8 @@ package org.wpcleaner.api.repository.configuration;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
@@ -17,35 +15,20 @@ import org.wpcleaner.api.wiki.definition.WikiDefinition;
 @Service
 public class WPCleanerConfigurationRepository implements LogoutHook {
 
-  private final Map<WikiDefinition, WPCleanerConfiguration> configurations = new HashMap<>();
-  private final Lock configurationsLock = new ReentrantLock();
+  private final Map<WikiDefinition, WPCleanerConfiguration> configurations =
+      new ConcurrentHashMap<>();
 
   public void setConfiguration(
       final WikiDefinition wiki, final WPCleanerConfiguration configuration) {
-    configurationsLock.lock();
-    try {
-      configurations.put(wiki, configuration);
-    } finally {
-      configurationsLock.unlock();
-    }
+    configurations.put(wiki, configuration);
   }
 
   public WPCleanerConfiguration getConfiguration(final WikiDefinition wiki) {
-    configurationsLock.lock();
-    try {
-      return configurations.getOrDefault(wiki, WPCleanerConfiguration.EMPTY);
-    } finally {
-      configurationsLock.unlock();
-    }
+    return configurations.getOrDefault(wiki, WPCleanerConfiguration.EMPTY);
   }
 
   @Override
   public void logout(final ConnectedUser user) {
-    configurationsLock.lock();
-    try {
-      configurations.clear();
-    } finally {
-      configurationsLock.unlock();
-    }
+    configurations.clear();
   }
 }

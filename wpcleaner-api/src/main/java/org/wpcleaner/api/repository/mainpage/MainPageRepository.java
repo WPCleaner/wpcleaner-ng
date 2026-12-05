@@ -5,11 +5,9 @@ package org.wpcleaner.api.repository.mainpage;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
@@ -18,34 +16,18 @@ import org.wpcleaner.api.wiki.definition.WikiDefinition;
 @Service
 public class MainPageRepository implements LogoutHook {
 
-  private final Map<WikiDefinition, String> mainPages = new HashMap<>();
-  private final Lock mainPagesLock = new ReentrantLock();
+  private final Map<WikiDefinition, String> mainPages = new ConcurrentHashMap<>();
 
   public void setMainPage(final WikiDefinition wiki, final String mainPage) {
-    mainPagesLock.lock();
-    try {
-      mainPages.put(wiki, mainPage);
-    } finally {
-      mainPagesLock.unlock();
-    }
+    mainPages.put(wiki, mainPage);
   }
 
   public Optional<String> getMainPage(final WikiDefinition wiki) {
-    mainPagesLock.lock();
-    try {
-      return Optional.ofNullable(mainPages.get(wiki));
-    } finally {
-      mainPagesLock.unlock();
-    }
+    return Optional.ofNullable(mainPages.get(wiki));
   }
 
   @Override
   public void logout(final ConnectedUser user) {
-    mainPagesLock.lock();
-    try {
-      mainPages.clear();
-    } finally {
-      mainPagesLock.unlock();
-    }
+    mainPages.clear();
   }
 }

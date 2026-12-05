@@ -6,12 +6,10 @@ package org.wpcleaner.api.repository.interwiki;
  */
 
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.ConnectedUser;
@@ -21,44 +19,28 @@ import org.wpcleaner.api.wiki.definition.WikiDefinition;
 @Service
 public class InterwikiRepository implements LogoutHook {
 
-  private final Map<WikiDefinition, List<Interwiki>> interwikis = new HashMap<>();
-  private final Lock interwikisLock = new ReentrantLock();
+  private final Map<WikiDefinition, List<Interwiki>> interwikis = new ConcurrentHashMap<>();
 
   public void addInterwiki(final WikiDefinition wiki, final Interwiki interwiki) {
-    interwikisLock.lock();
-    try {
-      final List<Interwiki> wikiInterwikis = interwikis.getOrDefault(wiki, List.of());
-      if (wikiInterwikis.stream()
-          .map(Interwiki::prefix)
-          .anyMatch(prefix -> Objects.equals(prefix, interwiki.prefix()))) {
-        return;
-      }
-      interwikis.put(
-          wiki,
-          Stream.concat(wikiInterwikis.stream(), Stream.of(interwiki))
-              .sorted(Comparator.comparing(Interwiki::prefix))
-              .toList());
-    } finally {
-      interwikisLock.unlock();
-    }
+    interwikis.merge(
+        wiki,
+        List.of(interwiki),
+        (wikiInterwikis, _) ->
+            wikiInterwikis.stream()
+                    .map(Interwiki::prefix)
+                    .anyMatch(prefix -> Objects.equals(prefix, interwiki.prefix()))
+                ? wikiInterwikis
+                : Stream.concat(wikiInterwikis.stream(), Stream.of(interwiki))
+                    .sorted(Comparator.comparing(Interwiki::prefix))
+                    .toList());
   }
 
   public List<Interwiki> getInterwikis(final WikiDefinition wiki) {
-    interwikisLock.lock();
-    try {
-      return interwikis.getOrDefault(wiki, List.of());
-    } finally {
-      interwikisLock.unlock();
-    }
+    return interwikis.getOrDefault(wiki, List.of());
   }
 
   @Override
   public void logout(final ConnectedUser user) {
-    interwikisLock.lock();
-    try {
-      interwikis.clear();
-    } finally {
-      interwikisLock.unlock();
-    }
+    interwikis.clear();
   }
 }
