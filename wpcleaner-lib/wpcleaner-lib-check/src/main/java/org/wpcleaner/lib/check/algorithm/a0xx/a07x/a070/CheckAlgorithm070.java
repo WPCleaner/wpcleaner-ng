@@ -23,6 +23,7 @@ import org.wpcleaner.lib.check.algorithm.isbn.IsbnIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnScanner;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
 import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
+import org.wpcleaner.lib.check.algorithm.isbn.NumberPrefix;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -79,6 +80,9 @@ public class CheckAlgorithm070 implements CheckAlgorithm {
   }
 
   private static boolean hasWrongLength(final IsbnElement isbn) {
-    return isbn.valid() && !isbn.number().isEmpty() && !IsbnValues.hasIsbnLength(isbn.number());
+    return isbn.valid()
+        && !isbn.number().isEmpty()
+        && !IsbnValues.hasIsbnLength(isbn.number())
+        && (isbn.correct() || !NumberPrefix.isPrefixed(isbn.number()));
   }
 }

@@ -67,6 +67,21 @@ class CheckAlgorithm070Test {
     Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 2, 20, List.of()));
   }
 
+  @DisplayName("should report ISBN with a number label only when it is written correctly")
+  @Test
+  void reportNumberLabelOnlyWhenCorrect() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "A ISBN-10: 2266111566 b ISBN 13: 978-2-266-11156-0 c"
+                + " {{Ouvrage|titre=T|isbn=10: 2266111566}} d {{Ouvrage|titre=T|isbn=10-2266111566}}");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 118, 131, List.of(new Replacement("2266111566", true))));
+  }
+
   @DisplayName("should not report ISBN with 10 or 13 characters, or without number")
   @Test
   void ignoreCorrectLengths() {
