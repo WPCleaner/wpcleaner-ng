@@ -7,6 +7,7 @@ package org.wpcleaner.lib.check.algorithm.isbn;
 
 import java.util.Optional;
 import java.util.regex.Pattern;
+import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
@@ -32,14 +33,17 @@ public final class IsbnIgnoreRules {
   }
 
   public boolean isIgnored(final IsbnElement isbn) {
-    if (!isbn.isTemplateParameter()) {
-      return Innermost.find(analysis.getFunctions(), isbn.begin())
+    return isIgnored(isbn.begin(), isbn.template());
+  }
+
+  public boolean isIgnored(final int begin, final @Nullable TemplateElement template) {
+    if (template == null) {
+      return Innermost.find(analysis.getFunctions(), begin)
           .filter(function -> FUNCTION_INVOKE.equals(function.magicWord()))
           .isPresent();
     }
-    final TemplateElement template = isbn.template();
-    final Optional<TemplateParameter> parameter = IsbnValues.findParameter(isbn);
-    if (template == null || parameter.isEmpty()) {
+    final Optional<TemplateParameter> parameter = IsbnValues.findParameter(template, begin);
+    if (parameter.isEmpty()) {
       return false;
     }
     return isAcceptedAsWritten(parameter.get())

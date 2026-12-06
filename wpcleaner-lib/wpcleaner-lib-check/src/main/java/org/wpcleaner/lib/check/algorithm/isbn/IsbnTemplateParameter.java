@@ -11,9 +11,9 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
 
-record IsbnTemplateParameter(String name, TemplateParameter parameter) {
+public record IsbnTemplateParameter(String name, TemplateParameter parameter) {
 
-  static List<IsbnTemplateParameter> of(final TemplateElement template) {
+  public static List<IsbnTemplateParameter> of(final TemplateElement template) {
     final List<IsbnTemplateParameter> parameters = new ArrayList<>();
     int position = 0;
     for (final TemplateParameter parameter : template.parameters()) {
@@ -28,14 +28,14 @@ record IsbnTemplateParameter(String name, TemplateParameter parameter) {
     return List.copyOf(parameters);
   }
 
-  static Optional<String> findValue(final TemplateElement template, final String name) {
+  public static Optional<String> findValue(final TemplateElement template, final String name) {
     return of(template).stream()
         .filter(parameter -> parameter.name().equals(name))
         .map(parameter -> parameter.parameter().value())
         .findFirst();
   }
 
-  int valueBegin(final String text) {
+  public int valueBegin(final String text) {
     int index = parameter.end() - parameter.value().length();
     while (index < parameter.end() && Character.isWhitespace(text.charAt(index))) {
       index++;

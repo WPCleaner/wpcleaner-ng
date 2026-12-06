@@ -15,7 +15,7 @@ import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.TagElement;
 
-final class IsbnTextAreas {
+public final class IsbnTextAreas {
 
   private static final char LINK_BEGIN = '[';
 
@@ -25,7 +25,7 @@ final class IsbnTextAreas {
   private final InnermostFinder<InterwikiLinkElement> interwikiLinks;
   private final Map<TagElement, Integer> nonWikiContentEnds;
 
-  IsbnTextAreas(final PageAnalysis analysis) {
+  public IsbnTextAreas(final PageAnalysis analysis) {
     this.analysis = analysis;
     this.comments = new InnermostFinder<>(analysis.getComments());
     this.tags = new InnermostFinder<>(analysis.getTags());
@@ -38,7 +38,7 @@ final class IsbnTextAreas {
                     CompleteTagElement::startTag, Element::end, (first, second) -> first));
   }
 
-  Optional<Integer> findSkippedEnd(final int index) {
+  public Optional<Integer> findSkippedEnd(final int index) {
     final char character = analysis.getText().charAt(index);
     if (character == TagElement.TOKEN_START) {
       return findSkippedTagEnd(index);
@@ -49,7 +49,7 @@ final class IsbnTextAreas {
     return Optional.empty();
   }
 
-  Optional<Integer> findSkippedNameEnd(final int index) {
+  public Optional<Integer> findSkippedNameEnd(final int index) {
     final Optional<Integer> templateNameEnd =
         Innermost.find(analysis.getTemplates(), index)
             .flatMap(

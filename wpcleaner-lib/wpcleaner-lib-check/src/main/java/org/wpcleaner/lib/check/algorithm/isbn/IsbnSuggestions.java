@@ -35,6 +35,15 @@ public final class IsbnSuggestions {
     return distinct(replacements);
   }
 
+  public static List<List<String>> splitCandidates(final String trimmedValue) {
+    final List<List<String>> candidates = new ArrayList<>();
+    for (final Pattern split : SPLITS) {
+      candidates.add(Arrays.asList(split.split(trimmedValue)));
+    }
+    candidates.add(splitOnLetters(trimmedValue));
+    return List.copyOf(candidates);
+  }
+
   public static List<Replacement> distinct(final List<Replacement> replacements) {
     final List<Replacement> distinctReplacements = new ArrayList<>();
     for (final Replacement replacement : replacements) {

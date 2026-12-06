@@ -8,11 +8,12 @@ package org.wpcleaner.lib.check.algorithm.isbn;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.lib.check.Replacement;
 
-final class SeveralValues {
+public final class SeveralValues {
 
   private static final String PARAMETER_SEPARATOR = " |";
   private static final char EQUAL = '=';
@@ -20,13 +21,20 @@ final class SeveralValues {
   private SeveralValues() {}
 
   static Optional<Replacement> suggest(final IsbnElement isbn, final List<String> values) {
-    final TemplateElement template = isbn.template();
+    return suggest(isbn.template(), isbn.begin(), values);
+  }
+
+  public static Optional<Replacement> suggest(
+      final @Nullable TemplateElement template, final int begin, final List<String> values) {
+    if (template == null) {
+      return Optional.empty();
+    }
     final Optional<String> parameterName =
-        IsbnValues.findParameter(isbn)
+        IsbnValues.findParameter(template, begin)
             .map(TemplateParameter::name)
             .map(String::trim)
             .filter(name -> !name.isEmpty());
-    if (template == null || parameterName.isEmpty()) {
+    if (parameterName.isEmpty()) {
       return Optional.empty();
     }
     final String name = parameterName.get();

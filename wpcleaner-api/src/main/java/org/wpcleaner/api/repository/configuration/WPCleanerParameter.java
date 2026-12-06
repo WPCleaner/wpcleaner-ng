@@ -35,6 +35,13 @@ public enum WPCleanerParameter {
   ISBN_IGNORE_TEMPLATES("isbn_ignore_templates", true, true, true),
   ISBN_SPECIAL_VALUES("isbn_special_values", true, true, true),
   ISBN_TEMPLATES("general_isbn_templates", true, true, true),
+  ISSN_AUTO_DASH_TEMPLATES("issn_auto_dash_templates", true, true, true),
+  ISSN_AUTO_FORMAT_TEMPLATES("issn_auto_format_templates", true, true, true),
+  ISSN_HELP_NEEDED_TEMPLATES("general_issn_help_needed_templates", true, true, true),
+  ISSN_IGNORE_INCORRECT_TEMPLATES("issn_ignore_incorrect_templates", true, true, true),
+  ISSN_IGNORE_TEMPLATES("issn_ignore_templates", true, true, true),
+  ISSN_SPECIAL_VALUES("issn_special_values", true, true, true),
+  ISSN_TEMPLATES("general_issn_templates", true, true, true),
   REF_OTHER_SEPARATORS("general_ref_other_separators", true, true, true),
   REF_SEPARATOR("general_ref_separator", true, true, false),
   TEMPLATE_GROUPS("general_template_groups", true, true, true);

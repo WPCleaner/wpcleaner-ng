@@ -43,7 +43,7 @@ public record IsbnElement(
             .isPresent();
   }
 
-  static String cleanNumber(final PageAnalysis analysis, final int begin, final int end) {
+  public static String cleanNumber(final PageAnalysis analysis, final int begin, final int end) {
     final String text = analysis.getText();
     final StringBuilder number = new StringBuilder();
     int index = begin;

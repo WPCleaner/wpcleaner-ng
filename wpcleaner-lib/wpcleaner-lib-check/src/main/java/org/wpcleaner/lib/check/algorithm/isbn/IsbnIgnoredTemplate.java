@@ -13,7 +13,7 @@ import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
-record IsbnIgnoredTemplate(
+public record IsbnIgnoredTemplate(
     PageTitle title,
     @Nullable String parameterName,
     @Nullable String parameterValue,
@@ -23,7 +23,8 @@ record IsbnIgnoredTemplate(
   private static final int PARAMETER_VALUE = 2;
   private static final int IGNORED_PARAMETER = 3;
 
-  static Optional<IsbnIgnoredTemplate> of(final PageAnalysis analysis, final List<String> line) {
+  public static Optional<IsbnIgnoredTemplate> of(
+      final PageAnalysis analysis, final List<String> line) {
     return analysis
         .normalizeTitle(line.getFirst(), CommonNamespaces.TEMPLATE.id)
         .map(
@@ -35,7 +36,7 @@ record IsbnIgnoredTemplate(
                     field(line, IGNORED_PARAMETER)));
   }
 
-  static Optional<IsbnIgnoredTemplate> ofIncorrect(
+  public static Optional<IsbnIgnoredTemplate> ofIncorrect(
       final PageAnalysis analysis, final List<String> line) {
     final String ignoredParameter = field(line, PARAMETER_NAME);
     if (ignoredParameter == null) {
@@ -46,11 +47,11 @@ record IsbnIgnoredTemplate(
         .map(title -> new IsbnIgnoredTemplate(title, null, null, ignoredParameter));
   }
 
-  boolean ignoresTemplate(final TemplateElement template) {
+  public boolean ignoresTemplate(final TemplateElement template) {
     return ignoredParameter == null && template.title().equals(title) && hasCondition(template);
   }
 
-  boolean ignoresParameter(final TemplateElement template, final String name) {
+  public boolean ignoresParameter(final TemplateElement template, final String name) {
     if (ignoredParameter == null) {
       return ignoresTemplate(template);
     }

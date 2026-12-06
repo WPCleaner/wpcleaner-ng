@@ -47,8 +47,13 @@ public final class IsbnValues {
     if (template == null) {
       return Optional.empty();
     }
+    return findParameter(template, isbn.begin());
+  }
+
+  public static Optional<TemplateParameter> findParameter(
+      final TemplateElement template, final int index) {
     return template.parameters().stream()
-        .filter(parameter -> parameter.begin() <= isbn.begin() && isbn.begin() < parameter.end())
+        .filter(parameter -> parameter.begin() <= index && index < parameter.end())
         .findFirst();
   }
 
