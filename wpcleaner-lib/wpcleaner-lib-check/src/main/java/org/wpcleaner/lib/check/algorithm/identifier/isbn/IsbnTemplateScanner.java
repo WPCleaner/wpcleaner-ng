@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
 import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 final class IsbnTemplateScanner {
@@ -90,7 +91,9 @@ final class IsbnTemplateScanner {
     if (strippedValue.isEmpty()) {
       return Optional.empty();
     }
-    final String number = IsbnElement.cleanNumber(analysis, valueBegin, valueEnd);
+    final String number =
+        IdentifierValues.cleanNumber(
+            analysis, valueBegin, valueEnd, IsbnElement.POSSIBLE_CHARACTERS);
     if (strippedValue.chars().anyMatch(IsbnTemplateScanner::isUnexpectedCharacter)) {
       if (!acceptAllValues) {
         return Optional.empty();

@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnSuggestions;
 
 final class IssnCorrections {
 

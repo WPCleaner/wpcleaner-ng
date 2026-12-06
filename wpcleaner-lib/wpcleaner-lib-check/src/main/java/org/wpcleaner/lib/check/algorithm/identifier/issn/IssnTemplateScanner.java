@@ -14,6 +14,7 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
 import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 final class IssnTemplateScanner {
@@ -101,6 +102,8 @@ final class IssnTemplateScanner {
               scan.numberBegin,
               scan.numberEnd,
               text.substring(scan.numberBegin, scan.numberEnd),
+              IdentifierValues.cleanNumber(
+                  analysis, scan.numberBegin, scan.numberEnd, IssnElement.POSSIBLE_CHARACTERS),
               true,
               scan.isCorrect(),
               helpRequested,
@@ -114,6 +117,8 @@ final class IssnTemplateScanner {
             valueBegin,
             valueEnd,
             text.substring(valueBegin, valueEnd),
+            IdentifierValues.cleanNumber(
+                analysis, valueBegin, valueEnd, IssnElement.POSSIBLE_CHARACTERS),
             true,
             false,
             false,

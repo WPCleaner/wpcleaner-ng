@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a106;
+package org.wpcleaner.lib.check.algorithm.identifier.issn;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -13,9 +13,8 @@ import java.util.regex.Pattern;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
 import org.wpcleaner.lib.check.algorithm.identifier.SeveralValues;
-import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
 
-final class IssnSuggestions {
+public final class IssnSuggestions {
 
   private static final String STRIPPED_CHARACTERS = " ():./,";
   private static final char TAG_START = '<';
@@ -23,7 +22,7 @@ final class IssnSuggestions {
 
   private IssnSuggestions() {}
 
-  static List<Replacement> of(final IssnElement issn) {
+  public static List<Replacement> of(final IssnElement issn) {
     if (!issn.isTemplateParameter()) {
       return List.of();
     }
@@ -79,7 +78,7 @@ final class IssnSuggestions {
     return COMMENT.matcher(value).replaceAll("");
   }
 
-  static String cleanNumber(final String value) {
+  public static String cleanNumber(final String value) {
     final String withoutComments = removeComments(value);
     final StringBuilder number = new StringBuilder();
     for (int index = 0; index < withoutComments.length(); index++) {

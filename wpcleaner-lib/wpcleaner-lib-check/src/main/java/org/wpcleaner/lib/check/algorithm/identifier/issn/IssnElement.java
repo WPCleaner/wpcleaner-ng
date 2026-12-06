@@ -7,18 +7,19 @@ package org.wpcleaner.lib.check.algorithm.identifier.issn;
 
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
-import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierElement;
 
 public record IssnElement(
     int begin,
     int end,
     String value,
+    String number,
     boolean valid,
     boolean correct,
     boolean helpRequested,
     @Nullable TemplateElement template)
-    implements Element {
+    implements IdentifierElement {
 
   public static final String PREFIX = "ISSN";
   public static final String POSSIBLE_CHARACTERS = "0123456789Xx";
@@ -29,10 +30,6 @@ public record IssnElement(
 
   private static final int CHECKSUM_MODULUS = 11;
   private static final int CHECKSUM_X = 10;
-
-  public boolean isTemplateParameter() {
-    return template != null;
-  }
 
   public static Optional<Character> computeChecksum(final String number) {
     if (number.length() != ISSN_LENGTH) {

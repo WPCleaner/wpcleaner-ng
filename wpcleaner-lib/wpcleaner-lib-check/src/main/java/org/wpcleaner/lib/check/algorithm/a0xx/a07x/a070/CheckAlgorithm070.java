@@ -17,9 +17,9 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationReposito
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequest;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
-import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnHelpRequest;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnSuggestions;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
@@ -63,7 +63,7 @@ public class CheckAlgorithm070 implements CheckAlgorithm {
             .getString(PARAMETER_REASON);
     final IdentifierIgnoreRules ignoreRules =
         new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);
-    final IsbnHelpRequest helpRequest = IsbnHelpRequest.of(wpcleanerConfiguration);
+    final IdentifierHelpRequest helpRequest = IdentifierHelpRequest.isbn(wpcleanerConfiguration);
     final List<CheckError> errors = new ArrayList<>();
     for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
       if (hasWrongLength(isbn) && !ignoreRules.isIgnored(isbn.begin(), isbn.template())) {
