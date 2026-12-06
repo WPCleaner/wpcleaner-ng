@@ -21,6 +21,7 @@ import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnSuggestions;
 
 final class IncorrectIssnFinder {
 

@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequest;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -54,7 +55,7 @@ public class IsbnNumberAnalyzer {
             .orElseGet(() -> new CheckAlgorithmConfiguration(algorithmNumber, Map.of()));
     final IdentifierIgnoreRules ignoreRules =
         new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);
-    final IsbnHelpRequest helpRequest = IsbnHelpRequest.of(wpcleanerConfiguration);
+    final IdentifierHelpRequest helpRequest = IdentifierHelpRequest.isbn(wpcleanerConfiguration);
     final List<CheckError> errors = new ArrayList<>();
     for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
       if (isbn.valid() && isbn.number().length() == length) {

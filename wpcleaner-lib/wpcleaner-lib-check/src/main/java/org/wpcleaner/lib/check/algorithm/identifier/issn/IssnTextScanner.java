@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.Innermost;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextAreas;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
 import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 final class IssnTextScanner {
@@ -128,7 +129,8 @@ final class IssnTextScanner {
     if (number.isEmpty()) {
       if (text.startsWith(candidate.prefix().text(), number.end())
           && !text.startsWith(ANCHOR_LINK, begin)) {
-        issns.add(new IssnElement(begin, number.end(), "", candidate.valid(), false, false, null));
+        issns.add(
+            new IssnElement(begin, number.end(), "", "", candidate.valid(), false, false, null));
       }
       return number.end();
     }
@@ -139,6 +141,11 @@ final class IssnTextScanner {
               begin,
               end,
               text.substring(number.numberBegin(), number.numberEnd()),
+              IdentifierValues.cleanNumber(
+                  analysis,
+                  number.numberBegin(),
+                  number.numberEnd(),
+                  IssnElement.POSSIBLE_CHARACTERS),
               candidate.valid(),
               number.correct(),
               false,
