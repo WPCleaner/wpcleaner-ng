@@ -106,6 +106,22 @@ class PageAnalysisFreeExternalLinkTest {
             new ExternalLinkElement(29, 42, "http://b.org/", null, false));
   }
 
+  @DisplayName("should analyze every free external link in consecutive template parameters")
+  @Test
+  void analyzeFreeExternalLinksInsideConsecutiveTemplateParameters() {
+    // GIVEN
+    final String text = "{{T|url=http://a.org/c|archive-url=https://b.org/d?isbn=1}}";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getExternalLinks())
+        .containsExactly(
+            new ExternalLinkElement(8, 22, "http://a.org/c", null, false),
+            new ExternalLinkElement(35, 57, "https://b.org/d?isbn=1", null, false));
+  }
+
   @DisplayName("should not analyze magic link inside a free external link")
   @Test
   void analyzeMagicLinkInsideFreeExternalLink() {
