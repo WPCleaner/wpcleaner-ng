@@ -12,9 +12,9 @@ import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 
 final class NowikiIsbnFinder {
 
@@ -112,7 +112,7 @@ final class NowikiIsbnFinder {
             new Replacement(suggestedTemplate.build(text.substring(valueBegin, valueEnd)), false));
       }
     }
-    return new CheckError(algorithm, begin, end, IsbnSuggestions.distinct(replacements));
+    return new CheckError(algorithm, begin, end, IdentifierSuggestions.distinct(replacements));
   }
 
   private int extendBefore(final int initialBegin) {

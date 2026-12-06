@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnNumberAnalyzer;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnNumberAnalyzer;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 
 @Component
 public class CheckAlgorithm073 implements CheckAlgorithm {

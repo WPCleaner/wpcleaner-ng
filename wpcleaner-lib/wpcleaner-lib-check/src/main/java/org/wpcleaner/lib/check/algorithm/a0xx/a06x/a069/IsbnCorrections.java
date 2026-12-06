@@ -8,9 +8,9 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
 import java.util.ArrayList;
 import java.util.List;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
-import org.wpcleaner.lib.check.algorithm.isbn.NumberPrefix;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.NumberPrefix;
 
 final class IsbnCorrections {
 
