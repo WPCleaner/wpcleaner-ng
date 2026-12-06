@@ -57,6 +57,16 @@ class CheckAlgorithm070Test {
             new CheckError(ALGORITHM, 19, 35, List.of()));
   }
 
+  @DisplayName("should report ISBN with a wrong length behind an EAN prefix")
+  @Test
+  void reportWrongLengthBehindEan() {
+    // WHEN
+    final List<CheckError> errors = analyze("A EAN13 978226611156 b EAN 30176204220 c");
+
+    // THEN
+    Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 2, 20, List.of()));
+  }
+
   @DisplayName("should not report ISBN with 10 or 13 characters, or without number")
   @Test
   void ignoreCorrectLengths() {
