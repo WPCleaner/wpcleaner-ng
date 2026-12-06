@@ -14,7 +14,7 @@ import org.wpcleaner.lib.check.algorithm.isbn.NumberPrefix;
 
 final class IsbnCorrections {
 
-  private static final String DASHES = "‐–.";
+  private static final String DASHES = "‐\u2011–.";
   private static final char DASH = '-';
   private static final char TAB = '\t';
   private static final char SPACE = ' ';

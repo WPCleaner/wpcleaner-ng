@@ -62,7 +62,9 @@ class CheckAlgorithm070Test {
   void ignoreCorrectLengths() {
     // WHEN
     final List<CheckError> errors =
-        analyze("A ISBN 2266111566 b ISBN 978-2-266-11156-0 c ISBN 226611156X d ISBN ISBN e");
+        analyze(
+            "A ISBN 2266111566 b ISBN 978-2-266-11156-0 c ISBN 226611156X d ISBN ISBN e"
+                + " ISBN 978\u20112\u2011266\u201111156\u20110 f ISBN 2\u2010266\u2010111566 g");
 
     // THEN
     Assertions.assertThat(errors).isEmpty();

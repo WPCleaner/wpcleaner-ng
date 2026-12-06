@@ -70,6 +70,21 @@ class CheckAlgorithm069Test {
         .containsExactly(new CheckError(ALGORITHM, 2, 19, textOrTemplate(ISBN)));
   }
 
+  @DisplayName(
+      "should report ISBN with hyphens or non-breaking hyphens, replaced with hyphen-minus")
+  @Test
+  void reportUnicodeHyphens() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze("A ISBN 2\u201107\u2011036822\u20118 b ISBN 2\u201007\u2010036822\u20108 c");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 2, 20, textOrTemplate("2-07-036822-8")),
+            new CheckError(ALGORITHM, 23, 41, textOrTemplate("2-07-036822-8")));
+  }
+
   @DisplayName("should report ISBN behind an EAN prefix, but not other EAN")
   @Test
   void reportIsbnBehindEan() {
