@@ -38,7 +38,7 @@ testing {
 
 val isbnRangesFile =
   layout.projectDirectory.file(
-    "src/main/resources/org/wpcleaner/lib/check/algorithm/isbn/isbn-ranges.txt",
+    "src/main/resources/org/wpcleaner/lib/check/algorithm/identifier/isbn/isbn-ranges.txt",
   )
 
 tasks.register("updateIsbnRanges") {

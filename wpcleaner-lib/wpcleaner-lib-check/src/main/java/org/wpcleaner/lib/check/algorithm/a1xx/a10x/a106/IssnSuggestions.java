@@ -11,9 +11,9 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
-import org.wpcleaner.lib.check.algorithm.isbn.SeveralValues;
-import org.wpcleaner.lib.check.algorithm.issn.IssnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
+import org.wpcleaner.lib.check.algorithm.identifier.SeveralValues;
+import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
 
 final class IssnSuggestions {
 
@@ -28,10 +28,10 @@ final class IssnSuggestions {
       return List.of();
     }
     final List<Replacement> replacements = new ArrayList<>();
-    for (final List<String> values : IsbnSuggestions.splitCandidates(issn.value().trim())) {
+    for (final List<String> values : IdentifierSuggestions.splitCandidates(issn.value().trim())) {
       suggest(issn, values).ifPresent(replacements::add);
     }
-    return IsbnSuggestions.distinct(replacements);
+    return IdentifierSuggestions.distinct(replacements);
   }
 
   private static Optional<Replacement> suggest(

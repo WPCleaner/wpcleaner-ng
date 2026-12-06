@@ -11,7 +11,7 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.issn.IssnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
 
 final class IssnCorrections {
 

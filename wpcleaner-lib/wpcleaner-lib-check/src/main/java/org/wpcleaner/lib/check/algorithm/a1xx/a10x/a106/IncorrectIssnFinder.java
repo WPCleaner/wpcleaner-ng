@@ -17,10 +17,10 @@ import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnIgnoreRules;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
-import org.wpcleaner.lib.check.algorithm.issn.IssnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
+import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
 
 final class IncorrectIssnFinder {
 
@@ -29,7 +29,7 @@ final class IncorrectIssnFinder {
   private final PageAnalysis analysis;
   private final String text;
   private final IssnCorrections corrections;
-  private final IsbnIgnoreRules ignoreRules;
+  private final IdentifierIgnoreRules ignoreRules;
   private final List<List<String>> specialValues;
 
   IncorrectIssnFinder(
@@ -39,7 +39,7 @@ final class IncorrectIssnFinder {
     this.analysis = analysis;
     this.text = analysis.getText();
     this.corrections = corrections;
-    this.ignoreRules = new IsbnIgnoreRules(analysis, configuration);
+    this.ignoreRules = new IdentifierIgnoreRules(analysis, configuration);
     this.specialValues =
         configuration.getLines(WPCleanerParameter.ISSN_SPECIAL_VALUES).stream()
             .map(ConfigurationParser::splitLine)
@@ -59,7 +59,7 @@ final class IncorrectIssnFinder {
             algorithm,
             issn.begin(),
             issn.end(),
-            IsbnSuggestions.distinct(
+            IdentifierSuggestions.distinct(
                 replacements.stream()
                     .filter(replacement -> !replacement.text().equals(issnText))
                     .toList())));
@@ -69,7 +69,7 @@ final class IncorrectIssnFinder {
     final TemplateElement template = issn.template();
     return ignoreRules.isIgnored(issn.begin(), template)
         || (template != null
-            && IsbnValues.findParameter(template, issn.begin())
+            && IdentifierValues.findParameter(template, issn.begin())
                 .filter(parameter -> isSpecialValue(issn, template, parameter))
                 .isPresent());
   }

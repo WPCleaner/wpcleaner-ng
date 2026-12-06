@@ -59,8 +59,10 @@ around it: fixing the analysis is usually a separate step.
   (`algorithm`, `begin`, `end`, `replacements`), each `Replacement(text, automatic)`.
 - Helpers used only by this algorithm go in its package and stay package-private. Helpers shared by
   several algorithms are public, in `org.wpcleaner.lib.check.algorithm` or in the sub-package of their
-  topic (`isbn`, `link`, `html`, `sortkey`, `tag`, e.g. `link.ArticleUrl`, `isbn.IsbnScanner`); move a
-  helper there only when a second algorithm needs it, into a topic sub-package when one fits.
+  topic (`identifier`, `link`, `html`, `sortkey`, `tag`, e.g. `link.ArticleUrl`,
+  `identifier.isbn.IsbnScanner`); move a helper there only when a second algorithm needs it, into a
+  topic sub-package when one fits. Identifiers (ISBN, ISSN...) each have a sub-package of `identifier`,
+  which holds what they share.
 - Override `name()` only if needed: the name displayed comes from the `head` setting of the wiki.
 - Read parameters only through `CheckAlgorithmConfiguration` (from `CheckWikiConfigurationRepository`),
   so that both the YAML page and the legacy `error_NNN_<parameter>_<code>` properties work:

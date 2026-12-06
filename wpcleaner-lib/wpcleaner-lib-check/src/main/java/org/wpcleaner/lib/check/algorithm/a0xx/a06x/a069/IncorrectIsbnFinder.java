@@ -17,10 +17,11 @@ import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnIgnoreRules;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnSuggestions;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 
 final class IncorrectIsbnFinder {
 
@@ -29,7 +30,7 @@ final class IncorrectIsbnFinder {
   private final PageAnalysis analysis;
   private final String text;
   private final IsbnCorrections corrections;
-  private final IsbnIgnoreRules ignoreRules;
+  private final IdentifierIgnoreRules ignoreRules;
   private final List<List<String>> specialValues;
 
   IncorrectIsbnFinder(
@@ -39,7 +40,7 @@ final class IncorrectIsbnFinder {
     this.analysis = analysis;
     this.text = analysis.getText();
     this.corrections = corrections;
-    this.ignoreRules = new IsbnIgnoreRules(analysis, configuration);
+    this.ignoreRules = new IdentifierIgnoreRules(analysis, configuration);
     this.specialValues =
         configuration.getLines(WPCleanerParameter.ISBN_SPECIAL_VALUES).stream()
             .map(ConfigurationParser::splitLine)
@@ -72,11 +73,11 @@ final class IncorrectIsbnFinder {
         replacements.add(new Replacement(correction, false));
       }
     }
-    return new CheckError(algorithm, begin, end, IsbnSuggestions.distinct(replacements));
+    return new CheckError(algorithm, begin, end, IdentifierSuggestions.distinct(replacements));
   }
 
   private boolean isIgnored(final IsbnElement isbn) {
-    if (ignoreRules.isIgnored(isbn)) {
+    if (ignoreRules.isIgnored(isbn.begin(), isbn.template())) {
       return true;
     }
     final TemplateElement template = isbn.template();

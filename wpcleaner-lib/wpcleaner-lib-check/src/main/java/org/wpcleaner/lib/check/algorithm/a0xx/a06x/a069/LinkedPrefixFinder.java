@@ -16,9 +16,9 @@ import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.Innermost;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
+import org.wpcleaner.lib.check.algorithm.Innermost;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 
 final class LinkedPrefixFinder {
 

@@ -13,7 +13,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.algorithm.issn.IssnScanner;
+import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnScanner;
 
 @Component
 public class CheckAlgorithm106 implements CheckAlgorithm {

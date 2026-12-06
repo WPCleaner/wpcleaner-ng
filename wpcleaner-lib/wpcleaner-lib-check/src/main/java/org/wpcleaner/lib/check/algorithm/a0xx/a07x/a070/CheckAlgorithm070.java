@@ -17,13 +17,13 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationReposito
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnElement;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnHelpRequest;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnIgnoreRules;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnScanner;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnSuggestions;
-import org.wpcleaner.lib.check.algorithm.isbn.IsbnValues;
-import org.wpcleaner.lib.check.algorithm.isbn.NumberPrefix;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnHelpRequest;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnScanner;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnSuggestions;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
+import org.wpcleaner.lib.check.algorithm.identifier.isbn.NumberPrefix;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -61,11 +61,12 @@ public class CheckAlgorithm070 implements CheckAlgorithm {
             .getAlgorithm(ALGORITHM_NUMBER)
             .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
             .getString(PARAMETER_REASON);
-    final IsbnIgnoreRules ignoreRules = new IsbnIgnoreRules(analysis, wpcleanerConfiguration);
+    final IdentifierIgnoreRules ignoreRules =
+        new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);
     final IsbnHelpRequest helpRequest = IsbnHelpRequest.of(wpcleanerConfiguration);
     final List<CheckError> errors = new ArrayList<>();
     for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
-      if (hasWrongLength(isbn) && !ignoreRules.isIgnored(isbn)) {
+      if (hasWrongLength(isbn) && !ignoreRules.isIgnored(isbn.begin(), isbn.template())) {
         final Optional<String> reason =
             reasonPattern.map(
                 pattern -> MessageFormat.format(pattern, Integer.toString(isbn.number().length())));
