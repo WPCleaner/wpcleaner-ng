@@ -14,7 +14,7 @@ public record NumberPrefix(String prefix, int isbnLength) {
           new NumberPrefix("10", IsbnValues.ISBN_10_LENGTH),
           new NumberPrefix("13", IsbnValues.ISBN_13_LENGTH));
 
-  static boolean isPrefixed(final String number) {
+  public static boolean isPrefixed(final String number) {
     return ALL.stream().anyMatch(numberPrefix -> numberPrefix.prefixes(number));
   }
 

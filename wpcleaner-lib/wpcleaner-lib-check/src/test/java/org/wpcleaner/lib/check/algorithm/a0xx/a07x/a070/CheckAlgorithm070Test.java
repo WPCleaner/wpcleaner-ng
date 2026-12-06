@@ -57,12 +57,39 @@ class CheckAlgorithm070Test {
             new CheckError(ALGORITHM, 19, 35, List.of()));
   }
 
+  @DisplayName("should report ISBN with a wrong length behind an EAN prefix")
+  @Test
+  void reportWrongLengthBehindEan() {
+    // WHEN
+    final List<CheckError> errors = analyze("A EAN13 978226611156 b EAN 30176204220 c");
+
+    // THEN
+    Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 2, 20, List.of()));
+  }
+
+  @DisplayName("should report ISBN with a number label only when it is written correctly")
+  @Test
+  void reportNumberLabelOnlyWhenCorrect() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "A ISBN-10: 2266111566 b ISBN 13: 978-2-266-11156-0 c"
+                + " {{Ouvrage|titre=T|isbn=10: 2266111566}} d {{Ouvrage|titre=T|isbn=10-2266111566}}");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 118, 131, List.of(new Replacement("2266111566", true))));
+  }
+
   @DisplayName("should not report ISBN with 10 or 13 characters, or without number")
   @Test
   void ignoreCorrectLengths() {
     // WHEN
     final List<CheckError> errors =
-        analyze("A ISBN 2266111566 b ISBN 978-2-266-11156-0 c ISBN 226611156X d ISBN ISBN e");
+        analyze(
+            "A ISBN 2266111566 b ISBN 978-2-266-11156-0 c ISBN 226611156X d ISBN ISBN e"
+                + " ISBN 978\u20112\u2011266\u201111156\u20110 f ISBN 2\u2010266\u2010111566 g");
 
     // THEN
     Assertions.assertThat(errors).isEmpty();

@@ -27,7 +27,7 @@ public record IsbnElement(
 
   public static final String POSSIBLE_CHARACTERS = "0123456789X";
   public static final String EXTRA_CHARACTERS = "-  ";
-  static final String INCORRECT_CHARACTERS = ":‐\t—=–#";
+  static final String INCORRECT_CHARACTERS = ":‐\u2011\t—=–#";
 
   private static final int ISBN_10_LENGTH = 10;
   private static final int ISBN_13_LENGTH = 13;

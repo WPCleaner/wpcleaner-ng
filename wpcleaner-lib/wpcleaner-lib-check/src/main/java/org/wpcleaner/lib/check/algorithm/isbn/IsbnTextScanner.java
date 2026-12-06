@@ -18,7 +18,6 @@ final class IsbnTextScanner {
   private static final String PREFIX = "ISBN";
   private static final List<String> INCORRECT_PREFIXES = List.of("ISNB", "isbn");
   private static final List<String> EAN_PREFIXES = List.of("EAN-13", "EAN13", "EAN");
-  private static final int EAN_LENGTH = 13;
   private static final String PREFIX_FIRST_CHARACTERS = "IiEe";
   private static final List<String> NUMBER_PREFIXES = List.of("10-", "13-");
   private static final String ANCHOR_LINK = "[[ISBN#";
@@ -164,7 +163,7 @@ final class IsbnTextScanner {
   }
 
   private boolean isIsbnInEan(final String number) {
-    return number.length() == EAN_LENGTH && ranges.isInAssignedRange(number);
+    return ranges.isInAssignedRange(number);
   }
 
   private IsbnBounds findBounds(final IsbnCandidate candidate) {
