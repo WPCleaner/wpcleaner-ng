@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
   embeddedKotlin("jvm") apply false
-  id("com.diffplug.spotless") version "8.10.4"
+  id("com.diffplug.spotless") version "8.12.0"
 }
 
 allprojects {
