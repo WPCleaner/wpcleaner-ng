@@ -93,6 +93,29 @@ class CheckAlgorithm106Test {
     Assertions.assertThat(errors).isEmpty();
   }
 
+  @DisplayName("should not report ISSN in a free external link following another one in a template")
+  @Test
+  void ignoreIssnInSecondFreeExternalLinkOfTemplate() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze("A {{T|url=http://x.org/a|archive-url=https://y.org/b?issn=03785955}} b");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
+  @DisplayName("should report ISSN with a no-break space after the prefix")
+  @Test
+  void reportNoBreakSpaceAfterPrefix() {
+    // WHEN
+    final List<CheckError> errors = analyze("A ISSN\u00A00378-5955 b");
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::begin, CheckError::end)
+        .containsExactly(Assertions.tuple(2, 16));
+  }
+
   @DisplayName("should suggest only the templates configured as suggested")
   @Test
   void suggestOnlyConfiguredTemplates() {

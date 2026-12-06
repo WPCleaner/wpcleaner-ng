@@ -112,23 +112,25 @@ final class MagicLinkAnalyzer {
     int end = 0;
     for (final int begin : pattern.findPossibleBegins(text)) {
       if (begin >= end && matcher.region(begin, text.length()).lookingAt()) {
-        addLink(matcher, linkAreas);
-        end = matcher.end();
+        end = addLink(matcher, linkAreas);
       }
     }
   }
 
-  private void addLink(final Matcher matcher, final SortedAreas linkAreas) {
+  private int addLink(final Matcher matcher, final SortedAreas linkAreas) {
     final int begin = matcher.start();
-    if (isOutsideOtherElements(begin, matcher.end(), linkAreas)) {
-      if (matcher.group(URL_GROUP) == null) {
-        createMagicLink(matcher)
-            .filter(magicLink -> enabledMagicLinks.contains(magicLink.type()))
-            .ifPresent(magicLinks::add);
-      } else {
-        createFreeExternalLink(begin, matcher.end()).ifPresent(freeExternalLinks::add);
-      }
+    if (!isOutsideOtherElements(begin, matcher.end(), linkAreas)) {
+      return matcher.end();
     }
+    if (matcher.group(URL_GROUP) == null) {
+      createMagicLink(matcher)
+          .filter(magicLink -> enabledMagicLinks.contains(magicLink.type()))
+          .ifPresent(magicLinks::add);
+      return matcher.end();
+    }
+    final int urlEnd = findUrlEnd(begin, matcher.end());
+    createFreeExternalLink(begin, urlEnd).ifPresent(freeExternalLinks::add);
+    return urlEnd;
   }
 
   private boolean isOutsideOtherElements(
@@ -138,13 +140,16 @@ final class MagicLinkAnalyzer {
         && !linkAreas.overlaps(begin, end);
   }
 
-  private Optional<ExternalLinkElement> createFreeExternalLink(final int begin, final int end) {
+  private int findUrlEnd(final int begin, final int end) {
     final Integer curlyBracketElementBegin = curlyBracketElementBegins.higher(begin);
-    int urlEnd = Math.min(end, containers.findContainer(begin).end());
-    if (curlyBracketElementBegin != null) {
-      urlEnd = Math.min(urlEnd, curlyBracketElementBegin);
-    }
-    String url = text.substring(begin, urlEnd);
+    final int containerEnd = Math.min(end, containers.findContainer(begin).end());
+    return curlyBracketElementBegin == null
+        ? containerEnd
+        : Math.min(containerEnd, curlyBracketElementBegin);
+  }
+
+  private Optional<ExternalLinkElement> createFreeExternalLink(final int begin, final int end) {
+    String url = text.substring(begin, end);
     final Matcher apostropheMatcher = FORMATTING_APOSTROPHES.matcher(url);
     if (apostropheMatcher.find()) {
       url =

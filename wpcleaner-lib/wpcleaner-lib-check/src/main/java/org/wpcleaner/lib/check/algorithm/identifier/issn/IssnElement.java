@@ -26,7 +26,7 @@ public record IssnElement(
   public static final int ISSN_LENGTH = 8;
   static final char SEPARATOR = '-';
   static final String OTHER_DASHES = "‐—–";
-  static final String INCORRECT_CHARACTERS = OTHER_DASHES + ":\t=#  ";
+  static final String INCORRECT_CHARACTERS = OTHER_DASHES + ":\t=# \u00A0";
 
   private static final int CHECKSUM_MODULUS = 11;
   private static final int CHECKSUM_X = 10;
