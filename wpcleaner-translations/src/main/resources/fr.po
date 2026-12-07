@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-07 19:45+0100\n"
+"POT-Creation-Date: 2026-12-07 20:50+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1591,6 +1591,7 @@ msgstr "Supprimer les balises %s"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:331
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a090/CheckAlgorithm090.java:210
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a068/CheckAlgorithm068.java:110
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:126
 msgid "External Viewer"
 msgstr "Visionneuse externe"
 
@@ -1630,9 +1631,23 @@ msgstr "Vérifier tous les liens interlangues"
 msgid "Kept reference list"
 msgstr "Liste des références conservée"
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:98
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:64
 msgid "Add a description..."
 msgstr "Ajouter une description..."
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:99
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:121
+msgid "What description would you like to use for the external link?"
+msgstr "Quelle description souhaitez-vous utiliser pour le lien externe ?"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:117
+msgid "Convert into <ref> tag"
+msgstr "Convertir en balise <ref>"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:120
+msgid "Add a description and convert into <ref> tag"
+msgstr "Ajouter une description et convertir en balise <ref>"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:65
 msgid "What description would you like to use for the image?"
