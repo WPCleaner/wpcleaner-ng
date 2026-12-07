@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a00x.a003;
+package org.wpcleaner.lib.check.algorithm;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -17,16 +17,16 @@ import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
-record ReferencesTemplates(Set<PageTitle> titles, List<Pattern> patterns) {
+public record ReferencesTemplates(Set<PageTitle> titles, List<Pattern> patterns) {
 
   private static final String TEMPLATE_START = "\\{\\{[ ]?";
 
-  ReferencesTemplates {
+  public ReferencesTemplates {
     titles = Set.copyOf(titles);
     patterns = List.copyOf(patterns);
   }
 
-  static ReferencesTemplates of(final PageAnalysis analysis, final List<String> names) {
+  public static ReferencesTemplates of(final PageAnalysis analysis, final List<String> names) {
     final List<String> trimmedNames =
         names.stream().map(String::trim).filter(name -> !name.isEmpty()).toList();
     return new ReferencesTemplates(
@@ -36,9 +36,13 @@ record ReferencesTemplates(Set<PageTitle> titles, List<Pattern> patterns) {
         trimmedNames.stream().flatMap(name -> toPattern(name).stream()).toList());
   }
 
-  boolean isUsedIn(final PageAnalysis analysis) {
+  public boolean isUsedIn(final PageAnalysis analysis) {
+    return !findTemplates(analysis).isEmpty();
+  }
+
+  public List<TemplateElement> findTemplates(final PageAnalysis analysis) {
     final String text = analysis.getText();
-    return analysis.getTemplates().stream().anyMatch(template -> matches(text, template));
+    return analysis.getTemplates().stream().filter(template -> matches(text, template)).toList();
   }
 
   private boolean matches(final String text, final TemplateElement template) {
