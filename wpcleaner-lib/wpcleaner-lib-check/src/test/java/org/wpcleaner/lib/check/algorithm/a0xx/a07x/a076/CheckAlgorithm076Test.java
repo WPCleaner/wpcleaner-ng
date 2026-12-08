@@ -91,6 +91,46 @@ class CheckAlgorithm076Test {
                 List.of(new Replacement(externalLink, true))));
   }
 
+  @CsvSource(
+      delimiter = ';',
+      value = {
+        "[[Fichier:Vue%20de%20Lyon.jpg|vignette|Vue de Lyon]];[[Fichier:Vue de Lyon.jpg|vignette|Vue de Lyon]]",
+        "[[File:Vue%20de%20Lyon.jpg]];[[File:Vue de Lyon.jpg]]",
+        "[[Fichier:Vue%20de%20Lyon.jpg|vignette|Vue%20de Lyon]];[[Fichier:Vue de Lyon.jpg|vignette|Vue%20de Lyon]]"
+      })
+  @DisplayName("should report an image with an encoded space in its name, keeping its parameters")
+  @ParameterizedTest
+  void image(final String text, final String replacement) {
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 0, text.length(), List.of(new Replacement(replacement, true))));
+  }
+
+  @CsvSource(
+      delimiter = ';',
+      value = {
+        "[[:en:Eiffel%20Tower|Eiffel tower]];[[:en:Eiffel Tower|Eiffel tower]]",
+        "[[wikt:messe%20de%20suffrage]];[[wikt:messe de suffrage]]",
+        "[[:en:Rome#Early%20history|Rome]];[[:en:Rome#Early history|Rome]]"
+      })
+  @DisplayName("should report an interwiki link with an encoded space in its target or anchor")
+  @ParameterizedTest
+  void interwikiLink(final String text, final String replacement) {
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 0, text.length(), List.of(new Replacement(replacement, true))));
+  }
+
   @DisplayName("should not report links without encoded space in their target")
   @ParameterizedTest
   @ValueSource(
@@ -98,6 +138,8 @@ class CheckAlgorithm076Test {
         "[[Paris Saint-Germain]]",
         "[[Paris|Paris%20Saint-Germain]]",
         "[[Paris%2FNord]]",
+        "[[Fichier:Vue de Lyon.jpg|vignette|Vue%20de Lyon]]",
+        "[[:en:Rome|Rome%20antique]]",
         "[http://example.com/a%20b]",
         "[http://example.com/a%20b Exemple]",
         "http://example.com/a%20b",
