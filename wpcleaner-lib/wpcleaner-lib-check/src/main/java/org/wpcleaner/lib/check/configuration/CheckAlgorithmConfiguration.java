@@ -33,6 +33,7 @@ public record CheckAlgorithmConfiguration(
   private static final int BOT_ONLY_PRIORITY = 4;
   private static final String TEMPLATE_FIELD = "template";
   private static final String PARAMETERS_FIELD = "parameters";
+  private static final String GROUP_FIELD = "group";
 
   public CheckAlgorithmConfiguration {
     properties = Map.copyOf(properties);
@@ -164,6 +165,56 @@ public record CheckAlgorithmConfiguration(
             .filter(line -> line.size() > 1)
             .map(line -> Map.entry(line.getFirst(), line.subList(1, line.size())))
             .toList());
+  }
+
+  public Map<String, List<String>> getTemplateParameterLists(
+      final String name, final TemplateGroups groups) {
+    final Map<String, List<String>> parameterLists = new LinkedHashMap<>();
+    if (parameters != null) {
+      parameters
+          .getObjects(name)
+          .forEach(
+              object ->
+                  Stream.concat(
+                          object.getStrings(TEMPLATE_FIELD).stream(),
+                          object.getStrings(GROUP_FIELD).stream()
+                              .flatMap(group -> groups.getGroupTemplateNames(group).stream()))
+                      .forEach(
+                          template ->
+                              addParameters(
+                                  parameterLists, template, object.getStrings(PARAMETERS_FIELD))));
+    } else {
+      getLines(name).stream()
+          .map(ConfigurationParser::splitLine)
+          .forEach(
+              line ->
+                  groups
+                      .getTemplateNames(line.getFirst())
+                      .forEach(
+                          template ->
+                              addParameters(
+                                  parameterLists, template, line.subList(1, line.size()))));
+    }
+    return Map.copyOf(parameterLists);
+  }
+
+  private static void addParameters(
+      final Map<String, List<String>> parameterLists,
+      final String template,
+      final List<String> templateParameters) {
+    final String trimmedTemplate = template.trim();
+    final List<String> trimmedParameters =
+        templateParameters.stream()
+            .map(String::trim)
+            .filter(parameter -> !parameter.isEmpty())
+            .toList();
+    if (trimmedTemplate.isEmpty() || trimmedParameters.isEmpty()) {
+      return;
+    }
+    parameterLists.merge(
+        trimmedTemplate,
+        trimmedParameters,
+        (first, second) -> Stream.concat(first.stream(), second.stream()).toList());
   }
 
   public List<TemplateDefinition> getTemplateDefinitions(
