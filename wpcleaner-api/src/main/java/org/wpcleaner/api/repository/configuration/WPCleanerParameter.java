@@ -45,6 +45,7 @@ public enum WPCleanerParameter {
   ISSN_TEMPLATES("general_issn_templates", true, true, true),
   REF_OTHER_SEPARATORS("general_ref_other_separators", true, true, true),
   REF_SEPARATOR("general_ref_separator", true, true, false),
+  REFERENCES_TEMPLATES("general_references_templates", true, true, true),
   TEMPLATE_GROUPS("general_template_groups", true, true, true);
 
   public final String value;

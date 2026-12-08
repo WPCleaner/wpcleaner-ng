@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-07 20:50+0100\n"
+"POT-Creation-Date: 2026-12-08 16:07+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1592,6 +1592,9 @@ msgstr "Supprimer les balises %s"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a090/CheckAlgorithm090.java:210
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a068/CheckAlgorithm068.java:110
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:126
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:95
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:335
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:336
 msgid "External Viewer"
 msgstr "Visionneuse externe"
 
@@ -1627,7 +1630,7 @@ msgstr "Quel texte doit être affiché par le lien ?"
 msgid "Check all language links"
 msgstr "Vérifier tous les liens interlangues"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a078/CheckAlgorithm078.java:124
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a078/CheckAlgorithm078.java:161
 msgid "Kept reference list"
 msgstr "Liste des références conservée"
 
@@ -1706,6 +1709,36 @@ msgstr "Supprimer tous les liens vers le titre (le premier en gras)"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:78
 msgid "Remove all links to title"
 msgstr "Supprimer tous les liens vers le titre"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:88
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:536
+msgid "Give a name to the <ref> tag"
+msgstr "Donner un nom à la balise <ref>"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:89
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:537
+msgid "What name would you like to use for the <ref> tag ?"
+msgstr "Quel nom souhaitez-vous utiliser pour la balise <ref> ?"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:107
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:367
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:371
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:460
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:466
+msgid "Name the reference from template parameter"
+msgstr "Nommer la référence à partir d’un paramètre de modèle"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:118
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:427
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:488
+msgid "Generate a reference name"
+msgstr "Générer un nom de référence"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:154
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:64
+#: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:270
+msgid "Kept reference"
+msgstr "Référence conservée"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a006/CheckAlgorithm006.java:102
 #, java-printf-format
