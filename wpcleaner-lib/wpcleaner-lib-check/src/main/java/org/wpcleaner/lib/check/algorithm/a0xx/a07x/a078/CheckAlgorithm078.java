@@ -5,6 +5,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a07x.a078;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -62,7 +63,12 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
                     GroupedReferences::group,
                     LinkedHashMap::new,
                     Collectors.mapping(GroupedReferences::element, Collectors.toList())));
-    return referencesByGroup.values().stream()
+    final Map<String, List<Integer>> refsByGroup = findRefBegins(analysis);
+    return referencesByGroup.entrySet().stream()
+        .flatMap(
+            entry ->
+                splitByRefs(entry.getValue(), refsByGroup.getOrDefault(entry.getKey(), List.of()))
+                    .stream())
         .flatMap(
             references -> {
               final Element kept = references.getLast();
@@ -88,6 +94,37 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
                         .<Element>map(completeTag -> completeTag)
                         .findFirst()
                         .orElse(tag)));
+  }
+
+  private static Map<String, List<Integer>> findRefBegins(final PageAnalysis analysis) {
+    final String ref = WikiTagType.REF.getNormalizedName();
+    return analysis.getTags().stream()
+        .filter(tag -> tag.kind() != TagKind.END)
+        .filter(tag -> ref.equals(tag.normalizedName()))
+        .collect(
+            Collectors.groupingBy(
+                CheckAlgorithm078::findGroup,
+                Collectors.mapping(TagElement::begin, Collectors.toList())));
+  }
+
+  private static List<List<Element>> splitByRefs(
+      final List<Element> references, final List<Integer> refBegins) {
+    final List<List<Element>> runs = new ArrayList<>();
+    final List<Element> run = new ArrayList<>();
+    for (final Element element : references) {
+      if (!run.isEmpty() && hasRefBetween(refBegins, run.getLast(), element)) {
+        runs.add(List.copyOf(run));
+        run.clear();
+      }
+      run.add(element);
+    }
+    runs.add(List.copyOf(run));
+    return runs;
+  }
+
+  private static boolean hasRefBetween(
+      final List<Integer> refBegins, final Element previous, final Element next) {
+    return refBegins.stream().anyMatch(begin -> begin >= previous.end() && begin < next.begin());
   }
 
   private static String findGroup(final TagElement tag) {

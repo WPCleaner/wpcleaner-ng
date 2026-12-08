@@ -91,6 +91,52 @@ class CheckAlgorithm078Test {
             error(38, 61, keptN, text.length()));
   }
 
+  @DisplayName("should not report references tags separated by a ref of their group")
+  @Test
+  void ignoreReferencesSeparatedByRefs() {
+    // GIVEN
+    final List<String> texts =
+        List.of(
+            "A<ref>a</ref>\n<references />\nB<ref>b</ref>\n<references />",
+            """
+            A<ref group="nb">a</ref>
+            <references group="nb"/>
+            B<ref group=nb name=b />
+            <references group="nb"/>""");
+
+    // WHEN
+    final List<List<CheckError>> errors = texts.stream().map(this::analyze).toList();
+
+    // THEN
+    Assertions.assertThat(errors)
+        .allSatisfy(pageErrors -> Assertions.assertThat(pageErrors).isEmpty());
+  }
+
+  @DisplayName("should report references tags with no ref of their group between them")
+  @Test
+  void reportReferencesWithoutRefsOfTheirGroupBetween() {
+    // GIVEN
+    final String text =
+        """
+        <references group="nb"/>
+        A<ref>a</ref>
+        <references group="nb"/>
+        B<ref group="nb">b</ref>
+        <references group="nb"/>
+        <references group="nb"/>""";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    final int second = text.indexOf("<references", 1);
+    final int third = text.indexOf("<references", second + 1);
+    final int fourth = text.lastIndexOf('<');
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(0, 25, second, second + 24), error(third, third + 25, fourth, text.length()));
+  }
+
   @DisplayName(
       "should not report a single references tag per group, nor ignored areas or talk pages")
   @Test
