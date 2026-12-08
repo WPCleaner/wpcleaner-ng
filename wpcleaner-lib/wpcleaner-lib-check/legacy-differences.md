@@ -1,0 +1,319 @@
+# Intended differences with legacy WPCleaner and Check Wiki
+
+Design choices made when porting a Check Wiki algorithm: what NG does differently on purpose.
+Differences observed in bot comparison runs, and their status, are in
+`.claude/skills/bot-comparison-report/references/known-differences.md`.
+
+One section per error, in number order. Add or update the section of an error in the same commit as the change.
+
+## 002 – `<br>`/`<hr>` with incorrect syntax
+
+- A line break inside `<br>` or `<hr>` is reported, with an automatic fix.
+
+## 018 – category first letter small
+
+- A lowercase name is not reported when the category namespace is case-sensitive (e.g. Wiktionary): there it names
+  a different category.
+- Letters are compared as whole Unicode characters and capitalized with title case. A letter with no capital form,
+  like `𝔞`, is not reported.
+- A category with an empty name (`[[catégorie:]]`) is ignored.
+- The sort key is kept exactly as written. Legacy trimmed spaces from non-empty sort keys.
+
+## 021 – category in English
+
+- English wikis are recognized by the local name of the category namespace instead of by checking for enwiki.
+- No "Check category" action to look up the English category: check errors only carry replacements.
+
+## 022 – category with space
+
+- The fix doesn't capitalize the first letter of the name. Legacy did it even on wikis where the first letter is
+  case-sensitive, which could change the category. Error 18 already covers lower-case names.
+- Categories containing an HTML comment (`[[Catégorie: Paris<!-- x -->]]`) are not reported: the category element
+  doesn't keep the original target text, so the fix would delete the comment.
+
+## 027 – Unicode syntax
+
+- `&233;`, `&x41;` (no `#`): not reported, they are not entities (legacy reported them).
+- `&#X41;` (uppercase `X`): reported, as MediaWiki decodes it (legacy didn't).
+- ASCII punctuation (`&#42;`, `&#34;`…): suggested only, often used to escape wiki syntax or attributes
+  (legacy: automatic).
+- Invisible characters (`&#8206;`, `&#173;`, `&#8204;`, `&#8201;`…): not reported, the raw LRM and soft hyphen would
+  be flagged by error 16 (legacy replaced them automatically).
+- Comments, `nowiki`, `pre`, `syntaxhighlight`…: ignored (legacy analyzed them).
+- Very long numbers: ignored (legacy overflowed `int`).
+- Code points above U+FFFF: correct character (legacy cast to `char`).
+- `&#142;`: `Ž` (Windows-1252), legacy suggested a control character.
+
+## 028 – table without correct end
+
+- The enwiki templates work. Legacy kept `@@HasNewline@@` in the template name, so they never matched.
+- `<table>` tags are checked against the ignored areas at the right position.
+- The `|}` that closes a parser function or a parameter is not counted as a table end. Legacy only handled templates.
+- Only unclosed starts are reported. Legacy also listed the correctly paired elements.
+
+## 029 – gallery without correct end
+
+- The page analysis pairs tags like MediaWiki, so in `<gallery> <gallery mode="packed">…</gallery>` the second tag is
+  the unclosed one, while legacy flagged the first. The merge starts from the unclosed tag and looks at the tag just
+  before it, and only merges when that previous tag is a closed start tag.
+- Identical tags give one suggestion instead of two identical ones.
+- Automatic fix of `</gallery >`, shared with the other unclosed-tag errors.
+
+## 030 – image without description
+
+- No fix is suggested. Legacy only opened dialogs asking for a description or alt text, which have no equivalent in NG.
+- Reported only in the main namespace.
+
+## 032 – double pipe in a link
+
+- Ignored pipes come from the page analysis instead of counting `[[` and `{{`: pipes in comments, `<nowiki>`,
+  `<math>` or tag attributes are not reported.
+- A link to a file with a leading colon (`[[:Fichier:A.jpg|a|b]]`) is reported, because MediaWiki also displays the
+  pipe there.
+
+## 033 – HTML text style element `<u>`
+
+- A `<u>` around blank text gets a deletion suggestion instead of "replace with the blank text".
+- Talk pages are not reported, like the other tag algorithms.
+
+## 034 – template programming element
+
+- Legacy's "Expand" suggestion, which calls the API to expand the wikitext, is not implemented.
+- `{{PAGENAME}}` suggests the title without its namespace, which is what PAGENAME displays. Legacy suggested the full
+  title.
+- For `{{{x|a|b}}}`, `a` is suggested. Legacy offered nothing when there was more than one `|`.
+- Functions inside `<timeline>` are not reported: the page analysis doesn't treat timeline content as wikitext,
+  like MediaWiki.
+
+## 037 – title with special letters and no DEFAULTSORT
+
+- The title is checked without its namespace, and the sort key is built from it.
+- The first letter of the sort key uses title case instead of upper case.
+- The two line breaks for a redirect are added even when the fix isn't automatic.
+- `general_defaultsort` is accepted with or without the final colon.
+
+## 038 – HTML text style element `<i>`
+
+- Like error 26, tags are also reported in non-talk namespaces other than articles (User, etc.).
+- Legacy 38 doesn't skip `<score>` and legacy 26 does: both follow the same NG rule.
+
+## 042 – HTML text style element `<strike>`
+
+- Legacy only checks articles. Like errors 40 and 41, tags are also reported in non-talk namespaces other than
+  articles (User, etc.).
+- Tag attributes are kept in the suggestions (legacy dropped them).
+- A self-closed `<strike/>` gets a deletion suggestion (legacy suggested `<del>` or `<s/>`).
+
+## 043 – template without correct end
+
+- The URL suggestion is `[https://…]` instead of legacy's `{https://…}`.
+- The search for an end is not limited to the enclosing template: MediaWiki closes the innermost `{{` first, so an
+  unclosed `{{` can't be inside a template. Only the `<ref>` limit is kept.
+
+## 044 – heading with bold
+
+- Bold is found by the bold/italic analysis, which follows MediaWiki's rules. Legacy counted every `'''` in the
+  heading: apostrophes that MediaWiki doesn't render as bold (`== ''l''' ''a'' ==`) are not reported.
+- Bold inside any extension tag is skipped (legacy: only inside `<ref>`).
+- The fix edits the heading as written instead of rebuilding it, so spacing and unbalanced `=` signs are kept.
+- The page-wide fix applies the first fix of each error, even when it isn't automatic, as for error 48. Legacy
+  applied only the automatic ones.
+
+## 045 – duplicate links to other languages
+
+- The kept link is not reported with a "correct" level: only the links to delete are reported, as for error 17.
+- Links inside templates or parser functions need a manual fix (the legacy bot deleted every duplicate).
+- Targets differing only by underscores and spaces are duplicates.
+
+## 046 – square brackets without correct beginning
+
+- Unmatched `[[` check: legacy inverts it (bug). The intended rule is applied, and `[[` in comments or other areas
+  without wiki syntax is skipped.
+- The `[http://…]` protocol suggestion is dropped: legacy never reached it, the external link case already covers it.
+- The search for an opening stops at the start of the enclosing `<ref>`, as in error 43.
+- Unmatched single `[`: brackets inside images, categories and other links are ignored.
+- Automatic fixes only in the main namespace.
+- The legacy rule for `[[{{…}}]]` is dropped: the page analysis detects these as internal links.
+
+## 047 – template without correct beginning
+
+- Extra braces after a parameter are reported (`{{{b}}}}}`). Legacy skipped any `}}` followed by a `}`.
+- The `}` ending a table (`|}}`) is not part of a `}}`. Legacy reported it and suggested deleting the `}}`, which
+  would have broken the table.
+- The search for an opening stops at the start of the enclosing `<ref>`, as in errors 43 and 46.
+- External link fix: templates in the URL are kept, and so is the original separator before the link text. Legacy
+  encoded every brace and rebuilt the link.
+
+## 049 – heading written with HTML tags
+
+- A heading is suggested only when the tag is alone on its line and its content fits on one line. Otherwise the error
+  is reported without a suggestion, because `== Title ==` in the middle of a line isn't a heading.
+- `<h7>`–`<h9>` are reported without suggestion: MediaWiki headings stop at level 6.
+- Talk pages are skipped, like the other tag algorithms (`UnwantedTags`). Legacy checked every namespace.
+
+## 056 – arrow as ASCII art
+
+- The expression (first parameter) of `#expr` and `#ifexpr` is ignored.
+
+## 058 – heading in capitals
+
+- Only the displayed heading text is checked: language links, categories, comments, tags, behavior switches and link
+  targets are ignored, also for the count of 10 capitals (differs from legacy and Check Wiki).
+
+## 060 – template parameter with a problem
+
+- A template nested in a parameter is checked on its own, not again as part of the parameter of the outer template.
+  Legacy reported the same `]` once per template level. As a result, the content of an ignored template
+  (`{{math|]0,1]}}`) is also ignored when it is nested in another template.
+- All the tags whose content isn't wikitext are skipped, not only the legacy list (`math`, `chem`, `nowiki`, `score`,
+  `source`, `syntaxhighlight`).
+
+## 064 – link equal to its text
+
+- Texts differing from the target only by entities (`[[12 mars|12&nbsp;mars]]`) are still reported.
+- Suggestions dropping a comment of the link are manual.
+
+## 066 – image caption fully in small
+
+- Text after the last closing `</small>` prevents the report: legacy didn't check it, so it reported
+  `<small>a</small> b` and its replacement deleted ` b`.
+- The error covers the caption instead of the whole image.
+
+## 069 – ISBN with wrong syntax
+
+- Links to any special page around an ISBN are reported, not only links to `Special:BookSources`.
+- Errors nested in another error, or with the same area, are reported once.
+- An ISBN that is part of a link to ISBN followed by a number is reported only once, by the linked prefix detection.
+- Spaces at the end of the value after a linked prefix are trimmed.
+- The automatic template fix is not offered when the value contains markup or follows an extra prefix
+  (`[[ISBN]] ISBN 2266111566`): the text fix is suggested instead.
+- A correction replacing letters by digits is not suggested when the value still contains other letters.
+- Not ported: ISBN range checks, search engine suggestions, "help needed" templates and comments, the interwiki
+  variant that legacy never reaches, the `reason` parameter (it only explains the error).
+
+## 070 – ISBN with wrong length
+
+- An ISBN with a help request or followed by a comment is reported as an error: NG has no warning level.
+- Search engine actions of the legacy GUI (OCLC, LCCN, ISSN, similar ISBNs) are not ported.
+- Extra fields of help-needed templates (fourth field and after) are added as `name=value`, or as the next positional
+  parameter, instead of raw text.
+
+## 071 – ISBN with wrong position of X
+
+- Same warning level difference as 070.
+- A template parameter containing a function on a Template page is ignored.
+
+## 072 – ISBN-10 with wrong checksum or outside assigned ranges
+
+- Same warning level difference as 070.
+- The legacy messages ("The checksum is {0} instead of {1}"…) and search engine actions are not ported.
+- A template parameter containing a function on a Template page is ignored; legacy reports it.
+- An ISBN with a misplaced X and no matching range (e.g. `6700X00009`) gets `reason_no_range`. Legacy formats the
+  checksum reason with a NUL character as the computed checksum.
+
+## 073 – ISBN-13 with wrong checksum or outside assigned ranges
+
+- Same warning level difference as 070, and same Template page exclusion as 071/072 (legacy computes it but never
+  uses it).
+- Not ported: legacy texts; search actions (OCLC, LCCN, the ISSN search for the 977 prefix, 978/979 swaps, the
+  ISBN-10 without 978).
+
+## 074 – link without target
+
+- New suggestion to keep only the text; legacy offered only `[[text]]`.
+- No suggestion for a link with only spaces as text (`[[ | ]]`); legacy offered `[[ ]]`.
+
+## 076 – link with encoded space
+
+- The internal link suggestion is built with `InternalLinkBuilder`, which simplifies `[[A%20B|A B]]` into `[[A B]]`.
+
+## 077 – image caption partially in small
+
+- Legacy checked only text before a small tag, so it missed `<small>Vue de</small> Lyon` (reported by legacy
+  error 66): reported by error 77.
+- The error covers the caption instead of the whole image, like error 66.
+
+## 078 – reference list duplication
+
+- The kept reference list is not reported (legacy reported it at warning level): it is a related area instead.
+- Templates are matched only at the beginning of a template.
+- The `group` value is trimmed (`group=" n "` and `group=n` are the same group).
+
+## 079 – external link without description
+
+- A bare URL in a reference is skipped only when it is in a template inside the reference (legacy: inside any
+  template), so `{{Infobox|site=<ref>https://example.com</ref>}}` is reported.
+- Spaces after a link in a reference don't stretch the reported area.
+- The description is not pre-filled with the title of the page at the URL (legacy fetched it).
+
+## 080 – external link with a line break
+
+- Internal links, images and templates in the description are skipped as a whole: a `]` inside `[[Link]]` doesn't
+  end the description, and a line break inside a template or an image caption doesn't trigger the error (MediaWiki
+  expands the template first).
+- Joining lines puts a space where the line break was; legacy deleted the line break (`Title\nmore` → `Titlemore`).
+- A link with a `]` and no line break before it is not reported. Legacy reported it with a suggestion that changed
+  nothing.
+
+## 081 – reference duplication
+
+- Duplicates are split only by a references element of the same group; legacy split them by any references element.
+
+## 082 – link to other wiki project
+
+- New "External Viewer" suggestion.
+- No empty replacement for a link without target (`[[wikt:]]`).
+- As in legacy, links like `[[w:es:Madrid]]` or `[[aen:London]]` are reported by both 68 and 82.
+
+## 083 – first title of level 3 or more followed by a lower level
+
+- "Edit table of contents" is also offered when the first title gets a replacement, as in errors 7, 19 and 25.
+- A title inside a template makes the replacement manual (legacy only checked the `=` signs).
+
+## 084 – section without content
+
+- The level limit uses the title's overall level. Legacy used the number of `=` at the start of the title: this only
+  differs for titles with a different number of `=` on each side, like `== a ===`.
+
+## 085 – tag without content
+
+- No `center_templates` parameter (frwiki sets `Centrer|1`): unreachable in legacy, the template is only offered when
+  the content holds a tag from an "ignored" list that is empty (all its entries are commented out).
+- Attribute names are matched without regard to case.
+- The bracket check also applies when only one character follows the tag before the end of the page (legacy skipped
+  it).
+
+## 088 – DEFAULTSORT with a space at first position
+
+- The fix only removes the spaces in the value. Legacy rebuilt the whole function as `{{name:value}}`, losing extra
+  parameters (`|noerror`), comments and modifiers.
+
+## 089 – DEFAULTSORT without a space after the comma
+
+- Commas inside comments, templates, functions and parameters of the sort key are skipped. Legacy reported them
+  (e.g. `{{DEFAULTSORT:Doe<!-- a,b -->}}`).
+- The fix only changes the text around the comma. Legacy rebuilt the whole function as `{{name:value}}`, dropping
+  extra parameters (`|noerror`) and comments.
+- The fix is automatic only in the main namespace, like the other algorithms. Legacy made it automatic in every
+  non-talk namespace except User.
+- Only the first comma is checked, like legacy: `Doe, John,Jr` is not reported.
+
+## 106 – ISSN with wrong syntax
+
+- Legacy bug fixed: the auto-format templates were read from the auto-dash list.
+- Text suggestions are dropped: in legacy they changed nothing.
+- The correction for a prefix outside a template is dropped: legacy could never reach it.
+- No fix when the cleaned value isn't 8 characters long, so comments are not broken.
+- No fix when the value contains markup (`<b>…</b>`, `<br>`): legacy turned `<b>03785955</b>` into `03785955<`.
+- Trailing commas are removed: legacy produced `0378-5955,`.
+
+## 107 – ISSN with wrong length
+
+- As in legacy, the ISSN special values are not applied.
+- ISSNs inside a help-needed template are reported as errors (legacy: warnings), as for 070–073.
+
+## 108 – ISSN with wrong checksum
+
+- Only ISSNs in a valid place are reported, like 072, 073 and 107. Legacy also reported an ISSN in a link URL.
+- ISSNs inside a help-needed template are reported as errors (legacy: warnings), as for 070–073 and 107.
+- No search engines (similar ISSN, OCLC, LCCN), like 072 and 073.

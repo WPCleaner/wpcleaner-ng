@@ -93,6 +93,9 @@ test class. Every change must make a test fail.
 - `./gradlew -q spotlessApply`, then `./gradlew -q build --continue :wpcleaner-api:pmdApiTest`.
 - PMD must pass without suppressions: when coupling exceeds 20, extract a component.
 - Add the error number to the Check Wiki errors line of the next release notes (see `CLAUDE.md`).
+- Add a section for the error to `wpcleaner-lib/wpcleaner-lib-check/legacy-differences.md` listing the intended differences
+  with legacy WPCleaner and Check Wiki (design choices, legacy bugs not reproduced, features not ported);
+  update it whenever a later change alters them.
 - Commit on a local branch only when the build passes. Never push, never open a pull request.
 
 ## 7. Draft the wiki pages
