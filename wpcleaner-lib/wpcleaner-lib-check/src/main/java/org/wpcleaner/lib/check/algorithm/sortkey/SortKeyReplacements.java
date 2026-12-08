@@ -58,6 +58,19 @@ public record SortKeyReplacements(
                     .map(text -> new CharacterReplacement(text, false)));
   }
 
+  public String replaceSpecialCharacters(final String text) {
+    final SortKeyBuilder sortKey = new SortKeyBuilder();
+    text.chars()
+        .mapToObj(character -> (char) character)
+        .forEach(
+            character ->
+                findReplacement(character)
+                    .filter(_ -> !isAuthorized(character))
+                    .ifPresentOrElse(
+                        sortKey::append, () -> sortKey.append(String.valueOf(character))));
+    return sortKey.toString();
+  }
+
   private static boolean isValid(final Map<String, String> fieldValues, final WikiDefinition wiki) {
     final String character = fieldValues.getOrDefault(FIELD_CHARACTER, "");
     final String replacement = fieldValues.getOrDefault(FIELD_REPLACEMENT, "").trim();

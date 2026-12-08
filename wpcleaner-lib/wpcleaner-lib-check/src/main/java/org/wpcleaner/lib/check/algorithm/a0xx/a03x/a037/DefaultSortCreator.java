@@ -10,7 +10,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.utils.StringUtils;
-import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyBuilder;
 import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyReplacements;
 
 @Component
@@ -60,19 +59,8 @@ class DefaultSortCreator {
       final PageAnalysis analysis,
       final SortKeyReplacements replacements,
       final boolean specialCharactersReplaced) {
-    final SortKeyBuilder sortKey = new SortKeyBuilder();
-    analysis
-        .getPageTitle()
-        .text()
-        .chars()
-        .mapToObj(character -> (char) character)
-        .forEach(
-            character ->
-                replacements
-                    .findReplacement(character)
-                    .filter(_ -> specialCharactersReplaced && !replacements.isAuthorized(character))
-                    .ifPresentOrElse(
-                        sortKey::append, () -> sortKey.append(String.valueOf(character))));
-    return StringUtils.firstLetterTitleCase(sortKey.toString());
+    final String title = analysis.getPageTitle().text();
+    return StringUtils.firstLetterTitleCase(
+        specialCharactersReplaced ? replacements.replaceSpecialCharacters(title) : title);
   }
 }
