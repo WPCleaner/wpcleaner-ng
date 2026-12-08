@@ -64,7 +64,8 @@ The scripts do the heavy lifting and print compact summaries: do not dump raw li
    - `LEGACY DOES NOT DETECT`: NG detects in the content file and legacy never listed it → NG improvement or false positive;
    - `whitelisted for NG`, `NG FALSE POSITIVE` (NG detects it but considers it correct: explained, say why),
      `different reported text`, `NG only (no legacy, sample)`, `UNEXPLAINED`.
-5. Match each class against [references/known-differences.md](references/known-differences.md) first.
+5. Match each class against [references/known-differences.md](references/known-differences.md) and the
+   intended differences of the algorithm in `wpcleaner-lib/wpcleaner-lib-check/legacy-differences.md` first.
    Use `patterns <work> <algo> <class filter>` to group a large class by reported text.
    Investigate only what is not known:
    - `context <work> <title> <needle> [width] [--current]` to see the wikitext;
