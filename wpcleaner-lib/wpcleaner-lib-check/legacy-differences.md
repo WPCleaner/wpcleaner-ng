@@ -258,6 +258,8 @@ One section per error, in number order. Add or update the section of an error in
 ## 081 – reference duplication
 
 - Duplicates are split only by a references element of the same group; legacy split them by any references element.
+- A reference alone between references elements, with the same content as references before them, is a false positive,
+  its previous occurrence and the references elements highlighted (legacy ignored it, Check Wiki reports it).
 
 ## 082 – link to other wiki project
 
@@ -280,6 +282,8 @@ One section per error, in number order. Add or update the section of an error in
 - No `center_templates` parameter (frwiki sets `Centrer|1`): unreachable in legacy, the template is only offered when
   the content holds a tag from an "ignored" list that is empty (all its entries are commented out).
 - Attribute names are matched without regard to case.
+- A tag holding only no-break spaces (U+00A0 or `&nbsp;`, e.g. colour legend boxes) is a false positive: the spaces give
+  the box its width. Legacy treated them as blank and Check Wiki reports them.
 - The bracket check also applies when only one character follows the tag before the end of the page (legacy skipped
   it).
 

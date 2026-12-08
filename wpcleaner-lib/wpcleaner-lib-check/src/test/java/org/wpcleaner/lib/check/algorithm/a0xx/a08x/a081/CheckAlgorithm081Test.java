@@ -123,7 +123,7 @@ class CheckAlgorithm081Test {
         .containsExactly(new Replacement("<ref name=\"a\" />", true));
   }
 
-  @DisplayName("should not report duplicates separated by a list of references of their group")
+  @DisplayName("should report duplicates separated by a list of references as false positives")
   @Test
   void ignoreDuplicatesSeparatedByReferencesList() {
     // GIVEN
@@ -144,9 +144,22 @@ class CheckAlgorithm081Test {
     final List<CheckError> insideReferenceErrors = analyze("Paris", insideReference);
 
     // THEN
-    Assertions.assertThat(tagErrors).isEmpty();
-    Assertions.assertThat(templateErrors).isEmpty();
-    Assertions.assertThat(groupErrors).isEmpty();
+    Assertions.assertThat(tagErrors)
+        .extracting(CheckError::begin, CheckError::status, CheckError::replacements)
+        .containsExactly(
+            Assertions.tuple(
+                separatedByTag.lastIndexOf("<ref>"), CheckErrorStatus.FALSE_POSITIVE, List.of()));
+    Assertions.assertThat(tagErrors.getFirst().relatedAreas())
+        .extracting(RelatedArea::begin, RelatedArea::label)
+        .containsExactly(
+            Assertions.tuple(0, GT._T("Same reference")),
+            Assertions.tuple(separatedByTag.indexOf("<references"), GT._T("List of references")));
+    Assertions.assertThat(templateErrors)
+        .extracting(CheckError::status)
+        .containsExactly(CheckErrorStatus.FALSE_POSITIVE);
+    Assertions.assertThat(groupErrors)
+        .extracting(CheckError::status)
+        .containsExactly(CheckErrorStatus.FALSE_POSITIVE, CheckErrorStatus.FALSE_POSITIVE);
     Assertions.assertThat(otherGroupErrors).hasSize(2);
     Assertions.assertThat(insideReferenceErrors).hasSize(2);
   }

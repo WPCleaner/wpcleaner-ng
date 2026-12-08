@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagAttribute;
@@ -23,6 +22,7 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.Replacement;
 
 @Component
@@ -43,7 +43,6 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
   private static final Set<String> UNSAFE_TAGS =
       Set.of(
           WikiTagType.INCLUDEONLY.getNormalizedName(), WikiTagType.NOINCLUDE.getNormalizedName());
-  private static final String HTML_SPACE = "&#x20;";
   private static final String SPECIAL_CHARACTERS = "{}[]";
   private static final String ATTRIBUTE_CLASS = "class";
   private static final String ATTRIBUTE_CONTENTEDITABLE = "contenteditable";
@@ -52,7 +51,6 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
   private static final String CLASS_ANCHOR = "anchor";
   private static final String PROPERTY_CLEAR = "clear";
   private static final char NEW_LINE = '\n';
-  private static final char COMMENT_START = '<';
   private static final char PROPERTY_SEPARATOR = ':';
   private static final String DECLARATION_SEPARATOR = ";";
   private static final String CLASS_SEPARATOR = "\\s+";
@@ -74,49 +72,29 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
 
   private static Optional<CheckError> analyzeTag(
       final PageAnalysis analysis, final CompleteTagElement tag, final boolean automaticAllowed) {
-    final Content content = findContent(analysis, tag);
+    final TagContent content = TagContent.find(analysis, tag);
     final Attributes attributes = checkAttributes(tag);
-    if (content == Content.FILLED || attributes == Attributes.IGNORED) {
+    if (content == TagContent.FILLED || attributes == Attributes.IGNORED) {
       return Optional.empty();
+    }
+    if (content == TagContent.NO_BREAK_SPACE) {
+      return Optional.of(
+          new CheckError(
+              ALGORITHM_NUMBER,
+              tag.begin(),
+              tag.end(),
+              CheckErrorStatus.FALSE_POSITIVE,
+              List.of(),
+              List.of()));
     }
     final String text = analysis.getText();
     final boolean automatic =
         automaticAllowed
-            && content == Content.BLANK
+            && content == TagContent.BLANK
             && attributes == Attributes.SAFE
             && !isBetweenSpecialCharacters(text, tag)
             && !UNSAFE_TAGS.contains(tag.startTag().normalizedName());
     return Optional.of(createError(text, tag, automatic));
-  }
-
-  private static Content findContent(final PageAnalysis analysis, final CompleteTagElement tag) {
-    final String text = analysis.getText();
-    final int contentEnd = tag.endTag().begin();
-    Content content = Content.BLANK;
-    int index = tag.startTag().end();
-    while (index < contentEnd) {
-      final char character = text.charAt(index);
-      if (Character.isWhitespace(character)) {
-        index++;
-      } else if (text.startsWith(HTML_SPACE, index)) {
-        index += HTML_SPACE.length();
-      } else if (character == COMMENT_START) {
-        final Optional<CommentElement> comment = findCommentAt(analysis, index);
-        if (comment.isEmpty()) {
-          return Content.FILLED;
-        }
-        content = Content.COMMENTED;
-        index = comment.get().end();
-      } else {
-        return Content.FILLED;
-      }
-    }
-    return content;
-  }
-
-  private static Optional<CommentElement> findCommentAt(
-      final PageAnalysis analysis, final int index) {
-    return analysis.getComments().stream().filter(comment -> comment.begin() == index).findFirst();
   }
 
   private static Attributes checkAttributes(final CompleteTagElement tag) {
@@ -228,12 +206,6 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
       end++;
     }
     return end;
-  }
-
-  private enum Content {
-    BLANK,
-    COMMENTED,
-    FILLED
   }
 
   private enum Attributes {
