@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-08 17:48+0100\n"
+"POT-Creation-Date: 2026-12-08 18:17+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1744,6 +1744,15 @@ msgstr "Générer un nom de référence"
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:270
 msgid "Kept reference"
 msgstr "Référence conservée"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:129
+#, java-printf-format
+msgid "Add %s"
+msgstr "Ajouter %s"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:130
+msgid "Delete section"
+msgstr "Supprimer la section"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a006/CheckAlgorithm006.java:102
 #, java-printf-format
