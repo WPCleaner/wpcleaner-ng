@@ -12,8 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
+import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
@@ -65,10 +67,21 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
             analysis, wpcleanerConfiguration.getLines(WPCleanerParameter.REFERENCES_TEMPLATES));
     final ReferenceCollector collector = new ReferenceCollector(analysis, referencesTemplates);
     final List<Reference> references = collector.findReferences();
+    final List<ReferencesElement> referencesElements = collector.findReferencesElements();
+    final List<List<List<Reference>>> runsOfSameReferences =
+        findRunsOfSameReferences(references, referencesElements);
+    final List<CheckError> separatedErrors =
+        runsOfSameReferences.stream()
+            .flatMap(runs -> createSeparatedErrors(runs, referencesElements))
+            .sorted(Comparator.comparingInt(CheckError::begin))
+            .toList();
     final List<List<Reference>> duplicates =
-        findDuplicates(references, collector.findReferencesElements());
+        runsOfSameReferences.stream()
+            .flatMap(List::stream)
+            .filter(sameReferences -> sameReferences.size() > 1)
+            .toList();
     if (duplicates.isEmpty()) {
-      return List.of();
+      return separatedErrors;
     }
     final boolean automaticAllowed =
         !referencesTemplates.isEmpty()
@@ -88,18 +101,21 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
                     wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS))),
             configuration.getString(PARAMETER_NAME_PREFIX).orElse(""),
             automaticAllowed && configuration.getBoolean(PARAMETER_AUTOMATIC_TITLE));
-    return duplicates.stream()
-        .flatMap(
-            duplicate ->
-                KeptReferenceSelector.select(duplicate)
-                    .map(kept -> createErrors(duplicate, kept, references, automaticAllowed))
-                    .orElseGet(() -> createErrors(duplicate, unnamedSuggestions)))
+    return Stream.concat(
+            duplicates.stream()
+                .flatMap(
+                    duplicate ->
+                        KeptReferenceSelector.select(duplicate)
+                            .map(
+                                kept -> createErrors(duplicate, kept, references, automaticAllowed))
+                            .orElseGet(() -> createErrors(duplicate, unnamedSuggestions))),
+            separatedErrors.stream())
         .distinct()
         .sorted(Comparator.comparingInt(CheckError::begin))
         .toList();
   }
 
-  private static List<List<Reference>> findDuplicates(
+  private static List<List<List<Reference>>> findRunsOfSameReferences(
       final List<Reference> references, final List<ReferencesElement> referencesElements) {
     final Map<DuplicateKey, List<Reference>> referencesByKey =
         references.stream()
@@ -111,10 +127,7 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
                     Collectors.toList()));
     return referencesByKey.values().stream()
         .filter(sameReferences -> sameReferences.size() > 1)
-        .flatMap(
-            sameReferences ->
-                splitByReferencesElements(sameReferences, referencesElements).stream())
-        .filter(sameReferences -> sameReferences.size() > 1)
+        .map(sameReferences -> splitByReferencesElements(sameReferences, referencesElements))
         .toList();
   }
 
@@ -138,10 +151,48 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
       final List<ReferencesElement> referencesElements,
       final Reference previous,
       final Reference next) {
+    return findReferencesElementsBetween(referencesElements, previous, next).findAny().isPresent();
+  }
+
+  private static Stream<Element> findReferencesElementsBetween(
+      final List<ReferencesElement> referencesElements,
+      final Reference previous,
+      final Reference next) {
     return referencesElements.stream()
         .filter(referencesElement -> referencesElement.group().equals(next.group()))
         .map(ReferencesElement::element)
-        .anyMatch(element -> element.begin() >= previous.end() && element.end() <= next.begin());
+        .filter(element -> element.begin() >= previous.end() && element.end() <= next.begin());
+  }
+
+  private static Stream<CheckError> createSeparatedErrors(
+      final List<List<Reference>> runs, final List<ReferencesElement> referencesElements) {
+    return IntStream.range(1, runs.size())
+        .filter(index -> runs.get(index).size() == 1)
+        .mapToObj(
+            index ->
+                createSeparatedError(
+                    runs.get(index - 1).getLast(), runs.get(index).getFirst(), referencesElements));
+  }
+
+  private static CheckError createSeparatedError(
+      final Reference previous,
+      final Reference reference,
+      final List<ReferencesElement> referencesElements) {
+    return new CheckError(
+        ALGORITHM_NUMBER,
+        reference.begin(),
+        reference.end(),
+        CheckErrorStatus.FALSE_POSITIVE,
+        List.of(),
+        Stream.concat(
+                Stream.of(
+                    new RelatedArea(previous.begin(), previous.end(), GT._T("Same reference"))),
+                findReferencesElementsBetween(referencesElements, previous, reference)
+                    .map(
+                        element ->
+                            new RelatedArea(
+                                element.begin(), element.end(), GT._T("List of references"))))
+            .toList());
   }
 
   private static Stream<CheckError> createErrors(

@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Replacement;
 
@@ -57,6 +58,34 @@ class CheckAlgorithm085Test {
         .containsExactly(
             new CheckError(
                 ALGORITHM, 1, 18, List.of(new Replacement("&#x20;", true), MANUAL_DELETE)));
+  }
+
+  @DisplayName("should report a tag containing only no-break spaces as a false positive")
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "a<span style=\"background-color:Gold\">\u00A0\u00A0</span>b",
+        "a<span style=\"background-color:Gold\">&nbsp;</span>b",
+        "a<span style=\"background-color:Gold\">&nbsp; <!-- b --></span>c"
+      })
+  void reportNoBreakSpaceAsFalsePositive(final String text) {
+    Assertions.assertThat(analyze(text))
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                1,
+                text.length() - 1,
+                CheckErrorStatus.FALSE_POSITIVE,
+                List.of(),
+                List.of()));
+  }
+
+  @DisplayName("should report a tag with attributes between escaped quotes")
+  @Test
+  void reportTagWithEscapedQuotes() {
+    final String text = "a<div style=\\\"text-align: center;\\\" class=\\\"ng-scope\\\"></div>b";
+    Assertions.assertThat(analyze(text))
+        .containsExactly(new CheckError(ALGORITHM, 1, text.length() - 1, List.of(MANUAL_DELETE)));
   }
 
   @DisplayName("should report a tag containing only comments without automatic replacement")

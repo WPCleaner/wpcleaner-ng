@@ -103,6 +103,29 @@ class PageAnalysisTagTest {
                     new TagAttribute("rel", "nofollow", 35))));
   }
 
+  @DisplayName("should analyze tag with backslash-escaped quotes around attribute values")
+  @Test
+  void analyzeTagWithEscapedQuotes() {
+    // GIVEN
+    final String text = "<div style=\\\"text-align: center;\\\" class=\\\"ng-scope\\\"></div>";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTags())
+        .containsExactly(
+            new TagElement(
+                0,
+                text.length() - 6,
+                "div",
+                TagKind.START,
+                List.of(
+                    new TagAttribute("style", "text-align: center;", 13),
+                    new TagAttribute("class", "ng-scope", 43))),
+            new TagElement(text.length() - 6, text.length(), "div", TagKind.END, List.of()));
+  }
+
   @DisplayName("should analyze tag kinds")
   @Test
   void analyzeTagKinds() {

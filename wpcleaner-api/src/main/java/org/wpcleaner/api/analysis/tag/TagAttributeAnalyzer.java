@@ -14,6 +14,7 @@ public final class TagAttributeAnalyzer {
 
   private static final String ATTRIBUTE_NAME_END = " \n\t\"'<>/=";
   private static final String UNQUOTED_ATTRIBUTE_VALUE_END = " \n\t\"'<>";
+  private static final char ESCAPE = '\\';
 
   private final String text;
 
@@ -52,6 +53,9 @@ public final class TagAttributeAnalyzer {
   }
 
   private int valueBegin(final int index) {
+    if (isEscapedQuote(index)) {
+      return index + 2;
+    }
     return index < text.length() && isQuote(text.charAt(index)) ? index + 1 : index;
   }
 
@@ -59,10 +63,20 @@ public final class TagAttributeAnalyzer {
     return character == '"' || character == '\'';
   }
 
+  private boolean isEscapedQuote(final int index) {
+    return index >= 0
+        && index + 1 < text.length()
+        && text.charAt(index) == ESCAPE
+        && isQuote(text.charAt(index + 1));
+  }
+
   private String extractAttributeValue(final TextBrowser.Cursor cursor) {
     final int beginValue = cursor.getIndex();
     if (beginValue >= text.length()) {
       return "";
+    }
+    if (isEscapedQuote(beginValue)) {
+      return extractEscapedQuotedValue(cursor, text.charAt(beginValue + 1));
     }
     final char quote = text.charAt(beginValue);
     if (isQuote(quote)) {
@@ -81,6 +95,26 @@ public final class TagAttributeAnalyzer {
       cursor.moveNext();
     }
     return text.substring(beginValue, cursor.getIndex());
+  }
+
+  private String extractEscapedQuotedValue(final TextBrowser.Cursor cursor, final char quote) {
+    cursor.moveNext();
+    cursor.moveNext();
+    final int beginQuotedValue = cursor.getIndex();
+    final String valueEnd = "<>" + quote;
+    cursor.moveAfterUntil(valueEnd);
+    while (cursor.getIndex() < text.length()
+        && text.charAt(cursor.getIndex()) == quote
+        && !isEscapedQuote(cursor.getIndex() - 1)) {
+      cursor.moveNext();
+      cursor.moveAfterUntil(valueEnd);
+    }
+    final int endQuotedValue = cursor.getIndex();
+    if (endQuotedValue < text.length() && text.charAt(endQuotedValue) == quote) {
+      cursor.moveNext();
+      return text.substring(beginQuotedValue, endQuotedValue - 1);
+    }
+    return text.substring(beginQuotedValue, endQuotedValue);
   }
 
   private boolean isSelfClosingEnd(final int index) {
