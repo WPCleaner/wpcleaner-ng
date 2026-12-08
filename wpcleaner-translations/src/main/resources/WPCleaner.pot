@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WPCleaner NG\n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-08 17:48+0100\n"
+"POT-Creation-Date: 2026-12-08 18:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1729,6 +1729,15 @@ msgstr ""
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:64
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:270
 msgid "Kept reference"
+msgstr ""
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:129
+#, java-printf-format
+msgid "Add %s"
+msgstr ""
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:130
+msgid "Delete section"
 msgstr ""
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a006/CheckAlgorithm006.java:102
