@@ -356,6 +356,15 @@ One section per error, in number order. Add or update the section of an error in
 - Names of `templates` are compared like MediaWiki titles (case-sensitive except the first letter, `_` same as a
   space). Legacy ignored the case of the whole name.
 
+## 100 – list tag (`<ol>`, `<ul>` or `<li>`) with no correct match
+
+- Unmatched tags get a manual suggestion to remove them, as for 094. Legacy offered a suggestion only for `<li>`
+  items it could close at the end of their line.
+- Self-closing `<ul/>` and `<ol/>` are reported, like `<sub/>` and `<sup/>` (098, 099); `<li/>` only outside a
+  list, like an unclosed `<li>`. Legacy considered self-closing tags complete.
+- Only `<li>` start tags are closed at the end of their line. Legacy also offered it for `</li>`, producing
+  `</li>…</li>`.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
