@@ -326,6 +326,14 @@ One section per error, in number order. Add or update the section of an error in
 - Prefixes separated by a comment (`[http://<!-- -->http://example.com]`) are reported, the replacement removes the
   comment and is never automatic.
 
+## 094 – reference tags with no correct match
+
+- Unmatched tags get a manual suggestion to remove them. Legacy offered no suggestion.
+- `</ref>` with any whitespace before `>` (also a line break) is fixed automatically, shared with the other
+  unclosed-tag errors. Legacy only handled a space.
+- Tags are paired like MediaWiki: an end tag with attributes (`</ref name="a">`) doesn't close the reference, both
+  tags are reported.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
