@@ -302,6 +302,20 @@ One section per error, in number order. Add or update the section of an error in
   non-talk namespace except User.
 - Only the first comma is checked, like legacy: `Doe, John,Jr` is not reported.
 
+## 092 – heading double
+
+- The first title of a duplicate is a related area ("First title") of the error, instead of a separate error with the
+  legacy "correct" level.
+- A duplicated section that can be deleted is reported over the whole deleted area (title and content up to the next
+  title or the final categories), with a "Delete section" replacement and the other title as related area
+  ("Kept title"). Legacy reported the second title and only removed the section in its global automatic fix. When the
+  first section is the one deleted, the error is on the first title.
+- When the two titles differ by a final colon, the deletion is manual. Legacy deleted automatically and kept the title
+  without the colon.
+- The deletion is automatic only in the main namespace, and manual when a title is inside a template or the page has
+  `noinclude`/`includeonly`/`onlyinclude` areas. Legacy used the encyclopedic namespaces and its "unreliable titles"
+  flag.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
