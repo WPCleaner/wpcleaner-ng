@@ -17,6 +17,7 @@ Run them in this order:
   patterns <work> <algo> <cause_filter> [length]       most frequent reported texts in matching classes
   context <work> <title> <needle> [width] [--current]   text around a needle in the dump (or current) text
   try <work> <title> <text>                   add a hand-written text for the next harness run
+  checkarticle <work> <algo> <title>...       errors Check Wiki detects now in the current pages (checkarticle.cgi)
 """
 
 import bz2
@@ -39,6 +40,8 @@ import urllib.request
 USER_AGENT = "WPCleanerNG-compare/1.0 (https://github.com/WPCleaner/wpcleaner-ng)"
 CHECKWIKI = "https://checkwiki.toolforge.org/cgi-bin/checkwiki_bots.cgi"
 CHECKWIKI_LAST_ALGORITHM = 500
+CHECKARTICLE = "https://checkwiki.toolforge.org/cgi-bin/checkarticle.cgi"
+CHECKARTICLE_ERROR = re.compile(r"^\+?\s*(\d+)\s+(\d+)\s+(.*)$")
 DEFAULT_SAMPLE = 60
 WIKIS = {
     "frwiki": ("https://fr.wikipedia.org/w/api.php", "Projet:Correction syntaxique/Analyse {}", "FR"),
@@ -496,6 +499,31 @@ def context(work, title, needle, width=150, use_current=False):
         position, shown = text.find(needle, position + 1), shown + 1
 
 
+def check_article(work, algo, titles):
+    config = load(work, "config.json")
+    detected = 0
+    for title in titles:
+        answer = ""
+        for attempt in range(4):
+            answer = post(CHECKARTICLE, {"project": config["wiki"], "article": title}, as_json=False)
+            if "upstream connect error" not in answer:
+                break
+            time.sleep(5 * (attempt + 1))
+        else:
+            print(f"{title}: no answer from Check Wiki")
+            continue
+        errors = [match for match in map(CHECKARTICLE_ERROR.match, answer.splitlines())
+                  if match and int(match.group(1)) == int(algo)]
+        whitelisted = [line for line in answer.splitlines() if "whitelist" in line]
+        detected += bool(errors)
+        status = "DETECTED" if errors else "whitelisted" if whitelisted else "not detected"
+        print(f"{title}: {status}")
+        for match in errors[:3]:
+            print(f"    {match.group(2)}: {match.group(3)[:100]!r}")
+        time.sleep(1)
+    print(f"error {int(algo)} detected by Check Wiki in {detected}/{len(titles)} pages")
+
+
 def main(arguments):
     command, rest = (arguments[0], arguments[1:]) if arguments else ("", [])
     flags = [a for a in rest if a.startswith("--")]
@@ -521,6 +549,8 @@ def main(arguments):
         context(rest[0], rest[1], rest[2], int(rest[3]) if len(rest) > 3 else 150, "--current" in flags)
     elif command == "try" and len(rest) == 3:
         try_text(*rest)
+    elif command == "checkarticle" and len(rest) >= 3:
+        check_article(rest[0], rest[1], rest[2:])
     else:
         print(__doc__, file=sys.stderr)
         return 2
