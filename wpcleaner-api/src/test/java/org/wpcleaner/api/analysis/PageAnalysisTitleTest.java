@@ -86,6 +86,61 @@ class PageAnalysisTitleTest {
         .containsExactly(new TitleElement(0, 11, 2, "Title"));
   }
 
+  @DisplayName("should ignore behavior switches, whitespace and comments after title")
+  @Test
+  void analyzeTitleFollowedByBehaviorSwitches() {
+    // GIVEN
+    final String text = "== Title ==__notoc__ <!-- a --> __AUCUNSOMMAIRE__<!-- b -->\ntext";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTitles())
+        .containsExactly(new TitleElement(0, 11, 2, "Title"));
+  }
+
+  @DisplayName("should not analyze title followed by the first TOC of the page")
+  @Test
+  void analyzeTitleFollowedByFirstToc() {
+    // GIVEN
+    final String text = "Intro\n== Title == __TOC__ <!-- a -->\n== Next ==__sommaire__\ntext";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTitles())
+        .containsExactly(new TitleElement(37, 47, 2, "Next"));
+  }
+
+  @DisplayName("should analyze title followed by a TOC after the first TOC of the page")
+  @Test
+  void analyzeTitleFollowedByLaterToc() {
+    // GIVEN
+    final String text = "a__TOC__\n== Title ==__TOC__";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTitles())
+        .containsExactly(new TitleElement(9, 20, 2, "Title"));
+  }
+
+  @DisplayName("should ignore TOC in comments and non-wiki tags when finding the first TOC")
+  @Test
+  void analyzeTitleFollowedByTocAfterExcludedToc() {
+    // GIVEN
+    final String text = "<!-- __TOC__ --><nowiki>__TOC__</nowiki>\n== Title ==__TOC__";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTitles()).isEmpty();
+  }
+
   @DisplayName("should analyze title preceded only by comments on its line")
   @Test
   void analyzeTitlePrecededByComment() {

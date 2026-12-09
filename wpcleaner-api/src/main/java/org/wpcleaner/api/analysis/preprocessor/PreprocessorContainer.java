@@ -23,6 +23,7 @@ import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
+import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
@@ -130,10 +131,10 @@ public class PreprocessorContainer {
             extensionTagRepository.getExtensionTags(wiki).stream()
                 .map(ExtensionTag::name)
                 .collect(Collectors.toUnmodifiableSet());
+        final List<MagicWord> magicWords = magicWordRepository.getMagicWords(wiki);
         final CurlyBracketElementFactory curlyBracketElementFactory =
-            new CurlyBracketElementFactory(
-                text, magicWordRepository.getMagicWords(wiki), titleNormalizer);
-        final TitleElementFactory titleElementFactory = new TitleElementFactory(text);
+            new CurlyBracketElementFactory(text, magicWords, titleNormalizer);
+        final TitleElementFactory titleElementFactory = new TitleElementFactory(text, magicWords);
         final PreprocessorAnalyzer analyzer =
             new PreprocessorAnalyzer(
                 text, extensionTagNames, curlyBracketElementFactory, titleElementFactory);
@@ -145,7 +146,7 @@ public class PreprocessorContainer {
         templates.addAll(curlyBracketElementFactory.getTemplates());
         functions.addAll(curlyBracketElementFactory.getFunctions());
         parameters.addAll(curlyBracketElementFactory.getParameters());
-        titles.addAll(titleElementFactory.getTitles());
+        titles.addAll(titleElementFactory.getTitles(analyzer.getExclusions()));
         exclusions.addAll(analyzer.getExclusions());
         done = true;
       }
