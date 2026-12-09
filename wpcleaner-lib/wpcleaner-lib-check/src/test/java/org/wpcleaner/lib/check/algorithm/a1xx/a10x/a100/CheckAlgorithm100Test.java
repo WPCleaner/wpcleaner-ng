@@ -89,6 +89,35 @@ class CheckAlgorithm100Test {
     Assertions.assertThat(errors).isEmpty();
   }
 
+  @DisplayName(
+      "should not report <li> tags starting a wikitext list item, MediaWiki puts them in the list")
+  @Test
+  void ignoreItemsStartingWikitextListItem() {
+    // GIVEN
+    final String text = "#a\n#<li value=\"29\">b\n#c\n*<li value=3>d\n** \t<LI>e\n# <li>f</li>";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
+  @DisplayName(
+      "should report <li> tags after other text or in definition lists, even on a list item line")
+  @Test
+  void reportItemsNotStartingWikitextListItem() {
+    // GIVEN
+    final String text = ":<li>a\n;<li>b\n#c <li>d";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(removal(text, "<li>a"), removal(text, "<li>b"), removal(text, "<li>d"));
+  }
+
   @DisplayName("should report self closing list tags, except items inside a list")
   @Test
   void reportSelfClosingTags() {

@@ -8,6 +8,7 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a100;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -29,6 +30,7 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
   private static final Set<TagType> LIST_TYPES = Set.of(HtmlTagType.OL, HtmlTagType.UL);
   private static final Set<TagType> LIST_TAG_TYPES =
       Set.of(HtmlTagType.LI, HtmlTagType.OL, HtmlTagType.UL);
+  private static final Pattern WIKITEXT_LIST_ITEM_PREFIX = Pattern.compile("[#*]+[ \\t]*");
 
   @Override
   public int number() {
@@ -52,6 +54,7 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
     return listTags.stream()
         .filter(tag -> !matchedTags.contains(tag))
         .filter(tag -> !isItemInsideList(tag, lists))
+        .filter(tag -> !isWikitextListItemStart(analysis.getText(), tag))
         .map(tag -> createError(analysis.getText(), tag, listTags))
         .toList();
   }
@@ -64,6 +67,13 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
       final TagElement tag, final List<CompleteTagElement> lists) {
     return isOfType(tag, Set.of(HtmlTagType.LI))
         && lists.stream().anyMatch(list -> list.begin() < tag.begin() && tag.end() < list.end());
+  }
+
+  private static boolean isWikitextListItemStart(final String text, final TagElement tag) {
+    final int lineStart = text.lastIndexOf('\n', tag.begin() - 1) + 1;
+    return tag.kind() == TagKind.START
+        && isOfType(tag, Set.of(HtmlTagType.LI))
+        && WIKITEXT_LIST_ITEM_PREFIX.matcher(text.substring(lineStart, tag.begin())).matches();
   }
 
   private static CheckError createError(
