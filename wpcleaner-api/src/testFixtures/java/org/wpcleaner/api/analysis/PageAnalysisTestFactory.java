@@ -117,6 +117,18 @@ public final class PageAnalysisTestFactory {
     namespaceRepository.addNamespace(
         WIKI,
         new Namespace(
+            CommonNamespaces.DRAFT.id, "Draft", "Brouillon", List.of(), CaseType.FIRST_LETTER));
+    namespaceRepository.addNamespace(
+        WIKI,
+        new Namespace(
+            CommonNamespaces.DRAFT_TALK.id,
+            "Draft talk",
+            "Discussion brouillon",
+            List.of(),
+            CaseType.FIRST_LETTER));
+    namespaceRepository.addNamespace(
+        WIKI,
+        new Namespace(
             CommonNamespaces.SPECIAL.id, "Special", "Spécial", List.of(), CaseType.FIRST_LETTER));
     namespaceRepository.addNamespace(
         WIKI,

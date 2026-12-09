@@ -26,6 +26,8 @@ public enum CommonNamespaces {
   CATEGORY_TALK(15),
   PORTAL(100),
   PORTAL_TALK(101),
+  DRAFT(118),
+  DRAFT_TALK(119),
   TIMED_TEXT(710),
   TIMED_TEXT_TALK(711),
   MODULE(828),
