@@ -334,6 +334,12 @@ One section per error, in number order. Add or update the section of an error in
 - Tags are paired like MediaWiki: an end tag with attributes (`</ref name="a">`) doesn't close the reference, both
   tags are reported.
 
+## 095 – editor's signature or link to user space
+
+- Links get a manual suggestion to replace them with their displayed text. Legacy offered no suggestion.
+- A line of `ignore_templates` with only a template name ignores the links anywhere in that template. Legacy dropped
+  such lines and only used lines with parameters.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
