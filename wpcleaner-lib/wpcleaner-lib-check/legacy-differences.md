@@ -340,6 +340,13 @@ One section per error, in number order. Add or update the section of an error in
 - A line of `ignore_templates` with only a template name ignores the links anywhere in that template. Legacy dropped
   such lines and only used lines with parameters.
 
+## 096 – TOC after first headline
+
+- A table of contents inside the first heading (`== a __TOC__ ==`) is reported. Legacy only reported those after the
+  end of the first heading.
+- Names of `templates` are compared like MediaWiki titles (case-sensitive except the first letter, `_` same as a
+  space). Legacy ignored the case of the whole name.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
