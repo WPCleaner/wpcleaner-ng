@@ -316,6 +316,16 @@ One section per error, in number order. Add or update the section of an error in
   `noinclude`/`includeonly`/`onlyinclude` areas. Legacy used the encyclopedic namespaces and its "unreliable titles"
   flag.
 
+## 093 – external link with double http://
+
+- The replacement keeps the raw text of the link (spaces, comments and text after the URL) and only replaces the double
+  prefix. Legacy rebuilt bracketed links as `[URL text]`.
+- Doubled prefixes with nothing after them are reported (`[http://http:// a]` and `[http://http: a]`, replaced with
+  `[http:// a]`). Legacy required a character after the prefixes, so it took `http:/` as the second prefix of
+  `http://http://` and suggested `[http:/// a]`.
+- Prefixes separated by a comment (`[http://<!-- -->http://example.com]`) are reported, the replacement removes the
+  comment and is never automatic.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
