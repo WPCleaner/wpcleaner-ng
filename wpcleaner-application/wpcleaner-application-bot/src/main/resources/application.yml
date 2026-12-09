@@ -10,5 +10,5 @@ logging:
 wpcleaner:
   bot:
     requests-per-minute:
-      user: 3
-      bot: 10
+      user: 6
+      bot: 60

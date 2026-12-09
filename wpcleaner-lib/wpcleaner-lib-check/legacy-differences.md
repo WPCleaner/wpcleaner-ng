@@ -364,6 +364,12 @@ One section per error, in number order. Add or update the section of an error in
   list, like an unclosed `<li>`. Legacy considered self-closing tags complete.
 - Only `<li>` start tags are closed at the end of their line. Legacy also offered it for `</li>`, producing
   `</li>…</li>`.
+- A `<li>` start tag beginning a `#` or `*` list item (`#<li value="29">`, used to number an item) is not
+  reported, as by Check Wiki: MediaWiki puts it in the list, leaving a hidden empty item before it. Legacy
+  reported it.
+- New `templates` parameter: templates starting a list item (`{{Numérotation|7}}` outputs `<li value="7">`).
+  A `</li>` after such a template on the same line, without list tag between them, is a false positive, the
+  template highlighted in orange. Check Wiki doesn't report it either; legacy reported it.
 
 ## 106 – ISSN with wrong syntax
 

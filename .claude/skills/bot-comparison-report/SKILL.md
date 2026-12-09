@@ -35,6 +35,8 @@ Never edit the wiki. The only repository change is the temporary harness test, r
   ("Legacy first" column) tells whether legacy listed a page and dropped it at a re-check.
 - No legacy page for an algorithm → compare with Check Wiki only, and sample NG-only detections.
 - An empty or small Check Wiki list says nothing about NG: it is often stale or partial.
+  `checkarticle` tells what Check Wiki detects now in a page (`checkarticle.cgi`, the endpoint NG and legacy
+  use to re-check a page), whatever its lists contain.
 - Check Wiki returns at most 10,000 pages (seen on enwiki 064): a list of exactly 10,000 is truncated, say so.
 - Check Wiki knows only algorithms up to 500: above (e.g. 566), the tool skips it and shows `–` in its columns.
 - Legacy lists on enwiki are large (18,000+ pages for 064): `fetch-current` and the harness scale with the
@@ -72,7 +74,11 @@ The scripts do the heavy lifting and print compact summaries: do not dump raw li
    - read the NG algorithm (`wpcleaner-lib-check/.../CheckAlgorithmNNN`) and the legacy one
      (`/home/nvervelle/Perso/dev/wpcleaner`, `CheckErrorAlgorithmNNN`);
    - to confirm a hypothesis, `try <work> <title> <text>` adds a minimal text, then `harness install/run/remove`
-     prints its detections (one harness run for all the texts tried).
+     prints its detections (one harness run for all the texts tried);
+   - to know whether Check Wiki detects a pattern (NG only pages, or a stale or empty Check Wiki list),
+     `checkarticle <work> <algo> <title>…` on about ten pages of the pattern, plus two pages of the Check Wiki
+     list as a control (one request per second; it also reports pages in the Check Wiki whitelist).
+     Check Wiki ignoring a pattern that MediaWiki renders correctly is an argument for NG not to report it.
 6. Write the report, then update `references/known-differences.md` (new causes, causes now fixed).
 
 ## Report
