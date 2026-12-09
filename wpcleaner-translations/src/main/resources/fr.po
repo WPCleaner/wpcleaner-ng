@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-08 20:39+0100\n"
+"POT-Creation-Date: 2026-12-09 08:35+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1619,6 +1619,19 @@ msgstr "Mettre la catégorie en commentaire"
 msgid "Check category"
 msgstr "Vérifier la catégorie"
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:44
+msgid "First title"
+msgstr "Premier titre"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:61
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:130
+msgid "Delete section"
+msgstr "Supprimer la section"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:62
+msgid "Kept title"
+msgstr "Titre conservé"
+
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a090/CheckAlgorithm090.java:271
 msgid "Convert into an internal link"
 msgstr "Convertir en lien interne"
@@ -1739,17 +1752,17 @@ msgstr "Nommer la référence à partir d’un paramètre de modèle"
 msgid "Generate a reference name"
 msgstr "Générer un nom de référence"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:188
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:189
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:155
 msgid "Same reference"
 msgstr "Même référence"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:193
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:194
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:156
 msgid "List of references"
 msgstr "Liste de références"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:204
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:205
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:64
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:283
 msgid "Kept reference"
@@ -1759,10 +1772,6 @@ msgstr "Référence conservée"
 #, java-printf-format
 msgid "Add %s"
 msgstr "Ajouter %s"
-
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:130
-msgid "Delete section"
-msgstr "Supprimer la section"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a006/CheckAlgorithm006.java:102
 #, java-printf-format
