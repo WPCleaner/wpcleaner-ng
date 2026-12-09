@@ -347,6 +347,15 @@ One section per error, in number order. Add or update the section of an error in
 - Names of `templates` are compared like MediaWiki titles (case-sensitive except the first letter, `_` same as a
   space). Legacy ignored the case of the whole name.
 
+## 097 – material between TOC and first headline
+
+- Pages without heading are not reported: MediaWiki displays no table of contents on them. Legacy reported a table of
+  contents followed by any text up to the end of the page.
+- Comments between the table of contents and the first heading are ignored: they are not displayed. Legacy reported
+  them like any other text.
+- Names of `templates` are compared like MediaWiki titles (case-sensitive except the first letter, `_` same as a
+  space). Legacy ignored the case of the whole name.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
