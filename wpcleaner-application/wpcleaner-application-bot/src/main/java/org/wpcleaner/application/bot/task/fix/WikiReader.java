@@ -6,6 +6,9 @@ package org.wpcleaner.application.bot.task.fix;
  */
 
 import java.lang.invoke.MethodHandles;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -38,15 +41,18 @@ public final class WikiReader {
                   RevisionsParameters.Properties.TIMESTAMP))
           .slots(Set.of(Slot.MAIN))
           .build();
+  public static final int MAX_ENCODED_TITLES_LENGTH = 4000;
 
   private static final Logger LOGGER =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private static final int MAX_ATTEMPTS = 3;
+  private static final String ENCODED_TITLES_SEPARATOR = "%7C";
 
   private final WikiDefinition wiki;
   private final ApiRevisions apiRevisions;
   private final ApiCategoryMembers apiCategoryMembers;
   private final RequestThrottle throttle;
+  private final int maxTitles;
 
   public WikiReader(
       final WikiDefinition wiki,
@@ -57,12 +63,44 @@ public final class WikiReader {
     this.apiRevisions = apiRevisions;
     this.apiCategoryMembers = apiCategoryMembers;
     this.throttle = new RequestThrottle(limits.interval());
+    this.maxTitles = limits.maxPageIds();
   }
 
   public List<Page> retrieveContents(final List<String> titles) throws InterruptedException {
-    return retrieve(
-        "the contents of %d pages".formatted(titles.size()),
-        () -> apiRevisions.retrieveRevisionsByTitle(wiki, titles, CONTENT_QUERY));
+    final List<Page> pages = new ArrayList<>();
+    for (final List<String> batch : splitTitles(titles)) {
+      pages.addAll(
+          retrieve(
+              "the contents of %d pages".formatted(batch.size()),
+              () -> apiRevisions.retrieveRevisionsByTitle(wiki, batch, CONTENT_QUERY)));
+    }
+    return List.copyOf(pages);
+  }
+
+  private List<List<String>> splitTitles(final List<String> titles) {
+    final List<List<String>> batches = new ArrayList<>();
+    final List<String> batch = new ArrayList<>();
+    int batchLength = 0;
+    for (final String title : titles) {
+      final int titleLength = encodedLength(title);
+      if (!batch.isEmpty()
+          && (batch.size() >= maxTitles || batchLength + titleLength > MAX_ENCODED_TITLES_LENGTH)) {
+        batches.add(List.copyOf(batch));
+        batch.clear();
+        batchLength = 0;
+      }
+      batch.add(title);
+      batchLength += titleLength;
+    }
+    if (!batch.isEmpty()) {
+      batches.add(List.copyOf(batch));
+    }
+    return List.copyOf(batches);
+  }
+
+  private static int encodedLength(final String title) {
+    return URLEncoder.encode(title, StandardCharsets.UTF_8).length()
+        + ENCODED_TITLES_SEPARATOR.length();
   }
 
   public List<CategoryMember> retrieveMembers(

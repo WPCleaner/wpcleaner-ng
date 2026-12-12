@@ -6,6 +6,7 @@ package org.wpcleaner.application.bot;
  */
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +61,7 @@ class FixTaskTest {
   private static final String CSRF_TOKEN = "csrf-token+\\";
   private static final Instant TIMESTAMP = Instant.parse("2026-11-01T10:00:00Z");
   private static final int NEW_REVISION = 1001;
+  private static final int LONG_TITLE_ACCENTS = 120;
   private static final List<Namespace> NAMESPACES =
       Stream.concat(
               Stream.of(
@@ -130,6 +134,52 @@ class FixTaskTest {
     Assertions.assertThat(reportFile(output))
         .content(StandardCharsets.UTF_8)
         .isEqualTo("* [[Paris]] (%d): %s\n".formatted(NEW_REVISION, ALGORITHM_NAME));
+  }
+
+  @DisplayName("should split the retrieval of the contents when the titles are too long for a URL")
+  @Test
+  void splitLongTitles() throws IOException {
+    // GIVEN
+    final Path script =
+        givenScript(
+            """
+            tasks:
+              - type: fix
+                comment: %s
+                sources:
+                  - type: wikiPages
+                    pages: [Liste]
+                changes:
+                  algorithms: [48]
+            """
+                .formatted(COMMENT));
+    givenLogin();
+    final String longText = "é".repeat(LONG_TITLE_ACCENTS);
+    final List<String> titles =
+        IntStream.rangeClosed(1, 6).mapToObj(index -> "Ville " + longText + index).toList();
+    Assertions.assertThat(
+            titles.stream()
+                .mapToInt(title -> URLEncoder.encode(title, StandardCharsets.UTF_8).length())
+                .sum())
+        .isGreaterThan(WikiReader.MAX_ENCODED_TITLES_LENGTH);
+    givenContents(
+        List.of("Liste"),
+        List.of(
+            createPage(
+                0,
+                "Liste",
+                titles.stream().map(title -> "[[" + title + "]]").collect(Collectors.joining()))));
+    givenContents(titles.subList(0, 5), createPages(titles.subList(0, 5)));
+    givenContents(titles.subList(5, 6), createPages(titles.subList(5, 6)));
+    final Path output = folder.resolve("output");
+
+    // WHEN
+    final int exitCode = runBot(script, output);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(exitCode).isEqualTo(BotRunner.SUCCESS);
+    Assertions.assertThat(reportFile(output)).content(StandardCharsets.UTF_8).isEmpty();
   }
 
   @DisplayName("should simulate the fixes of the pages linked from local files, except for nobots")
@@ -350,6 +400,10 @@ class FixTaskTest {
 
   private static CategoryMember createMember(final int namespace, final String title) {
     return new CategoryMember(namespace, null, null, null, null, title, null);
+  }
+
+  private static List<Page> createPages(final List<String> titles) {
+    return titles.stream().map(title -> createPage(0, title, "Une ville.")).toList();
   }
 
   private static Page createPage(final int namespace, final String title, final String content) {
