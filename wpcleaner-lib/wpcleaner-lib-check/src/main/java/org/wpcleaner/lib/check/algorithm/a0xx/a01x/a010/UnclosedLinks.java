@@ -204,15 +204,51 @@ record UnclosedLinks(
       return new CheckError(
           algorithm, begin, bracketsEnd, List.of(new Replacement(LINK_START, false)));
     }
+    final int elementEnd = SingleBrackets.skipForward(text, element.end(), SingleBrackets.CLOSE);
+    final Optional<Integer> strayLinkEnd =
+        elementEnd == element.end() ? findLinkEndAfter(element) : Optional.empty();
+    if (strayLinkEnd.isPresent()
+        && bracketsEnd - begin == 2 * LINK_START.length()
+        && element instanceof final ImageElement image
+        && isAt(text, image.end(), PIPE)) {
+      return createNestedImageError(algorithm, begin, image, strayLinkEnd.get());
+    }
     return new CheckError(
         algorithm,
         begin,
-        SingleBrackets.skipForward(text, element.end(), SingleBrackets.CLOSE),
+        elementEnd,
         List.of(
             new Replacement(
                 text.substring(element.begin(), element.end()),
                 GT._T("Remove surrounding brackets"),
-                isArticle())));
+                isArticle() && strayLinkEnd.isEmpty())));
+  }
+
+  private Optional<Integer> findLinkEndAfter(final Element element) {
+    final String text = analysis.getText();
+    final int breaker = indexOfAny(text, element.end(), LINK_BREAKERS + SingleBrackets.CLOSE);
+    return text.startsWith(LINK_END, breaker)
+        ? Optional.of(breaker + LINK_END.length())
+        : Optional.empty();
+  }
+
+  private CheckError createNestedImageError(
+      final int algorithm, final int begin, final ImageElement image, final int linkEnd) {
+    final String text = analysis.getText();
+    final int imagePipe = text.indexOf(PIPE, image.begin(), image.end());
+    final String imageTarget =
+        text.substring(image.begin(), imagePipe < 0 ? image.end() - LINK_END.length() : imagePipe);
+    return new CheckError(
+        algorithm,
+        begin,
+        linkEnd,
+        List.of(
+            new Replacement(imageTarget + text.substring(image.end(), linkEnd), false),
+            new Replacement(text.substring(image.begin(), image.end()), false)));
+  }
+
+  private static boolean isAt(final String text, final int index, final char character) {
+    return index >= 0 && index < text.length() && text.charAt(index) == character;
   }
 
   private CheckError createSingleBracketError(
