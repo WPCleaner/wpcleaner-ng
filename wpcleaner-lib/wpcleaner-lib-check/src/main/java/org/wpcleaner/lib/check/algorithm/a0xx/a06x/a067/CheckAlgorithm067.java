@@ -103,7 +103,10 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
             namespace % 2 == 0 && namespace != CommonNamespaces.USER.id);
     final ReferenceGrouper grouper =
         new ReferenceGrouper(GROUPING_PUNCTUATION, separator, true, Set.of());
-    return grouper.group(analysis, ReferenceGrouper.findReferences(analysis, Set.of())).stream()
+    final List<Element> references =
+        ReferenceGrouper.findReferencesOutsideReferencesLists(
+            analysis, Set.of(), wpcleanerConfiguration);
+    return grouper.group(analysis, references).stream()
         .flatMap(group -> analyzeGroup(context, group).stream())
         .toList();
   }

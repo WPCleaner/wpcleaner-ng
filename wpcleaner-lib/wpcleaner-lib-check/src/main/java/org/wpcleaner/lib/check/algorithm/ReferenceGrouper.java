@@ -17,6 +17,7 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.TagType;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 
 public record ReferenceGrouper(
     String punctuation, String separator, boolean singleSeparator, Set<TagType> tags) {
@@ -31,6 +32,16 @@ public record ReferenceGrouper(
       case 2 -> SHORT_REFERENCE + separator + SHORT_REFERENCE;
       default -> SHORT_REFERENCE + separator + ELLIPSIS + separator + SHORT_REFERENCE;
     };
+  }
+
+  public static List<Element> findReferencesOutsideReferencesLists(
+      final PageAnalysis analysis,
+      final Set<PageTitle> referenceTemplates,
+      final WPCleanerConfiguration wpcleanerConfiguration) {
+    final ReferencesLists referencesLists = ReferencesLists.of(analysis, wpcleanerConfiguration);
+    return findReferences(analysis, referenceTemplates).stream()
+        .filter(reference -> !referencesLists.contains(reference))
+        .toList();
   }
 
   public static List<Element> findReferences(
