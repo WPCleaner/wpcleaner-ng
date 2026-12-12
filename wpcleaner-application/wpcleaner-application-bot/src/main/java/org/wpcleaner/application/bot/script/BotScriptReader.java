@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
+import org.wpcleaner.lib.check.server.CheckWikiServer;
 
 @Service
 public class BotScriptReader {
@@ -49,6 +50,17 @@ public class BotScriptReader {
     if (!unknown.isEmpty()) {
       throw new IllegalArgumentException(
           "Unknown algorithms %s in script %s".formatted(unknown, path));
+    }
+    final List<Integer> withoutList =
+        script.tasks().stream()
+            .flatMap(task -> task.checkWikiListedAlgorithms().stream())
+            .filter(number -> !CheckWikiServer.hasList(number))
+            .distinct()
+            .sorted()
+            .toList();
+    if (!withoutList.isEmpty()) {
+      throw new IllegalArgumentException(
+          "Algorithms %s without list on Check Wiki in script %s".formatted(withoutList, path));
     }
     return script;
   }

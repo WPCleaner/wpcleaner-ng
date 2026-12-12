@@ -61,7 +61,7 @@ class PageAnalysisPanelSaveTest extends AbstractPageAnalysisPanelTest {
     mockApiTokens.givenCsrfToken(WIKI, CSRF_TOKEN);
     mockApiEdit
         .givenEdit(WIKI, createEdit(SUMMARY))
-        .willReturn(new Edit(Edit.RESULT_SUCCESS, 1, TITLE, null, TIMESTAMP.plusSeconds(60)));
+        .willReturn(new Edit(Edit.RESULT_SUCCESS, 1, TITLE, null, null, TIMESTAMP.plusSeconds(60)));
     new MockCheckWikiServer(mediaWikiServer).givenMarkAsFixed(WIKI, 48, TITLE);
     final JavaFxAnalysisWindow analysisWindow = openPage();
     Assertions.assertThat(callOnJavaFx(() -> getSummaryField(analysisWindow).getText()))

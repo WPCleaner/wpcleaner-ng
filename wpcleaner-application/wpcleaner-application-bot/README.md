@@ -77,6 +77,46 @@ Results are written in the output folder, `frwiki-2026-11-01` being the wiki and
 - `frwiki-2026-11-01-error-017.txt`: for each algorithm, the list of pages in wikitext, sorted by
   namespace and title, ready to be copied between the `BOT` comments of the Check Wiki pages.
 
+### fix
+
+The bot applies the automatic fixes of Check Wiki algorithms to a list of pages and saves them.
+
+```yaml
+tasks:
+  - type: fix
+    namespaces: [0]                  # optional, all namespaces by default
+    sources:                         # read one after another, pages not deduplicated
+      - type: localFiles             # internal links of local wikitext files
+        files: [list.txt, "lists/*.txt"]
+      - type: checkWiki              # pages listed on Check Wiki (algorithms up to 500)
+        algorithms: [48]
+      - type: wikiPages              # internal links of wiki pages
+        pages: ["Projet:Liste"]
+      - type: categoryMembers        # members of categories
+        categories: ["Catégorie:Ville"]
+        depth: 1                     # optional, 0 (direct members) by default
+    changes:
+      algorithms: [17, 48]           # main algorithms
+      additionalAlgorithms: [64]     # optional, applied only when main algorithms fixed something
+      formatting: true               # optional, automatic formatting, true by default
+    comment: Correction syntaxique   # beginning of the edit summary
+    simulate: false                  # optional, true writes the fixed pages locally without saving
+```
+
+File paths are relative to the current folder, and their last part may contain `*` patterns.
+Links are read from the wikitext itself, without the links added by templates.
+
+A page is saved only when the main algorithms fixed something, after up to 3 passes of fixes,
+with the comment followed by the fixed algorithms in the edit summary.
+Pages excluding the bot with `{{nobots}}` or `{{bots}}` are skipped, and the task stops when the
+account is blocked. After each save, algorithms without errors left are marked as fixed on Check Wiki.
+
+Results are written in the output folder, `fr` being the wiki code:
+
+- `fr-fix-report.txt`: one line per saved page, with its new revision (or `simulated`) and the
+  fixed algorithms.
+- `fr-fix-simulation/`: with `simulate`, the fixed text of each page.
+
 ## Development
 
 - Tests: `./gradlew :wpcleaner-application-bot:test`

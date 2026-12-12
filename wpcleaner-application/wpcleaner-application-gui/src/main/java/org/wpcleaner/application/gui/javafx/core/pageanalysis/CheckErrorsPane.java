@@ -27,7 +27,6 @@ import org.wpcleaner.application.gui.javafx.JavaFxImageLoader;
 import org.wpcleaner.application.gui.javafx.core.control.DefaultStyles;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.GlobalFix;
-import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.image.ImageCollection;
 import org.wpcleaner.lib.image.ImageSize;
 
@@ -193,9 +192,8 @@ public final class CheckErrorsPane extends TitledPane {
         .flatMap(algorithmErrors -> algorithmErrors.realErrors().stream())
         .flatMap(
             error ->
-                error.replacements().stream()
-                    .filter(Replacement::automatic)
-                    .findFirst()
+                error
+                    .automaticReplacement()
                     .map(replacement -> new AutomaticFix(error, replacement))
                     .stream())
         .sorted(Comparator.comparingInt((AutomaticFix fix) -> fix.error().begin()).reversed())

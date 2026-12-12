@@ -67,6 +67,7 @@ public final class MockApiEdit {
       result.put("pageid", edit.pageId());
       result.put("title", edit.title());
       result.put("nochange", edit.noChange());
+      result.put("newrevid", edit.newRevId());
       result.put("newtimestamp", Objects.toString(edit.newTimestamp(), null));
       answer.willReturn(Map.of("edit", result));
     }

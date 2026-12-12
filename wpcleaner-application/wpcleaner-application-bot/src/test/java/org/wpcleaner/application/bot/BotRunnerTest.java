@@ -40,7 +40,7 @@ import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationLoader;
 class BotRunnerTest {
 
   private static final String DATE = "2026-11-01";
-  private static final List<Namespace> NAMESPACES =
+  static final List<Namespace> NAMESPACES =
       Stream.concat(
               ApplicationLogin.USER_NAMESPACES.stream(),
               Stream.of(

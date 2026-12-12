@@ -31,6 +31,8 @@ public class CheckWikiServer {
   public static final String ARTICLE_URL =
       "https://checkwiki.toolforge.org/cgi-bin/checkarticle.cgi";
 
+  public static final int MAX_LISTED_PAGES = 100;
+
   private static final int MAX_ERROR_NUMBER_WITH_LIST = 500;
   private static final String TITLE_PREFIX = "title=";
   private static final Pattern ELEMENT_SEPARATOR = Pattern.compile("\\|");

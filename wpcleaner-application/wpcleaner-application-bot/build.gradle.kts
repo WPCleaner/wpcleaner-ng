@@ -10,5 +10,6 @@ dependencies {
   implementation("org.springframework.boot:spring-boot-starter")
   testImplementation(testFixtures(project(":wpcleaner-api")))
   testImplementation(testFixtures(project(":wpcleaner-application-base")))
+  testImplementation(testFixtures(project(":wpcleaner-lib-check")))
   testImplementation("org.springframework.boot:spring-boot-starter-test")
 }

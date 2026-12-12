@@ -24,12 +24,14 @@ module org.wpcleaner.application.bot {
   exports org.wpcleaner.application.bot.request;
   exports org.wpcleaner.application.bot.script;
   exports org.wpcleaner.application.bot.task.contentcurrent;
+  exports org.wpcleaner.application.bot.task.fix;
   exports org.wpcleaner.application.bot.task;
   exports org.wpcleaner.application.bot;
   opens org.wpcleaner.application.bot.content;
   opens org.wpcleaner.application.bot.request;
   opens org.wpcleaner.application.bot.script;
   opens org.wpcleaner.application.bot.task.contentcurrent;
+  opens org.wpcleaner.application.bot.task.fix;
   opens org.wpcleaner.application.bot.task;
   opens org.wpcleaner.application.bot;
 }

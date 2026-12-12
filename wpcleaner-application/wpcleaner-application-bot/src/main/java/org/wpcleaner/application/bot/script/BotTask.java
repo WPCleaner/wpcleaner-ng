@@ -10,11 +10,17 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.Set;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
-@JsonSubTypes(
-    @JsonSubTypes.Type(
-        value = ProcessContentCurrentTask.class,
-        name = ProcessContentCurrentTask.TYPE))
-public sealed interface BotTask permits ProcessContentCurrentTask {
+@JsonSubTypes({
+  @JsonSubTypes.Type(
+      value = ProcessContentCurrentTask.class,
+      name = ProcessContentCurrentTask.TYPE),
+  @JsonSubTypes.Type(value = FixTask.class, name = FixTask.TYPE)
+})
+public sealed interface BotTask permits ProcessContentCurrentTask, FixTask {
 
   Set<Integer> algorithms();
+
+  default Set<Integer> checkWikiListedAlgorithms() {
+    return Set.of();
+  }
 }
