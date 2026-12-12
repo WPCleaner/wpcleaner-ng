@@ -30,14 +30,11 @@ public final class StringUtils {
       return original;
     }
     final int firstLetter = original.codePointAt(0);
-    final int titleCaseFirstLetter = Character.toTitleCase(firstLetter);
-    if (titleCaseFirstLetter == firstLetter) {
+    final String titleCaseFirstLetter = FirstLetterTitleCase.of(firstLetter);
+    if (titleCaseFirstLetter.equals(Character.toString(firstLetter))) {
       return original;
     }
-    return new StringBuilder(original.length())
-        .appendCodePoint(titleCaseFirstLetter)
-        .append(original, Character.charCount(firstLetter), original.length())
-        .toString();
+    return titleCaseFirstLetter + original.substring(Character.charCount(firstLetter));
   }
 
   public static String joinWithEllipsis(final Collection<String> items, final int maxItems) {
