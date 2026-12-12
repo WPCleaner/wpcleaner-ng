@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -29,6 +31,9 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
   private static final int ALGORITHM_NUMBER = 16;
   private static final String PARAMETER_ONLY_TEMPLATES = "only_templates";
   private static final char PIPE = '|';
+  private static final Set<ControlCharacter> CONTROLS_KEPT_IN_TITLES =
+      Set.of(ControlCharacter.SOFT_HYPHEN, ControlCharacter.ZERO_WIDTH_SPACE);
+  private static final int LINK_START_LENGTH = 2;
   private static final int LINK_END_LENGTH = 2;
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
@@ -115,7 +120,8 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
         range.automatic()
             && analysis.getTitle().codePoints().noneMatch(range.controls()::contains)
             && isFixableInRedirect(analysis, firstControl, range)
-            && !isInLinkTarget(analysis, firstControl);
+            && !isInLinkTarget(analysis, firstControl)
+            && !hasControlKeptInLinkTarget(analysis, begin, end);
     final String original = range.original();
     final String replacement = range.replacement();
     final List<Suggestion> suggestions = new ArrayList<>();
@@ -160,6 +166,33 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
         .findFirst()
         .filter(link -> link.anchor() != null)
         .filter(link -> firstControl < findTargetEnd(text, link) - 1)
+        .isPresent();
+  }
+
+  private static boolean hasControlKeptInLinkTarget(
+      final PageAnalysis analysis, final int begin, final int end) {
+    final String text = analysis.getText();
+    return IntStream.range(begin, end)
+        .filter(
+            index ->
+                ControlCharacter.of(text.charAt(index))
+                    .filter(CONTROLS_KEPT_IN_TITLES::contains)
+                    .isPresent())
+        .anyMatch(
+            index ->
+                analysis.getInternalLinks().stream()
+                    .filter(link -> !isRedirectLink(analysis, link))
+                    .anyMatch(
+                        link ->
+                            link.begin() + LINK_START_LENGTH <= index
+                                && index < findTargetEnd(text, link)));
+  }
+
+  private static boolean isRedirectLink(
+      final PageAnalysis analysis, final InternalLinkElement link) {
+    return analysis
+        .getRedirect()
+        .filter(redirect -> redirect.link().begin() == link.begin())
         .isPresent();
   }
 

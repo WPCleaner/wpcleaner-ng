@@ -285,6 +285,41 @@ class CheckAlgorithm016Test {
             List.of(remove("ar", true)));
   }
 
+  @DisplayName("should not fix automatically soft hyphens and zero-width spaces in link targets")
+  @Test
+  void fixManuallyControlsKeptInLinkTargets() {
+    // GIVEN
+    final String targetWithText = "[[Île du Nord (Nou" + SOFT_HYPHEN + "velle-Zélande)|île]]";
+    final String targetWithoutText = "[[Île du Nord (Nou" + SOFT_HYPHEN + "velle-Zélande)]]";
+    final String targetEnd = "[[Pari" + SOFT_HYPHEN + "s|ville]]";
+    final String linkText = "[[Paris|vil" + SOFT_HYPHEN + "le]]";
+    final String zeroWidthSpaceInTarget = "[[Pa" + ZERO_WIDTH_SPACE + "ris|ville]]";
+    final String zeroWidthSpaceAtTargetEnd = "[[Paris" + ZERO_WIDTH_SPACE + "|ville]]";
+
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            String.join(
+                " ",
+                targetWithText,
+                targetWithoutText,
+                targetEnd,
+                linkText,
+                zeroWidthSpaceInTarget,
+                zeroWidthSpaceAtTargetEnd));
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(error -> error.replacements().getFirst())
+        .containsExactly(
+            remove("uv", false),
+            remove("uv", false),
+            remove("is", false),
+            remove("ll", true),
+            remove("ar", false),
+            remove("s|", false));
+  }
+
   @DisplayName("should ignore control characters disabled in the legacy configuration")
   @Test
   void ignoreDisabledControlCharacters() {
