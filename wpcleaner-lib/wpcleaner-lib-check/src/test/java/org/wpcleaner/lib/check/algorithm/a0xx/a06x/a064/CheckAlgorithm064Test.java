@@ -216,6 +216,33 @@ class CheckAlgorithm064Test {
             error(text.lastIndexOf("[["), "[[Paris|Paris»]]", new Replacement("[[Paris]]»", true)));
   }
 
+  @DisplayName("should move non-breaking spaces around the text out of the link")
+  @Test
+  void fixLinksWithNonBreakingSpaces() {
+    // GIVEN
+    final String text =
+        "[[Paris|«\u202FParis\u202F»]] [[Paris|«\u00A0Paris\u00A0»]] [[Paris|«&nbsp;Paris&nbsp;»]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                0,
+                "[[Paris|«\u202FParis\u202F»]]",
+                new Replacement("«\u202F[[Paris]]\u202F»", true)),
+            error(
+                text.indexOf("[[Paris|«\u00A0"),
+                "[[Paris|«\u00A0Paris\u00A0»]]",
+                new Replacement("«\u00A0[[Paris]]\u00A0»", true)),
+            error(
+                text.lastIndexOf("[["),
+                "[[Paris|«&nbsp;Paris&nbsp;»]]",
+                new Replacement("«&nbsp;[[Paris]]&nbsp;»", true)));
+  }
+
   @DisplayName("should suggest removing apostrophes around punctuation after the link")
   @Test
   void fixLinksFollowedByPunctuationBetweenApostrophes() {

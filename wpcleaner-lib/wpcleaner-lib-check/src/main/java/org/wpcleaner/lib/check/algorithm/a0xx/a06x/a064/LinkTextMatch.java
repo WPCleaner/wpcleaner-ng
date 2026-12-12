@@ -20,8 +20,9 @@ import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 record LinkTextMatch(String before, String text, String after, boolean automatic, boolean risk) {
 
-  private static final String CHARACTERS_BEFORE = "«'`‘\"„“” .,()–־—";
-  private static final String CHARACTERS_AFTER = "»'`‘\"„“” .,();:–־—";
+  private static final String CHARACTERS_BEFORE = "«'`‘\"„“” \u00A0\u202F.,()–־—";
+  private static final String CHARACTERS_AFTER = "»'`‘\"„“” \u00A0\u202F.,();:–־—";
+  private static final String NON_BREAKING_SPACE_ENTITY = "&nbsp;";
   private static final String UNSAFE_CHARACTERS = "[]{}|<>#";
   private static final Pattern LINE_BREAK_AT_END =
       Pattern.compile("(.*?)\\s*(<br\\s*/?\\s*>)\\s*", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
@@ -117,23 +118,45 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
 
   private static int countPaddingBefore(final String text, final String target) {
     int before = 0;
-    while (before < text.length()
-        && CHARACTERS_BEFORE.indexOf(text.charAt(before)) >= 0
-        && target.charAt(0) != text.charAt(before)) {
-      before++;
+    int length = paddingLengthAt(text, target, before);
+    while (length > 0) {
+      before += length;
+      length = paddingLengthAt(text, target, before);
     }
     return before;
   }
 
+  private static int paddingLengthAt(final String text, final String target, final int index) {
+    if (index >= text.length() || target.charAt(0) == text.charAt(index)) {
+      return 0;
+    }
+    if (text.startsWith(NON_BREAKING_SPACE_ENTITY, index)) {
+      return NON_BREAKING_SPACE_ENTITY.length();
+    }
+    return CHARACTERS_BEFORE.indexOf(text.charAt(index)) >= 0 ? 1 : 0;
+  }
+
   private static int countPaddingAfter(final String text, final String target, final int before) {
     int after = 0;
-    while (after < text.length()
-        && CHARACTERS_AFTER.indexOf(text.charAt(text.length() - after - 1)) >= 0
-        && (target.charAt(target.length() - 1) != text.charAt(text.length() - after - 1)
-            || text.length() - before - after > target.length())) {
-      after++;
+    int length = paddingLengthBefore(text, target, before, text.length());
+    while (length > 0) {
+      after += length;
+      length = paddingLengthBefore(text, target, before, text.length() - after);
     }
     return after;
+  }
+
+  private static int paddingLengthBefore(
+      final String text, final String target, final int before, final int end) {
+    if (end <= 0
+        || (target.charAt(target.length() - 1) == text.charAt(end - 1)
+            && end - before <= target.length())) {
+      return 0;
+    }
+    if (text.startsWith(NON_BREAKING_SPACE_ENTITY, end - NON_BREAKING_SPACE_ENTITY.length())) {
+      return NON_BREAKING_SPACE_ENTITY.length();
+    }
+    return CHARACTERS_AFTER.indexOf(text.charAt(end - 1)) >= 0 ? 1 : 0;
   }
 
   private static boolean isIgnoredPadding(final String paddingBefore, final String paddingAfter) {
