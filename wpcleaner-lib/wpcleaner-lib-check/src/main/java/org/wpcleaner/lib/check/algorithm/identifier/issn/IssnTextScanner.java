@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.Innermost;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextAreas;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextSeparator;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
 import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
@@ -23,6 +24,7 @@ final class IssnTextScanner {
   private static final String INCORRECT_PREFIX = "issn";
   private static final String PREFIX_FIRST_CHARACTERS = "Ii";
   private static final String ANCHOR_LINK = "[[ISSN#";
+  private static final String INCORRECT_BEGIN_CHARACTERS = ":;‐\t—=–#";
 
   private final PageAnalysis analysis;
   private final String text;
@@ -112,15 +114,16 @@ final class IssnTextScanner {
   private int scanNumber(final IssnCandidate candidate) {
     final int prefixBegin = candidate.prefixBegin();
     final int prefixEnd = prefixBegin + candidate.prefix().text().length();
-    final int linkBegin = prefixBegin - IssnTextSeparator.INTERNAL_LINK_BEGIN.length();
+    final int linkBegin = prefixBegin - IdentifierTextSeparator.INTERNAL_LINK_BEGIN.length();
     final boolean inInternalLink =
-        linkBegin >= 0 && text.startsWith(IssnTextSeparator.INTERNAL_LINK_BEGIN, linkBegin);
+        linkBegin >= 0 && text.startsWith(IdentifierTextSeparator.INTERNAL_LINK_BEGIN, linkBegin);
     final int begin = inInternalLink ? linkBegin : prefixBegin;
     final int separatorBegin =
         inInternalLink && isInternalLinkEnd(prefixEnd)
-            ? prefixEnd + IssnTextSeparator.INTERNAL_LINK_END.length()
+            ? prefixEnd + IdentifierTextSeparator.INTERNAL_LINK_END.length()
             : prefixEnd;
-    final IssnTextSeparator separator = IssnTextSeparator.scan(analysis, separatorBegin);
+    final IdentifierTextSeparator separator =
+        IdentifierTextSeparator.scan(analysis, separatorBegin, INCORRECT_BEGIN_CHARACTERS);
     final IssnTextNumber number =
         IssnTextNumber.scan(
             text,
@@ -155,8 +158,8 @@ final class IssnTextScanner {
   }
 
   private boolean isInternalLinkEnd(final int index) {
-    return index + IssnTextSeparator.INTERNAL_LINK_END.length() < text.length()
-        && text.startsWith(IssnTextSeparator.INTERNAL_LINK_END, index);
+    return index + IdentifierTextSeparator.INTERNAL_LINK_END.length() < text.length()
+        && text.startsWith(IdentifierTextSeparator.INTERNAL_LINK_END, index);
   }
 
   private boolean isIgnoredIncorrect(final IssnCandidate candidate) {

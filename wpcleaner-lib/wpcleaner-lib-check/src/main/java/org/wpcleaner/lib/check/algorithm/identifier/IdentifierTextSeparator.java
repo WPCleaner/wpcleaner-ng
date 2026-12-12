@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.identifier.issn;
+package org.wpcleaner.lib.check.algorithm.identifier;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -12,20 +12,20 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.lib.check.algorithm.Innermost;
 
-record IssnTextSeparator(
+public record IdentifierTextSeparator(
     int end,
     boolean correct,
     @Nullable InternalLinkElement internalLink,
     @Nullable ExternalLinkElement externalLink) {
 
-  static final String INTERNAL_LINK_BEGIN = "[[";
-  static final String INTERNAL_LINK_END = "]]";
+  public static final String INTERNAL_LINK_BEGIN = "[[";
+  public static final String INTERNAL_LINK_END = "]]";
 
   private static final char SPACE = ' ';
   private static final char LINK_BEGIN = '[';
-  private static final String INCORRECT_BEGIN_CHARACTERS = ":;‐\t—=–#";
 
-  static IssnTextSeparator scan(final PageAnalysis analysis, final int begin) {
+  public static IdentifierTextSeparator scan(
+      final PageAnalysis analysis, final int begin, final String incorrectCharacters) {
     final String text = analysis.getText();
     int index = begin;
     boolean spaceFound = false;
@@ -34,7 +34,7 @@ record IssnTextSeparator(
       final char character = text.charAt(index);
       if (character == SPACE) {
         spaceFound = true;
-      } else if (INCORRECT_BEGIN_CHARACTERS.indexOf(character) >= 0) {
+      } else if (incorrectCharacters.indexOf(character) >= 0) {
         correct = false;
       } else if (character == LINK_BEGIN) {
         return scanLink(analysis, index);
@@ -43,10 +43,10 @@ record IssnTextSeparator(
       }
       index++;
     }
-    return new IssnTextSeparator(index, correct && spaceFound, null, null);
+    return new IdentifierTextSeparator(index, correct && spaceFound, null, null);
   }
 
-  private static IssnTextSeparator scanLink(final PageAnalysis analysis, final int index) {
+  private static IdentifierTextSeparator scanLink(final PageAnalysis analysis, final int index) {
     final Optional<InternalLinkElement> internalLink =
         Innermost.findBeginningAt(analysis.getInternalLinks(), index);
     if (internalLink.isPresent()) {
@@ -55,7 +55,7 @@ record IssnTextSeparator(
           linkText == null
               ? index + INTERNAL_LINK_BEGIN.length()
               : internalLink.get().end() - INTERNAL_LINK_END.length() - linkText.length();
-      return new IssnTextSeparator(textBegin, false, internalLink.get(), null);
+      return new IdentifierTextSeparator(textBegin, false, internalLink.get(), null);
     }
     return Innermost.findBeginningAt(analysis.getExternalLinks(), index)
         .map(
@@ -63,12 +63,12 @@ record IssnTextSeparator(
               final String linkText = externalLink.text();
               final int textBegin =
                   linkText == null ? index + 1 : externalLink.end() - 1 - linkText.length();
-              return new IssnTextSeparator(textBegin, false, null, externalLink);
+              return new IdentifierTextSeparator(textBegin, false, null, externalLink);
             })
-        .orElseGet(() -> new IssnTextSeparator(index, false, null, null));
+        .orElseGet(() -> new IdentifierTextSeparator(index, false, null, null));
   }
 
-  int extendEnd(final String text, final int begin, final int numberEnd) {
+  public int extendEnd(final String text, final int begin, final int numberEnd) {
     if (internalLink != null && numberEnd + INTERNAL_LINK_END.length() == internalLink.end()) {
       return internalLink.end();
     }

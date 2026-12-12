@@ -11,6 +11,7 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnSuggestions;
 
@@ -23,10 +24,10 @@ final class IssnCorrections {
 
   private final String text;
   private final boolean article;
-  private final List<SuggestedIssnTemplate> suggestedTemplates;
+  private final List<SuggestedIdentifierTemplate> suggestedTemplates;
 
   IssnCorrections(
-      final PageAnalysis analysis, final List<SuggestedIssnTemplate> suggestedTemplates) {
+      final PageAnalysis analysis, final List<SuggestedIdentifierTemplate> suggestedTemplates) {
     this.text = analysis.getText();
     this.article = analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
     this.suggestedTemplates = List.copyOf(suggestedTemplates);
@@ -85,7 +86,7 @@ final class IssnCorrections {
       return;
     }
     corrections.add(new Replacement(PREFIX_WITH_SPACE + value, automatic));
-    for (final SuggestedIssnTemplate template : suggestedTemplates) {
+    for (final SuggestedIdentifierTemplate template : suggestedTemplates) {
       corrections.add(new Replacement(template.build(value), false));
     }
   }

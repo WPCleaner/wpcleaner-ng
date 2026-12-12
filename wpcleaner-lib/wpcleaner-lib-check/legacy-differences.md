@@ -381,6 +381,15 @@ One section per error, in number order. Add or update the section of an error in
   after it went into the suggestion.
 - When the configured replacement is the ordinal itself, it is suggested only once.
 
+## 102 – PMID with wrong syntax
+
+- Templates asking for help on a PMID (`pmid_help_needed_templates`) are not ported.
+- No suggestion when the value contains other characters than digits: legacy suggested the same incorrect value (`PMID 123 456`).
+- Comments are skipped anywhere in a template parameter, and spaces before a trailing comment are accepted: legacy reported `12345 <!-- c -->`.
+- Values accepted as written (`accept_this_as_written_prefix`/`suffix`) and values in `{{#invoke:…}}` or built by a function in a template page are ignored, like for the other identifiers.
+- The suggestion to move a PMID out of an external link text also handles a PMID repeated in the text, like for ISBN.
+- The `[[PMID#` anchor check is dropped: with the PMID separator characters, legacy could never reach it.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
