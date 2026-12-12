@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -107,7 +108,13 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
                     duplicate ->
                         KeptReferenceSelector.select(duplicate)
                             .map(
-                                kept -> createErrors(duplicate, kept, references, automaticAllowed))
+                                kept ->
+                                    createErrors(
+                                        analysis.getText(),
+                                        duplicate,
+                                        kept,
+                                        references,
+                                        automaticAllowed))
                             .orElseGet(() -> createErrors(duplicate, unnamedSuggestions))),
             separatedErrors.stream())
         .distinct()
@@ -196,35 +203,84 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
   }
 
   private static Stream<CheckError> createErrors(
+      final String text,
       final List<Reference> duplicate,
       final Reference kept,
       final List<Reference> references,
       final boolean automaticAllowed) {
     final String keptName = Objects.requireNonNull(kept.name());
-    final String replacement = Reference.closedTag(kept.group(), keptName);
+    final String chosenName = KeptReferenceSelector.selectName(duplicate, kept);
+    final boolean keptNameChosen = keptName.equals(chosenName);
+    final String replacement = Reference.closedTag(kept.group(), chosenName);
     final RelatedArea keptArea = new RelatedArea(kept.begin(), kept.end(), GT._T("Kept reference"));
-    return duplicate.stream()
-        .filter(reference -> !reference.equals(kept))
-        .flatMap(
-            reference -> {
-              final String name = reference.name();
-              if (name == null || name.equals(keptName)) {
-                return Stream.of(createError(reference, replacement, automaticAllowed, keptArea));
-              }
-              final List<Reference> sameNameReferences =
-                  references.stream()
-                      .filter(other -> name.equals(other.name()) && !other.hasContent())
-                      .toList();
-              return Stream.concat(
-                  Stream.of(
-                      createError(
-                          reference,
-                          replacement,
-                          automaticAllowed && sameNameReferences.isEmpty(),
-                          keptArea)),
-                  sameNameReferences.stream()
-                      .map(other -> createError(other, replacement, automaticAllowed, keptArea)));
-            });
+    final Stream<CheckError> duplicateErrors =
+        duplicate.stream()
+            .filter(reference -> !reference.equals(kept))
+            .flatMap(
+                reference -> {
+                  final String name = reference.name();
+                  if (name == null) {
+                    return Stream.of(
+                        createError(reference, replacement, automaticAllowed, keptArea));
+                  }
+                  if (name.equals(chosenName)) {
+                    return Stream.of(
+                        createError(
+                            reference, replacement, automaticAllowed && keptNameChosen, keptArea));
+                  }
+                  final List<Reference> sameNameReferences = findShortReferences(references, name);
+                  return Stream.concat(
+                      Stream.of(
+                          createError(
+                              reference,
+                              replacement,
+                              automaticAllowed && sameNameReferences.isEmpty(),
+                              keptArea)),
+                      createShortReferenceErrors(
+                          sameNameReferences, replacement, automaticAllowed, keptArea));
+                });
+    if (keptNameChosen) {
+      return duplicateErrors;
+    }
+    final List<Reference> keptNameReferences = findShortReferences(references, keptName);
+    return Stream.of(
+            Stream.of(
+                createRenameError(
+                    text, kept, chosenName, automaticAllowed && keptNameReferences.isEmpty())),
+            createShortReferenceErrors(keptNameReferences, replacement, automaticAllowed, keptArea),
+            duplicateErrors)
+        .flatMap(Function.identity());
+  }
+
+  private static List<Reference> findShortReferences(
+      final List<Reference> references, final String name) {
+    return references.stream()
+        .filter(reference -> name.equals(reference.name()) && !reference.hasContent())
+        .toList();
+  }
+
+  private static Stream<CheckError> createShortReferenceErrors(
+      final List<Reference> shortReferences,
+      final String replacement,
+      final boolean automatic,
+      final RelatedArea keptArea) {
+    return shortReferences.stream()
+        .map(reference -> createError(reference, replacement, automatic, keptArea));
+  }
+
+  private static CheckError createRenameError(
+      final String text, final Reference kept, final String chosenName, final boolean automatic) {
+    return new CheckError(
+        ALGORITHM_NUMBER,
+        kept.begin(),
+        kept.end(),
+        CheckErrorStatus.ERROR,
+        List.of(
+            new Replacement(
+                Reference.openTag(kept.group(), chosenName)
+                    + text.substring(kept.startTag().end(), kept.end()),
+                automatic)),
+        List.of());
   }
 
   private static CheckError createError(

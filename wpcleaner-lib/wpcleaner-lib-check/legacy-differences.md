@@ -260,6 +260,9 @@ One section per error, in number order. Add or update the section of an error in
 - Duplicates are split only by a references element of the same group; legacy split them by any references element.
 - A reference alone between references elements, with the same content as references before them, is a false positive,
   its previous occurrence and the references elements highlighted (legacy ignored it, Check Wiki reports it).
+- The name is chosen apart from the kept reference: a real name of a removed duplicate is preferred to a generated
+  name (`:0`, `ref_auto_1`, which legacy did not recognize), the kept reference and its short references being renamed;
+  each automatic replacement keeps the page valid on its own, so the renaming takes up to three passes.
 
 ## 082 – link to other wiki project
 

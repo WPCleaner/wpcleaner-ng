@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 
 final class KeptReferenceSelector {
 
-  private static final String NUMBERED_NAME_PREFIX = ":";
+  private static final List<String> AUTOMATIC_NAME_PREFIXES = List.of(":", "ref_auto_");
   private static final String DIGITS = "0123456789";
 
   private KeptReferenceSelector() {}
@@ -41,6 +41,22 @@ final class KeptReferenceSelector {
     return Optional.of(lowerNames.getFirst());
   }
 
+  static String selectName(final List<Reference> references, final Reference kept) {
+    final List<Reference> named =
+        references.stream().filter(reference -> reference.name() != null).toList();
+    final List<Reference> realNames =
+        preferMatching(named, reference -> hasRealName(name(reference)));
+    final List<Reference> lowerNames =
+        preferMatching(realNames, reference -> hasNoLowerName(name(reference), realNames));
+    final String keptName = name(kept);
+    if (lowerNames.stream().anyMatch(reference -> keptName.equals(name(reference)))) {
+      return keptName;
+    }
+    return name(
+        preferMatching(lowerNames, reference -> reference.location() != ReferenceLocation.TEMPLATE)
+            .getFirst());
+  }
+
   private static Optional<Reference> findFirst(
       final List<Reference> references, final ReferenceLocation location) {
     return references.stream().filter(reference -> reference.location() == location).findFirst();
@@ -57,9 +73,8 @@ final class KeptReferenceSelector {
   }
 
   private static boolean hasRealName(final String name) {
-    return !name.startsWith(NUMBERED_NAME_PREFIX)
-        || (name.length() > NUMBERED_NAME_PREFIX.length()
-            && !isDigits(name.substring(NUMBERED_NAME_PREFIX.length())));
+    return AUTOMATIC_NAME_PREFIXES.stream()
+        .noneMatch(prefix -> name.startsWith(prefix) && isDigits(name.substring(prefix.length())));
   }
 
   private static boolean hasNoLowerName(final String name, final List<Reference> references) {
