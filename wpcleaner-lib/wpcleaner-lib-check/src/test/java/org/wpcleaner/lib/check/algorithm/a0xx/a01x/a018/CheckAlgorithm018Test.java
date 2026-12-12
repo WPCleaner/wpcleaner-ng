@@ -110,6 +110,37 @@ class CheckAlgorithm018Test {
         .containsExactly(text.indexOf("[[catégorie"));
   }
 
+  @DisplayName("should capitalize the first letter with the same rules as MediaWiki")
+  @Test
+  void mediaWikiCapitalization() {
+    // GIVEN
+    final String text = "[[Catégorie:ǆa]] [[Catégorie:ﬁlms]] [[Catégorie:ŉa]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .flatExtracting(CheckError::replacements)
+        .containsExactly(
+            new Replacement("[[Catégorie:ǅa]]", true),
+            new Replacement("[[Catégorie:Films]]", true),
+            new Replacement("[[Catégorie:ʼNa]]", true));
+  }
+
+  @DisplayName("should not report letters that MediaWiki keeps in lower case")
+  @Test
+  void ignoreLettersKeptInLowerCase() {
+    // GIVEN
+    final String text = "[[Catégorie:ɤ]] [[Catégorie:ßa]] [[Catégorie:ƛ]] [[Catégorie:ანა]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should report each category with a lower case first letter")
   @Test
   void severalCategories() {
