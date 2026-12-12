@@ -100,6 +100,53 @@ class CheckAlgorithm010Test {
         .containsExactly(surroundingBracketsError(text, text, "[[B]]", false));
   }
 
+  @DisplayName("should suggest the parameters of the outer link for an image inside a link")
+  @Test
+  void suggestParametersForNestedImage() {
+    // GIVEN
+    final String nested = "[[[[File:A.png|thumb|Image of A]]|vignette|Image de A]]";
+    final String text = "a " + nested + " b";
+
+    // WHEN
+    final List<CheckError> errors = analyze(ARTICLE, text);
+
+    // THEN
+    final int begin = text.indexOf(nested);
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                begin,
+                begin + nested.length(),
+                List.of(
+                    new Replacement("[[File:A.png|vignette|Image de A]]", false),
+                    new Replacement("[[File:A.png|thumb|Image of A]]", false))));
+  }
+
+  @DisplayName("should not remove automatically brackets around a link followed by a link end")
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "[[[[B]] c]]",
+        "[[[[B]]|c]]",
+        "[[[[[[File:A.png|thumb]]|vignette]]",
+        "[[[[File:A.png|thumb]] c|vignette]]"
+      })
+  void removeBracketsManuallyBeforeLinkEnd(final String nested) {
+    // GIVEN
+    final String text = "a " + nested;
+    final String element = nested.substring(nested.lastIndexOf("[["), nested.indexOf("]]") + 2);
+
+    // WHEN
+    final List<CheckError> errors = analyze(ARTICLE, text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            surroundingBracketsError(
+                text, nested.substring(0, nested.indexOf("]]") + 2), element, false));
+  }
+
   @DisplayName("should suggest two brackets when extra brackets don't surround a link")
   @Test
   void reduceExtraBrackets() {
