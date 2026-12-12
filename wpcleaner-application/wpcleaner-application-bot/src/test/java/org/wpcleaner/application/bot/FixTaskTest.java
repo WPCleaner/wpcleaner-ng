@@ -61,6 +61,7 @@ class FixTaskTest {
   private static final String CSRF_TOKEN = "csrf-token+\\";
   private static final Instant TIMESTAMP = Instant.parse("2026-11-01T10:00:00Z");
   private static final int NEW_REVISION = 1001;
+  private static final String TITLE_WITH_SLASH = "Œuvres d'AC/DC";
   private static final int LONG_TITLE_ACCENTS = 120;
   private static final List<Namespace> NAMESPACES =
       Stream.concat(
@@ -187,7 +188,9 @@ class FixTaskTest {
   void simulateFixesOfLocalFiles() throws IOException {
     // GIVEN
     Files.writeString(
-        folder.resolve("list-1.txt"), "* [[Paris]]\n* [[Marseille]]", StandardCharsets.UTF_8);
+        folder.resolve("list-1.txt"),
+        "* [[Œuvres d'AC/DC]]\n* [[Marseille]]",
+        StandardCharsets.UTF_8);
     Files.writeString(folder.resolve("other.txt"), "* [[Lyon]]", StandardCharsets.UTF_8);
     final Path script =
         givenScript(
@@ -205,9 +208,9 @@ class FixTaskTest {
                 .formatted(COMMENT, folder.resolve("list-*.txt")));
     givenLogin();
     givenContents(
-        List.of("Paris", "Marseille"),
+        List.of(TITLE_WITH_SLASH, "Marseille"),
         List.of(
-            createPage(0, "Paris", "'''[[Paris]]''' est une ville."),
+            createPage(0, TITLE_WITH_SLASH, "'''[[%s]]''' de 1980.".formatted(TITLE_WITH_SLASH)),
             createPage(0, "Marseille", "{{nobots}}'''[[Marseille]]''' est une ville.")));
     final Path output = folder.resolve("output");
 
@@ -219,13 +222,15 @@ class FixTaskTest {
     Assertions.assertThat(exitCode).isEqualTo(BotRunner.SUCCESS);
     Assertions.assertThat(reportFile(output))
         .content(StandardCharsets.UTF_8)
-        .isEqualTo("* [[Paris]] (%s): %s\n".formatted(FixExecutor.SIMULATED, ALGORITHM_NAME));
+        .isEqualTo(
+            "* [[%s]] (%s): %s\n"
+                .formatted(TITLE_WITH_SLASH, FixExecutor.SIMULATED, ALGORITHM_NAME));
     Assertions.assertThat(
             output
                 .resolve(BotCredentialsReader.WIKI.code() + FixExecutor.SIMULATION_FOLDER_SUFFIX)
-                .resolve("Paris.txt"))
+                .resolve("Œuvres d'AC%2FDC.txt"))
         .content(StandardCharsets.UTF_8)
-        .isEqualTo("'''Paris''' est une ville.");
+        .isEqualTo("'''Œuvres d'AC/DC''' de 1980.");
   }
 
   @DisplayName("should fix the pages listed on Check Wiki and the members of categories")

@@ -7,7 +7,6 @@ package org.wpcleaner.application.bot.task.fix;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,6 +47,7 @@ public class FixExecutor {
   public static final String SIMULATION_FOLDER_SUFFIX = "-fix-simulation";
   public static final String SIMULATED = "simulated";
   private static final String SIMULATION_FILE_EXTENSION = ".txt";
+  private static final String CHARACTERS_UNSAFE_IN_FILE_NAMES = "%/\\:*?\"<>|";
   private static final Logger LOGGER =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -209,9 +209,7 @@ public class FixExecutor {
       final String algorithms = checkWikiSummary.names(wiki, fixed.get().fixedAlgorithms());
       if (task.simulate()) {
         Files.writeString(
-            simulationFolder.resolve(
-                URLEncoder.encode(page.title(), StandardCharsets.UTF_8)
-                    + SIMULATION_FILE_EXTENSION),
+            simulationFolder.resolve(simulationFileName(page.title())),
             fixed.get().analysis().getText(),
             StandardCharsets.UTF_8);
         report.write(page, SIMULATED, algorithms);
@@ -239,5 +237,20 @@ public class FixExecutor {
         return Optional.empty();
       }
     }
+  }
+
+  private static String simulationFileName(final String title) {
+    final StringBuilder fileName = new StringBuilder(title.length());
+    title
+        .codePoints()
+        .forEach(
+            codePoint -> {
+              if (CHARACTERS_UNSAFE_IN_FILE_NAMES.indexOf(codePoint) >= 0) {
+                fileName.append("%%%02X".formatted(codePoint));
+              } else {
+                fileName.appendCodePoint(codePoint);
+              }
+            });
+    return fileName.append(SIMULATION_FILE_EXTENSION).toString();
   }
 }
