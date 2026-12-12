@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
@@ -18,7 +19,9 @@ public final class FixReport implements AutoCloseable {
   private final BufferedWriter writer;
 
   public FixReport(final Path file) throws IOException {
-    this.writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
+    this.writer =
+        Files.newBufferedWriter(
+            file, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
   }
 
   public void write(final SourcePage page, final String result, final String algorithms)

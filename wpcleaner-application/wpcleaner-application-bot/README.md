@@ -117,6 +117,9 @@ Results are written in the output folder, `fr` being the wiki code:
   fixed algorithms.
 - `fr-fix-simulation/`: with `simulate`, the fixed text of each page.
 
+Both are emptied when the first `fix` task of a run starts, and the following `fix` tasks of the
+same run add to them.
+
 ## Development
 
 - Tests: `./gradlew :wpcleaner-application-bot:test`

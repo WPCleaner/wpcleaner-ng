@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -111,10 +112,13 @@ public class FixExecutor {
     Files.createDirectories(context.outputFolder());
     final Path simulationFolder =
         context.outputFolder().resolve(wiki.code() + SIMULATION_FOLDER_SUFFIX);
+    final Path reportFile = context.outputFolder().resolve(wiki.code() + REPORT_FILE_SUFFIX);
+    if (context.startFirstTaskOfType(FixTask.class)) {
+      emptyOutput(reportFile, simulationFolder);
+    }
     if (task.simulate()) {
       Files.createDirectories(simulationFolder);
     }
-    final Path reportFile = context.outputFolder().resolve(wiki.code() + REPORT_FILE_SUFFIX);
     try (FixReport report = new FixReport(reportFile)) {
       final PageProcessor processor =
           new PageProcessor(task, fixes, wiki, wikiReader, report, simulationFolder);
@@ -131,6 +135,18 @@ public class FixExecutor {
       }
     }
     LOGGER.info("Fix report written in {}", reportFile);
+  }
+
+  private static void emptyOutput(final Path reportFile, final Path simulationFolder)
+      throws IOException {
+    Files.deleteIfExists(reportFile);
+    if (Files.isDirectory(simulationFolder)) {
+      try (Stream<Path> simulationFiles = Files.list(simulationFolder)) {
+        for (final Path simulationFile : simulationFiles.toList()) {
+          Files.delete(simulationFile);
+        }
+      }
+    }
   }
 
   private SelectedFixes selectFixes(final FixTask task) {

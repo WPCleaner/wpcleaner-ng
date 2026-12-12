@@ -184,7 +184,7 @@ class FixTaskTest {
   }
 
   @DisplayName(
-      "should simulate the fixes of the pages linked from local files, except for nobots, in a new report")
+      "should simulate the fixes of the pages linked from local files, except for nobots, in a new output")
   @Test
   void simulateFixesOfLocalFiles() throws IOException {
     // GIVEN
@@ -205,17 +205,32 @@ class FixTaskTest {
                     files: [%s]
                 changes:
                   algorithms: [48]
+              - type: fix
+                comment: %s
+                simulate: true
+                sources:
+                  - type: localFiles
+                    files: [%s]
+                changes:
+                  algorithms: [48]
             """
-                .formatted(COMMENT, folder.resolve("list-*.txt")));
+                .formatted(
+                    COMMENT, folder.resolve("list-*.txt"), COMMENT, folder.resolve("other.txt")));
     givenLogin();
     givenContents(
         List.of(TITLE_WITH_SLASH, "Marseille"),
         List.of(
             createPage(0, TITLE_WITH_SLASH, "'''[[%s]]''' de 1980.".formatted(TITLE_WITH_SLASH)),
             createPage(0, "Marseille", "{{nobots}}'''[[Marseille]]''' est une ville.")));
+    givenContents(List.of("Lyon"), List.of(createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
     final Path output = folder.resolve("output");
     Files.createDirectories(output);
     Files.writeString(reportFile(output), "* [[Report of a previous run]]", StandardCharsets.UTF_8);
+    final Path simulationFolder =
+        output.resolve(BotCredentialsReader.WIKI.code() + FixExecutor.SIMULATION_FOLDER_SUFFIX);
+    Files.createDirectories(simulationFolder);
+    Files.writeString(
+        simulationFolder.resolve("Simulation of a previous run.txt"), "", StandardCharsets.UTF_8);
 
     // WHEN
     final int exitCode = runBot(script, output);
@@ -226,8 +241,17 @@ class FixTaskTest {
     Assertions.assertThat(reportFile(output))
         .content(StandardCharsets.UTF_8)
         .isEqualTo(
-            "* [[%s]] (%s): %s\n"
-                .formatted(TITLE_WITH_SLASH, FixExecutor.SIMULATED, ALGORITHM_NAME));
+            "* [[%s]] (%s): %s\n* [[Lyon]] (%s): %s\n"
+                .formatted(
+                    TITLE_WITH_SLASH,
+                    FixExecutor.SIMULATED,
+                    ALGORITHM_NAME,
+                    FixExecutor.SIMULATED,
+                    ALGORITHM_NAME));
+    Assertions.assertThat(simulationFolder)
+        .isDirectoryContaining(path -> "Lyon.txt".equals(path.getFileName().toString()))
+        .isDirectoryNotContaining(
+            path -> "Simulation of a previous run.txt".equals(path.getFileName().toString()));
     Assertions.assertThat(
             output
                 .resolve(BotCredentialsReader.WIKI.code() + FixExecutor.SIMULATION_FOLDER_SUFFIX)
