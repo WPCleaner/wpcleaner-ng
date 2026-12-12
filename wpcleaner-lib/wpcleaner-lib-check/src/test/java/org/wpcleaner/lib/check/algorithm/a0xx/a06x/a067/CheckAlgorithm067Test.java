@@ -447,6 +447,33 @@ class CheckAlgorithm067Test {
         .containsExactly(error(text, "." + REF_A, "Text etc", replacement(REF_A + ".", true)));
   }
 
+  @DisplayName("should ignore the references defined in a references list")
+  @Test
+  void ignoreReferencesDefinedInReferencesList() {
+    // GIVEN
+    givenReferencesTemplates("Références|groupe,group");
+    final String text =
+        String.join(
+            "\n",
+            "{{Références|références=",
+            "<ref name=\"a\">A</ref>.",
+            "",
+            "<ref name=\"b\">B</ref>",
+            "}}",
+            "<references>",
+            "<ref name=\"c\">C</ref>.",
+            "<ref name=\"d\">D</ref>",
+            "</references>",
+            "Upper." + REF_A + " Suite");
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(error(text, "." + REF_A, "Upper", replacement(REF_A + ".", true)));
+  }
+
   private List<CheckError> analyze(final String title, final String text) {
     return algorithm.analyze(PageAnalysisTestFactory.createPageAnalysis(title, text));
   }
@@ -472,6 +499,13 @@ class CheckAlgorithm067Test {
       final Replacement... replacements) {
     final int begin = text.indexOf(before + reported) + before.length();
     return new CheckError(ALGORITHM, begin, begin + reported.length(), Arrays.asList(replacements));
+  }
+
+  private void givenReferencesTemplates(final String referencesTemplates) {
+    wpcleanerRepository.setConfiguration(
+        PageAnalysisTestFactory.WIKI,
+        new WPCleanerConfiguration(
+            Map.of("general_references_templates", referencesTemplates), Map.of()));
   }
 
   private void givenLegacyConfiguration(final Map<String, String> parameters) {
