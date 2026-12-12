@@ -7,6 +7,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a063;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -39,6 +40,7 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       Set.of(HtmlTagType.SMALL, HtmlTagType.SUB, HtmlTagType.SUP);
   private static final Set<TagType> SUB_SUP_SURROUNDINGS =
       Set.of(HtmlTagType.SMALL, WikiTagType.REF);
+  private static final String ATTRIBUTE_STYLE = "style";
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
 
@@ -206,7 +208,12 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
     return new Replacement(
         analysis.getText().substring(begin, end),
         GT._T("Remove %s tags", TagBuilder.from(surrounding.startTag().normalizedName()).build()),
-        true);
+        !hasStyle(surrounding.startTag()));
+  }
+
+  private static boolean hasStyle(final TagElement tag) {
+    return tag.attributes().stream()
+        .anyMatch(attribute -> ATTRIBUTE_STYLE.equals(attribute.name().toLowerCase(Locale.ROOT)));
   }
 
   private static Optional<CompleteTagElement> findSurrounding(

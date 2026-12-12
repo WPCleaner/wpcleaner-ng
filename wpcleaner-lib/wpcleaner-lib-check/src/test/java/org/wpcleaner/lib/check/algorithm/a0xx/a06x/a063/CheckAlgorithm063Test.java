@@ -235,6 +235,21 @@ class CheckAlgorithm063Test {
                 1, text.length(), new Replacement("<ref name=RNE/>", "Remove <small> tags", true)));
   }
 
+  @DisplayName("should offer to remove manually tags with a style around references")
+  @Test
+  void reportReferenceInStyledTag() {
+    // GIVEN
+    final String text = "x<sub style=\"font-size:1.25em;\"><ref>a</ref></sub>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(TITLE, text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(1, text.length(), new Replacement("<ref>a</ref>", "Remove <sub> tags", false)));
+  }
+
   @DisplayName("should not report references with separators not configured or misplaced")
   @Test
   void ignoreReferencesWithOtherSeparators() {
