@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -29,6 +30,7 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
   private static final int ALGORITHM_NUMBER = 16;
   private static final String PARAMETER_ONLY_TEMPLATES = "only_templates";
   private static final char PIPE = '|';
+  private static final int LINK_START_LENGTH = 2;
   private static final int LINK_END_LENGTH = 2;
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
@@ -115,7 +117,8 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
         range.automatic()
             && analysis.getTitle().codePoints().noneMatch(range.controls()::contains)
             && isFixableInRedirect(analysis, firstControl, range)
-            && !isInLinkTarget(analysis, firstControl);
+            && !isInLinkTarget(analysis, firstControl)
+            && !hasSoftHyphenInLinkTarget(analysis, begin, end);
     final String original = range.original();
     final String replacement = range.replacement();
     final List<Suggestion> suggestions = new ArrayList<>();
@@ -161,6 +164,24 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
         .filter(link -> link.anchor() != null)
         .filter(link -> firstControl < findTargetEnd(text, link) - 1)
         .isPresent();
+  }
+
+  private static boolean hasSoftHyphenInLinkTarget(
+      final PageAnalysis analysis, final int begin, final int end) {
+    final String text = analysis.getText();
+    return IntStream.range(begin, end)
+        .filter(
+            index ->
+                ControlCharacter.of(text.charAt(index))
+                    .filter(ControlCharacter.SOFT_HYPHEN::equals)
+                    .isPresent())
+        .anyMatch(
+            index ->
+                analysis.getInternalLinks().stream()
+                    .anyMatch(
+                        link ->
+                            link.begin() + LINK_START_LENGTH <= index
+                                && index < findTargetEnd(text, link)));
   }
 
   private static int findTargetEnd(final String text, final InternalLinkElement link) {

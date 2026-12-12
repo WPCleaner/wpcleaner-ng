@@ -285,6 +285,26 @@ class CheckAlgorithm016Test {
             List.of(remove("ar", true)));
   }
 
+  @DisplayName("should not fix automatically soft hyphens in link targets")
+  @Test
+  void fixManuallySoftHyphensInLinkTargets() {
+    // GIVEN
+    final String targetWithText = "[[Île du Nord (Nou" + SOFT_HYPHEN + "velle-Zélande)|île]]";
+    final String targetWithoutText = "[[Île du Nord (Nou" + SOFT_HYPHEN + "velle-Zélande)]]";
+    final String targetEnd = "[[Pari" + SOFT_HYPHEN + "s|ville]]";
+    final String linkText = "[[Paris|vil" + SOFT_HYPHEN + "le]]";
+
+    // WHEN
+    final List<CheckError> errors =
+        analyze(String.join(" ", targetWithText, targetWithoutText, targetEnd, linkText));
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(error -> error.replacements().getFirst())
+        .containsExactly(
+            remove("uv", false), remove("uv", false), remove("is", false), remove("ll", true));
+  }
+
   @DisplayName("should ignore control characters disabled in the legacy configuration")
   @Test
   void ignoreDisabledControlCharacters() {
