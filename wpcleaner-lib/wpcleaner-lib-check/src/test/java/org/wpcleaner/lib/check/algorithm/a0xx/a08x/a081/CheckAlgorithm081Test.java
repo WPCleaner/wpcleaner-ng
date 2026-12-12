@@ -232,10 +232,12 @@ class CheckAlgorithm081Test {
     final String colonName = "<ref name=\":c\">Livre</ref><ref name=\":0\">Livre</ref>";
     final String numberedName = "<ref name=\"Dupont2\">Livre</ref><ref name=\"Dupont\">Livre</ref>";
     final String partialName = "<ref name=\"Dupont2\">Livre</ref><ref name=\"Dupon\">Livre</ref>";
+    final String refAutoName = "<ref name=\"ref_auto_1\">Livre</ref><ref name=\"d\">Livre</ref>";
 
     // WHEN
     final List<String> kept =
-        List.of(inTemplate, generatedName, colonName, numberedName, partialName).stream()
+        List.of(inTemplate, generatedName, colonName, numberedName, partialName, refAutoName)
+            .stream()
             .map(text -> keptReplacement(analyze("Paris", text)))
             .toList();
 
@@ -246,10 +248,12 @@ class CheckAlgorithm081Test {
             "<ref name=\"c\" />",
             "<ref name=\":c\" />",
             "<ref name=\"Dupont\" />",
-            "<ref name=\"Dupont2\" />");
+            "<ref name=\"Dupont2\" />",
+            "<ref name=\"d\" />");
   }
 
-  @DisplayName("should keep the first reference of the list of references")
+  @DisplayName(
+      "should keep the first reference of the list of references, renamed with a real name")
   @Test
   void keepFirstReferenceInList() {
     // GIVEN
@@ -263,8 +267,53 @@ class CheckAlgorithm081Test {
     // THEN
     Assertions.assertThat(errors)
         .flatExtracting(CheckError::replacements)
-        .containsOnly(new Replacement("<ref name=\":0\" />", true))
-        .hasSize(2);
+        .containsExactly(
+            new Replacement("<ref name=\"b\" />", true),
+            new Replacement("<ref name=\"b\">Livre</ref>", true),
+            new Replacement("<ref name=\"b\" />", false));
+  }
+
+  @DisplayName("should rename the kept reference with a real name of a removed reference")
+  @Test
+  void renameKeptReferenceWithRealName() {
+    // GIVEN
+    final String realName = "<ref name=\"bilan\">Livre</ref>";
+    final String kept = "<ref name=\"ref_auto_1\">Livre</ref>";
+    final String shortReference = "<ref name=\"ref_auto_1\" />";
+    final String text =
+        "{{Infobox|résultat=" + realName + "<ref name=\"bilan\"/>}}" + kept + shortReference;
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+    final List<CheckError> errorsWithoutShortReference =
+        analyze("Paris", text.replace(shortReference, "<ref name=\"bilan\" />"));
+    final String renamedText = text.replace(kept, "<ref name=\"bilan\">Livre</ref>");
+    final List<CheckError> errorsAfterRenaming = analyze("Paris", renamedText);
+
+    // THEN
+    final RelatedArea keptArea =
+        new RelatedArea(
+            text.indexOf(kept), text.indexOf(kept) + kept.length(), GT._T("Kept reference"));
+    final int keptBegin = text.indexOf(kept);
+    Assertions.assertThat(errors)
+        .containsExactly(
+            shortReference(text, realName, "<ref name=\"bilan\" />", false, keptArea),
+            new CheckError(
+                ALGORITHM,
+                keptBegin,
+                keptBegin + kept.length(),
+                CheckErrorStatus.ERROR,
+                List.of(new Replacement("<ref name=\"bilan\">Livre</ref>", false)),
+                List.of()),
+            shortReference(text, shortReference, "<ref name=\"bilan\" />", true, keptArea));
+    Assertions.assertThat(errorsWithoutShortReference)
+        .flatExtracting(CheckError::replacements)
+        .containsExactly(
+            new Replacement("<ref name=\"bilan\" />", false),
+            new Replacement("<ref name=\"bilan\">Livre</ref>", true));
+    Assertions.assertThat(errorsAfterRenaming)
+        .flatExtracting(CheckError::replacements)
+        .containsExactly(new Replacement("<ref name=\"bilan\" />", true));
   }
 
   @DisplayName("should replace the short references using the name of a removed reference")
