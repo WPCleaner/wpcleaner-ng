@@ -119,6 +119,20 @@ class CheckAlgorithm085Test {
         .containsExactly(new CheckError(ALGORITHM, 1, 14, List.of(DELETE)));
   }
 
+  @DisplayName("should not extend the error beyond a line with spaces")
+  @Test
+  void reportTagAfterLineWithSpaces() {
+    Assertions.assertThat(analyze("a\n \n<div></div>\n\nb"))
+        .containsExactly(new CheckError(ALGORITHM, 3, 15, List.of(DELETE)));
+  }
+
+  @DisplayName("should extend the error to the line breaks at the start of the page")
+  @Test
+  void reportTagAfterLineBreaksAtPageStart() {
+    Assertions.assertThat(analyze("\n\n<div></div>\nb"))
+        .containsExactly(new CheckError(ALGORITHM, 0, 14, List.of(DELETE)));
+  }
+
   @DisplayName("should extend the error to the line break after a tag at the start of the page")
   @Test
   void reportTagAtPageStart() {

@@ -21,6 +21,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 import org.wpcleaner.lib.check.algorithm.TextLines;
 
@@ -31,7 +32,6 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
   private static final int MIN_CLOSING_EQUALS = 2;
   private static final char EQUAL = '=';
   private static final char TABLE_CELL = '|';
-  private static final String TRAILING_WHITESPACE = " \t";
   private static final String FUNCTION_TAG = "tag";
 
   @Override
@@ -47,7 +47,7 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
     int lineBegin = 0;
     while (lineBegin < text.length()) {
       final int lineEnd = TextLines.findLineEnd(text, lineBegin);
-      final int contentEnd = skipWhitespaceBefore(text, lineBegin, lineEnd);
+      final int contentEnd = SkippedCharacters.SPACES_AND_TABS.backward(text, lineBegin, lineEnd);
       final int closingEquals = countEqualsBefore(text, lineBegin, contentEnd);
       final int openingEquals = countEqualsAfter(text, lineBegin, contentEnd);
       if (closingEquals >= MIN_CLOSING_EQUALS
@@ -120,13 +120,5 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
       index++;
     }
     return index - begin;
-  }
-
-  private static int skipWhitespaceBefore(final String text, final int begin, final int end) {
-    int index = end;
-    while (index > begin && TRAILING_WHITESPACE.indexOf(text.charAt(index - 1)) >= 0) {
-      index--;
-    }
-    return index;
   }
 }

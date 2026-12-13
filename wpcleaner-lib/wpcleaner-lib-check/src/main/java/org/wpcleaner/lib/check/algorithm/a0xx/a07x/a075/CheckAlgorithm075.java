@@ -13,6 +13,7 @@ import org.wpcleaner.api.analysis.listitem.ListItemElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 @Component
 public class CheckAlgorithm075 implements CheckAlgorithm {
@@ -20,7 +21,6 @@ public class CheckAlgorithm075 implements CheckAlgorithm {
   private static final int ALGORITHM_NUMBER = 75;
   private static final String LIST_CHARACTERS = "*#";
   private static final char INDENT = ':';
-  private static final char NEW_LINE = '\n';
 
   @Override
   public int number() {
@@ -52,7 +52,7 @@ public class CheckAlgorithm075 implements CheckAlgorithm {
     for (int index = listItemIndex + 1; index < items.size(); index++) {
       final ListItemElement previous = items.get(index - 1);
       final ListItemElement current = items.get(index);
-      final int nextLineBegin = skipNewLines(text, previous.end());
+      final int nextLineBegin = SkippedCharacters.NEW_LINES.forward(text, previous.end());
       emptyLine |= nextLineBegin > previous.end() + 1;
       final int indentLength = countIndents(current.prefix());
       if (current.begin() != nextLineBegin
@@ -78,14 +78,6 @@ public class CheckAlgorithm075 implements CheckAlgorithm {
 
   private static boolean isListCharacter(final char character) {
     return LIST_CHARACTERS.indexOf(character) >= 0;
-  }
-
-  private static int skipNewLines(final String text, final int begin) {
-    int index = begin;
-    while (index < text.length() && text.charAt(index) == NEW_LINE) {
-      index++;
-    }
-    return index;
   }
 
   private static int countIndents(final String prefix) {

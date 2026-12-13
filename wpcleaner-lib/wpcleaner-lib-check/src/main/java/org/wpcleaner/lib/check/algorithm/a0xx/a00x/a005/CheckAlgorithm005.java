@@ -15,6 +15,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TextLines;
 
 @Component
@@ -82,7 +83,7 @@ public class CheckAlgorithm005 implements CheckAlgorithm {
                   GT._T("Properly end the comment"),
                   false)));
     }
-    final int contentBegin = skipSpaces(text, begin + START_LENGTH);
+    final int contentBegin = SkippedCharacters.SPACES.forward(text, begin + START_LENGTH);
     if (nextBegin < 0) {
       return new CheckError(
           ALGORITHM_NUMBER,
@@ -98,7 +99,7 @@ public class CheckAlgorithm005 implements CheckAlgorithm {
   private static List<Replacement> createReplacements(
       final String text, final int begin, final int nextBegin, final int contentBegin) {
     final int end = nextBegin + START_LENGTH;
-    final int endBeforeNext = skipBackSeparators(text, nextBegin);
+    final int endBeforeNext = SkippedCharacters.SPACES_AND_NEW_LINES.backward(text, nextBegin);
     final int lineEnd = TextLines.findLineEnd(text, begin);
     final List<Replacement> replacements = new ArrayList<>();
     if (lineEnd < endBeforeNext && lineEnd > begin + START_LENGTH) {
@@ -121,21 +122,5 @@ public class CheckAlgorithm005 implements CheckAlgorithm {
         new Replacement(text.substring(begin, nextBegin), GT._T("Merge comments"), false));
     replacements.add(new Replacement(text.substring(contentBegin, end), GT._T("Uncomment"), false));
     return replacements;
-  }
-
-  private static int skipSpaces(final String text, final int from) {
-    int index = from;
-    while (index < text.length() && text.charAt(index) == ' ') {
-      index++;
-    }
-    return index;
-  }
-
-  private static int skipBackSeparators(final String text, final int from) {
-    int index = from;
-    while (index > 0 && (text.charAt(index - 1) == '\n' || text.charAt(index - 1) == ' ')) {
-      index--;
-    }
-    return index;
   }
 }

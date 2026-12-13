@@ -36,6 +36,7 @@ import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.link.ArticleLink;
 import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
 import org.wpcleaner.lib.check.algorithm.link.BracketedArticleLink;
@@ -54,7 +55,6 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
   private static final String PARAMETER_PREFIX_INDEX_TEMPLATES = "prefix_index_templates";
   private static final String IMAGE_LINK = "img_link";
   private static final String PREFIX_INDEX = "Prefixindex";
-  private static final char SPACE = ' ';
   private static final char PIPE = '|';
   private static final String LINK_END = "]]";
   private static final String UNAUTHORIZED_CHARACTERS = "[]\"";
@@ -237,7 +237,8 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
         .forEach(replacements::add);
     final String text = articleLink.text();
     if (text == null) {
-      final int textEnd = skipSpacesBackward(analysis.getText(), articleLink.begin());
+      final int textEnd =
+          SkippedCharacters.SPACES.backward(analysis.getText(), articleLink.begin());
       final int textBegin = textEnd - articleLink.url().title().length();
       if (replacements.isEmpty()
           && textBegin >= 0
@@ -286,14 +287,14 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
 
   private static boolean isFullContent(
       final String text, final CompleteTagElement tag, final ArticleLink link) {
-    return skipSpacesBackward(text, link.begin()) <= tag.startTag().end()
-        && skipSpacesForward(text, link.end()) >= tag.endTag().begin();
+    return SkippedCharacters.SPACES.backward(text, link.begin()) <= tag.startTag().end()
+        && SkippedCharacters.SPACES.forward(text, link.end()) >= tag.endTag().begin();
   }
 
   private static Optional<CheckError> analyzeRef(
       final PageAnalysis analysis, final CompleteTagElement ref, final ArticleLink link) {
     final String text = analysis.getText();
-    final int before = skipSpacesBackward(text, ref.begin());
+    final int before = SkippedCharacters.SPACES.backward(text, ref.begin());
     final Optional<InternalLinkElement> previousLink =
         analysis.getInternalLinks().stream()
             .filter(internalLink -> internalLink.end() == before)
@@ -321,21 +322,5 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
             textBegin,
             ref.end(),
             List.of(new Replacement(link.internalLink(text.substring(textBegin, before)), false))));
-  }
-
-  private static int skipSpacesBackward(final String text, final int index) {
-    int begin = index;
-    while (begin > 0 && text.charAt(begin - 1) == SPACE) {
-      begin--;
-    }
-    return begin;
-  }
-
-  private static int skipSpacesForward(final String text, final int index) {
-    int end = index;
-    while (end < text.length() && text.charAt(end) == SPACE) {
-      end++;
-    }
-    return end;
   }
 }

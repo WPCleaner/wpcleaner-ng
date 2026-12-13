@@ -16,6 +16,7 @@ import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
 @Component
@@ -63,20 +64,14 @@ public class CheckAlgorithm062 implements CheckAlgorithm {
     final String text = analysis.getText();
     return analysis.getTemplates().stream()
         .flatMap(template -> template.parameters().stream())
-        .map(parameter -> skipWhitespace(text, valueBegin(parameter), parameter.end()))
+        .map(
+            parameter ->
+                SkippedCharacters.WHITESPACE.forward(text, valueBegin(parameter), parameter.end()))
         .toList();
   }
 
   private static int valueBegin(final TemplateParameter parameter) {
     return parameter.end() - parameter.value().length();
-  }
-
-  private static int skipWhitespace(final String text, final int begin, final int end) {
-    int index = begin;
-    while (index < end && Character.isWhitespace(text.charAt(index))) {
-      index++;
-    }
-    return index;
   }
 
   private static boolean isInExternalLink(final List<ExternalLinkElement> links, final int index) {

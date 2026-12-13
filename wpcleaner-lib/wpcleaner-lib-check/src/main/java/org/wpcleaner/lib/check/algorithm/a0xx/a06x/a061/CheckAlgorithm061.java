@@ -22,6 +22,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.ReferenceGrouper;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -111,7 +112,7 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
       final String punctuationAfter,
       final int end) {
     final String text = context.analysis().getText();
-    final int beforeEnd = skipWhitespaceBefore(text, group.getFirst().begin());
+    final int beforeEnd = SkippedCharacters.WHITESPACE.backward(text, group.getFirst().begin());
     int begin = beforeEnd;
     while (begin > 0 && PUNCTUATION_BEFORE.indexOf(text.charAt(begin - 1)) >= 0) {
       begin--;
@@ -182,7 +183,7 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
   private static List<CheckError> analyzePunctuationBetween(
       final Context context, final List<Element> group) {
     final String text = context.analysis().getText();
-    final int beforeGroup = skipWhitespaceBefore(text, group.getFirst().begin());
+    final int beforeGroup = SkippedCharacters.WHITESPACE.backward(text, group.getFirst().begin());
     final boolean automatic =
         context.forceSeparator()
             && context.automaticAllowed()
@@ -233,14 +234,6 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
         return current;
       }
       current++;
-    }
-    return current;
-  }
-
-  private static int skipWhitespaceBefore(final String text, final int index) {
-    int current = index;
-    while (current > 0 && Character.isWhitespace(text.charAt(current - 1))) {
-      current--;
     }
     return current;
   }

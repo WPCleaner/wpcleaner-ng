@@ -24,6 +24,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 @Component
 public class CheckAlgorithm085 implements CheckAlgorithm {
@@ -167,8 +168,9 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
     if (tag.end() < text.length() && text.charAt(tag.end()) != NEW_LINE) {
       return createError(tag.begin(), tag.end(), content, automatic);
     }
-    final int newLinesBefore = tag.begin() - skipNewLinesBefore(text, tag.begin());
-    final int newLinesAfter = skipNewLinesAfter(text, tag.end()) - tag.end();
+    final int newLinesBefore =
+        tag.begin() - SkippedCharacters.NEW_LINES.backward(text, tag.begin());
+    final int newLinesAfter = SkippedCharacters.NEW_LINES.forward(text, tag.end()) - tag.end();
     final int newLineCount =
         newLinesBefore
             + newLinesAfter
@@ -190,22 +192,6 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
             ? List.of(new Replacement("", automatic))
             : List.of(new Replacement(content, automatic), new Replacement("", false));
     return new CheckError(ALGORITHM_NUMBER, begin, end, replacements);
-  }
-
-  private static int skipNewLinesBefore(final String text, final int index) {
-    int begin = index;
-    while (begin > 0 && text.charAt(begin - 1) == NEW_LINE) {
-      begin--;
-    }
-    return begin;
-  }
-
-  private static int skipNewLinesAfter(final String text, final int index) {
-    int end = index;
-    while (end < text.length() && text.charAt(end) == NEW_LINE) {
-      end++;
-    }
-    return end;
   }
 
   private enum Attributes {
