@@ -120,7 +120,7 @@ def fetch(work):
     folder = pathlib.Path(work)
     (folder / "legacy").mkdir(exist_ok=True)
     (folder / "cw").mkdir(exist_ok=True)
-    marker = f"{config['wiki']}-{config['date'].replace('-', '')}"
+    markers = (f"{config['wiki']}-{config['date'].replace('-', '')}", f"{config['wiki']}/{config['date']}")
     for algo in config["algos"]:
         title = WIKIS[config["wiki"]][1].format(algo)
         result = api(work, {
@@ -131,7 +131,7 @@ def fetch(work):
         kept = []
         for revision in revisions:
             content = revision["slots"]["main"]["content"]
-            if marker not in content:
+            if not any(marker in content for marker in markers):
                 continue
             begin = content.find("<!-- BOT BEGIN -->")
             end = content.find("<!-- BOT END -->")
