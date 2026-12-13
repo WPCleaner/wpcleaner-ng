@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.identifier.issn;
+package org.wpcleaner.lib.check.algorithm.identifier;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -8,47 +8,44 @@ package org.wpcleaner.lib.check.algorithm.identifier.issn;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.Innermost;
-import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
-import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextAreas;
-import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextSeparator;
-import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
-import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
-final class IssnTextScanner {
-
-  private static final String INCORRECT_PREFIX = "issn";
-  private static final String PREFIX_FIRST_CHARACTERS = "Ii";
-  private static final String ANCHOR_LINK = "[[ISSN#";
-  private static final String INCORRECT_BEGIN_CHARACTERS = ":;‐\t—=–#";
+public final class IdentifierTextScanner<E extends IdentifierElement> {
 
   private final PageAnalysis analysis;
   private final String text;
+  private final IdentifierTextSyntax syntax;
   private final IdentifierTextAreas areas;
   private final List<IgnoredIdentifierTemplate> ignoredIncorrectTemplates;
-  private final List<IssnElement> issns;
+  private final Function<IdentifierTextMatch, E> elementFactory;
+  private final List<E> identifiers;
 
-  IssnTextScanner(
+  public IdentifierTextScanner(
       final PageAnalysis analysis,
+      final IdentifierTextSyntax syntax,
       final List<IgnoredIdentifierTemplate> ignoredIncorrectTemplates,
-      final List<IssnElement> templateIssns) {
+      final List<E> templateIdentifiers,
+      final Function<IdentifierTextMatch, E> elementFactory) {
     this.analysis = analysis;
     this.text = analysis.getText();
+    this.syntax = syntax;
     this.areas = new IdentifierTextAreas(analysis);
     this.ignoredIncorrectTemplates = List.copyOf(ignoredIncorrectTemplates);
-    this.issns = new ArrayList<>(templateIssns);
+    this.elementFactory = elementFactory;
+    this.identifiers = new ArrayList<>(templateIdentifiers);
   }
 
-  List<IssnElement> scan() {
+  public List<E> scan() {
     int index = 0;
     while (index < text.length() - 1) {
       index = scanAt(index);
     }
-    return List.copyOf(issns);
+    return List.copyOf(identifiers);
   }
 
   private int scanAt(final int index) {
@@ -56,26 +53,28 @@ final class IssnTextScanner {
     if (skippedEnd.isPresent()) {
       return skippedEnd.get();
     }
-    if (PREFIX_FIRST_CHARACTERS.indexOf(text.charAt(index)) < 0) {
+    if (!syntax.isPrefixFirstCharacter(text.charAt(index))) {
       return index + 1;
     }
     return findPrefix(index).map(prefix -> scanPrefix(index, prefix)).orElse(index + 1);
   }
 
-  private Optional<IssnPrefix> findPrefix(final int index) {
-    if (text.startsWith(IssnElement.PREFIX, index)) {
-      return Optional.of(new IssnPrefix(IssnElement.PREFIX, true));
+  private Optional<Prefix> findPrefix(final int index) {
+    if (text.startsWith(syntax.prefix(), index)) {
+      return Optional.of(new Prefix(syntax.prefix(), true));
     }
-    final int prefixEnd = index + INCORRECT_PREFIX.length();
-    if (text.regionMatches(true, index, INCORRECT_PREFIX, 0, INCORRECT_PREFIX.length())
-        && (prefixEnd == text.length() || !Character.isDigit(text.charAt(prefixEnd)))) {
-      return Optional.of(new IssnPrefix(INCORRECT_PREFIX, false));
+    final String incorrectPrefix = syntax.incorrectPrefix();
+    if (text.regionMatches(true, index, incorrectPrefix, 0, incorrectPrefix.length())
+        && syntax.acceptsIncorrectPrefixEnd(text, index + incorrectPrefix.length())) {
+      return Optional.of(new Prefix(incorrectPrefix, false));
     }
     return Optional.empty();
   }
 
-  private int scanPrefix(final int prefixBegin, final IssnPrefix prefix) {
-    if (issns.stream().anyMatch(issn -> issn.begin() <= prefixBegin && prefixBegin < issn.end())) {
+  private int scanPrefix(final int prefixBegin, final Prefix prefix) {
+    if (identifiers.stream()
+        .anyMatch(
+            identifier -> identifier.begin() <= prefixBegin && prefixBegin < identifier.end())) {
       return prefixBegin + 1;
     }
     final Optional<Integer> nameEnd = areas.findSkippedNameEnd(prefixBegin);
@@ -93,8 +92,7 @@ final class IssnTextScanner {
             .map(link -> isInLinkText(link, prefixBegin))
             .orElse(true);
     return scanNumber(
-        new IssnCandidate(
-            prefixBegin, prefix, valid, template.orElse(null), parameter.orElse(null)));
+        new Candidate(prefixBegin, prefix, valid, template.orElse(null), parameter.orElse(null)));
   }
 
   private static Optional<IdentifierTemplateParameter> findParameter(
@@ -111,7 +109,7 @@ final class IssnTextScanner {
     return link.bracketed() && linkText != null && index >= link.end() - 1 - linkText.length();
   }
 
-  private int scanNumber(final IssnCandidate candidate) {
+  private int scanNumber(final Candidate candidate) {
     final int prefixBegin = candidate.prefixBegin();
     final int prefixEnd = prefixBegin + candidate.prefix().text().length();
     final int linkBegin = prefixBegin - IdentifierTextSeparator.INTERNAL_LINK_BEGIN.length();
@@ -123,36 +121,35 @@ final class IssnTextScanner {
             ? prefixEnd + IdentifierTextSeparator.INTERNAL_LINK_END.length()
             : prefixEnd;
     final IdentifierTextSeparator separator =
-        IdentifierTextSeparator.scan(analysis, separatorBegin, INCORRECT_BEGIN_CHARACTERS);
-    final IssnTextNumber number =
-        IssnTextNumber.scan(
-            text,
-            separator.end(),
-            candidate.prefix().correct() && separator.correct() && !inInternalLink);
+        IdentifierTextSeparator.scan(analysis, separatorBegin, syntax.incorrectBeginCharacters());
+    final IdentifierTextNumber number =
+        syntax
+            .numberScanner()
+            .scan(
+                text,
+                separator.end(),
+                candidate.prefix().correct() && separator.correct() && !inInternalLink);
     if (number.isEmpty()) {
       if (text.startsWith(candidate.prefix().text(), number.end())
-          && !text.startsWith(ANCHOR_LINK, begin)) {
-        issns.add(
-            new IssnElement(begin, number.end(), "", "", candidate.valid(), false, false, null));
+          && !text.startsWith(syntax.anchorLink(), begin)) {
+        identifiers.add(
+            elementFactory.apply(
+                new IdentifierTextMatch(
+                    begin, number.end(), number.end(), number.end(), candidate.valid(), false)));
       }
       return number.end();
     }
     final int end = separator.extendEnd(text, begin, number.numberEnd());
     if (number.correct() || !isIgnoredIncorrect(candidate)) {
-      issns.add(
-          new IssnElement(
-              begin,
-              end,
-              text.substring(number.numberBegin(), number.numberEnd()),
-              IdentifierValues.cleanNumber(
-                  analysis,
+      identifiers.add(
+          elementFactory.apply(
+              new IdentifierTextMatch(
+                  begin,
+                  end,
                   number.numberBegin(),
                   number.numberEnd(),
-                  IssnElement.POSSIBLE_CHARACTERS),
-              candidate.valid(),
-              number.correct(),
-              false,
-              null));
+                  candidate.valid(),
+                  number.correct())));
     }
     return end;
   }
@@ -162,7 +159,7 @@ final class IssnTextScanner {
         && text.startsWith(IdentifierTextSeparator.INTERNAL_LINK_END, index);
   }
 
-  private boolean isIgnoredIncorrect(final IssnCandidate candidate) {
+  private boolean isIgnoredIncorrect(final Candidate candidate) {
     final TemplateElement template = candidate.template();
     final IdentifierTemplateParameter parameter = candidate.parameter();
     return template != null
@@ -171,11 +168,11 @@ final class IssnTextScanner {
             .anyMatch(ignored -> ignored.ignoresParameter(template, parameter.name()));
   }
 
-  private record IssnPrefix(String text, boolean correct) {}
+  private record Prefix(String text, boolean correct) {}
 
-  private record IssnCandidate(
+  private record Candidate(
       int prefixBegin,
-      IssnPrefix prefix,
+      Prefix prefix,
       boolean valid,
       @Nullable TemplateElement template,
       @Nullable IdentifierTemplateParameter parameter) {}

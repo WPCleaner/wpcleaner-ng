@@ -11,6 +11,9 @@ import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.api.repository.configuration.ConfigurationParser;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
+import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 public record IgnoredIdentifierTemplate(
@@ -22,6 +25,26 @@ public record IgnoredIdentifierTemplate(
   private static final int PARAMETER_NAME = 1;
   private static final int PARAMETER_VALUE = 2;
   private static final int IGNORED_PARAMETER = 3;
+
+  public static List<IgnoredIdentifierTemplate> of(
+      final PageAnalysis analysis,
+      final WPCleanerConfiguration configuration,
+      final WPCleanerParameter parameter) {
+    return configuration.getLines(parameter).stream()
+        .map(ConfigurationParser::splitLine)
+        .flatMap(line -> of(analysis, line).stream())
+        .toList();
+  }
+
+  public static List<IgnoredIdentifierTemplate> ofIncorrect(
+      final PageAnalysis analysis,
+      final WPCleanerConfiguration configuration,
+      final WPCleanerParameter parameter) {
+    return configuration.getLines(parameter).stream()
+        .map(ConfigurationParser::splitLine)
+        .flatMap(line -> ofIncorrect(analysis, line).stream())
+        .toList();
+  }
 
   public static Optional<IgnoredIdentifierTemplate> of(
       final PageAnalysis analysis, final List<String> line) {

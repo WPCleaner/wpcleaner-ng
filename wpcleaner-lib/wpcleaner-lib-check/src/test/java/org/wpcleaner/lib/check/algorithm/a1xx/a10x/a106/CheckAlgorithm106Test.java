@@ -352,6 +352,16 @@ class CheckAlgorithm106Test {
     Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 21, 26, List.of()));
   }
 
+  @DisplayName("should not report a link to a section of the ISSN article")
+  @Test
+  void ignoreLinkToIssnSection() {
+    // WHEN
+    final List<CheckError> errors = analyze("A [[ISSN#ISSN-L|ISSN-L]] b");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should report template values with markup or extra dash, but not Wikidata property")
   @Test
   void reportTemplateValuesWithMarkup() {

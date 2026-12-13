@@ -5,9 +5,14 @@ package org.wpcleaner.lib.check.algorithm.identifier.issn;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-record IssnTextNumber(int numberBegin, int numberEnd, int end, boolean correct) {
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextNumber;
 
-  static IssnTextNumber scan(final String text, final int begin, final boolean correctBefore) {
+final class IssnTextNumber {
+
+  private IssnTextNumber() {}
+
+  static IdentifierTextNumber scan(
+      final String text, final int begin, final boolean correctBefore) {
     final NumberScan scan = new NumberScan(correctBefore);
     int index = begin;
     while (index < text.length() && scan.accept(text.charAt(index), index)) {
@@ -18,12 +23,8 @@ record IssnTextNumber(int numberBegin, int numberEnd, int end, boolean correct) 
         && Character.isLetter(text.charAt(index))) {
       scan.correct = false;
     }
-    return new IssnTextNumber(
+    return new IdentifierTextNumber(
         scan.numberBegin, scan.numberEnd, index, scan.correct && scan.hasSeparator);
-  }
-
-  boolean isEmpty() {
-    return numberBegin < 0;
   }
 
   private static final class NumberScan {
