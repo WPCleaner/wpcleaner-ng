@@ -10,13 +10,11 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
@@ -27,6 +25,7 @@ import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.DeletedArea;
+import org.wpcleaner.lib.check.algorithm.GroupedReference;
 import org.wpcleaner.lib.check.algorithm.ReferencesTemplates;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -36,8 +35,6 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 78;
   private static final String PARAMETER_TEMPLATES = "templates";
-  private static final String GROUP = "group";
-  private static final String DEFAULT_GROUP = "";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -88,7 +85,7 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
         .map(
             tag ->
                 new GroupedReferences(
-                    findGroup(tag),
+                    GroupedReference.findGroup(tag),
                     analysis.getCompleteTags().stream()
                         .filter(completeTag -> completeTag.startTag().equals(tag))
                         .<Element>map(completeTag -> completeTag)
@@ -103,7 +100,7 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
         .filter(tag -> ref.equals(tag.normalizedName()))
         .collect(
             Collectors.groupingBy(
-                CheckAlgorithm078::findGroup,
+                GroupedReference::findGroup,
                 Collectors.mapping(TagElement::begin, Collectors.toList())));
   }
 
@@ -127,16 +124,6 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
     return refBegins.stream().anyMatch(begin -> begin >= previous.end() && begin < next.begin());
   }
 
-  private static String findGroup(final TagElement tag) {
-    return tag.attributes().stream()
-        .filter(attribute -> GROUP.equalsIgnoreCase(attribute.name()))
-        .map(TagAttribute::value)
-        .filter(Objects::nonNull)
-        .map(String::trim)
-        .findFirst()
-        .orElse(DEFAULT_GROUP);
-  }
-
   private Stream<GroupedReferences> findReferencesTemplates(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository
@@ -146,7 +133,7 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
     return ReferencesTemplates.of(analysis, configuration.getUnsplitStrings(PARAMETER_TEMPLATES))
         .findTemplates(analysis)
         .stream()
-        .map(template -> new GroupedReferences(DEFAULT_GROUP, template));
+        .map(template -> new GroupedReferences(GroupedReference.DEFAULT_GROUP, template));
   }
 
   private static CheckError createError(

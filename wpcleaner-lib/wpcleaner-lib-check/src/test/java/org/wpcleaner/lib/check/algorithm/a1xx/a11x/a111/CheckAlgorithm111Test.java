@@ -91,7 +91,8 @@ class CheckAlgorithm111Test {
             "<references />\nA<ref group=\" n \">a</ref>\n<references group=n />",
             "<references />\nA<ref group=\"\">a</ref>\n<references group=\"\" />",
             "<references />\nA<ref name=\"a\" group=\"n\" />\n<references group=n />",
-            "<references />\nA<ref GROUP=n>a</ref>\n<references group=n />");
+            "<references />\nA<ref GROUP=n>a</ref>\n<references group=n />",
+            "<references />\nA<ref group group=n>a</ref>\n<references group=n />");
 
     // WHEN
     final List<CheckError> otherGroupErrors = analyze(otherGroup);
