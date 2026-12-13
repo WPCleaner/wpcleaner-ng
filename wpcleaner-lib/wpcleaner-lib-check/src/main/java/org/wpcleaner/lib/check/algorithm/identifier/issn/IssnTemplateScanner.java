@@ -5,88 +5,46 @@ package org.wpcleaner.lib.check.algorithm.identifier.issn;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.function.Predicate;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateKind;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
-import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 final class IssnTemplateScanner {
 
-  private static final String ISSN_PARAMETER = "issn";
   private static final String WIKIDATA_VALUE = "{{#property:p236}}";
   private static final String SPACE_CHARACTERS = " \n";
   private static final char COMMENT_START = '<';
 
   private final PageAnalysis analysis;
   private final String text;
-  private final List<IgnoredIdentifierTemplate> ignoredTemplates;
   private final List<IssnFormattingTemplate> autoDashTemplates;
   private final List<IssnFormattingTemplate> autoFormatTemplates;
 
   IssnTemplateScanner(
       final PageAnalysis analysis,
-      final List<IgnoredIdentifierTemplate> ignoredTemplates,
       final List<IssnFormattingTemplate> autoDashTemplates,
       final List<IssnFormattingTemplate> autoFormatTemplates) {
     this.analysis = analysis;
     this.text = analysis.getText();
-    this.ignoredTemplates = List.copyOf(ignoredTemplates);
     this.autoDashTemplates = List.copyOf(autoDashTemplates);
     this.autoFormatTemplates = List.copyOf(autoFormatTemplates);
   }
 
-  List<IssnElement> scanIssnTemplate(final TemplateElement template, final String name) {
-    return scan(template, name::equals, true, false);
-  }
-
-  List<IssnElement> scanHelpNeededTemplate(final TemplateElement template, final String name) {
-    return scan(template, name::equals, false, true);
-  }
-
-  List<IssnElement> scanIssnParameters(final TemplateElement template) {
-    return scan(template, IssnTemplateScanner::isIssnParameterName, true, false);
-  }
-
-  private static boolean isIssnParameterName(final String name) {
-    final String lowerCaseName = name.toLowerCase(Locale.ROOT);
-    return lowerCaseName.startsWith(ISSN_PARAMETER)
-        && lowerCaseName.substring(ISSN_PARAMETER.length()).chars().allMatch(Character::isDigit);
-  }
-
-  private List<IssnElement> scan(
-      final TemplateElement template,
-      final Predicate<String> nameMatcher,
-      final boolean acceptAllValues,
-      final boolean helpRequested) {
-    if (ignoredTemplates.stream().anyMatch(ignored -> ignored.ignoresTemplate(template))) {
-      return List.of();
-    }
-    final List<IssnElement> issns = new ArrayList<>();
-    for (final IdentifierTemplateParameter parameter : IdentifierTemplateParameter.of(template)) {
-      final String value = parameter.parameter().value().trim();
-      if (nameMatcher.test(parameter.name())
-          && !value.isEmpty()
-          && !WIKIDATA_VALUE.equalsIgnoreCase(value)) {
-        scanValue(template, parameter, acceptAllValues, helpRequested).ifPresent(issns::add);
-      }
-    }
-    return List.copyOf(issns);
-  }
-
-  private Optional<IssnElement> scanValue(
+  Optional<IssnElement> scanValue(
       final TemplateElement template,
       final IdentifierTemplateParameter parameter,
-      final boolean acceptAllValues,
-      final boolean helpRequested) {
+      final IdentifierTemplateKind kind) {
+    final String trimmedValue = parameter.parameter().value().trim();
+    if (trimmedValue.isEmpty() || WIKIDATA_VALUE.equalsIgnoreCase(trimmedValue)) {
+      return Optional.empty();
+    }
     final int valueBegin = parameter.valueBegin(text);
-    final int valueEnd = valueBegin + parameter.parameter().value().trim().length();
+    final int valueEnd = valueBegin + trimmedValue.length();
     final boolean autoFormat =
         IssnFormattingTemplate.matches(autoFormatTemplates, template, parameter.name());
     final boolean autoDash =
@@ -106,10 +64,10 @@ final class IssnTemplateScanner {
                   analysis, scan.numberBegin, scan.numberEnd, IssnElement.POSSIBLE_CHARACTERS),
               true,
               scan.isCorrect(),
-              helpRequested,
+              kind.isHelpRequested(),
               template));
     }
-    if (!acceptAllValues || scan.empty) {
+    if (kind.isHelpRequested() || scan.empty) {
       return Optional.empty();
     }
     return Optional.of(

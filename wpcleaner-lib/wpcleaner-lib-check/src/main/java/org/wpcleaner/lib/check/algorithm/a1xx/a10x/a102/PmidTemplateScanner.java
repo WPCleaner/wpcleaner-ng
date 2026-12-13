@@ -5,67 +5,32 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a102;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.function.Predicate;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateKind;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
-import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 final class PmidTemplateScanner {
 
-  private static final String PMID_PARAMETER = "pmid";
   private static final String TRAILING_SPACES = " \n";
 
   private final PageAnalysis analysis;
   private final String text;
-  private final List<IgnoredIdentifierTemplate> ignoredTemplates;
 
-  PmidTemplateScanner(
-      final PageAnalysis analysis, final List<IgnoredIdentifierTemplate> ignoredTemplates) {
+  PmidTemplateScanner(final PageAnalysis analysis) {
     this.analysis = analysis;
     this.text = analysis.getText();
-    this.ignoredTemplates = List.copyOf(ignoredTemplates);
   }
 
-  List<PmidElement> scanPmidTemplate(final TemplateElement template, final String name) {
-    return scan(template, name::equals, false);
-  }
-
-  List<PmidElement> scanPmidParameters(final TemplateElement template) {
-    return scan(template, PmidTemplateScanner::isPmidParameterName, true);
-  }
-
-  private static boolean isPmidParameterName(final String name) {
-    final String lowerCaseName = name.toLowerCase(Locale.ROOT);
-    return lowerCaseName.startsWith(PMID_PARAMETER)
-        && lowerCaseName.substring(PMID_PARAMETER.length()).chars().allMatch(Character::isDigit);
-  }
-
-  private List<PmidElement> scan(
-      final TemplateElement template,
-      final Predicate<String> nameMatcher,
-      final boolean acceptAllValues) {
-    if (ignoredTemplates.stream().anyMatch(ignored -> ignored.ignoresTemplate(template))) {
-      return List.of();
-    }
-    final List<PmidElement> pmids = new ArrayList<>();
-    for (final IdentifierTemplateParameter parameter : IdentifierTemplateParameter.of(template)) {
-      if (nameMatcher.test(parameter.name()) && !parameter.parameter().value().isBlank()) {
-        scanValue(template, parameter, acceptAllValues).ifPresent(pmids::add);
-      }
-    }
-    return List.copyOf(pmids);
-  }
-
-  private Optional<PmidElement> scanValue(
+  Optional<PmidElement> scanValue(
       final TemplateElement template,
       final IdentifierTemplateParameter parameter,
-      final boolean acceptAllValues) {
+      final IdentifierTemplateKind kind) {
+    if (parameter.parameter().value().isBlank()) {
+      return Optional.empty();
+    }
     final int valueBegin = parameter.valueBegin(text);
     final int valueEnd = valueBegin + parameter.parameter().value().trim().length();
     final ValueScan scan = new ValueScan();
@@ -83,7 +48,7 @@ final class PmidTemplateScanner {
               scan.correct,
               template));
     }
-    if (!acceptAllValues) {
+    if (kind != IdentifierTemplateKind.IDENTIFIER_PARAMETER) {
       return Optional.empty();
     }
     return Optional.of(

@@ -292,6 +292,24 @@ class CheckAlgorithm106Test {
         .containsExactly(new CheckError(ALGORITHM, 10, 18, List.of(new Replacement(ISSN, true))));
   }
 
+  @DisplayName("should ignore values that are not an ISSN in help needed templates")
+  @Test
+  void ignoreOtherValuesInHelpNeededTemplates() {
+    // GIVEN
+    givenConfiguration(
+        Map.of(
+            ISSN_TEMPLATES,
+            DEFAULT_ISSN_TEMPLATES,
+            "general_issn_help_needed_templates",
+            "ISSN?|1"));
+
+    // WHEN
+    final List<CheckError> errors = analyze("A {{ISSN?|unknown}} b");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should report ISSN with misplaced dash, letter after, missing space or semicolon")
   @Test
   void reportOtherWrongSyntaxInText() {
@@ -350,6 +368,16 @@ class CheckAlgorithm106Test {
 
     // THEN
     Assertions.assertThat(errors).containsExactly(new CheckError(ALGORITHM, 21, 26, List.of()));
+  }
+
+  @DisplayName("should not report a link to a section of the ISSN article")
+  @Test
+  void ignoreLinkToIssnSection() {
+    // WHEN
+    final List<CheckError> errors = analyze("A [[ISSN#ISSN-L|ISSN-L]] b");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
   }
 
   @DisplayName("should report template values with markup or extra dash, but not Wikidata property")
