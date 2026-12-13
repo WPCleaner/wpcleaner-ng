@@ -48,7 +48,7 @@ final class PmidTemplateScanner {
               scan.correct,
               template));
     }
-    if (kind != IdentifierTemplateKind.IDENTIFIER_PARAMETER) {
+    if (kind != IdentifierTemplateKind.IDENTIFIER_PARAMETER || scan.empty) {
       return Optional.empty();
     }
     return Optional.of(
@@ -60,6 +60,7 @@ final class PmidTemplateScanner {
 
     private boolean ok = true;
     private boolean correct = true;
+    private boolean empty = true;
     private boolean spaceAfterNumber;
     private int numberBegin = -1;
     private int numberEnd = -1;
@@ -67,6 +68,7 @@ final class PmidTemplateScanner {
     private int scanAt(final int index) {
       final char character = text.charAt(index);
       if (PmidElement.isDigit(character)) {
+        empty = false;
         if (numberBegin < 0) {
           numberBegin = index;
         }
@@ -79,6 +81,7 @@ final class PmidTemplateScanner {
         return index + 1;
       }
       if (PmidElement.INCORRECT_CHARACTERS.indexOf(character) >= 0) {
+        empty &= Character.isWhitespace(character);
         correct = false;
         return index + 1;
       }
@@ -90,6 +93,7 @@ final class PmidTemplateScanner {
       if (commentEnd.isPresent()) {
         return commentEnd.get();
       }
+      empty = false;
       ok = false;
       return index;
     }
