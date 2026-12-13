@@ -404,8 +404,8 @@ One section per error, in number order. Add or update the section of an error in
 ## 104 – unbalanced quotes or empty name in a reference tag
 
 - Detection relies on the page analysis: a `<ref>` tag whose attributes are parsed correctly is not reported. A
-  parsed `<ref>` is reported when an attribute has no value, or its `name` is empty, has unbalanced quotes
-  (`<ref name="a>`) or is followed by a quote (`<ref name=a">`). Legacy scanned the text only.
+  parsed `<ref>` is reported when an attribute has no value, or its `name` is empty, or its `name` or `group` has
+  unbalanced quotes (`<ref name="a>`) or is followed by a quote (`<ref name=a">`). Legacy scanned the text only.
 - Tags inside `<code>` are ignored, like comments and `<nowiki>`.
 - `<ref` and `name` are found whatever their case (`<REF NAME="a>`).
 - A start tag with only an empty name (`<ref name="">`) is replaced with `<ref>` automatically.
@@ -417,6 +417,8 @@ One section per error, in number order. Add or update the section of an error in
   reads the whole as one tag) reports the enclosing tag, without suggestion: legacy reported nothing.
 - An unquoted name between typographic quotes (`<ref name=“a”>`), valid for MediaWiki but probably meant as
   straight quotes, is reported with straight quotes suggested, automatically for `“` and `”`.
+- The `group` attribute is checked like `name` for unbalanced quotes (`<ref group="a>`) and typographic quotes:
+  legacy checked only `name`.
 
 ## 105 – heading should begin with "="
 

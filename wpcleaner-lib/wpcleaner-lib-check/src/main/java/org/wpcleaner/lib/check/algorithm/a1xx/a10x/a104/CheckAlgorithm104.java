@@ -6,7 +6,9 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a104;
  */
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -29,11 +31,14 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 104;
   private static final String NAME_ATTRIBUTE = "name";
+  private static final String GROUP_ATTRIBUTE = "group";
+  private static final Set<String> CHECKED_ATTRIBUTES = Set.of(NAME_ATTRIBUTE, GROUP_ATTRIBUTE);
   private static final String QUOTES = "\"'";
   private static final char ESCAPE = '\\';
   private static final String TYPOGRAPHIC_QUOTES = "“”„‘’«»″";
   private static final String AUTOMATIC_TYPOGRAPHIC_QUOTES = "“”";
   private static final char QUOTE = '"';
+  private static final char SLASH = '/';
 
   @Override
   public int number() {
@@ -73,7 +78,7 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
           : analyzeUnparsedTagStart(text, index);
     }
     if (tag != null && !isBrokenRef(text, tag)) {
-      return isRef(tag) ? analyzeTypographicQuotes(text, tag) : Optional.empty();
+      return isRef(tag) ? analyzeAttributeValues(text, tag) : Optional.empty();
     }
     if (tag != null && hasOnlyEmptyName(tag)) {
       return Optional.of(
@@ -106,22 +111,46 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
                     ALGORITHM_NUMBER, enclosingRef.begin(), enclosingRef.end(), List.of()));
   }
 
-  private static Optional<CheckError> analyzeTypographicQuotes(
+  private static Optional<CheckError> analyzeAttributeValues(
       final String text, final TagElement tag) {
     for (final TagAttribute attribute : tag.attributes()) {
-      final String value = attribute.value();
-      if (value != null
-          && NAME_ATTRIBUTE.equalsIgnoreCase(attribute.name())
-          && isSurroundedByTypographicQuotes(text, attribute, value)) {
+      final Optional<List<Replacement>> replacements = suggestQuotedValue(text, tag, attribute);
+      if (replacements.isPresent()) {
         return Optional.of(
-            new CheckError(
-                ALGORITHM_NUMBER,
-                tag.begin(),
-                tag.end(),
-                List.of(withStraightQuotes(text, tag, attribute, value))));
+            new CheckError(ALGORITHM_NUMBER, tag.begin(), tag.end(), replacements.orElseThrow()));
       }
     }
     return Optional.empty();
+  }
+
+  private static Optional<List<Replacement>> suggestQuotedValue(
+      final String text, final TagElement tag, final TagAttribute attribute) {
+    final String value = attribute.value();
+    if (value == null || !CHECKED_ATTRIBUTES.contains(attribute.name().toLowerCase(Locale.ROOT))) {
+      return Optional.empty();
+    }
+    if (isSurroundedByTypographicQuotes(text, attribute, value)) {
+      return Optional.of(List.of(withStraightQuotes(text, tag, attribute, value)));
+    }
+    if (GROUP_ATTRIBUTE.equalsIgnoreCase(attribute.name())
+        && !value.isEmpty()
+        && isInvalidValue(text, attribute, value)) {
+      return Optional.of(
+          isGuessableValue(value)
+              ? List.of(withBalancedQuotes(text, tag, attribute, value))
+              : List.of());
+    }
+    return Optional.empty();
+  }
+
+  private static boolean isGuessableValue(final String value) {
+    return value
+        .chars()
+        .noneMatch(
+            character ->
+                Character.isWhitespace(character)
+                    || character == SLASH
+                    || QUOTES.indexOf(character) >= 0);
   }
 
   private static boolean isSurroundedByTypographicQuotes(
@@ -134,17 +163,41 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
 
   private static Replacement withStraightQuotes(
       final String text, final TagElement tag, final TagAttribute attribute, final String value) {
-    final String unquotedValue = value.substring(1, value.length() - 1);
     final boolean automatic =
         AUTOMATIC_TYPOGRAPHIC_QUOTES.indexOf(value.charAt(0)) >= 0
             && AUTOMATIC_TYPOGRAPHIC_QUOTES.indexOf(value.charAt(value.length() - 1)) >= 0;
     return new Replacement(
-        text.substring(tag.begin(), attribute.valueBegin())
-            + QUOTE
-            + unquotedValue
-            + QUOTE
-            + text.substring(attribute.valueBegin() + value.length(), tag.end()),
+        withQuotedValue(
+            text,
+            tag,
+            attribute.valueBegin(),
+            attribute.valueBegin() + value.length(),
+            value.substring(1, value.length() - 1)),
         automatic);
+  }
+
+  private static Replacement withBalancedQuotes(
+      final String text, final TagElement tag, final TagAttribute attribute, final String value) {
+    final int valueEnd = attribute.valueBegin() + value.length();
+    final int quotedBegin =
+        hasOpeningQuote(text, attribute) ? attribute.valueBegin() - 1 : attribute.valueBegin();
+    final int quotedEnd = isFollowedByQuote(text, valueEnd) ? valueEnd + 1 : valueEnd;
+    return new Replacement(
+        withQuotedValue(text, tag, quotedBegin, quotedEnd, value),
+        value.chars().allMatch(Character::isLetterOrDigit));
+  }
+
+  private static String withQuotedValue(
+      final String text,
+      final TagElement tag,
+      final int quotedBegin,
+      final int quotedEnd,
+      final String value) {
+    return text.substring(tag.begin(), quotedBegin)
+        + QUOTE
+        + value
+        + QUOTE
+        + text.substring(quotedEnd, tag.end());
   }
 
   private static boolean isUnreportedRef(final String text, final TagElement tag) {
@@ -162,7 +215,7 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
                 attribute ->
                     attribute.value() == null
                         || (NAME_ATTRIBUTE.equalsIgnoreCase(attribute.name())
-                            && isInvalidName(text, attribute, attribute.value())));
+                            && isInvalidValue(text, attribute, attribute.value())));
   }
 
   private static boolean hasOnlyEmptyName(final TagElement tag) {
@@ -172,7 +225,7 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
         && "".equals(tag.attributes().getFirst().value());
   }
 
-  private static boolean isInvalidName(
+  private static boolean isInvalidValue(
       final String text, final TagAttribute attribute, final String value) {
     if (value.isEmpty()) {
       return true;

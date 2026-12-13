@@ -43,6 +43,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 102 – FIXED (value with only comments and whitespace ignored, as for ISSN): PMID parameter holding only a comment `pmid = <!--…-->`: `PmidTemplateScanner.scanValue` reports the whole value when the scan finds no digit for an `IDENTIFIER_PARAMETER` (comments skipped) → NG false positive, 4 pages (*Unbinilium*, *Margarete von Wrangell*…). frwiki 2026-12 (16th run).
 - 104 – FIXED (the enclosing ref tag reported, without suggestion): broken tag followed by a valid one `<ref n<ref name="laureats" />`: NG reports the valid tag instead of `<ref n` (inferred: the inner tag is unparsed) → misleading text, 1 page (*40e cérémonie des AVN Awards*). frwiki 2026-12 (16th run).
 - 104 – FIXED (a name between typographic quotes reported, with straight quotes suggested, automatic for “ and ”): unquoted name between typographic quotes `<ref name=“abbaye”>`: valid for MediaWiki (the quotes are part of the name) but probably meant as straight quotes; legacy reports, NG silent → legacy only, part of ~142 pages. frwiki 2026-12 (16th run).
+- 104 – FIXED (`group` checked like `name`, balanced quotes suggested): unbalanced quote in `group` `<ref group="grec>`: NG checked only `name` → legacy only, 5 pages. frwiki 2026-12 (16th run).
 
 ## NG right, legacy wrong
 
