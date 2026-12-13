@@ -374,6 +374,13 @@ One section per error, in number order. Add or update the section of an error in
   A `</li>` after such a template on the same line, without list tag between them, is a false positive, the
   template highlighted in orange. Check Wiki doesn't report it either; legacy reported it.
 
+## 101 – ordinal number inside `<sup>`
+
+- Spaces around the suffix and the replacement of the `replacements` parameter are ignored (`2nd = {{2nd-en}}`), and
+  an entry without replacement is skipped. Legacy kept the spaces: a space before `=` prevented the match, a space
+  after it went into the suggestion.
+- When the configured replacement is the ordinal itself, it is suggested only once.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
