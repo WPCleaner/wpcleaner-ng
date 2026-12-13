@@ -390,6 +390,17 @@ One section per error, in number order. Add or update the section of an error in
 - The suggestion to move a PMID out of an external link text also handles a PMID repeated in the text, like for ISBN.
 - The `[[PMID#` anchor check is dropped: with the PMID separator characters, legacy could never reach it.
 
+## 103 – pipe magic word (`{{!}}`) inside an internal link
+
+- `{{!}}` is found as the `!` magic word, also written with spaces (`{{ ! }}`), and the link around it comes from
+  the page analysis. Legacy searched the text for `[[` and `]]` around the `{{!}}` template.
+- A `{{!}}` following another `{{!}}` in the link is reported without replacement, like one following a `|`. Legacy
+  replaced both: `[[A{{!}}B{{!}}C]]` became `[[A|B|C]]`.
+- A `{{!}}` inside a template, a parser function or a parameter in the link (`[[A|{{T|x{{!}}y}}]]`) is a false
+  positive: it separates the parameters of the transclusion. Legacy reported it.
+- The replacement is not automatic when only spaces follow the `{{!}}` in the link: `[[A|]]` would trigger the pipe
+  trick when saved.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
