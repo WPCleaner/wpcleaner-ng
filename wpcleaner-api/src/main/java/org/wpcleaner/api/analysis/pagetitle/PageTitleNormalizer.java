@@ -21,6 +21,9 @@ import org.wpcleaner.api.repository.namespace.Namespace;
 public final class PageTitleNormalizer {
 
   public static final Pattern INVALID_CHARACTERS = Pattern.compile("[<>\\[\\]{}|\\p{Cntrl}]");
+  private static final String INVALID_PRINTABLE_CHARACTERS = "<>[]{}|";
+  private static final char FIRST_PRINTABLE_CHARACTER = ' ';
+  private static final char DELETE_CHARACTER = '\u007F';
   private static final char SPACE = ' ';
   private static final String TEMPLATE_START = "{{";
   private static final char FRAGMENT = '#';
@@ -29,16 +32,22 @@ public final class PageTitleNormalizer {
   private static final ConfigurationCache<PageTitleNormalizer> NORMALIZERS =
       new ConfigurationCache<>();
 
-  private final List<Namespace> namespaces;
+  private final Map<Integer, CaseType> caseTypesByNamespace;
   private final Map<String, Namespace> namespacesByLowerCaseName;
 
   public PageTitleNormalizer(final List<Namespace> namespaces) {
-    this.namespaces = namespaces;
+    this.caseTypesByNamespace = mapCaseTypesByNamespace(namespaces);
     this.namespacesByLowerCaseName = mapNamespacesByLowerCaseName(namespaces);
   }
 
   public static PageTitleNormalizer of(final List<Namespace> namespaces) {
     return NORMALIZERS.get(List.of(namespaces), () -> new PageTitleNormalizer(namespaces));
+  }
+
+  private static Map<Integer, CaseType> mapCaseTypesByNamespace(final List<Namespace> namespaces) {
+    final Map<Integer, CaseType> caseTypes = new HashMap<>();
+    namespaces.forEach(namespace -> caseTypes.putIfAbsent(namespace.id(), namespace.caseType()));
+    return Map.copyOf(caseTypes);
   }
 
   private static Map<String, Namespace> mapNamespacesByLowerCaseName(
@@ -86,7 +95,21 @@ public final class PageTitleNormalizer {
   }
 
   private static boolean hasInvalidCharacters(final String text) {
-    return !text.contains(TEMPLATE_START) && INVALID_CHARACTERS.matcher(text).find();
+    if (text.contains(TEMPLATE_START)) {
+      return false;
+    }
+    for (int index = 0; index < text.length(); index++) {
+      if (isInvalidCharacter(text.charAt(index))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean isInvalidCharacter(final char character) {
+    return character < FIRST_PRINTABLE_CHARACTER
+        || character == DELETE_CHARACTER
+        || INVALID_PRINTABLE_CHARACTERS.indexOf(character) >= 0;
   }
 
   private Optional<Namespace> findNamespace(final String prefix) {
@@ -94,9 +117,7 @@ public final class PageTitleNormalizer {
   }
 
   private CaseType findCaseType(final int namespace) {
-    return Namespace.findNamespace(namespaces, namespace)
-        .map(Namespace::caseType)
-        .orElse(CaseType.FIRST_LETTER);
+    return caseTypesByNamespace.getOrDefault(namespace, CaseType.FIRST_LETTER);
   }
 
   public static String normalizeSpaces(final String value) {
