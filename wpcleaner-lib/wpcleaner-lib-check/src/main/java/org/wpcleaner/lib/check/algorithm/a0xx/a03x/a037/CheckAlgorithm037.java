@@ -19,6 +19,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.TextLines;
 import org.wpcleaner.lib.check.algorithm.sortkey.SortKeyReplacements;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
@@ -111,7 +112,7 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
       final boolean replaceable,
       final boolean specialCharactersReplaced) {
     final String text = analysis.getText();
-    final boolean lineBegin = isLineBegin(text, category.begin());
+    final boolean lineBegin = TextLines.isLineBeginIgnoringSpaces(text, category.begin());
     final boolean redirectSeparated = !lineBegin && analysis.getRedirect().isPresent();
     final boolean automatic =
         replaceable
@@ -129,14 +130,6 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
         category.begin(),
         category.end(),
         List.of(new Replacement(replacement, GT._T("Add DEFAULTSORT"), automatic)));
-  }
-
-  private static boolean isLineBegin(final String text, final int begin) {
-    int index = begin;
-    while (index > 0 && text.charAt(index - 1) == SPACE) {
-      index--;
-    }
-    return index == 0 || text.charAt(index - 1) == LINE_END;
   }
 
   private static boolean isLineEnd(final String text, final int end) {

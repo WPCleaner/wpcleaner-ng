@@ -29,6 +29,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.TextLines;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -153,7 +154,7 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
       final String text, final TagElement tag, final List<TagElement> listTags) {
     if (tag.kind() != TagKind.START
         || !isOfType(tag, Set.of(HtmlTagType.LI))
-        || !isAtLineStart(text, tag.begin())) {
+        || !TextLines.isLineBeginIgnoringSpaces(text, tag.begin())) {
       return Optional.empty();
     }
     final int endOfLine = text.indexOf('\n', tag.end());
@@ -168,14 +169,6 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
     return Optional.of(
         new CheckError(
             ALGORITHM_NUMBER, tag.begin(), endOfLine, List.of(new Replacement(closedItem, true))));
-  }
-
-  private static boolean isAtLineStart(final String text, final int index) {
-    int previous = index;
-    while (previous > 0 && text.charAt(previous - 1) == ' ') {
-      previous--;
-    }
-    return previous == 0 || text.charAt(previous - 1) == '\n';
   }
 
   private static boolean isOnSameLine(final String text, final int from, final int to) {

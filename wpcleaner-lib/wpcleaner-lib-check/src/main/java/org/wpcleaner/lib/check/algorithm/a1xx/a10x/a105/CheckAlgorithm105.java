@@ -22,6 +22,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
+import org.wpcleaner.lib.check.algorithm.TextLines;
 
 @Component
 public class CheckAlgorithm105 implements CheckAlgorithm {
@@ -30,7 +31,6 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
   private static final int MIN_CLOSING_EQUALS = 2;
   private static final char EQUAL = '=';
   private static final char TABLE_CELL = '|';
-  private static final char NEW_LINE = '\n';
   private static final String TRAILING_WHITESPACE = " \t";
   private static final String FUNCTION_TAG = "tag";
 
@@ -46,7 +46,7 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
     final List<CheckError> errors = new ArrayList<>();
     int lineBegin = 0;
     while (lineBegin < text.length()) {
-      final int lineEnd = findLineEnd(text, lineBegin);
+      final int lineEnd = TextLines.findLineEnd(text, lineBegin);
       final int contentEnd = skipWhitespaceBefore(text, lineBegin, lineEnd);
       final int closingEquals = countEqualsBefore(text, lineBegin, contentEnd);
       final int openingEquals = countEqualsAfter(text, lineBegin, contentEnd);
@@ -128,10 +128,5 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
       index--;
     }
     return index;
-  }
-
-  private static int findLineEnd(final String text, final int from) {
-    final int newLine = text.indexOf(NEW_LINE, from);
-    return newLine < 0 ? text.length() : newLine;
   }
 }

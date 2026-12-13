@@ -15,6 +15,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.TextLines;
 
 @Component
 public class CheckAlgorithm005 implements CheckAlgorithm {
@@ -98,7 +99,7 @@ public class CheckAlgorithm005 implements CheckAlgorithm {
       final String text, final int begin, final int nextBegin, final int contentBegin) {
     final int end = nextBegin + START_LENGTH;
     final int endBeforeNext = skipBackSeparators(text, nextBegin);
-    final int lineEnd = findLineEnd(text, begin);
+    final int lineEnd = TextLines.findLineEnd(text, begin);
     final List<Replacement> replacements = new ArrayList<>();
     if (lineEnd < endBeforeNext && lineEnd > begin + START_LENGTH) {
       replacements.add(
@@ -136,10 +137,5 @@ public class CheckAlgorithm005 implements CheckAlgorithm {
       index--;
     }
     return index;
-  }
-
-  private static int findLineEnd(final String text, final int from) {
-    final int newLine = text.indexOf('\n', from);
-    return newLine < 0 ? text.length() : newLine;
   }
 }
