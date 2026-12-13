@@ -20,7 +20,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 
 ## Change needed (NG defects)
 
-None.
+- 010/046 – `{{` that is not a template in a link target `[[Festival du film de Sarajevo{{|32e| festival}} du film de Sarajevo]]` (empty template name, MediaWiki renders the brackets as text): `PageTitleNormalizer.hasInvalidCharacters` accepts any title containing `{{` and leaves templates to `SquareBracketElements.hasCurlyBracketElementInTarget` (#238), but `{{|…}}` is not a template element, so the link keeps the valid title `Festival du film de Sarajevo{{` → NG miss vs legacy, 1 page (*Everytime (film)*, still reported under 032 for its pipes), reproduced with a temporary test. frwiki 2026-12 (16th run).
 
 ## Decision needed (to ask the maintainer, not to fix)
 
@@ -40,9 +40,7 @@ None.
 
 ## To investigate
 
-- Unexplained (10th run): 064 Check Wiki-only pages where NG detects nothing on the current text, 11 pages (*Amy Winehouse*, *Proton AG*, *Visionneuse de fichiers*…); *Amy Winehouse* has links differing only by case after the first letter (`[[Victoires de la musique|Victoires de la Musique]]`). Check Wiki list grew from 276 to 320 pages.
-- Unexplained (7th run, not re-examined in the 9th or 10th): 046 *Louise de Grande-Bretagne* (legacy `]]`); 059 Check Wiki-only *Florine Gaspard*, *Leboncoin*, *Deportivo La Corogne*.
-- Unexplained (6th run, still in the 7th): legacy reports 010 `[[` and 046 `]]` on links with `&` in the target (*Jumeaux siamois*, *Bibliothèque Sainte-Geneviève*), cause not found in `PageElementInternalLink`.
+None.
 
 # Done
 
@@ -160,10 +158,13 @@ None.
 - 105 – `=== X = ===` (*Pascal Doury*) rendered as a heading, reported by legacy → legacy only. frwiki 2026-12 (16th run).
 - 112 – `<i id="mw…">` in table cells, mostly inside `<nowiki>`: legacy scans table lines as text (`line.indexOf("id")`) and reports any tag, nowiki included; NG checks only center/div/small and table attributes → legacy only, 18 pages. Scope question (see below). frwiki 2026-12 (16th run).
 - 111 – ref after `{{Références}}` among broken refs (stray `</ref>`): Check Wiki and legacy report it, NG uses complete tags only (`GroupedReference.ofTags`, inferred) → Check Wiki/legacy only, 4 pages (*Sugar Chile Robinson*, *Espace Léopold*…). frwiki 2026-12 (16th run).
+- 010/046 – `{{` inside a comment in an image caption `[[fichier:…|…''<!-- {{lang|la| ou autre code langue ? -->Prodigiorum…'' (1557) de [[Conrad Lycosthenes]].]]`: legacy `PageElementImage.analyzeBlock` counts `{{` without skipping comments, so the image's `]]` is never matched → legacy reports `[[` (010) and `]]` (046), legacy only, 1 page (*Jumeaux siamois*; the earlier `&` in the target hypothesis was wrong, `PageElementInternalLink` has no `&` handling). Cause read in the legacy code. frwiki 2026-12 (16th run).
+- 064 – Check Wiki compares ignoring a dot and the case (`[[Deb|.deb]]`, `[[PDF|.PDF]]`, `[[280 British|.280 British]]`, `[[Annette Wieviorka|.Annette Wieviorka]]`, `[[Doi:…|Doi:….]]`), 6 pages, and checks interwiki links (`[[S:|S:]]`, `[[q:Soul Bossa Nostra|''Q:Soul Bossa Nostra'']]`), 2 pages: the displayed text differs from the target, or the link is not an internal link → Check Wiki only, 8 pages (checkarticle 8/8, *Amy Winehouse*, *Proton AG*, *Visionneuse de fichiers*…). frwiki 2026-12 (16th run).
 - 103 – `{{!}}` in a template inside a ref inside a file caption: Check Wiki reports, NG excludes nested templates (intended) → Check Wiki only, 28 pages (checkarticle 8/8). frwiki 2026-12 (16th run).
 
 ## Timing and stale data
 
+- Check Wiki 059 – *Deportivo La Corogne*: no longer detected by `checkarticle`, stale Check Wiki entry; *Florine Gaspard*, *Leboncoin* (7th run) and legacy 046 *Louise de Grande-Bretagne* are no longer in the differences. frwiki 2026-12 (16th run).
 - Check Wiki 003 – listed pages without any `<ref>`: stale Check Wiki entries. frwiki 2026-11.
 - Check Wiki 011 – entity inside a URL; NG and legacy both ignore URLs. frwiki 2026-11.
 - Check Wiki 090 – not external links to the wiki: broken protocol (`https//`, `https : //`, `Jhttps://`, URL glued to a word), URL without protocol (`fr.wikipedia.org/w/…`, `%20fr.wikipedia.org/…`), URL inside an archive URL (`web.archive.org/web/…/https://fr.wikipedia.org/…`); also a URL with a second `#` (`&#x20;` after the fragment, rejected by `URI`) → Check Wiki false positives, 13 of the 14 Check Wiki-only pages. frwiki 2026-11 (4th run).
