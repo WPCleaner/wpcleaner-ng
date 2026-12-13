@@ -406,6 +406,8 @@ One section per error, in number order. Add or update the section of an error in
 - Detection relies on the page analysis: a `<ref>` tag whose attributes are parsed correctly is not reported. A
   parsed `<ref>` is reported when an attribute has no value, or its `name` is empty, or its `name` or `group` has
   unbalanced quotes (`<ref name="a>`) or is followed by a quote (`<ref name=a">`). Legacy scanned the text only.
+- Mixed quotes (`<ref name='a">`), probably a user mistake, are reported as unbalanced quotes: legacy checked one
+  kind of quote at a time and reported nothing.
 - Tags inside `<code>` are ignored, like comments and `<nowiki>`.
 - `<ref` and `name` are found whatever their case (`<REF NAME="a>`).
 - A start tag with only an empty name (`<ref name="">`) is replaced with `<ref>` automatically.
