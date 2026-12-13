@@ -446,3 +446,14 @@ One section per error, in number order. Add or update the section of an error in
 - Only ISSNs in a valid place are reported, like 072, 073 and 107. Legacy also reported an ISSN in a link URL.
 - ISSNs inside a help-needed template are reported as errors (legacy: warnings), as for 070–073 and 107.
 - No search engines (similar ISSN, OCLC, LCCN), like 072 and 073.
+
+## 111 – reference after the last references list
+
+- Every reference after the last references list is reported (legacy reported only the last one).
+- A reference needs a later references list of its own group: a `<references group="n" />` doesn't display the
+  references of the default group (legacy counted any references tag for any group).
+- A reference is reported only when it comes after a references list, so a page whose only list is for another
+  group is left to the other algorithms (legacy reported its last reference).
+- Templates without a group count for every group, templates with a group (`group` field, legacy `Name|group`)
+  only for the references of that group, as in legacy.
+- Templates are matched by their exact name, with the namespace and first letter normalized, as in legacy.
