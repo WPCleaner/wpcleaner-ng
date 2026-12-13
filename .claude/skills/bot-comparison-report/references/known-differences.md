@@ -20,7 +20,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 
 ## Change needed (NG defects)
 
-- 010/046 – `{{` that is not a template in a link target `[[Festival du film de Sarajevo{{|32e| festival}} du film de Sarajevo]]` (empty template name, MediaWiki renders the brackets as text): `PageTitleNormalizer.hasInvalidCharacters` accepts any title containing `{{` and leaves templates to `SquareBracketElements.hasCurlyBracketElementInTarget` (#238), but `{{|…}}` is not a template element, so the link keeps the valid title `Festival du film de Sarajevo{{` → NG miss vs legacy, 1 page (*Everytime (film)*, still reported under 032 for its pipes), reproduced with a temporary test. frwiki 2026-12 (16th run).
+None.
 
 ## Decision needed (to ask the maintainer, not to fix)
 
@@ -92,6 +92,7 @@ None.
 - 078 – repeated `<references group="x"/>` with refs of the group between them: valid in MediaWiki (each list shows the refs since the previous one), reported by NG like legacy `CheckErrorAlgorithm078` (13 of 63 sampled pages, e.g. *11e législature de la Colombie-Britannique*); the others are real duplicates (empty repeated lists in the Saskatchewan législature pages). Check Wiki lists 1 page (*Khodja*, not detected by NG). FIXED (decided: report only lists with no ref of their group between them; refs produced by templates such as `{{Note}}` are not seen, so lists separated only by them are still reported). frwiki 2026-11 (13th run).
 - 100 – FIXED (branch `check-100-li-starting-list-item`): `#<li value="N"> …` idiom to continue numbering (*Abbaye de Hardehausen*): reported by NG, and by legacy per its code → 108 of 151 NG pages, Check Wiki 0; `checkarticle.cgi`: no 100 on 12 such pages nor on 6 `</li>` pages. MediaWiki puts the `<li>` in the list (`#a↵#<li value="29">b` → `<li class="mw-empty-elt"></li><li value="29">b</li>`): a `<li>` start tag beginning a `#`/`*` item is no longer reported. frwiki 2026-12 (15th run).
 - 060 – FIXED (a `[` left open by a nested template counted in the parent parameter): `[` opened in a nested template and closed in the parent parameter `{{Prononciation API|{{nowrap|[{{Coloré|…}}}}əɹ]}}`: `CheckAlgorithm060` skips nested templates when counting `[`, so the `]` is unmatched; legacy does not skip nested templates (inferred) → NG false positive, 1 sampled page (*Islandais*, 10 hits). frwiki 2026-11 (9th run).
+- 010/046 – FIXED (a `{{` in a link target that starts no template, function or parameter makes the link invalid, `SquareBracketElements.hasUnknownTemplateStartInTarget`): `{{` that is not a template in a link target `[[Festival du film de Sarajevo{{|32e| festival}} du film de Sarajevo]]` (empty template name, MediaWiki renders the brackets as text): `PageTitleNormalizer.hasInvalidCharacters` accepts any title containing `{{` and leaves templates to `SquareBracketElements.hasCurlyBracketElementInTarget` (#238), but `{{|…}}` is not a template element, so the link keeps the valid title `Festival du film de Sarajevo{{` → NG miss vs legacy, 1 page (*Everytime (film)*, still reported under 032 for its pipes), reproduced with a temporary test. frwiki 2026-12 (16th run).
 
 ## Decided (intended differences)
 

@@ -260,7 +260,8 @@ class CheckAlgorithm046Test {
         "[[Lee Enfield {{n°|4}}|a]]",
         "[[{{1er|régiment}} b]]",
         "[[C{{{1}}}]]",
-        "[[w:Lee Enfield {{n°|4}}|a]]"
+        "[[w:Lee Enfield {{n°|4}}|a]]",
+        "[[Festival{{|32e| festival}} du film]]"
       })
   void deletionAfterTemplateInLinkTarget(final String link) {
     // GIVEN
