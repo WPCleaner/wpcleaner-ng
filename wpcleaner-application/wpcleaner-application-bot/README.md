@@ -37,6 +37,9 @@ wpcleaner-ng-bot.sh --wiki=fr --script=check.yaml [--script=other.yaml...]
 - `--output-folder`: folder where the results are written (default `wpcleaner-bot-output` in
   the current folder).
 
+A folder starting with `~/` is in your home folder (`--content-folder=~/dumps`): the shell
+doesn't expand `~` after `=`, so the bot does it.
+
 The exit code is `0` on success, `1` on failure and `2` for invalid arguments or scripts.
 
 API requests are limited to 3 per minute, or 10 per minute when the account is in the `bot` group.
