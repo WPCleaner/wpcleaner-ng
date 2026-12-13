@@ -8,12 +8,18 @@ package org.wpcleaner.api.analysis.table;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 
 public record TableElement(
-    int begin, int end, String attributes, @Nullable TableCaption caption, List<TableRow> rows)
+    int begin,
+    int end,
+    List<TagAttribute> attributes,
+    @Nullable TableCaption caption,
+    List<TableRow> rows)
     implements Element {
 
   public TableElement {
+    attributes = List.copyOf(attributes);
     rows = List.copyOf(rows);
   }
 }

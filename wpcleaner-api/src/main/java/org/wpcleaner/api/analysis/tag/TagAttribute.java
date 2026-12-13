@@ -6,5 +6,7 @@ package org.wpcleaner.api.analysis.tag;
  */
 
 import org.jspecify.annotations.Nullable;
+import org.wpcleaner.api.analysis.Element;
 
-public record TagAttribute(String name, @Nullable String value, int valueBegin) {}
+public record TagAttribute(int begin, int end, String name, @Nullable String value, int valueBegin)
+    implements Element {}

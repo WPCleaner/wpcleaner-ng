@@ -75,10 +75,10 @@ class PageAnalysisTagTest {
                 "span",
                 TagKind.START,
                 List.of(
-                    new TagAttribute("class", "a b", 13),
-                    new TagAttribute("title", "c", 27),
-                    new TagAttribute("data-x", "y", 37),
-                    new TagAttribute("hidden", null, 45))));
+                    new TagAttribute(6, 17, "class", "a b", 13),
+                    new TagAttribute(18, 29, "title", "c", 27),
+                    new TagAttribute(30, 38, "data-x", "y", 37),
+                    new TagAttribute(39, 45, "hidden", null, 45))));
   }
 
   @DisplayName("should analyze tag with a slash in an attribute value")
@@ -99,8 +99,8 @@ class PageAnalysisTagTest {
                 "a",
                 TagKind.SELF_CLOSING,
                 List.of(
-                    new TagAttribute("href", "https://example.com/", 9),
-                    new TagAttribute("rel", "nofollow", 35))));
+                    new TagAttribute(3, 30, "href", "https://example.com/", 9),
+                    new TagAttribute(31, 43, "rel", "nofollow", 35))));
   }
 
   @DisplayName("should analyze tag with backslash-escaped quotes around attribute values")
@@ -121,8 +121,8 @@ class PageAnalysisTagTest {
                 "div",
                 TagKind.START,
                 List.of(
-                    new TagAttribute("style", "text-align: center;", 13),
-                    new TagAttribute("class", "ng-scope", 43))),
+                    new TagAttribute(5, 34, "style", "text-align: center;", 13),
+                    new TagAttribute(35, 53, "class", "ng-scope", 43))),
             new TagElement(text.length() - 6, text.length(), "div", TagKind.END, List.of()));
   }
 
@@ -412,7 +412,11 @@ class PageAnalysisTagTest {
     Assertions.assertThat(analysis.getTags())
         .containsExactly(
             new TagElement(
-                0, 16, "ref", TagKind.SELF_CLOSING, List.of(new TagAttribute("name", "a", 11))));
+                0,
+                16,
+                "ref",
+                TagKind.SELF_CLOSING,
+                List.of(new TagAttribute(5, 13, "name", "a", 11))));
     Assertions.assertThat(analysis.getInternalLinks())
         .containsExactly(
             new InternalLinkElement(

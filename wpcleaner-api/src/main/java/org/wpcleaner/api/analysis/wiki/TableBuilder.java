@@ -12,25 +12,26 @@ import org.wpcleaner.api.analysis.table.TableCaption;
 import org.wpcleaner.api.analysis.table.TableCell;
 import org.wpcleaner.api.analysis.table.TableElement;
 import org.wpcleaner.api.analysis.table.TableRow;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 
 final class TableBuilder {
 
   private final String text;
   private final int begin;
-  private final String attributes;
+  private final List<TagAttribute> attributes;
   private final List<RowBuilder> rows;
   @Nullable private CellBuilder caption;
   @Nullable private CellBuilder currentItem;
   private boolean currentItemExtendable;
 
-  TableBuilder(final String text, final int begin, final String attributes) {
+  TableBuilder(final String text, final int begin, final List<TagAttribute> attributes) {
     this.text = text;
     this.begin = begin;
     this.attributes = attributes;
     this.rows = new ArrayList<>();
   }
 
-  void addRow(final int rowBegin, final int rowEnd, final String rowAttributes) {
+  void addRow(final int rowBegin, final int rowEnd, final List<TagAttribute> rowAttributes) {
     rows.add(new RowBuilder(rowBegin, rowEnd, rowAttributes));
     currentItemExtendable = false;
   }
@@ -43,7 +44,7 @@ final class TableBuilder {
 
   void addCell(final CellBuilder cell) {
     if (rows.isEmpty()) {
-      rows.add(new RowBuilder(cell.begin, cell.begin, ""));
+      rows.add(new RowBuilder(cell.begin, cell.begin, List.of()));
     }
     rows.getLast().cells.add(cell);
     currentItem = cell;
@@ -55,7 +56,7 @@ final class TableBuilder {
       final int contentBegin,
       final int cellEnd,
       final boolean header,
-      @Nullable final String cellAttributes) {
+      final List<TagAttribute> cellAttributes) {
     return new CellBuilder(cellBegin, contentBegin, cellEnd, header, cellAttributes);
   }
 
@@ -79,10 +80,10 @@ final class TableBuilder {
 
     private final int begin;
     private final int end;
-    private final String attributes;
+    private final List<TagAttribute> attributes;
     private final List<CellBuilder> cells;
 
-    private RowBuilder(final int begin, final int end, final String attributes) {
+    private RowBuilder(final int begin, final int end, final List<TagAttribute> attributes) {
       this.begin = begin;
       this.end = end;
       this.attributes = attributes;
@@ -101,7 +102,7 @@ final class TableBuilder {
     private final int begin;
     private final int contentBegin;
     private final boolean header;
-    @Nullable private final String attributes;
+    private final List<TagAttribute> attributes;
     private int end;
 
     private CellBuilder(
@@ -109,7 +110,7 @@ final class TableBuilder {
         final int contentBegin,
         final int end,
         final boolean header,
-        @Nullable final String attributes) {
+        final List<TagAttribute> attributes) {
       this.begin = begin;
       this.contentBegin = contentBegin;
       this.end = end;

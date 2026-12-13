@@ -6,10 +6,12 @@ package org.wpcleaner.api.analysis.table;
  */
 
 import java.util.List;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 
-public record TableRow(int begin, int end, String attributes, List<TableCell> cells) {
+public record TableRow(int begin, int end, List<TagAttribute> attributes, List<TableCell> cells) {
 
   public TableRow {
+    attributes = List.copyOf(attributes);
     cells = List.copyOf(cells);
   }
 }

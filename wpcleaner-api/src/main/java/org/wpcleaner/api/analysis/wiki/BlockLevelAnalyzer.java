@@ -31,7 +31,7 @@ final class BlockLevelAnalyzer {
     final LineAnalyzer lineAnalyzer =
         new LineAnalyzer(text, textBrowser, preprocessor, containers, firstLineBegin);
     this.listItemAnalyzer = new ListItemAnalyzer(text, lineAnalyzer);
-    this.tableAnalyzer = new TableAnalyzer(text, lineAnalyzer);
+    this.tableAnalyzer = new TableAnalyzer(text, textBrowser, lineAnalyzer);
     this.paragraphAnalyzer =
         new ParagraphAnalyzer(
             text, lineAnalyzer, containers, new BlockTagMatcher(tags), preprocessor.getTitles());

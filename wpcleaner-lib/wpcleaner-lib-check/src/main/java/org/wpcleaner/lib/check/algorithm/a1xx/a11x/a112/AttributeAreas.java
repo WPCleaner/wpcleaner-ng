@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.table.TableCaption;
 import org.wpcleaner.api.analysis.table.TableCell;
 import org.wpcleaner.api.analysis.table.TableElement;
 import org.wpcleaner.api.analysis.table.TableRow;
@@ -46,24 +45,19 @@ final class AttributeAreas {
     final Stream<AttributeArea> tableArea =
         Stream.of(lineArea(tableBegin, lineEnd(text, tableBegin)));
     final Stream<AttributeArea> captionArea =
-        Stream.ofNullable(table.caption()).flatMap(caption -> captionArea(text, caption));
+        Stream.ofNullable(table.caption())
+            .map(caption -> cellArea(text, caption.begin(), caption.contentBegin()))
+            .filter(AttributeAreas::hasAttributesSeparator);
     final Stream<AttributeArea> rowAreas =
         table.rows().stream().flatMap(row -> rowAreas(text, row));
     return Stream.concat(Stream.concat(tableArea, captionArea), rowAreas);
   }
 
-  private static Stream<AttributeArea> captionArea(final String text, final TableCaption caption) {
-    if (caption.attributes() == null) {
-      return Stream.empty();
-    }
-    return Stream.of(cellArea(text, caption.begin(), caption.contentBegin()));
-  }
-
   private static Stream<AttributeArea> rowAreas(final String text, final TableRow row) {
     final Stream<AttributeArea> cellAreas =
         row.cells().stream()
-            .filter(cell -> cell.attributes() != null)
-            .map(cell -> cellArea(text, cell));
+            .map(cell -> cellArea(text, cell))
+            .filter(AttributeAreas::hasAttributesSeparator);
     if (!text.startsWith(ROW_START, row.begin())) {
       return cellAreas;
     }
@@ -82,6 +76,10 @@ final class AttributeAreas {
             ? 2
             : 1;
     return new AttributeArea(cellBegin + separatorLength, contentBegin - 1, contentBegin, true);
+  }
+
+  private static boolean hasAttributesSeparator(final AttributeArea cellArea) {
+    return cellArea.begin() <= cellArea.end();
   }
 
   private static AttributeArea lineArea(final int begin, final int end) {
