@@ -136,6 +136,23 @@ class CheckAlgorithm105Test {
     Assertions.assertThat(errors).containsExactly(error(text, "History ==", "== History =="));
   }
 
+  @DisplayName("should report headings followed by comments on their line")
+  @Test
+  void reportHeadingsFollowedByComments() {
+    // GIVEN
+    final String text =
+        "== History === <!-- a -->\nEarly years ==<!-- b --> <!-- c\nd -->\n== Notes == <!-- e -->";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(text, "== History ===", "== History ==", "=== History ==="),
+            error(text, "Early years ==", "== Early years =="));
+  }
+
   @DisplayName("should report equal signs in other functions")
   @Test
   void reportInOtherFunctions() {

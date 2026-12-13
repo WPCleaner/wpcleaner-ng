@@ -22,7 +22,6 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
-import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 import org.wpcleaner.lib.check.algorithm.TextLines;
 
@@ -48,7 +47,8 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
     int lineBegin = 0;
     while (lineBegin < text.length()) {
       final int lineEnd = TextLines.findLineEnd(text, lineBegin);
-      final int contentEnd = SkippedCharacters.SPACES_AND_TABS.backward(text, lineBegin, lineEnd);
+      final int contentEnd =
+          TextLines.findContentEndBeforeComments(text, analysis.getComments(), lineBegin, lineEnd);
       final int closingEquals = countEqualsBefore(text, lineBegin, contentEnd);
       if (closingEquals >= MIN_CLOSING_EQUALS
           && !ignoredAreas.contains(contentEnd - closingEquals)) {
