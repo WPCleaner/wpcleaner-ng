@@ -6,10 +6,11 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112;
  */
 
 import java.util.List;
+import java.util.stream.IntStream;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112.AttributeAreas.AttributeArea;
-import org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112.AttributeScanner.Attribute;
 
 final class AttributeRemoval {
 
@@ -18,9 +19,9 @@ final class AttributeRemoval {
   static CheckError remove(
       final String text,
       final AttributeArea area,
-      final Attribute attribute,
+      final TagAttribute attribute,
       final boolean automatic) {
-    if (area.removalEnd() > area.end() && attribute.isAlone(text, area)) {
+    if (area.removalEnd() > area.end() && isAlone(text, area, attribute)) {
       return removal(area.begin(), area.removalEnd(), automatic);
     }
     int begin = attribute.begin();
@@ -28,6 +29,14 @@ final class AttributeRemoval {
       begin--;
     }
     return removal(begin, attribute.end(), automatic);
+  }
+
+  private static boolean isAlone(
+      final String text, final AttributeArea area, final TagAttribute attribute) {
+    return IntStream.concat(
+            IntStream.range(area.begin(), attribute.begin()),
+            IntStream.range(attribute.end(), area.end()))
+        .allMatch(index -> Character.isWhitespace(text.charAt(index)));
   }
 
   static CheckError removal(final int begin, final int end, final boolean automatic) {

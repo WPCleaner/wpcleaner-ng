@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.table.TableCell;
 import org.wpcleaner.api.analysis.table.TableElement;
 import org.wpcleaner.api.analysis.table.TableRow;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 
@@ -37,53 +38,53 @@ final class AttributeAreas {
     final int begin = tag.begin() + 1 + tag.name().length();
     final int end = tag.end() - (tag.kind() == TagKind.SELF_CLOSING ? 2 : 1);
     return new AttributeArea(
-        begin, end, end, TAGS_WITH_GENERATED_IDS.contains(tag.normalizedName()));
+        begin, end, end, TAGS_WITH_GENERATED_IDS.contains(tag.normalizedName()), tag.attributes());
   }
 
   private static Stream<AttributeArea> tableAreas(final String text, final TableElement table) {
     final int tableBegin = table.begin() + TABLE_START.length();
     final Stream<AttributeArea> tableArea =
-        Stream.of(lineArea(tableBegin, lineEnd(text, tableBegin)));
+        Stream.of(lineArea(tableBegin, lineEnd(text, tableBegin), table.attributes()));
     final Stream<AttributeArea> captionArea =
         Stream.ofNullable(table.caption())
-            .map(caption -> cellArea(text, caption.begin(), caption.contentBegin()))
-            .filter(AttributeAreas::hasAttributesSeparator);
+            .map(
+                caption ->
+                    cellArea(text, caption.begin(), caption.contentBegin(), caption.attributes()));
     final Stream<AttributeArea> rowAreas =
         table.rows().stream().flatMap(row -> rowAreas(text, row));
     return Stream.concat(Stream.concat(tableArea, captionArea), rowAreas);
   }
 
   private static Stream<AttributeArea> rowAreas(final String text, final TableRow row) {
-    final Stream<AttributeArea> cellAreas =
-        row.cells().stream()
-            .map(cell -> cellArea(text, cell))
-            .filter(AttributeAreas::hasAttributesSeparator);
+    final Stream<AttributeArea> cellAreas = row.cells().stream().map(cell -> cellArea(text, cell));
     if (!text.startsWith(ROW_START, row.begin())) {
       return cellAreas;
     }
     final int begin = row.begin() + ROW_START.length();
-    return Stream.concat(Stream.of(lineArea(begin, lineEnd(text, begin))), cellAreas);
+    return Stream.concat(
+        Stream.of(lineArea(begin, lineEnd(text, begin), row.attributes())), cellAreas);
   }
 
   private static AttributeArea cellArea(final String text, final TableCell cell) {
-    return cellArea(text, cell.begin(), cell.contentBegin());
+    return cellArea(text, cell.begin(), cell.contentBegin(), cell.attributes());
   }
 
   private static AttributeArea cellArea(
-      final String text, final int cellBegin, final int contentBegin) {
+      final String text,
+      final int cellBegin,
+      final int contentBegin,
+      final List<TagAttribute> attributes) {
     final int separatorLength =
         TWO_CHARACTER_CELL_STARTS.stream().anyMatch(start -> text.startsWith(start, cellBegin))
             ? 2
             : 1;
-    return new AttributeArea(cellBegin + separatorLength, contentBegin - 1, contentBegin, true);
+    return new AttributeArea(
+        cellBegin + separatorLength, contentBegin - 1, contentBegin, true, attributes);
   }
 
-  private static boolean hasAttributesSeparator(final AttributeArea cellArea) {
-    return cellArea.begin() <= cellArea.end();
-  }
-
-  private static AttributeArea lineArea(final int begin, final int end) {
-    return new AttributeArea(begin, end, end, true);
+  private static AttributeArea lineArea(
+      final int begin, final int end, final List<TagAttribute> attributes) {
+    return new AttributeArea(begin, end, end, true, attributes);
   }
 
   private static int lineEnd(final String text, final int begin) {
@@ -91,5 +92,11 @@ final class AttributeAreas {
     return lineEnd < 0 ? text.length() : lineEnd;
   }
 
-  record AttributeArea(int begin, int end, int removalEnd, boolean generatedIds) {}
+  record AttributeArea(
+      int begin, int end, int removalEnd, boolean generatedIds, List<TagAttribute> attributes) {
+
+    AttributeArea {
+      attributes = List.copyOf(attributes);
+    }
+  }
 }
