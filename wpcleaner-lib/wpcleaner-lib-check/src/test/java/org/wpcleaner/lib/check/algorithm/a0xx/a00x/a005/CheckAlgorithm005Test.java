@@ -38,6 +38,26 @@ class CheckAlgorithm005Test {
             new CheckError(ALGORITHM, 2, 8, List.of(new Replacement("", "Uncomment", false))));
   }
 
+  @DisplayName("should keep a tab after the spaces of a comment never closed")
+  @Test
+  void uncommentUnclosedCommentKeepingTab() {
+    final List<CheckError> errors = analyze("a <!-- \tb");
+
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 2, 7, List.of(new Replacement("", "Uncomment", false))));
+  }
+
+  @DisplayName("should offer to uncomment a comment never closed at the end of the page")
+  @Test
+  void uncommentUnclosedCommentAtPageEnd() {
+    final List<CheckError> errors = analyze("a <!--  ");
+
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(ALGORITHM, 2, 8, List.of(new Replacement("", "Uncomment", false))));
+  }
+
   @DisplayName("should offer to fix a malformed end")
   @Test
   void fixMalformedEnd() {

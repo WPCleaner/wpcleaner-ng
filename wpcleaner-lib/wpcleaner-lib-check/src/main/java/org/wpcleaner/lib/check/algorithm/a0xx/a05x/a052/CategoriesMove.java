@@ -14,12 +14,12 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.function.FunctionElement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 final class CategoriesMove {
 
   private static final String DEFAULT_SORT = "defaultsort";
   private static final char LINE_END = '\n';
-  private static final char SPACE = ' ';
   private static final int BRACES_LENGTH = 2;
 
   private CategoriesMove() {}
@@ -99,14 +99,14 @@ final class CategoriesMove {
     if (element.begin() > 0 && text.charAt(element.begin() - 1) != LINE_END) {
       return Optional.empty();
     }
-    final int afterSpaces = skipSpaces(text, element.end());
+    final int afterSpaces = SkippedCharacters.SPACES.forward(text, element.end());
     final int movedEnd =
         analysis.getComments().stream()
             .filter(comment -> comment.begin() == afterSpaces)
             .findFirst()
             .map(CommentElement::end)
             .orElse(element.end());
-    final int lineEnd = skipSpaces(text, movedEnd);
+    final int lineEnd = SkippedCharacters.SPACES.forward(text, movedEnd);
     return lineEnd == text.length() || text.charAt(lineEnd) == LINE_END
         ? Optional.of(movedEnd)
         : Optional.empty();
@@ -121,7 +121,7 @@ final class CategoriesMove {
     for (final Element element : movedElements) {
       final int movedEnd = findMovedEnd(analysis, element).orElse(element.end());
       result.append(text, lastIndex, element.begin());
-      lastIndex = lineEndAfter(text, skipSpaces(text, movedEnd));
+      lastIndex = lineEndAfter(text, SkippedCharacters.SPACES.forward(text, movedEnd));
       if (!(element instanceof final CategoryElement category && category.name().isEmpty())) {
         movedLines.add(text.substring(element.begin(), movedEnd));
       }
@@ -142,14 +142,6 @@ final class CategoriesMove {
     if (!result.isEmpty() && result.charAt(result.length() - 1) != LINE_END) {
       result.append(LINE_END);
     }
-  }
-
-  private static int skipSpaces(final String text, final int begin) {
-    int index = begin;
-    while (index < text.length() && text.charAt(index) == SPACE) {
-      index++;
-    }
-    return index;
   }
 
   private static int lineEndAfter(final String text, final int index) {

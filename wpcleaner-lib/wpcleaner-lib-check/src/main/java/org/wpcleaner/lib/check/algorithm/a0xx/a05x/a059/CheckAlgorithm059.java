@@ -30,6 +30,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -138,12 +139,15 @@ public class CheckAlgorithm059 implements CheckAlgorithm {
       final int valueBegin = parameter.end() - parameter.value().length();
       final List<Element> elements = new ArrayList<>();
       Optional<Element> previous =
-          findElementEndingAt(skipWhitespace(valueBegin, parameter.end()), valueBegin, true);
+          findElementEndingAt(
+              SkippedCharacters.WHITESPACE.backward(text, valueBegin, parameter.end()),
+              valueBegin,
+              true);
       while (previous.isPresent()) {
         elements.add(previous.get());
         previous =
             findElementEndingAt(
-                skipWhitespace(valueBegin, previous.get().begin()),
+                SkippedCharacters.WHITESPACE.backward(text, valueBegin, previous.get().begin()),
                 valueBegin,
                 elements.stream().noneMatch(TagElement.class::isInstance));
       }
@@ -169,14 +173,6 @@ public class CheckAlgorithm059 implements CheckAlgorithm {
           .sorted(Comparator.comparingInt(CommentElement::begin))
           .map(comment -> text.substring(comment.begin(), comment.end()))
           .collect(Collectors.joining());
-    }
-
-    private int skipWhitespace(final int begin, final int end) {
-      int index = end;
-      while (index > begin && Character.isWhitespace(text.charAt(index - 1))) {
-        index--;
-      }
-      return index;
     }
   }
 }

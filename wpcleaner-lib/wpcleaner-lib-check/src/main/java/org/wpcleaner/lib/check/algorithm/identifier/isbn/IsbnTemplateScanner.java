@@ -12,6 +12,7 @@ import java.util.Set;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateKind;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
@@ -54,7 +55,8 @@ final class IsbnTemplateScanner {
     }
     final String text = analysis.getText();
     final int valueBegin = parameter.valueBegin(text);
-    final int valueEnd = skipWhitespaceBackward(text, valueBegin, parameter.parameter().end());
+    final int valueEnd =
+        SkippedCharacters.WHITESPACE.backward(text, valueBegin, parameter.parameter().end());
     final String strippedValue = stripComments(valueBegin, valueEnd).trim();
     if (strippedValue.isEmpty()) {
       return Optional.empty();
@@ -110,14 +112,6 @@ final class IsbnTemplateScanner {
                         template)));
   }
 
-  private static int skipWhitespaceBackward(final String text, final int begin, final int end) {
-    int index = end;
-    while (index > begin && Character.isWhitespace(text.charAt(index - 1))) {
-      index--;
-    }
-    return index;
-  }
-
   private static boolean isUnexpectedCharacter(final int character) {
     return IsbnElement.POSSIBLE_CHARACTERS.indexOf(character) < 0
         && IsbnElement.EXTRA_CHARACTERS.indexOf(character) < 0
@@ -151,11 +145,11 @@ final class IsbnTemplateScanner {
 
   private Optional<Integer> findNumberPrefixBegin(final TemplateElement template) {
     final String text = analysis.getText();
-    int index = skipSpacesBackward(text, template.begin());
+    int index = SkippedCharacters.SPACES.backward(text, template.begin());
     if (index == 0 || text.charAt(index - 1) != '-') {
       return Optional.empty();
     }
-    index = skipSpacesBackward(text, index - 1);
+    index = SkippedCharacters.SPACES.backward(text, index - 1);
     final int prefixBegin = index - 2;
     if (prefixBegin < 0) {
       return Optional.empty();
@@ -170,9 +164,9 @@ final class IsbnTemplateScanner {
 
   private Optional<Integer> findTextPrefixBegin(final TemplateElement template) {
     final String text = analysis.getText();
-    int index = skipSpacesBackward(text, template.begin());
+    int index = SkippedCharacters.SPACES.backward(text, template.begin());
     if (index > 0 && text.charAt(index - 1) == TEXT_PREFIX_END) {
-      index = skipSpacesBackward(text, index - 1);
+      index = SkippedCharacters.SPACES.backward(text, index - 1);
     }
     final int prefixBegin = index - TEXT_PREFIX.length();
     if (prefixBegin < 0
@@ -181,13 +175,5 @@ final class IsbnTemplateScanner {
       return Optional.empty();
     }
     return Optional.of(prefixBegin);
-  }
-
-  private static int skipSpacesBackward(final String text, final int end) {
-    int index = end;
-    while (index > 0 && text.charAt(index - 1) == ' ') {
-      index--;
-    }
-    return index;
   }
 }

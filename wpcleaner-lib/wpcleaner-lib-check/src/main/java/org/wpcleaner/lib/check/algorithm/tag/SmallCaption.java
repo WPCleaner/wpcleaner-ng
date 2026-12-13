@@ -16,6 +16,7 @@ import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 public record SmallCaption(int begin, int end, List<TagElement> smallTags) {
 
@@ -41,8 +42,9 @@ public record SmallCaption(int begin, int end, List<TagElement> smallTags) {
 
   private static Optional<SmallCaption> fromCaption(
       final String text, final List<TagElement> smallTags, final ImageParameter caption) {
-    final int captionBegin = skipLeadingWhitespace(text, caption.begin(), caption.end());
-    final int captionEnd = skipTrailingWhitespace(text, captionBegin, caption.end());
+    final int captionBegin =
+        SkippedCharacters.WHITESPACE.forward(text, caption.begin(), caption.end());
+    final int captionEnd = SkippedCharacters.WHITESPACE.backward(text, captionBegin, caption.end());
     final List<TagElement> captionTags =
         smallTags.stream()
             .filter(tag -> tag.begin() >= captionBegin && tag.end() <= captionEnd)
@@ -92,21 +94,5 @@ public record SmallCaption(int begin, int end, List<TagElement> smallTags) {
       position = smallTag.end();
     }
     return contents.append(text, position, end).toString();
-  }
-
-  private static int skipLeadingWhitespace(final String text, final int begin, final int end) {
-    int index = begin;
-    while (index < end && Character.isWhitespace(text.charAt(index))) {
-      index++;
-    }
-    return index;
-  }
-
-  private static int skipTrailingWhitespace(final String text, final int begin, final int end) {
-    int index = end;
-    while (index > begin && Character.isWhitespace(text.charAt(index - 1))) {
-      index--;
-    }
-    return index;
   }
 }

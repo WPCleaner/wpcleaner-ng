@@ -17,6 +17,7 @@ import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.TableOfContentsEdit;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TitleReplacement;
 
 record DuplicateSections(PageAnalysis analysis, List<TitleElement> titles) {
@@ -49,7 +50,7 @@ record DuplicateSections(PageAnalysis analysis, List<TitleElement> titles) {
     final String text = analysis.getText();
     final int sectionEnd = findSectionEnd(deleted.end(), nextTitleBegin);
     final String content = text.substring(deleted.end(), sectionEnd).trim();
-    if (!text.startsWith(content, skipWhitespace(kept.end()))) {
+    if (!text.startsWith(content, SkippedCharacters.WHITESPACE.forward(text, kept.end()))) {
       return Optional.empty();
     }
     return Optional.of(
@@ -98,15 +99,6 @@ record DuplicateSections(PageAnalysis analysis, List<TitleElement> titles) {
     return analysis.getCategories().stream()
         .filter(category -> category.end() == index)
         .findFirst();
-  }
-
-  private int skipWhitespace(final int begin) {
-    final String text = analysis.getText();
-    int index = begin;
-    while (index < text.length() && Character.isWhitespace(text.charAt(index))) {
-      index++;
-    }
-    return index;
   }
 
   private static RelatedArea createRelatedArea(final TitleElement title, final String label) {

@@ -21,13 +21,13 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TextLines;
 
 @Component
 public class CheckAlgorithm008 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 8;
-  private static final String TRAILING_WHITESPACE = " \t";
   private static final Set<String> IGNORED_TAGS =
       Set.of(
           HtmlTagType.CODE.getNormalizedName(),
@@ -124,13 +124,13 @@ public class CheckAlgorithm008 implements CheckAlgorithm {
       final List<CommentElement> comments,
       final int lineBegin,
       final int lineEnd) {
-    int titleEnd = skipWhitespaceBefore(text, lineBegin, lineEnd);
+    int titleEnd = SkippedCharacters.SPACES_AND_TABS.backward(text, lineBegin, lineEnd);
     boolean commentFound = true;
     while (commentFound) {
       commentFound = false;
       for (final CommentElement comment : comments) {
         if (comment.begin() < titleEnd && comment.end() >= titleEnd) {
-          titleEnd = skipWhitespaceBefore(text, lineBegin, comment.begin());
+          titleEnd = SkippedCharacters.SPACES_AND_TABS.backward(text, lineBegin, comment.begin());
           commentFound = true;
         }
       }
@@ -144,13 +144,5 @@ public class CheckAlgorithm008 implements CheckAlgorithm {
       index--;
     }
     return end - index;
-  }
-
-  private static int skipWhitespaceBefore(final String text, final int begin, final int end) {
-    int index = end;
-    while (index > begin && TRAILING_WHITESPACE.indexOf(text.charAt(index - 1)) >= 0) {
-      index--;
-    }
-    return index;
   }
 }

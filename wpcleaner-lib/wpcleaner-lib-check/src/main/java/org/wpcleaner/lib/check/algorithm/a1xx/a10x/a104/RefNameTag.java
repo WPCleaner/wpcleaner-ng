@@ -6,6 +6,7 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a104;
  */
 
 import java.util.Optional;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 record RefNameTag(int begin, int nameEnd, int end) {
 
@@ -15,14 +16,14 @@ record RefNameTag(int begin, int nameEnd, int end) {
   private static final char TAG_END = '>';
 
   static Optional<RefNameTag> find(final String text, final int begin) {
-    final int refBegin = skipWhitespace(text, begin + 1);
+    final int refBegin = SkippedCharacters.WHITESPACE.forward(text, begin + 1);
     final int refEnd = refBegin + REF.length();
     if (!text.regionMatches(true, refBegin, REF, 0, REF.length())
         || refEnd >= text.length()
         || !Character.isWhitespace(text.charAt(refEnd))) {
       return Optional.empty();
     }
-    final int nameBegin = skipWhitespace(text, refEnd);
+    final int nameBegin = SkippedCharacters.WHITESPACE.forward(text, refEnd);
     if (!text.regionMatches(true, nameBegin, NAME, 0, NAME.length())) {
       return Optional.empty();
     }
@@ -51,13 +52,5 @@ record RefNameTag(int begin, int nameEnd, int end) {
       return nameEnd;
     }
     return text.charAt(limit) == TAG_END ? limit + 1 : limit;
-  }
-
-  private static int skipWhitespace(final String text, final int begin) {
-    int index = begin;
-    while (index < text.length() && Character.isWhitespace(text.charAt(index))) {
-      index++;
-    }
-    return index;
   }
 }

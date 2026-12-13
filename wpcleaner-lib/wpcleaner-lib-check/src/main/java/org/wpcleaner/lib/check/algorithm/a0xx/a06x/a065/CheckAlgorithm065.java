@@ -17,6 +17,7 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 @Component
 public class CheckAlgorithm065 implements CheckAlgorithm {
@@ -47,12 +48,14 @@ public class CheckAlgorithm065 implements CheckAlgorithm {
 
   private static Optional<CheckError> findTrailingBreaks(
       final String text, final Map<Integer, TagElement> breaks, final ImageParameter caption) {
-    final int errorEnd = skipWhitespace(text, caption.begin(), caption.end());
+    final int errorEnd =
+        SkippedCharacters.WHITESPACE.backward(text, caption.begin(), caption.end());
     int errorBegin = errorEnd;
     TagElement lineBreak = breaks.get(errorBegin);
     while (lineBreak != null) {
       errorBegin = lineBreak.begin();
-      lineBreak = breaks.get(skipWhitespace(text, caption.begin(), errorBegin));
+      lineBreak =
+          breaks.get(SkippedCharacters.WHITESPACE.backward(text, caption.begin(), errorBegin));
     }
     if (errorBegin == errorEnd) {
       return Optional.empty();
@@ -60,13 +63,5 @@ public class CheckAlgorithm065 implements CheckAlgorithm {
     return Optional.of(
         new CheckError(
             ALGORITHM_NUMBER, errorBegin, errorEnd, List.of(new Replacement("", false))));
-  }
-
-  private static int skipWhitespace(final String text, final int begin, final int end) {
-    int index = end;
-    while (index > begin && Character.isWhitespace(text.charAt(index - 1))) {
-      index--;
-    }
-    return index;
   }
 }

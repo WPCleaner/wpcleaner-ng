@@ -21,6 +21,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 @Component
 public class CheckAlgorithm054 implements CheckAlgorithm {
@@ -91,7 +92,7 @@ public class CheckAlgorithm054 implements CheckAlgorithm {
       boolean breakFound = false;
       boolean imageFound = false;
       boolean attributesFound = false;
-      int index = skipWhitespace(contentBegin, item.end());
+      int index = SkippedCharacters.WHITESPACE.backward(text, contentBegin, item.end());
       while (true) {
         final TagElement lineBreak = breaks.get(index);
         final LinkEnd linkEnd = linkEnds.get(index);
@@ -108,7 +109,7 @@ public class CheckAlgorithm054 implements CheckAlgorithm {
         } else {
           break;
         }
-        index = skipWhitespace(contentBegin, index);
+        index = SkippedCharacters.WHITESPACE.backward(text, contentBegin, index);
       }
       if (!breakFound) {
         return Optional.empty();
@@ -119,14 +120,6 @@ public class CheckAlgorithm054 implements CheckAlgorithm {
               errorBegin,
               item.end(),
               List.of(new Replacement(replacement, !attributesFound && replacement.isEmpty()))));
-    }
-
-    private int skipWhitespace(final int begin, final int end) {
-      int index = end;
-      while (index > begin && Character.isWhitespace(text.charAt(index - 1))) {
-        index--;
-      }
-      return index;
     }
   }
 }

@@ -22,6 +22,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TitleReplacement;
 
 @Component
@@ -111,15 +112,16 @@ public class CheckAlgorithm044 implements CheckAlgorithm {
       final TitleElement title,
       final FormattingElement bold,
       final List<CompleteTagElement> extensionTags) {
-    final int contentBegin = skipWhitespaceForward(text, title.begin() + title.level());
-    int contentEnd = skipWhitespaceBackward(text, title.end() - title.level());
+    final int contentBegin =
+        SkippedCharacters.WHITESPACE.forward(text, title.begin() + title.level());
+    int contentEnd = SkippedCharacters.WHITESPACE.backward(text, title.end() - title.level());
     boolean tagFound = true;
     while (tagFound) {
       final int currentEnd = contentEnd;
       tagFound = false;
       for (final CompleteTagElement tag : extensionTags) {
         if (tag.end() == currentEnd) {
-          contentEnd = skipWhitespaceBackward(text, tag.begin());
+          contentEnd = SkippedCharacters.WHITESPACE.backward(text, tag.begin());
           tagFound = true;
         }
       }
@@ -130,21 +132,5 @@ public class CheckAlgorithm044 implements CheckAlgorithm {
 
   private static boolean isOnlyApostrophes(final String text) {
     return text.chars().allMatch(character -> character == APOSTROPHE);
-  }
-
-  private static int skipWhitespaceForward(final String text, final int begin) {
-    int index = begin;
-    while (index < text.length() && Character.isWhitespace(text.charAt(index))) {
-      index++;
-    }
-    return index;
-  }
-
-  private static int skipWhitespaceBackward(final String text, final int end) {
-    int index = end;
-    while (index > 0 && Character.isWhitespace(text.charAt(index - 1))) {
-      index--;
-    }
-    return index;
   }
 }

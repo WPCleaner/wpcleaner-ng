@@ -27,6 +27,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.ReferenceGrouper;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -158,7 +159,7 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
     final String movedSpaces = allPunctuation.startsWith(PERIOD) ? "" : spaces;
     final String comments =
         joinComments(context.analysis(), punctuationEnd, group.getFirst().begin());
-    final int afterReferences = skipSpacesAfter(text, group.getLast().end());
+    final int afterReferences = SkippedCharacters.SPACES.forward(text, group.getLast().end());
     final int punctuationAfterEnd = skipPunctuationAfter(text, afterReferences);
     final String punctuationAfter = text.substring(afterReferences, punctuationAfterEnd);
     final int end = punctuationAfter.isEmpty() ? group.getLast().end() : punctuationAfterEnd;
@@ -295,14 +296,6 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
         current = comment.get().begin();
         moved = true;
       }
-    }
-    return current;
-  }
-
-  private static int skipSpacesAfter(final String text, final int index) {
-    int current = index;
-    while (current < text.length() && text.charAt(current) == SPACE) {
-      current++;
     }
     return current;
   }
