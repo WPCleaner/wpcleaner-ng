@@ -21,12 +21,12 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.TextLines;
 
 @Component
 public class CheckAlgorithm008 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 8;
-  private static final char NEW_LINE = '\n';
   private static final String TRAILING_WHITESPACE = " \t";
   private static final Set<String> IGNORED_TAGS =
       Set.of(
@@ -58,7 +58,7 @@ public class CheckAlgorithm008 implements CheckAlgorithm {
     final List<CheckError> errors = new ArrayList<>();
     int lineBegin = 0;
     while (lineBegin < text.length()) {
-      final int lineEnd = findLineEnd(text, lineBegin);
+      final int lineEnd = TextLines.findLineEnd(text, lineBegin);
       if (text.charAt(lineBegin) == TitleReplacements.EQUAL
           && !titleBegins.contains(lineBegin)
           && !isInsideOne(ignoredAreas, lineBegin)) {
@@ -152,10 +152,5 @@ public class CheckAlgorithm008 implements CheckAlgorithm {
       index--;
     }
     return index;
-  }
-
-  private static int findLineEnd(final String text, final int from) {
-    final int newLine = text.indexOf(NEW_LINE, from);
-    return newLine < 0 ? text.length() : newLine;
   }
 }
