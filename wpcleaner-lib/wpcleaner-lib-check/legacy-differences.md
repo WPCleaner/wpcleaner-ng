@@ -457,3 +457,16 @@ One section per error, in number order. Add or update the section of an error in
 - Templates without a group count for every group, templates with a group (`group` field, legacy `Name|group`)
   only for the references of that group, as in legacy.
 - Templates are matched by their exact name, with the namespace and first letter normalized, as in legacy.
+
+## 112 – bad or deprecated CSS attributes
+
+- Bad attributes and generated identifiers are also detected in table, caption, row and cell attributes. Legacy
+  looked only in tags. When the attribute is alone in a cell, the cell separator `|` is removed with it.
+- Deprecated properties (`-moz-border-radius`, `-moz-box-shadow`, `-moz-column-count`…) are detected in the style of
+  every tag and table. Legacy limited the column properties to `<div>`, and reported `-moz-border-radius` as a table
+  attribute instead of a style property.
+- A deprecated property is removed automatically when the standard property is declared in the same style, otherwise
+  it is renamed to the standard property (manual). Legacy removed only the property name, leaving its value.
+- `-moz-linear-gradient(` is detected in property values, with a manual suggestion removing the declaration. Legacy
+  never matched it.
+- Not ported: replacing the column properties with the column templates of the wiki (`COLUMNS_TEMPLATES`).
