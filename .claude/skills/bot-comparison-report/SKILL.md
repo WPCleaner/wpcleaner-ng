@@ -79,7 +79,8 @@ The scripts do the heavy lifting and print compact summaries: do not dump raw li
      `checkarticle <work> <algo> <title>…` on about ten pages of the pattern, plus two pages of the Check Wiki
      list as a control (one request per second; it also reports pages in the Check Wiki whitelist).
      Check Wiki ignoring a pattern that MediaWiki renders correctly is an argument for NG not to report it.
-6. Write the report, then update `references/known-differences.md` (new causes, causes now fixed).
+6. Write the report, then update `references/known-differences.md`: new causes in its To do or Done part,
+   entries moved from To do to Done once fixed or decided.
 
 ## Report
 
