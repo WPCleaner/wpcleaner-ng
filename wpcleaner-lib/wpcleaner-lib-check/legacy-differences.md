@@ -401,6 +401,19 @@ One section per error, in number order. Add or update the section of an error in
 - The replacement is not automatic when only spaces follow the `{{!}}` in the link: `[[A|]]` would trigger the pipe
   trick when saved.
 
+## 104 – unbalanced quotes or empty name in a reference tag
+
+- Detection relies on the page analysis: a `<ref>` tag whose attributes are parsed correctly is not reported. A
+  parsed `<ref>` is reported when an attribute has no value, or its `name` is empty, has unbalanced quotes
+  (`<ref name="a>`) or is followed by a quote (`<ref name=a">`). Legacy scanned the text only.
+- Tags inside `<code>` are ignored, like comments and `<nowiki>`.
+- `<ref` and `name` are found whatever their case (`<REF NAME="a>`).
+- A start tag with only an empty name (`<ref name="">`) is replaced with `<ref>` automatically.
+- No suggestion for an empty name in a self-closing tag (`<ref name="" />`): legacy suggested `<ref>`, turning
+  it into a start tag without end.
+- A name with characters other than letters, digits and ` -_,.` is also recovered after a quote right after the
+  equal sign (`<ref name="a:b>` gives `<ref name="a:b">`): legacy gave no suggestion.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
