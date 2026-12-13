@@ -84,6 +84,13 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 095 – link with a leading colon `[[:Utilisateur:X]]`: legacy `createSimplePage` detects the namespace only when `colonIndex > 0` (`DataManager.java` ~line 78), so it sees a main namespace link → legacy miss, 4 pages (*MediaWiki*, *Maëlle Dufour*…). frwiki 2026-12 (15th run).
 - 095 – link to a user page inside a parameter of `error_095_ignore_templates_frwiki` (`{{R3R|1=…}}`, `{{Admissibilité à vérifier|motif=…}}`): Check Wiki doesn't apply `ignore_templates` → Check Wiki only, 4 pages. frwiki 2026-12 (15th run).
 - 092 – same heading under different parent sections (*Test statistique*, *Répunit*…): NG and legacy don't report, Check Wiki does (ignores the parent, inferred) → Check Wiki only, 4 pages. frwiki 2026-12 (15th run).
+- 104 – unquoted name with special characters `name=Schwamb+2026`: valid for MediaWiki (unquoted value up to whitespace or `>`, inferred from the Sanitizer), NG silent (harness) → legacy false positive, ~142 legacy-only pages. `<ref name="bce"⏎/>` (9 pages) and `details=` (6 pages, valid Cite attribute) also legacy false positives. frwiki 2026-12 (16th run).
+- 104 – mixed quotes `<ref name='Europe1">`: NG reports (harness), legacy doesn't (one kind of quote at a time, inferred) → NG only, 71 pages; Check Wiki detects them neither (checkarticle). frwiki 2026-12 (16th run).
+- 104 – Check Wiki reports the valid `details=` attribute → 58 of 65 Check Wiki-only pages (checkarticle 3/3). frwiki 2026-12 (16th run).
+- 105 – `=== X = ===` (*Pascal Doury*) rendered as a heading, reported by legacy → legacy only. frwiki 2026-12 (16th run).
+- 112 – `<i id="mw…">` in table cells, mostly inside `<nowiki>`: legacy scans table lines as text (`line.indexOf("id")`) and reports any tag, nowiki included; NG checks only center/div/small and table attributes → legacy only, 18 pages. Scope question (see below). frwiki 2026-12 (16th run).
+- 111 – ref after `{{Références}}` among broken refs (stray `</ref>`): Check Wiki and legacy report it, NG uses complete tags only (`GroupedReference.ofTags`, inferred) → Check Wiki/legacy only, 4 pages (*Sugar Chile Robinson*, *Espace Léopold*…). frwiki 2026-12 (16th run).
+- 103 – `{{!}}` in a template inside a ref inside a file caption: Check Wiki reports, NG excludes nested templates (intended) → Check Wiki only, 28 pages (checkarticle 8/8). frwiki 2026-12 (16th run).
 
 ## Scope decisions (to ask the maintainer, not to fix)
 
@@ -125,6 +132,8 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 085 – HANDLED (now a NG false positive, in `legacy-differences.md`): tag holding only no-break spaces (colour legend boxes `<span style="background-color:Gold;…">   </span>`): legacy treats U+00A0 as blank (`CheckErrorAlgorithm085` line 122), Check Wiki reports it; NG `findContent` counts U+00A0 and `&nbsp;` as content (harness) → Check Wiki only, 4 pages (*Box-office France 2025*, *Saison 8 de Secret Story*…). NG arguably right (the spaces give the box its width). frwiki 2026-12 (14th run).
 - 094 – end tag with whitespace before `>` (`</ref >`, `</ref↵>`): rendered correctly by MediaWiki (inferred), NG reports with an automatic fix, legacy reports `</ref >` as WARNING (line 73) → 89 of 147 NG pages. DECIDED: keep, with the automatic fix. `checkarticle.cgi`: no 94 on 12 such pages, nor on nested refs like *Adolf Eichmann* (Check Wiki probably compares counts only, inferred). frwiki 2026-12 (15th run).
 - 100 – FIXED (branch `check-100-li-starting-list-item`): `#<li value="N"> …` idiom to continue numbering (*Abbaye de Hardehausen*): reported by NG, and by legacy per its code → 108 of 151 NG pages, Check Wiki 0; `checkarticle.cgi`: no 100 on 12 such pages nor on 6 `</li>` pages. MediaWiki puts the `<li>` in the list (`#a↵#<li value="29">b` → `<li class="mw-empty-elt"></li><li value="29">b</li>`): a `<li>` start tag beginning a `#`/`*` item is no longer reported. frwiki 2026-12 (15th run).
+- 104 – what counts as broken: special characters in an unquoted name (valid but probably unintended). frwiki 2026-12 (16th run).
+- 112 – generated `mw`/`cx` ids on other tags (`<i id="mwAi8">`): report on any tag, or keep the legacy scope (center, div, small)? frwiki 2026-12 (16th run).
 
 ## Timing and stale data
 
@@ -157,6 +166,10 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 081/085/089 – legacy pages exist since November (081 from 2026-11-15, 085/089 from 2026-11-03); the 14th-run report missed them. #371 confirmed: *Type 64 SNCB* reported (085), nbsp boxes and refs split by references elements are NG false positives (1,048 and 21 pages) explaining 4+4 Check Wiki-only and 4 legacy-only (085) pages. frwiki 2026-12 (15th run).
 - 081 – legacy-only pages classified NG DOES NOT DETECT whose current text keeps a single copy: the classifier finds the kept copy, so they are fixed since (13 pages); count occurrences. frwiki 2026-12 (15th run).
 - 092 – `==== Liste des maires ====` in commune articles edited in November: 42 NG-only pages, timing. frwiki 2026-12 (15th run).
+- 091 – Check Wiki list stale: 76 Check Wiki-only pages, checkarticle detects 0 of 8. frwiki 2026-12 (16th run).
+- 067 4,533 → 3,416 (#387) and 100 151 → 24 (#380) NG pages on the same content file; 001, 021, 022, 092 pages fixed on the wiki (legacy dropped them too). frwiki 2026-12 (16th run).
+- 081 – legacy list still truncated with the December data (2,599 pages, *'Pataphysique* … *Midnight Silence*): 1,842 of 1,904 NG-only pages sort after the last title. Probably the 2 MB size limit of a wiki page reached by the legacy list (inferred). frwiki 2026-12 (16th run).
+- 070 – legacy-only `ISBN-10 : 2707158828`: all 28 reported by NG under 069 (intended). frwiki 2026-12 (16th run).
 
 ## Reporting format (same page, different text)
 
@@ -170,3 +183,4 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 063 – legacy reports each text twice or more: `getTags(HtmlTagType.SMALL)` returns the opening and the closing `<small>`, both report the same surrounding ref; NG reports each surrounding tag once → 909 of the 1,049 "different reported text" pages have the same set of texts. frwiki 2026-11 (9th run); 10th run: 1,049 common pages with duplicates.
 - 069 – nested areas reported once (legacy also reports a part of an NG text: 103 common pages, 125 extra legacy texts; 116 common pages in the 11th run); trailing space after a linked prefix trimmed (*Elizabeth Bowen*); `[[:en:Special:BookSources/…|[33]]]` NG area ends at `]]]`, legacy at `]]` (*Phoenix Ancient Art*). Documented in #338. frwiki 2026-11 (10th run).
 - 090 – legacy includes a trailing `.` or `)` in the URL, and the `text:` part of timeline entries.
+- 111 – NG reports every ref after the last list, legacy fewer → 116 common pages with different text (intended). frwiki 2026-12 (16th run).
