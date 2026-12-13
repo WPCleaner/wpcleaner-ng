@@ -24,7 +24,21 @@ public final class IdentifierTemplates {
 
   private IdentifierTemplates() {}
 
-  public static <E> List<E> scanTemplates(
+  public static <E extends IdentifierElement> List<E> scan(
+      final PageAnalysis analysis,
+      final IdentifierTemplateScanner<E> templateScanner,
+      final List<String> templateLines,
+      final List<String> helpNeededTemplateLines) {
+    final List<E> templateIdentifiers = new ArrayList<>();
+    templateIdentifiers.addAll(
+        scanTemplates(analysis, templateLines, templateScanner::scanIdentifierTemplate));
+    templateIdentifiers.addAll(
+        scanHelpNeededTemplates(
+            analysis, helpNeededTemplateLines, templateScanner::scanHelpNeededTemplate));
+    return scanParameters(analysis, templateIdentifiers, templateScanner::scanIdentifierParameters);
+  }
+
+  private static <E> List<E> scanTemplates(
       final PageAnalysis analysis,
       final List<String> lines,
       final BiFunction<TemplateElement, String, List<E>> templateScanner) {
@@ -44,7 +58,7 @@ public final class IdentifierTemplates {
     return identifiers;
   }
 
-  public static <E> List<E> scanHelpNeededTemplates(
+  private static <E> List<E> scanHelpNeededTemplates(
       final PageAnalysis analysis,
       final List<String> lines,
       final BiFunction<TemplateElement, String, List<E>> templateScanner) {
@@ -60,7 +74,7 @@ public final class IdentifierTemplates {
     return identifiers;
   }
 
-  public static <E extends IdentifierElement> List<E> scanParameters(
+  private static <E extends IdentifierElement> List<E> scanParameters(
       final PageAnalysis analysis,
       final List<E> templateIdentifiers,
       final Function<TemplateElement, List<E>> parameterScanner) {

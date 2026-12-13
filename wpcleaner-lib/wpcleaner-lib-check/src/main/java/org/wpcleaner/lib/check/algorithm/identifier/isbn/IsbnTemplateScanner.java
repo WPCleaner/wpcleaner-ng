@@ -5,22 +5,20 @@ package org.wpcleaner.lib.check.algorithm.identifier.isbn;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateKind;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
 import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 final class IsbnTemplateScanner {
 
-  private static final String ISBN_PARAMETER = "isbn";
   private static final Set<String> WIKIDATA_VALUES =
       Set.of("{{#property:p212}}", "{{#property:p957}}");
   private static final List<String> NUMBER_PREFIXES = List.of("10", "13");
@@ -36,42 +34,10 @@ final class IsbnTemplateScanner {
     this.ignoredTemplates = List.copyOf(ignoredTemplates);
   }
 
-  List<IsbnElement> scanIsbnTemplate(final TemplateElement template, final String name) {
-    return scan(template, name::equals, true, false);
-  }
-
-  List<IsbnElement> scanHelpNeededTemplate(final TemplateElement template, final String name) {
-    return scan(template, name::equals, false, true);
-  }
-
-  List<IsbnElement> scanIsbnParameters(final TemplateElement template) {
-    return scan(template, IsbnTemplateScanner::isIsbnParameterName, true, false);
-  }
-
-  private static boolean isIsbnParameterName(final String name) {
-    final String lowerCaseName = name.toLowerCase(Locale.ROOT);
-    return lowerCaseName.startsWith(ISBN_PARAMETER)
-        && lowerCaseName.substring(ISBN_PARAMETER.length()).chars().allMatch(Character::isDigit);
-  }
-
-  private List<IsbnElement> scan(
-      final TemplateElement template,
-      final Predicate<String> nameMatcher,
-      final boolean acceptAllValues,
-      final boolean helpRequested) {
-    if (ignoredTemplates.stream().anyMatch(ignored -> ignored.ignoresTemplate(template))) {
-      return List.of();
-    }
-    final List<IsbnElement> isbns = new ArrayList<>();
-    for (final IdentifierTemplateParameter parameter : IdentifierTemplateParameter.of(template)) {
-      if (nameMatcher.test(parameter.name())
-          && hasIsbnValue(parameter)
-          && ignoredTemplates.stream()
-              .noneMatch(ignored -> ignored.ignoresParameter(template, parameter.name()))) {
-        scanValue(template, parameter, acceptAllValues, helpRequested).ifPresent(isbns::add);
-      }
-    }
-    return List.copyOf(isbns);
+  private boolean isIgnoredParameter(
+      final TemplateElement template, final IdentifierTemplateParameter parameter) {
+    return ignoredTemplates.stream()
+        .anyMatch(ignored -> ignored.ignoresParameter(template, parameter.name()));
   }
 
   private static boolean hasIsbnValue(final IdentifierTemplateParameter parameter) {
@@ -79,11 +45,13 @@ final class IsbnTemplateScanner {
     return !WIKIDATA_VALUES.contains(value.toLowerCase(Locale.ROOT));
   }
 
-  private Optional<IsbnElement> scanValue(
+  Optional<IsbnElement> scanValue(
       final TemplateElement template,
       final IdentifierTemplateParameter parameter,
-      final boolean acceptAllValues,
-      final boolean helpRequested) {
+      final IdentifierTemplateKind kind) {
+    if (!hasIsbnValue(parameter) || isIgnoredParameter(template, parameter)) {
+      return Optional.empty();
+    }
     final String text = analysis.getText();
     final int valueBegin = parameter.valueBegin(text);
     final int valueEnd = skipWhitespaceBackward(text, valueBegin, parameter.parameter().end());
@@ -95,7 +63,7 @@ final class IsbnTemplateScanner {
         IdentifierValues.cleanNumber(
             analysis, valueBegin, valueEnd, IsbnElement.POSSIBLE_CHARACTERS);
     if (strippedValue.chars().anyMatch(IsbnTemplateScanner::isUnexpectedCharacter)) {
-      if (!acceptAllValues) {
+      if (kind.isHelpRequested()) {
         return Optional.empty();
       }
       return Optional.of(
@@ -113,7 +81,7 @@ final class IsbnTemplateScanner {
     if (strippedValue.chars().anyMatch(IsbnTemplateScanner::isIncorrectCharacter)) {
       return Optional.of(
           new IsbnElement(
-              valueBegin, valueEnd, value, number, true, false, helpRequested, template));
+              valueBegin, valueEnd, value, number, true, false, kind.isHelpRequested(), template));
     }
     return Optional.of(
         findNumberPrefixBegin(template)
@@ -127,12 +95,19 @@ final class IsbnTemplateScanner {
                         number,
                         true,
                         false,
-                        helpRequested,
+                        kind.isHelpRequested(),
                         template))
             .orElseGet(
                 () ->
                     new IsbnElement(
-                        valueBegin, valueEnd, value, number, true, true, helpRequested, template)));
+                        valueBegin,
+                        valueEnd,
+                        value,
+                        number,
+                        true,
+                        true,
+                        kind.isHelpRequested(),
+                        template)));
   }
 
   private static int skipWhitespaceBackward(final String text, final int begin, final int end) {

@@ -5,7 +5,6 @@ package org.wpcleaner.lib.check.algorithm.identifier.isbn;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -15,12 +14,14 @@ import org.wpcleaner.api.analysis.PageAnalysisCacheKey;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplates;
 import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 @Component
 public class IsbnScanner {
 
+  private static final String ISBN_PARAMETER = "isbn";
   private static final List<String> DEFAULT_ISBN_TEMPLATES = List.of("ISBN|1");
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
@@ -40,27 +41,19 @@ public class IsbnScanner {
   private List<IsbnElement> findIsbns(final PageAnalysis analysis) {
     final WPCleanerConfiguration configuration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
-    final IsbnTemplateScanner templateScanner =
-        new IsbnTemplateScanner(
+    final List<IgnoredIdentifierTemplate> ignoredTemplates =
+        IgnoredIdentifierTemplate.of(
+            analysis, configuration, WPCleanerParameter.ISBN_IGNORE_TEMPLATES);
+    final IsbnTemplateScanner valueScanner = new IsbnTemplateScanner(analysis, ignoredTemplates);
+    final List<IsbnElement> isbns =
+        IdentifierTemplates.scan(
             analysis,
-            IgnoredIdentifierTemplate.of(
-                analysis, configuration, WPCleanerParameter.ISBN_IGNORE_TEMPLATES));
-    final List<IsbnElement> templateIsbns = new ArrayList<>();
-    templateIsbns.addAll(
-        IdentifierTemplates.scanTemplates(
-            analysis,
+            new IdentifierTemplateScanner<>(
+                ISBN_PARAMETER, ignoredTemplates, valueScanner::scanValue),
             configuration.getString(WPCleanerParameter.ISBN_TEMPLATES).isPresent()
                 ? configuration.getLines(WPCleanerParameter.ISBN_TEMPLATES)
                 : DEFAULT_ISBN_TEMPLATES,
-            templateScanner::scanIsbnTemplate));
-    templateIsbns.addAll(
-        IdentifierTemplates.scanHelpNeededTemplates(
-            analysis,
-            configuration.getLines(WPCleanerParameter.ISBN_HELP_NEEDED_TEMPLATES),
-            templateScanner::scanHelpNeededTemplate));
-    final List<IsbnElement> isbns =
-        IdentifierTemplates.scanParameters(
-            analysis, templateIsbns, templateScanner::scanIsbnParameters);
+            configuration.getLines(WPCleanerParameter.ISBN_HELP_NEEDED_TEMPLATES));
     final IsbnTextScanner textScanner =
         new IsbnTextScanner(
             analysis,
