@@ -6,6 +6,8 @@ package org.wpcleaner.api.analysis.wiki;
  */
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -17,6 +19,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.formatting.FormattingMarkup;
@@ -39,6 +42,7 @@ final class FormattingAnalyzer {
   private static final char OPAQUE_CHARACTER = '\u007f';
   private static final int OPAQUE_LENGTH = 2;
   private static final int NO_POSITION = -1;
+  private static final int INITIAL_LINE_CAPACITY = 64;
   private static final int ITALIC_APOSTROPHES = 2;
   private static final int BOLD_APOSTROPHES = 3;
   private static final int LITERAL_APOSTROPHE_RUN = 4;
@@ -49,6 +53,7 @@ final class FormattingAnalyzer {
   private final Map<Integer, Element> transparentAreas;
   private final Map<Integer, Element> opaqueAreas;
   private final Set<Integer> lineBreaks;
+  private final BitSet areaOrLineBreakBegins;
   private final List<FormattingElement> formattings;
 
   FormattingAnalyzer(
@@ -87,6 +92,10 @@ final class FormattingAnalyzer {
         .flatMap(row -> row.cells().stream())
         .forEach(this::addCell);
     tables.stream().map(TableElement::caption).filter(Objects::nonNull).forEach(this::addCaption);
+    this.areaOrLineBreakBegins = new BitSet(text.length());
+    Stream.of(transparentAreas.keySet(), opaqueAreas.keySet(), lineBreaks)
+        .flatMap(Set::stream)
+        .forEach(areaOrLineBreakBegins::set);
     this.formattings = new ArrayList<>();
   }
 
@@ -117,19 +126,19 @@ final class FormattingAnalyzer {
     VisibleLine line = new VisibleLine();
     int index = container.begin();
     while (index < container.end()) {
-      if (lineBreaks.contains(index) && !line.isEmpty()) {
-        new LineFormatter(line, index).analyze();
+      if (isLineBreak(index) && !line.isEmpty()) {
+        formatLine(line, index);
         line = new VisibleLine();
       }
-      final Element transparentArea = transparentAreas.get(index);
-      final Element opaqueArea = opaqueAreas.get(index);
+      final Element transparentArea = findArea(transparentAreas, index);
+      final Element opaqueArea = findArea(opaqueAreas, index);
       if (transparentArea != null) {
         index = transparentArea.end();
       } else if (opaqueArea != null) {
         line.appendOpaque();
         index = opaqueArea.end();
       } else if (text.charAt(index) == NEW_LINE) {
-        new LineFormatter(line, index).analyze();
+        formatLine(line, index);
         line = new VisibleLine();
         index++;
       } else {
@@ -137,7 +146,21 @@ final class FormattingAnalyzer {
         index++;
       }
     }
-    new LineFormatter(line, container.end()).analyze();
+    formatLine(line, container.end());
+  }
+
+  private boolean isLineBreak(final int index) {
+    return areaOrLineBreakBegins.get(index) && lineBreaks.contains(index);
+  }
+
+  private @Nullable Element findArea(final Map<Integer, Element> areas, final int index) {
+    return areaOrLineBreakBegins.get(index) ? areas.get(index) : null;
+  }
+
+  private void formatLine(final VisibleLine line, final int lineEnd) {
+    if (line.hasApostrophes()) {
+      new LineFormatter(line, lineEnd).analyze();
+    }
   }
 
   private static void addArea(final Map<Integer, Element> areas, final Element area) {
@@ -161,20 +184,35 @@ final class FormattingAnalyzer {
 
   private final class VisibleLine {
 
-    private final List<Integer> positions = new ArrayList<>();
+    private int[] positions = new int[INITIAL_LINE_CAPACITY];
+    private int size;
+    private boolean apostrophes;
 
     private boolean isEmpty() {
-      return positions.isEmpty();
+      return size == 0;
+    }
+
+    private boolean hasApostrophes() {
+      return apostrophes;
     }
 
     private void append(final int position) {
-      positions.add(position);
+      add(position);
+      apostrophes |= text.charAt(position) == APOSTROPHE;
     }
 
     private void appendOpaque() {
       for (int count = 0; count < OPAQUE_LENGTH; count++) {
-        positions.add(NO_POSITION);
+        add(NO_POSITION);
       }
+    }
+
+    private void add(final int position) {
+      if (size == positions.length) {
+        positions = Arrays.copyOf(positions, size * 2);
+      }
+      positions[size] = position;
+      size++;
     }
 
     private List<ApostropheRun> split() {
@@ -189,7 +227,7 @@ final class FormattingAnalyzer {
           runs.add(
               new ApostropheRun(
                   visibleText.substring(precedingBegin, markupBegin),
-                  List.copyOf(positions.subList(markupBegin, runEnd))));
+                  Arrays.stream(positions, markupBegin, runEnd).boxed().toList()));
           precedingBegin = runEnd;
           index = runEnd;
         } else {
@@ -200,11 +238,11 @@ final class FormattingAnalyzer {
     }
 
     private String buildVisibleText() {
-      final StringBuilder visibleText = new StringBuilder(positions.size());
-      positions.forEach(
-          position ->
-              visibleText.append(
-                  position == NO_POSITION ? OPAQUE_CHARACTER : text.charAt(position)));
+      final StringBuilder visibleText = new StringBuilder(size);
+      for (int index = 0; index < size; index++) {
+        final int position = positions[index];
+        visibleText.append(position == NO_POSITION ? OPAQUE_CHARACTER : text.charAt(position));
+      }
       return visibleText.toString();
     }
 

@@ -15,6 +15,7 @@ import java.util.Queue;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.TextBrowser;
 import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.preprocessor.PreprocessorContainer;
@@ -29,6 +30,8 @@ final class LineAnalyzer {
   private final Map<Integer, Integer> commentEnds;
   private final TextContainers containers;
   private final List<Line> lines;
+  private int firstSkippedElementSearchedFrom = Integer.MAX_VALUE;
+  @Nullable private Integer firstSkippedElement;
 
   LineAnalyzer(
       final String text,
@@ -118,7 +121,7 @@ final class LineAnalyzer {
   }
 
   private int findSkippedElementEnd(final int from, final int to, final int limit) {
-    final Integer firstSkippedElement = skippedElementEnds.ceilingKey(from);
+    final Integer firstSkippedElement = findFirstSkippedElement(from);
     if (firstSkippedElement == null || firstSkippedElement > to) {
       return -1;
     }
@@ -130,6 +133,16 @@ final class LineAnalyzer {
       }
     }
     return result;
+  }
+
+  @Nullable
+  private Integer findFirstSkippedElement(final int from) {
+    if (from < firstSkippedElementSearchedFrom
+        || (firstSkippedElement != null && from > firstSkippedElement)) {
+      firstSkippedElementSearchedFrom = from;
+      firstSkippedElement = skippedElementEnds.ceilingKey(from);
+    }
+    return firstSkippedElement;
   }
 
   private final class OpenSkippedElements {
