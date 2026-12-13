@@ -21,7 +21,6 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TextLines;
 
 @Component
@@ -108,7 +107,7 @@ public class CheckAlgorithm008 implements CheckAlgorithm {
       final List<CommentElement> comments,
       final int lineBegin,
       final int lineEnd) {
-    final int titleEnd = findTitleEnd(text, comments, lineBegin, lineEnd);
+    final int titleEnd = TextLines.findContentEndBeforeComments(text, comments, lineBegin, lineEnd);
     final String line = text.substring(lineBegin, titleEnd);
     final int equalsCount = TitleReplacements.countEquals(line, 0);
     if (equalsCount < line.length() && countEqualsBefore(line, line.length()) >= equalsCount) {
@@ -117,25 +116,6 @@ public class CheckAlgorithm008 implements CheckAlgorithm {
     return Optional.of(
         new CheckError(
             ALGORITHM_NUMBER, lineBegin, titleEnd, TitleReplacements.create(line, equalsCount)));
-  }
-
-  private static int findTitleEnd(
-      final String text,
-      final List<CommentElement> comments,
-      final int lineBegin,
-      final int lineEnd) {
-    int titleEnd = SkippedCharacters.SPACES_AND_TABS.backward(text, lineBegin, lineEnd);
-    boolean commentFound = true;
-    while (commentFound) {
-      commentFound = false;
-      for (final CommentElement comment : comments) {
-        if (comment.begin() < titleEnd && comment.end() >= titleEnd) {
-          titleEnd = SkippedCharacters.SPACES_AND_TABS.backward(text, lineBegin, comment.begin());
-          commentFound = true;
-        }
-      }
-    }
-    return titleEnd;
   }
 
   private static int countEqualsBefore(final String line, final int end) {
