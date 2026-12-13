@@ -6,10 +6,7 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a104;
  */
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -24,6 +21,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
+import org.wpcleaner.lib.check.algorithm.InnermostFinder;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
 @Component
@@ -43,16 +41,13 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final String text = analysis.getText();
     final IgnoredAreas ignoredAreas = findIgnoredAreas(analysis);
-    final Map<Integer, TagElement> tagsByBegin =
-        analysis.getTags().stream()
-            .collect(
-                Collectors.toMap(TagElement::begin, Function.identity(), (first, second) -> first));
+    final InnermostFinder<TagElement> tags = new InnermostFinder<>(analysis.getTags());
     return IntStream.iterate(
             text.indexOf(TagElement.TOKEN_START),
             index -> index >= 0,
             index -> text.indexOf(TagElement.TOKEN_START, index + 1))
         .filter(index -> !ignoredAreas.contains(index))
-        .mapToObj(index -> analyzeTagStart(text, index, tagsByBegin.get(index)))
+        .mapToObj(index -> analyzeTagStart(text, index, tags.find(index).orElse(null)))
         .flatMap(Optional::stream)
         .toList();
   }
@@ -69,6 +64,11 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
 
   private static Optional<CheckError> analyzeTagStart(
       final String text, final int index, @Nullable final TagElement tag) {
+    if (tag != null && tag.begin() < index) {
+      return isUnreportedRef(text, tag)
+          ? analyzeTagStartInsideRef(text, index, tag)
+          : analyzeUnparsedTagStart(text, index);
+    }
     if (tag != null && !isBrokenRef(text, tag)) {
       return Optional.empty();
     }
@@ -80,6 +80,10 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
               tag.end(),
               List.of(new Replacement(RefNameReplacements.REF_WITHOUT_NAME, true))));
     }
+    return analyzeUnparsedTagStart(text, index);
+  }
+
+  private static Optional<CheckError> analyzeUnparsedTagStart(final String text, final int index) {
     return RefNameTag.find(text, index)
         .map(
             refName ->
@@ -90,8 +94,25 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
                     RefNameReplacements.compute(text, refName)));
   }
 
+  private static Optional<CheckError> analyzeTagStartInsideRef(
+      final String text, final int index, final TagElement enclosingRef) {
+    return RefNameTag.find(text, index)
+        .map(
+            refName ->
+                new CheckError(
+                    ALGORITHM_NUMBER, enclosingRef.begin(), enclosingRef.end(), List.of()));
+  }
+
+  private static boolean isUnreportedRef(final String text, final TagElement tag) {
+    return isRef(tag) && analyzeTagStart(text, tag.begin(), tag).isEmpty();
+  }
+
+  private static boolean isRef(final TagElement tag) {
+    return WikiTagType.REF.getNormalizedName().equals(tag.normalizedName());
+  }
+
   private static boolean isBrokenRef(final String text, final TagElement tag) {
-    return WikiTagType.REF.getNormalizedName().equals(tag.normalizedName())
+    return isRef(tag)
         && tag.attributes().stream()
             .anyMatch(
                 attribute ->

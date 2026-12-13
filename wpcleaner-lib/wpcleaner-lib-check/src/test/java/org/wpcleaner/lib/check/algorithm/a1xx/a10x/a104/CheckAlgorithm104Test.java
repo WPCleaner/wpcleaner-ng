@@ -115,6 +115,22 @@ class CheckAlgorithm104Test {
             new CheckError(ALGORITHM, 32, 41, List.of()));
   }
 
+  @DisplayName("should report the enclosing reference tag of a reference name inside it")
+  @Test
+  void reportEnclosingReferenceTag() {
+    // GIVEN
+    final String brokenTag = "<ref n<ref name=\"a\" />";
+    final PageAnalysis analysis =
+        PageAnalysisTestFactory.createPageAnalysis(TITLE, "b" + brokenTag + "ame=\"a\" /> c");
+
+    // WHEN
+    final List<CheckError> errors = algorithm.analyze(analysis);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 1, 1 + brokenTag.length(), List.of()));
+  }
+
   @DisplayName("should not report correct tags and tags in ignored areas")
   @Test
   void ignoreCorrectTags() {
