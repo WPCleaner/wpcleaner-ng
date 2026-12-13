@@ -74,6 +74,50 @@ class CheckAlgorithm064Test {
     Assertions.assertThat(errors).isEmpty();
   }
 
+  @DisplayName("should automatically fix interwiki links whose text is the link")
+  @Test
+  void fixInterwikiLinksEqualToText() {
+    // GIVEN
+    final String text =
+        "[[wikt:|wikt:]] [[wikt:chat|Wikt:chat]] [[:en:Paris|en:Paris]]"
+            + " [[wikt:chat|''wikt:chat'']]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    final int second = text.indexOf("[[wikt:chat");
+    final int third = text.indexOf("[[:en");
+    final int fourth = text.lastIndexOf("[[");
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(0, "[[wikt:|wikt:]]", new Replacement("[[wikt:]]", true)),
+            error(second, "[[wikt:chat|Wikt:chat]]", new Replacement("[[Wikt:chat]]", true)),
+            error(third, "[[:en:Paris|en:Paris]]", new Replacement("[[:en:Paris]]", true)),
+            error(
+                fourth,
+                "[[wikt:chat|''wikt:chat'']]",
+                new Replacement("''[[wikt:chat]]''", true),
+                new Replacement("''[[wikt:chat]]", false),
+                new Replacement("[[wikt:chat]]''", false),
+                new Replacement("[[wikt:chat]]", false)));
+  }
+
+  @DisplayName("should not report interwiki links whose text differs from the link")
+  @Test
+  void ignoreOtherInterwikiLinks() {
+    // GIVEN
+    final String text =
+        "[[wikt:chat|chat]] [[:en:Paris|en: Paris]] [[:en:Paris|:en:Paris]]"
+            + " [[wikt:chat#Nom|wikt:chat]] [[wikt:chat|wikt:Chat]] [[wikt:chat]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should fix manually links whose text contains underscores")
   @Test
   void fixLinksWithUnderscores() {

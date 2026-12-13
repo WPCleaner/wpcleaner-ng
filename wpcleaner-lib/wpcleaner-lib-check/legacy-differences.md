@@ -174,6 +174,8 @@ One section per error, in number order. Add or update the section of an error in
 
 - Texts differing from the target only by entities (`[[12 mars|12&nbsp;mars]]`) are still reported.
 - Suggestions dropping a comment of the link are manual.
+- Interwiki links whose text is the link as written (`[[:en:Paris|en:Paris]]`, `[[wikt:chat|''wikt:chat'']]`) are
+  reported, like Check Wiki does: legacy checks internal links only.
 
 ## 066 – image caption fully in small
 

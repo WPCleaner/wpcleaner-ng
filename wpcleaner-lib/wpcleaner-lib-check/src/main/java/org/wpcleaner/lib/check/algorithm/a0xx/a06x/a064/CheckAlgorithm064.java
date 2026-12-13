@@ -8,14 +8,16 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a064;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
+import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
-import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
@@ -52,18 +54,29 @@ public class CheckAlgorithm064 implements CheckAlgorithm {
             .getConfiguration(analysis.getWiki())
             .getString(WPCleanerParameter.APOSTROPHE_TEMPLATE)
             .orElse(null);
-    return Stream.concat(
+    return Stream.of(
             analysis.getInternalLinks().stream()
                 .flatMap(
                     link ->
-                        LinkTextMatch.find(analysis, link).stream()
-                            .map(
-                                match ->
-                                    createError(
-                                        analysis.getText(), link, match, apostropheTemplate))),
+                        createErrors(
+                            analysis.getText(),
+                            link,
+                            link.leadingColon(),
+                            LinkTextMatch.find(analysis, link),
+                            apostropheTemplate)),
+            analysis.getInterwikiLinks().stream()
+                .flatMap(
+                    link ->
+                        createErrors(
+                            analysis.getText(),
+                            link,
+                            link.leadingColon(),
+                            LinkTextMatch.find(analysis, link),
+                            apostropheTemplate)),
             analysis.getCategories().stream()
                 .filter(category -> isSortKeySameAsCategory(analysis, category))
                 .map(category -> createError(analysis.getText(), category)))
+        .flatMap(Function.identity())
         .sorted(Comparator.comparingInt(CheckError::begin))
         .toList();
   }
@@ -87,9 +100,20 @@ public class CheckAlgorithm064 implements CheckAlgorithm {
         List.of(new Replacement(text.substring(category.begin(), pipe) + "]]", false)));
   }
 
+  private static Stream<CheckError> createErrors(
+      final String text,
+      final Element link,
+      final boolean leadingColon,
+      final Optional<LinkTextMatch> match,
+      @Nullable final String apostropheTemplate) {
+    return match.stream()
+        .map(found -> createError(text, link, leadingColon, found, apostropheTemplate));
+  }
+
   private static CheckError createError(
       final String text,
-      final InternalLinkElement link,
+      final Element link,
+      final boolean leadingColon,
       final LinkTextMatch match,
       @Nullable final String apostropheTemplate) {
     final int begin =
@@ -99,7 +123,7 @@ public class CheckAlgorithm064 implements CheckAlgorithm {
         match.risk() ? LinkTextMatch.skipApostrophesForward(text, punctuationEnd) : punctuationEnd;
     final Set<String> replacements =
         createReplacements(
-            link,
+            leadingColon,
             match,
             text.substring(begin, link.begin()),
             createTrailingTexts(text.substring(link.end(), punctuationEnd), match.automatic()),
@@ -141,7 +165,7 @@ public class CheckAlgorithm064 implements CheckAlgorithm {
   }
 
   private static Set<String> createReplacements(
-      final InternalLinkElement link,
+      final boolean leadingColon,
       final LinkTextMatch match,
       final String prefix,
       final List<String> trailingTexts,
@@ -155,7 +179,7 @@ public class CheckAlgorithm064 implements CheckAlgorithm {
           for (final String trailingText : trailingTexts) {
             final String replacement =
                 before
-                    + InternalLinkBuilder.to(linkText).withColon(link.leadingColon()).build()
+                    + InternalLinkBuilder.to(linkText).withColon(leadingColon).build()
                     + after
                     + trailingText;
             addReplacements(replacements, prefix, replacement, suffix, apostropheTemplate);

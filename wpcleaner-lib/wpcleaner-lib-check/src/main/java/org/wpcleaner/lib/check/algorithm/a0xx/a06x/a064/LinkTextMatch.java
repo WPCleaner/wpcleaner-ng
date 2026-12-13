@@ -11,11 +11,13 @@ import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.web.util.HtmlUtils;
+import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.comment.CommentedText;
 import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.formatting.FormattingMarkup;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
+import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 record LinkTextMatch(String before, String text, String after, boolean automatic, boolean risk) {
@@ -33,6 +35,7 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
   private static final String ONLY_AFTER_IGNORED = "'";
   private static final String LINK_END = "]]";
   private static final char ANCHOR = '#';
+  private static final char PREFIX_SEPARATOR = ':';
 
   static Optional<LinkTextMatch> find(final PageAnalysis analysis, final InternalLinkElement link) {
     final String linkText = link.text();
@@ -41,30 +44,51 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
     if (linkText == null) {
       return Optional.empty();
     }
+    if (hasAnchor && link.target().isBlank()) {
+      final String anchorTarget = ANCHOR + anchor;
+      return find(analysis, link, linkText, anchorTarget, anchorTarget::equals);
+    }
+    if (hasAnchor || link.title() == null) {
+      return Optional.empty();
+    }
+    return find(
+        analysis,
+        link,
+        linkText,
+        link.target().strip(),
+        candidate -> isSameTitle(analysis, link, candidate));
+  }
+
+  static Optional<LinkTextMatch> find(
+      final PageAnalysis analysis, final InterwikiLinkElement link) {
+    final String linkText = link.text();
+    if (linkText == null || link.anchor() != null) {
+      return Optional.empty();
+    }
+    return find(
+        analysis,
+        link,
+        linkText,
+        link.prefix() + PREFIX_SEPARATOR + link.target(),
+        candidate -> isSameInterwikiLink(link, candidate));
+  }
+
+  private static Optional<LinkTextMatch> find(
+      final PageAnalysis analysis,
+      final Element link,
+      final String linkText,
+      final String target,
+      final Predicate<String> sameTarget) {
     final boolean commented =
         analysis.getComments().stream()
             .anyMatch(comment -> comment.begin() >= link.begin() && comment.end() <= link.end());
     final String text = withoutComments(analysis, link, linkText);
-    final Optional<LinkTextMatch> match;
-    if (hasAnchor && link.target().isBlank()) {
-      final String anchorTarget = ANCHOR + anchor;
-      match = find(analysis, link, text, anchorTarget, anchorTarget::equals);
-    } else if (hasAnchor || link.title() == null) {
-      match = Optional.empty();
-    } else {
-      match =
-          find(
-              analysis,
-              link,
-              text,
-              link.target().strip(),
-              candidate -> isSameTitle(analysis, link, candidate));
-    }
-    return match.map(found -> commented ? found.withoutAutomatic() : found);
+    return find(analysis, link, linkText, text, target, sameTarget)
+        .map(found -> commented ? found.withoutAutomatic() : found);
   }
 
   private static String withoutComments(
-      final PageAnalysis analysis, final InternalLinkElement link, final String linkText) {
+      final PageAnalysis analysis, final Element link, final String linkText) {
     final int textEnd = link.end() - LINK_END.length();
     return new CommentedText(analysis.getText(), analysis.getComments())
         .withoutComments(textEnd - linkText.length(), textEnd);
@@ -76,7 +100,8 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
 
   private static Optional<LinkTextMatch> find(
       final PageAnalysis analysis,
-      final InternalLinkElement link,
+      final Element link,
+      final String linkText,
       final String text,
       final String target,
       final Predicate<String> sameTarget) {
@@ -88,12 +113,13 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
       return Optional.of(
           new LinkTextMatch("", lineBreak.group(1), lineBreak.group(2), false, false));
     }
-    return findPaddedMatch(analysis, link, text, target, sameTarget);
+    return findPaddedMatch(analysis, link, linkText, text, target, sameTarget);
   }
 
   private static Optional<LinkTextMatch> findPaddedMatch(
       final PageAnalysis analysis,
-      final InternalLinkElement link,
+      final Element link,
+      final String linkText,
       final String text,
       final String target,
       final Predicate<String> sameTarget) {
@@ -104,16 +130,17 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
     }
     final String paddingBefore = text.substring(0, before);
     final String paddingAfter = text.substring(text.length() - after);
-    final String linkText = text.substring(before, text.length() - after);
-    if (isIgnoredPadding(paddingBefore, paddingAfter) || !sameTarget.test(linkText)) {
+    final String textWithoutPadding = text.substring(before, text.length() - after);
+    if (isIgnoredPadding(paddingBefore, paddingAfter) || !sameTarget.test(textWithoutPadding)) {
       return Optional.empty();
     }
     final boolean risk = isApostropheRisk(analysis.getText(), link, paddingBefore, paddingAfter);
     final boolean automatic =
-        (!risk || isBoldAndItalic(analysis, link, paddingBefore, paddingAfter))
-            && linkText.indexOf(UNDERSCORE) < 0
+        (!risk || isBoldAndItalic(analysis, link, linkText, paddingBefore, paddingAfter))
+            && textWithoutPadding.indexOf(UNDERSCORE) < 0
             && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
-    return Optional.of(new LinkTextMatch(paddingBefore, linkText, paddingAfter, automatic, risk));
+    return Optional.of(
+        new LinkTextMatch(paddingBefore, textWithoutPadding, paddingAfter, automatic, risk));
   }
 
   private static int countPaddingBefore(final String text, final String target) {
@@ -166,7 +193,7 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
 
   private static boolean isApostropheRisk(
       final String pageText,
-      final InternalLinkElement link,
+      final Element link,
       final String paddingBefore,
       final String paddingAfter) {
     final boolean riskBefore =
@@ -183,13 +210,10 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
 
   private static boolean isBoldAndItalic(
       final PageAnalysis analysis,
-      final InternalLinkElement link,
+      final Element link,
+      final String linkText,
       final String paddingBefore,
       final String paddingAfter) {
-    final String linkText = link.text();
-    if (linkText == null) {
-      return false;
-    }
     final String pageText = analysis.getText();
     final int textEnd = link.end() - LINK_END.length();
     final FormattingMarkup textOpening =
@@ -233,14 +257,26 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
   private static boolean isSameTitle(
       final PageAnalysis analysis, final InternalLinkElement link, final String text) {
     return !text.isBlank()
-        && text.charAt(0) != ':'
+        && text.charAt(0) != PREFIX_SEPARATOR
         && text.charAt(0) != '/'
-        && HtmlUtils.htmlUnescape(text)
-            .chars()
-            .noneMatch(character -> UNSAFE_CHARACTERS.indexOf(character) >= 0)
+        && hasOnlySafeCharacters(text)
         && analysis
             .normalizeTitle(text, CommonNamespaces.MAIN.id)
             .filter(title -> title.equals(link.title()))
             .isPresent();
+  }
+
+  private static boolean isSameInterwikiLink(final InterwikiLinkElement link, final String text) {
+    final int separator = text.indexOf(PREFIX_SEPARATOR);
+    return separator > 0
+        && hasOnlySafeCharacters(text)
+        && text.substring(0, separator).equalsIgnoreCase(link.prefix())
+        && text.substring(separator + 1).equals(link.target());
+  }
+
+  private static boolean hasOnlySafeCharacters(final String text) {
+    return HtmlUtils.htmlUnescape(text)
+        .chars()
+        .noneMatch(character -> UNSAFE_CHARACTERS.indexOf(character) >= 0);
   }
 }
