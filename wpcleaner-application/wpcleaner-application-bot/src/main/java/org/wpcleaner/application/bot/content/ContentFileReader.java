@@ -6,10 +6,13 @@ package org.wpcleaner.application.bot.content;
  */
 
 import java.io.BufferedInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.zip.GZIPInputStream;
 import javax.xml.stream.XMLInputFactory;
@@ -35,8 +38,10 @@ public class ContentFileReader {
   private static final String TEXT = "text";
 
   private final XMLInputFactory factory;
+  private final ExternalBzip2 externalBzip2;
 
-  public ContentFileReader() {
+  public ContentFileReader(final ExternalBzip2 externalBzip2) {
+    this.externalBzip2 = externalBzip2;
     factory = XMLInputFactory.newFactory();
     factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
     factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
@@ -46,9 +51,11 @@ public class ContentFileReader {
 
   public void read(final Path file, final Consumer<ContentPage> consumer) throws IOException {
     try (InputStream input = open(file)) {
-      final XMLStreamReader reader = factory.createXMLStreamReader(input);
+      final XMLStreamReader reader =
+          factory.createXMLStreamReader(new CloseShieldInputStream(input));
       try {
         readPages(reader, consumer);
+        input.transferTo(OutputStream.nullOutputStream());
       } finally {
         reader.close();
       }
@@ -57,16 +64,28 @@ public class ContentFileReader {
     }
   }
 
-  private static InputStream open(final Path file) throws IOException {
-    final InputStream input = new BufferedInputStream(Files.newInputStream(file), BUFFER_SIZE);
+  private InputStream open(final Path file) throws IOException {
     final String name = String.valueOf(file.getFileName());
     if (name.endsWith(".bz2")) {
-      return new BufferedInputStream(new BZip2CompressorInputStream(input, true), BUFFER_SIZE);
+      return new BufferedInputStream(openBzip2(file), BUFFER_SIZE);
     }
+    final InputStream input = openFile(file);
     if (name.endsWith(".gz")) {
       return new BufferedInputStream(new GZIPInputStream(input, BUFFER_SIZE), BUFFER_SIZE);
     }
     return input;
+  }
+
+  private InputStream openBzip2(final Path file) throws IOException {
+    final Optional<InputStream> externalInput = externalBzip2.open(file);
+    if (externalInput.isPresent()) {
+      return externalInput.get();
+    }
+    return new BZip2CompressorInputStream(openFile(file), true);
+  }
+
+  private static InputStream openFile(final Path file) throws IOException {
+    return new BufferedInputStream(Files.newInputStream(file), BUFFER_SIZE);
   }
 
   private static void readPages(final XMLStreamReader reader, final Consumer<ContentPage> consumer)
@@ -89,6 +108,18 @@ public class ContentFileReader {
       }
     }
     return parser.build();
+  }
+
+  private static final class CloseShieldInputStream extends FilterInputStream {
+
+    private CloseShieldInputStream(final InputStream input) {
+      super(input);
+    }
+
+    @Override
+    public void close() {
+      // The input is closed by its owner, after checking that it was fully read.
+    }
   }
 
   private static final class PageParser {

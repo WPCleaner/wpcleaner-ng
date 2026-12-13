@@ -15,6 +15,10 @@ import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream
 
 public final class ContentFileWriter {
 
+  private static final long STREAM_END_MARKER = 0x177245385090L;
+  private static final int STREAM_END_MARKER_BITS = 48;
+  private static final int CRC_BITS = 32;
+
   private ContentFileWriter() {}
 
   public static void write(final Path file, final List<ContentPage> pages) throws IOException {
@@ -62,6 +66,33 @@ public final class ContentFileWriter {
     try (OutputStream output = new BZip2CompressorOutputStream(Files.newOutputStream(file))) {
       output.write(xml.toString().getBytes(StandardCharsets.UTF_8));
     }
+  }
+
+  public static void corruptStreamChecksum(final Path file) throws IOException {
+    final byte[] content = Files.readAllBytes(file);
+    final int checksumLastBit =
+        findStreamEndMarker(content) + STREAM_END_MARKER_BITS + CRC_BITS - 1;
+    content[checksumLastBit / Byte.SIZE] ^=
+        (byte) (1 << (Byte.SIZE - 1 - checksumLastBit % Byte.SIZE));
+    Files.write(file, content);
+  }
+
+  private static int findStreamEndMarker(final byte[] content) {
+    for (int bit = content.length * Byte.SIZE - STREAM_END_MARKER_BITS; bit >= 0; bit--) {
+      if (readBits(content, bit, STREAM_END_MARKER_BITS) == STREAM_END_MARKER) {
+        return bit;
+      }
+    }
+    throw new IllegalArgumentException("No bzip2 stream end marker");
+  }
+
+  private static long readBits(final byte[] content, final int firstBit, final int count) {
+    long value = 0;
+    for (int bit = firstBit; bit < firstBit + count; bit++) {
+      final int byteValue = content[bit / Byte.SIZE] & 0xFF;
+      value = (value << 1) | ((byteValue >> (Byte.SIZE - 1 - bit % Byte.SIZE)) & 1);
+    }
+    return value;
   }
 
   private static String escape(final String text) {
