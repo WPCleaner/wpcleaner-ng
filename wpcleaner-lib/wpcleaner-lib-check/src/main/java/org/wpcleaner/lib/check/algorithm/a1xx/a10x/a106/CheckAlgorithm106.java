@@ -11,8 +11,10 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
+import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnScanner;
 
 @Component
@@ -42,7 +44,9 @@ public class CheckAlgorithm106 implements CheckAlgorithm {
         new IncorrectIssnFinder(
             analysis,
             configuration,
-            new IssnCorrections(analysis, SuggestedIssnTemplate.of(configuration)));
+            new IssnCorrections(
+                analysis,
+                SuggestedIdentifierTemplate.of(configuration, WPCleanerParameter.ISSN_TEMPLATES)));
     return issnScanner.scan(analysis).stream()
         .map(issn -> finder.find(issn, ALGORITHM_NUMBER))
         .flatMap(Optional::stream)

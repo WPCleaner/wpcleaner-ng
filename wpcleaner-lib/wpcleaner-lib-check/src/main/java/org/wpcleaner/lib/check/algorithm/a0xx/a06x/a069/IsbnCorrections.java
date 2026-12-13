@@ -8,6 +8,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a069;
 import java.util.ArrayList;
 import java.util.List;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.NumberPrefix;
@@ -22,9 +23,9 @@ final class IsbnCorrections {
   private static final char UPPER_CASE_X = 'X';
 
   private final String text;
-  private final List<SuggestedIsbnTemplate> suggestedTemplates;
+  private final List<SuggestedIdentifierTemplate> suggestedTemplates;
 
-  IsbnCorrections(final String text, final List<SuggestedIsbnTemplate> suggestedTemplates) {
+  IsbnCorrections(final String text, final List<SuggestedIdentifierTemplate> suggestedTemplates) {
     this.text = text;
     this.suggestedTemplates = List.copyOf(suggestedTemplates);
   }
@@ -105,7 +106,7 @@ final class IsbnCorrections {
       return;
     }
     addDistinct(corrections, IsbnValues.PREFIX_WITH_SPACE + value);
-    for (final SuggestedIsbnTemplate suggestedTemplate : suggestedTemplates) {
+    for (final SuggestedIdentifierTemplate suggestedTemplate : suggestedTemplates) {
       addDistinct(corrections, suggestedTemplate.build(value));
     }
   }

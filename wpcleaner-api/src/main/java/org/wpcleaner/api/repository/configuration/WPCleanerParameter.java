@@ -43,6 +43,8 @@ public enum WPCleanerParameter {
   ISSN_IGNORE_TEMPLATES("issn_ignore_templates", true, true, true),
   ISSN_SPECIAL_VALUES("issn_special_values", true, true, true),
   ISSN_TEMPLATES("general_issn_templates", true, true, true),
+  PMID_IGNORE_TEMPLATES("pmid_ignore_templates", true, true, true),
+  PMID_TEMPLATES("general_pmid_templates", true, true, true),
   REF_OTHER_SEPARATORS("general_ref_other_separators", true, true, true),
   REF_SEPARATOR("general_ref_separator", true, true, false),
   REFERENCES_TEMPLATES("general_references_templates", true, true, true),

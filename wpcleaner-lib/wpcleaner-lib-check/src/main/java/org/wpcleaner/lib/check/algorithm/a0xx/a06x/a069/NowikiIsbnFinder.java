@@ -13,6 +13,7 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 
@@ -23,10 +24,10 @@ final class NowikiIsbnFinder {
 
   private final PageAnalysis analysis;
   private final String text;
-  private final List<SuggestedIsbnTemplate> suggestedTemplates;
+  private final List<SuggestedIdentifierTemplate> suggestedTemplates;
 
   NowikiIsbnFinder(
-      final PageAnalysis analysis, final List<SuggestedIsbnTemplate> suggestedTemplates) {
+      final PageAnalysis analysis, final List<SuggestedIdentifierTemplate> suggestedTemplates) {
     this.analysis = analysis;
     this.text = analysis.getText();
     this.suggestedTemplates = List.copyOf(suggestedTemplates);
@@ -107,7 +108,7 @@ final class NowikiIsbnFinder {
               ? text.substring(isbnBegin, valueEnd)
               : IsbnValues.PREFIX_WITH_SPACE + text.substring(valueBegin, valueEnd);
       replacements.add(new Replacement(separatedText, false));
-      for (final SuggestedIsbnTemplate suggestedTemplate : suggestedTemplates) {
+      for (final SuggestedIdentifierTemplate suggestedTemplate : suggestedTemplates) {
         replacements.add(
             new Replacement(suggestedTemplate.build(text.substring(valueBegin, valueEnd)), false));
       }
