@@ -116,15 +116,23 @@ public final class TextBrowser {
     }
 
     public void moveAfterWhitespace() {
+      moveAfterWhitespace(text.length());
+    }
+
+    public void moveAfterWhitespace(final int end) {
       jump = false;
-      while (index < text.length() && Character.isWhitespace(text.charAt(index))) {
+      while (index < end && Character.isWhitespace(text.charAt(index))) {
         index = computeAfter(index);
       }
     }
 
     public void moveAfterUntil(final String unauthorized) {
+      moveAfterUntil(unauthorized, text.length());
+    }
+
+    public void moveAfterUntil(final String unauthorized, final int end) {
       jump = false;
-      while (index < text.length() && unauthorized.indexOf(text.charAt(index)) < 0) {
+      while (index < end && unauthorized.indexOf(text.charAt(index)) < 0) {
         index = computeAfter(index);
       }
     }

@@ -41,7 +41,7 @@ class PageAnalysisGalleryTest {
     Assertions.assertThat(gallery.begin()).isZero();
     Assertions.assertThat(gallery.end()).isEqualTo(text.length());
     Assertions.assertThat(gallery.tag().startTag().attributes())
-        .containsExactly(new TagAttribute("mode", "packed", 14));
+        .containsExactly(new TagAttribute(9, 20, "mode", "packed", 14));
     Assertions.assertThat(gallery.images())
         .containsExactly(
             new GalleryImage(

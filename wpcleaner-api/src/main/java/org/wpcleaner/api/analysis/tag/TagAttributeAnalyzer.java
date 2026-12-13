@@ -23,103 +23,110 @@ public final class TagAttributeAnalyzer {
   }
 
   public List<TagAttribute> extractAttributes(final TextBrowser.Cursor cursor) {
+    return extractAttributes(cursor, text.length());
+  }
+
+  public List<TagAttribute> extractAttributes(final TextBrowser.Cursor cursor, final int end) {
     final List<TagAttribute> attributes = new ArrayList<>();
-    Optional<TagAttribute> attribute = extractAttribute(cursor);
+    Optional<TagAttribute> attribute = extractAttribute(cursor, end);
     while (attribute.isPresent()) {
       attributes.add(attribute.get());
-      attribute = extractAttribute(cursor);
+      attribute = extractAttribute(cursor, end);
     }
     return attributes;
   }
 
-  private Optional<TagAttribute> extractAttribute(final TextBrowser.Cursor cursor) {
+  private Optional<TagAttribute> extractAttribute(final TextBrowser.Cursor cursor, final int end) {
     final int beginName = cursor.getIndex();
-    cursor.moveAfterUntil(ATTRIBUTE_NAME_END);
+    cursor.moveAfterUntil(ATTRIBUTE_NAME_END, end);
     if (cursor.getIndex() == beginName) {
       return Optional.empty();
     }
-    final String name = text.substring(beginName, cursor.getIndex());
-    cursor.moveAfterWhitespace();
-    if (cursor.getIndex() >= text.length()
+    final int nameEnd = cursor.getIndex();
+    final String name = text.substring(beginName, nameEnd);
+    cursor.moveAfterWhitespace(end);
+    if (cursor.getIndex() >= end
         || TagElement.TOKEN_ATTRIBUTE_VALUE != text.charAt(cursor.getIndex())) {
-      return Optional.of(new TagAttribute(name, null, beginName + name.length()));
+      return Optional.of(new TagAttribute(beginName, nameEnd, name, null, nameEnd));
     }
     cursor.moveNext();
-    cursor.moveAfterWhitespace();
-    final int valueBegin = valueBegin(cursor.getIndex());
-    final String value = extractAttributeValue(cursor);
-    cursor.moveAfterWhitespace();
-    return Optional.of(new TagAttribute(name, value, valueBegin));
+    cursor.moveAfterWhitespace(end);
+    final int valueBegin = valueBegin(cursor.getIndex(), end);
+    final String value = extractAttributeValue(cursor, end);
+    final int attributeEnd = cursor.getIndex();
+    cursor.moveAfterWhitespace(end);
+    return Optional.of(new TagAttribute(beginName, attributeEnd, name, value, valueBegin));
   }
 
-  private int valueBegin(final int index) {
-    if (isEscapedQuote(index)) {
+  private int valueBegin(final int index, final int end) {
+    if (isEscapedQuote(index, end)) {
       return index + 2;
     }
-    return index < text.length() && isQuote(text.charAt(index)) ? index + 1 : index;
+    return index < end && isQuote(text.charAt(index)) ? index + 1 : index;
   }
 
   private static boolean isQuote(final char character) {
     return character == '"' || character == '\'';
   }
 
-  private boolean isEscapedQuote(final int index) {
+  private boolean isEscapedQuote(final int index, final int end) {
     return index >= 0
-        && index + 1 < text.length()
+        && index + 1 < end
         && text.charAt(index) == ESCAPE
         && isQuote(text.charAt(index + 1));
   }
 
-  private String extractAttributeValue(final TextBrowser.Cursor cursor) {
+  private String extractAttributeValue(final TextBrowser.Cursor cursor, final int end) {
     final int beginValue = cursor.getIndex();
-    if (beginValue >= text.length()) {
+    if (beginValue >= end) {
       return "";
     }
-    if (isEscapedQuote(beginValue)) {
-      return extractEscapedQuotedValue(cursor, text.charAt(beginValue + 1));
+    if (isEscapedQuote(beginValue, end)) {
+      return extractEscapedQuotedValue(cursor, text.charAt(beginValue + 1), end);
     }
     final char quote = text.charAt(beginValue);
     if (isQuote(quote)) {
       cursor.moveNext();
       final int beginQuotedValue = cursor.getIndex();
-      cursor.moveAfterUntil("<>" + quote);
+      cursor.moveAfterUntil("<>" + quote, end);
       final int endQuotedValue = cursor.getIndex();
-      if (endQuotedValue < text.length() && text.charAt(endQuotedValue) == quote) {
+      if (endQuotedValue < end && text.charAt(endQuotedValue) == quote) {
         cursor.moveNext();
       }
       return text.substring(beginQuotedValue, endQuotedValue);
     }
-    while (cursor.getIndex() < text.length()
+    while (cursor.getIndex() < end
         && UNQUOTED_ATTRIBUTE_VALUE_END.indexOf(text.charAt(cursor.getIndex())) < 0
-        && !isSelfClosingEnd(cursor.getIndex())) {
+        && !isSelfClosingEnd(cursor.getIndex(), end)) {
       cursor.moveNext();
     }
     return text.substring(beginValue, cursor.getIndex());
   }
 
-  private String extractEscapedQuotedValue(final TextBrowser.Cursor cursor, final char quote) {
+  private String extractEscapedQuotedValue(
+      final TextBrowser.Cursor cursor, final char quote, final int end) {
     cursor.moveNext();
     cursor.moveNext();
     final int beginQuotedValue = cursor.getIndex();
     final String valueEnd = "<>" + quote;
-    cursor.moveAfterUntil(valueEnd);
-    while (cursor.getIndex() < text.length()
+    cursor.moveAfterUntil(valueEnd, end);
+    while (cursor.getIndex() < end
         && text.charAt(cursor.getIndex()) == quote
-        && !isEscapedQuote(cursor.getIndex() - 1)) {
+        && !isEscapedQuote(cursor.getIndex() - 1, end)) {
       cursor.moveNext();
-      cursor.moveAfterUntil(valueEnd);
+      cursor.moveAfterUntil(valueEnd, end);
     }
     final int endQuotedValue = cursor.getIndex();
-    if (endQuotedValue < text.length() && text.charAt(endQuotedValue) == quote) {
+    if (endQuotedValue < end && text.charAt(endQuotedValue) == quote) {
       cursor.moveNext();
       return text.substring(beginQuotedValue, endQuotedValue - 1);
     }
     return text.substring(beginQuotedValue, endQuotedValue);
   }
 
-  private boolean isSelfClosingEnd(final int index) {
+  private boolean isSelfClosingEnd(final int index, final int end) {
     return text.charAt(index) == TagElement.TOKEN_SLASH
-        && index + 1 < text.length()
+        && index + 1 < end
         && text.charAt(index + 1) == TagElement.TOKEN_END;
   }
 }

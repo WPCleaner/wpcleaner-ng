@@ -5,7 +5,13 @@ package org.wpcleaner.api.analysis.table;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import org.jspecify.annotations.Nullable;
+import java.util.List;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 
 public record TableCaption(
-    int begin, int end, int contentBegin, @Nullable String attributes, String content) {}
+    int begin, int end, int contentBegin, List<TagAttribute> attributes, String content) {
+
+  public TableCaption {
+    attributes = List.copyOf(attributes);
+  }
+}
