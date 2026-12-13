@@ -414,6 +414,19 @@ One section per error, in number order. Add or update the section of an error in
 - A name with characters other than letters, digits and ` -_,.` is also recovered after a quote right after the
   equal sign (`<ref name="a:b>` gives `<ref name="a:b">`): legacy gave no suggestion.
 
+## 105 – heading should begin with "="
+
+- Spaces and tabs after the closing equal signs are ignored, and the last line of the text is analyzed: legacy
+  reported only equal signs directly followed by a new line.
+- A line made only of equal signs (`==`, `====`) is not reported: legacy reported it, without suggestion.
+- A line that doesn't start with `=` gets a manual suggestion with a heading at the level of the closing equal signs
+  (`History ==` → `== History ==`); legacy had no suggestion for it. Suggestions are built like the other heading
+  suggestions (`== History ==`), and they don't keep the spaces of the line.
+- The legacy suggestion removing extra equal signs inside a balanced heading isn't ported: a line with as many
+  opening as closing equal signs is a correct heading, which legacy reported only when its analysis didn't see it
+  as a heading.
+- Table cells are ignored also on the first line of the text.
+
 ## 106 – ISSN with wrong syntax
 
 - Legacy bug fixed: the auto-format templates were read from the auto-dash list.
