@@ -16,6 +16,8 @@ public record BotArguments(String wiki, List<Path> scripts, Path contentFolder, 
   public static final String SCRIPT_OPTION = "script";
   public static final String CONTENT_FOLDER_OPTION = "content-folder";
   public static final String OUTPUT_FOLDER_OPTION = "output-folder";
+  private static final String HOME_FOLDER = "~";
+  private static final String HOME_FOLDER_PREFIX = HOME_FOLDER + "/";
   public static final Path DEFAULT_CONTENT_FOLDER = Path.of("mediawiki_content_current");
   public static final Path DEFAULT_OUTPUT_FOLDER = Path.of("wpcleaner-bot-output");
   public static final String USAGE =
@@ -65,6 +67,17 @@ public record BotArguments(String wiki, List<Path> scripts, Path contentFolder, 
     if (!arguments.containsOption(name)) {
       return defaultPath;
     }
-    return Path.of(getSingleValue(arguments, name));
+    return expandHomeFolder(getSingleValue(arguments, name));
+  }
+
+  private static Path expandHomeFolder(final String folder) {
+    final Path homeFolder = Path.of(System.getProperty("user.home"));
+    if (HOME_FOLDER.equals(folder)) {
+      return homeFolder;
+    }
+    if (folder.startsWith(HOME_FOLDER_PREFIX)) {
+      return homeFolder.resolve(folder.substring(HOME_FOLDER_PREFIX.length()));
+    }
+    return Path.of(folder);
   }
 }
