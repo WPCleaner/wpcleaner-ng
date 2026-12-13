@@ -31,6 +31,9 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   private static final String NAME_ATTRIBUTE = "name";
   private static final String QUOTES = "\"'";
   private static final char ESCAPE = '\\';
+  private static final String TYPOGRAPHIC_QUOTES = "“”„‘’«»″";
+  private static final String AUTOMATIC_TYPOGRAPHIC_QUOTES = "“”";
+  private static final char QUOTE = '"';
 
   @Override
   public int number() {
@@ -70,7 +73,7 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
           : analyzeUnparsedTagStart(text, index);
     }
     if (tag != null && !isBrokenRef(text, tag)) {
-      return Optional.empty();
+      return isRef(tag) ? analyzeTypographicQuotes(text, tag) : Optional.empty();
     }
     if (tag != null && hasOnlyEmptyName(tag)) {
       return Optional.of(
@@ -103,6 +106,47 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
                     ALGORITHM_NUMBER, enclosingRef.begin(), enclosingRef.end(), List.of()));
   }
 
+  private static Optional<CheckError> analyzeTypographicQuotes(
+      final String text, final TagElement tag) {
+    for (final TagAttribute attribute : tag.attributes()) {
+      final String value = attribute.value();
+      if (value != null
+          && NAME_ATTRIBUTE.equalsIgnoreCase(attribute.name())
+          && isSurroundedByTypographicQuotes(text, attribute, value)) {
+        return Optional.of(
+            new CheckError(
+                ALGORITHM_NUMBER,
+                tag.begin(),
+                tag.end(),
+                List.of(withStraightQuotes(text, tag, attribute, value))));
+      }
+    }
+    return Optional.empty();
+  }
+
+  private static boolean isSurroundedByTypographicQuotes(
+      final String text, final TagAttribute attribute, final String value) {
+    return value.length() > 2
+        && !hasOpeningQuote(text, attribute)
+        && TYPOGRAPHIC_QUOTES.indexOf(value.charAt(0)) >= 0
+        && TYPOGRAPHIC_QUOTES.indexOf(value.charAt(value.length() - 1)) >= 0;
+  }
+
+  private static Replacement withStraightQuotes(
+      final String text, final TagElement tag, final TagAttribute attribute, final String value) {
+    final String unquotedValue = value.substring(1, value.length() - 1);
+    final boolean automatic =
+        AUTOMATIC_TYPOGRAPHIC_QUOTES.indexOf(value.charAt(0)) >= 0
+            && AUTOMATIC_TYPOGRAPHIC_QUOTES.indexOf(value.charAt(value.length() - 1)) >= 0;
+    return new Replacement(
+        text.substring(tag.begin(), attribute.valueBegin())
+            + QUOTE
+            + unquotedValue
+            + QUOTE
+            + text.substring(attribute.valueBegin() + value.length(), tag.end()),
+        automatic);
+  }
+
   private static boolean isUnreportedRef(final String text, final TagElement tag) {
     return isRef(tag) && analyzeTagStart(text, tag.begin(), tag).isEmpty();
   }
@@ -133,13 +177,17 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
     if (value.isEmpty()) {
       return true;
     }
-    final int openingQuote = attribute.valueBegin() - 1;
-    if (openingQuote < 0
-        || QUOTES.indexOf(text.charAt(openingQuote)) < 0
-        || (openingQuote > 0 && text.charAt(openingQuote - 1) == ESCAPE)) {
+    if (!hasOpeningQuote(text, attribute)) {
       return isFollowedByQuote(text, attribute.valueBegin() + value.length());
     }
-    return hasUnbalancedQuotes(text, openingQuote, attribute.valueBegin(), value);
+    return hasUnbalancedQuotes(text, attribute.valueBegin() - 1, attribute.valueBegin(), value);
+  }
+
+  private static boolean hasOpeningQuote(final String text, final TagAttribute attribute) {
+    final int openingQuote = attribute.valueBegin() - 1;
+    return openingQuote >= 0
+        && QUOTES.indexOf(text.charAt(openingQuote)) >= 0
+        && (openingQuote == 0 || text.charAt(openingQuote - 1) != ESCAPE);
   }
 
   private static boolean isFollowedByQuote(final String text, final int valueEnd) {

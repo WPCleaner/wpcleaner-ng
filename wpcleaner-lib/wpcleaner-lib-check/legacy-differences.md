@@ -415,6 +415,8 @@ One section per error, in number order. Add or update the section of an error in
   equal sign (`<ref name="a:b>` gives `<ref name="a:b">`): legacy gave no suggestion.
 - A reference name tag inside a `<ref>` tag that is not reported otherwise (`<ref n<ref name="a" />`, MediaWiki
   reads the whole as one tag) reports the enclosing tag, without suggestion: legacy reported nothing.
+- An unquoted name between typographic quotes (`<ref name=“a”>`), valid for MediaWiki but probably meant as
+  straight quotes, is reported with straight quotes suggested, automatically for `“` and `”`.
 
 ## 105 – heading should begin with "="
 
