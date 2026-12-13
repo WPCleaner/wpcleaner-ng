@@ -32,6 +32,8 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
   private static final char OPENING_QUOTE = '‘';
   private static final char UNDERSCORE = '_';
   private static final String ONLY_BEFORE_IGNORED = ".";
+  private static final Pattern FILE_EXTENSION_OR_NUMBER =
+      Pattern.compile("[\\p{L}\\p{N}]{1,4}|\\p{N}.*", Pattern.DOTALL);
   private static final String ONLY_AFTER_IGNORED = "'";
   private static final String LINK_END = "]]";
   private static final char ANCHOR = '#';
@@ -131,7 +133,8 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
     final String paddingBefore = text.substring(0, before);
     final String paddingAfter = text.substring(text.length() - after);
     final String textWithoutPadding = text.substring(before, text.length() - after);
-    if (isIgnoredPadding(paddingBefore, paddingAfter) || !sameTarget.test(textWithoutPadding)) {
+    if (isIgnoredPadding(paddingBefore, paddingAfter, textWithoutPadding)
+        || !sameTarget.test(textWithoutPadding)) {
       return Optional.empty();
     }
     final boolean risk = isApostropheRisk(analysis.getText(), link, paddingBefore, paddingAfter);
@@ -186,8 +189,11 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
     return CHARACTERS_AFTER.indexOf(text.charAt(end - 1)) >= 0 ? 1 : 0;
   }
 
-  private static boolean isIgnoredPadding(final String paddingBefore, final String paddingAfter) {
-    return (ONLY_BEFORE_IGNORED.equals(paddingBefore) && paddingAfter.isEmpty())
+  private static boolean isIgnoredPadding(
+      final String paddingBefore, final String paddingAfter, final String textWithoutPadding) {
+    return (ONLY_BEFORE_IGNORED.equals(paddingBefore)
+            && paddingAfter.isEmpty()
+            && FILE_EXTENSION_OR_NUMBER.matcher(textWithoutPadding).matches())
         || (paddingBefore.isEmpty() && ONLY_AFTER_IGNORED.equals(paddingAfter));
   }
 

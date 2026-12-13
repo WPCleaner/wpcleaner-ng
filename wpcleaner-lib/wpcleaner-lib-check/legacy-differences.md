@@ -176,6 +176,9 @@ One section per error, in number order. Add or update the section of an error in
 - Suggestions dropping a comment of the link are manual.
 - Interwiki links whose text is the link as written (`[[:en:Paris|en:Paris]]`, `[[wikt:chat|''wikt:chat'']]`) are
   reported, like Check Wiki does: legacy checks internal links only.
+- A dot alone before the text (`[[Annette Wieviorka|.Annette Wieviorka]]`) is reported, like Check Wiki does, except
+  before a file extension of up to 4 letters or digits (`[[PDF|.PDF]]`) or a number (`[[280 British|.280 British]]`):
+  legacy never reports it.
 
 ## 066 – image caption fully in small
 

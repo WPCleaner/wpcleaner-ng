@@ -63,7 +63,7 @@ class CheckAlgorithm064Test {
   void ignoreOtherLinks() {
     // GIVEN
     final String text =
-        "[[Paris]] [[Paris|Lyon]] [[Paris#Histoire|Paris]] [[Paris|.Paris]] [[Paris|Paris']]"
+        "[[Paris]] [[Paris|Lyon]] [[Paris#Histoire|Paris]] [[Paris|Paris']]"
             + " [[Paris|Paris|Lyon]] [[Paris|{{Paris}}]] [[Paris|]] [[Paris|:Paris]] [[/Sub|/Sub]]"
             + " [[Paris|<nowiki>#</nowiki>Paris]] ''[[Paris|<nowiki/>'Paris]]''";
 
@@ -258,6 +258,38 @@ class CheckAlgorithm064Test {
                 new Replacement("[[Paris]]''", false),
                 new Replacement("[[Paris]]", false)),
             error(text.lastIndexOf("[["), "[[Paris|Paris»]]", new Replacement("[[Paris]]»", true)));
+  }
+
+  @DisplayName("should move a stray dot before the text out of the link")
+  @Test
+  void fixLinksWithLeadingDot() {
+    // GIVEN
+    final String text = "[[Paris|.Paris]] [[Annette Wieviorka|.Annette Wieviorka]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(0, "[[Paris|.Paris]]", new Replacement(".[[Paris]]", true)),
+            error(
+                text.lastIndexOf("[["),
+                "[[Annette Wieviorka|.Annette Wieviorka]]",
+                new Replacement(".[[Annette Wieviorka]]", true)));
+  }
+
+  @DisplayName("should not report a dot before a file extension or a number")
+  @Test
+  void ignoreLinksWithFileExtensionOrNumber() {
+    // GIVEN
+    final String text = "[[Deb|.deb]] [[PDF|.PDF]] [[280 British|.280 British]] [[22|.22]]";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
   }
 
   @DisplayName("should move non-breaking spaces around the text out of the link")
