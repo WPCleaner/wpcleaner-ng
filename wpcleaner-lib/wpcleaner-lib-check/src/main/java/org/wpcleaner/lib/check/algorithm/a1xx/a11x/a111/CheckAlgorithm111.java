@@ -7,19 +7,16 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a11x.a111;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.tag.TagAttribute;
-import org.wpcleaner.api.analysis.tag.TagElement;
-import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.GroupedReference;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -32,8 +29,6 @@ public class CheckAlgorithm111 implements CheckAlgorithm {
   private static final String TEMPLATE_FIELD = "template";
   private static final String GROUP_FIELD = "group";
   private static final List<String> TEMPLATE_FIELDS = List.of(TEMPLATE_FIELD, GROUP_FIELD);
-  private static final String GROUP = "group";
-  private static final String DEFAULT_GROUP = "";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -77,28 +72,13 @@ public class CheckAlgorithm111 implements CheckAlgorithm {
   }
 
   private static Stream<GroupedReference> findReferences(final PageAnalysis analysis) {
-    final String ref = WikiTagType.REF.getNormalizedName();
-    return Stream.concat(
-            analysis.getCompleteTags().stream()
-                .filter(tag -> ref.equals(tag.startTag().normalizedName()))
-                .map(tag -> new GroupedReference(findGroup(tag.startTag()), tag)),
-            analysis.getTags().stream()
-                .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                .filter(tag -> ref.equals(tag.normalizedName()))
-                .map(tag -> new GroupedReference(findGroup(tag), tag)))
+    return GroupedReference.ofTags(analysis, WikiTagType.REF)
         .sorted((first, second) -> Element.COMPARATOR.compare(first.element(), second.element()));
   }
 
   private static Stream<ReferencesList> findReferencesTags(final PageAnalysis analysis) {
-    final String references = WikiTagType.REFERENCES.getNormalizedName();
-    return Stream.concat(
-        analysis.getCompleteTags().stream()
-            .filter(tag -> references.equals(tag.startTag().normalizedName()))
-            .map(tag -> new ReferencesList(Optional.of(findGroup(tag.startTag())), tag)),
-        analysis.getTags().stream()
-            .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-            .filter(tag -> references.equals(tag.normalizedName()))
-            .map(tag -> new ReferencesList(Optional.of(findGroup(tag)), tag)));
+    return GroupedReference.ofTags(analysis, WikiTagType.REFERENCES)
+        .map(tag -> new ReferencesList(Optional.of(tag.group()), tag.element()));
   }
 
   private Stream<ReferencesList> findReferencesTemplates(final PageAnalysis analysis) {
@@ -129,18 +109,6 @@ public class CheckAlgorithm111 implements CheckAlgorithm {
                     .filter(template -> title.equals(template.title()))
                     .map(template -> new ReferencesList(group, template)));
   }
-
-  private static String findGroup(final TagElement tag) {
-    return tag.attributes().stream()
-        .filter(attribute -> GROUP.equalsIgnoreCase(attribute.name()))
-        .map(TagAttribute::value)
-        .filter(Objects::nonNull)
-        .map(String::trim)
-        .findFirst()
-        .orElse(DEFAULT_GROUP);
-  }
-
-  private record GroupedReference(String group, Element element) {}
 
   private record ReferencesList(Optional<String> group, Element element) {
     boolean displays(final String referenceGroup) {
