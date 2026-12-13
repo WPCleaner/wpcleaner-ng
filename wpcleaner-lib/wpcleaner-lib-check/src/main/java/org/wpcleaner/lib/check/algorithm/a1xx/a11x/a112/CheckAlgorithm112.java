@@ -6,16 +6,18 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112;
  */
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112.AttributeAreas.AttributeArea;
-import org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112.AttributeScanner.Attribute;
 
 @Component
 public class CheckAlgorithm112 implements CheckAlgorithm {
@@ -44,7 +46,7 @@ public class CheckAlgorithm112 implements CheckAlgorithm {
     return AttributeAreas.find(analysis)
         .flatMap(
             area ->
-                AttributeScanner.scan(text, area).stream()
+                area.attributes().stream()
                     .filter(attribute -> !isPreprocessed(attribute, preprocessorElements))
                     .flatMap(attribute -> analyzeAttribute(text, area, attribute)))
         .sorted(Element.COMPARATOR)
@@ -52,27 +54,29 @@ public class CheckAlgorithm112 implements CheckAlgorithm {
   }
 
   private static boolean isPreprocessed(
-      final Attribute attribute, final List<Element> preprocessorElements) {
+      final TagAttribute attribute, final List<Element> preprocessorElements) {
     return preprocessorElements.stream()
         .anyMatch(
             element -> element.begin() <= attribute.begin() && attribute.begin() < element.end());
   }
 
   private static Stream<CheckError> analyzeAttribute(
-      final String text, final AttributeArea area, final Attribute attribute) {
-    if (BAD_ATTRIBUTES.contains(attribute.name())
-        || (area.generatedIds()
-            && ID.equals(attribute.name())
-            && isGeneratedId(attribute.value(text)))) {
+      final String text, final AttributeArea area, final TagAttribute attribute) {
+    final String name = attribute.name().toLowerCase(Locale.ROOT);
+    if (BAD_ATTRIBUTES.contains(name)
+        || (area.generatedIds() && ID.equals(name) && isGeneratedId(attribute.value()))) {
       return Stream.of(AttributeRemoval.remove(text, area, attribute, true));
     }
-    if (STYLE.equals(attribute.name())) {
+    if (STYLE.equals(name)) {
       return StyleDeclarations.analyze(text, area, attribute);
     }
     return Stream.empty();
   }
 
-  private static boolean isGeneratedId(final String value) {
+  private static boolean isGeneratedId(@Nullable final String value) {
+    if (value == null) {
+      return false;
+    }
     final String id = value.strip();
     return GENERATED_ID_PREFIXES.stream().anyMatch(id::startsWith)
         || NUMERIC_ID.matcher(id).matches();

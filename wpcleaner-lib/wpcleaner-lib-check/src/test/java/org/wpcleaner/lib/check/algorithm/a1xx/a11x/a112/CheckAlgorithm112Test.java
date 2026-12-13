@@ -60,7 +60,7 @@ class CheckAlgorithm112Test {
             "<center id=\"cx3\">a</center>",
             "<small class=\"x\" id=\"123\">a</small>",
             "<div id=\" mw1 \">a</div>",
-            "<div {{X}}id=\"mw1\">a</div>");
+            "<div {{X}} id=\"mw1\">a</div>");
     final List<String> ignored =
         List.of(
             "<span id=\"mw12\">a</span>",
@@ -68,6 +68,7 @@ class CheckAlgorithm112Test {
             "<div id=\"\">a</div>",
             "<div id>a</div>",
             "<div data-id=\"mw1\">a</div>",
+            "<div {{X| id=\"mw1\"}}>a</div>",
             "<!-- <div id=\"mw12\">a</div> -->",
             "<nowiki><div id=\"mw12\">a</div></nowiki>");
 
@@ -194,6 +195,27 @@ class CheckAlgorithm112Test {
             List.of(error(begin, first.indexOf('>'), "", false)), List.of(error(4, 63, "", false)));
   }
 
+  @DisplayName("should analyze styles between backslash-escaped quotes")
+  @Test
+  void analyzeEscapedQuotes() {
+    // GIVEN
+    final List<String> texts =
+        List.of(
+            "<div style=\\\"-moz-box-shadow: 1px\\\">a</div>",
+            "<div class=\"x\" style=\\\"background: -moz-linear-gradient(top, red)\\\">a</div>");
+
+    // WHEN
+    final List<List<CheckError>> errors = texts.stream().map(this::analyze).toList();
+
+    // THEN
+    final int property = texts.getFirst().indexOf("-moz");
+    final String second = texts.get(1);
+    Assertions.assertThat(errors)
+        .containsExactly(
+            List.of(error(property, property + 20, "box-shadow: 1px", false)),
+            List.of(error(second.indexOf(" style"), second.indexOf('>'), "", false)));
+  }
+
   @DisplayName("should keep standard attributes and styles")
   @Test
   void ignoreStandardAttributes() {
@@ -208,6 +230,7 @@ class CheckAlgorithm112Test {
             "<!--\n{| id=\"mw1\"\n| id=\"mw2\" | a\n|}\n-->",
             "<pre>\n{| id=\"mw1\"\n| id=\"mw2\" | a\n|}\n</pre>",
             "<math>\n{| id=\"mw1\"\n|}\n</math>",
+            "{| class=x <!-- contenteditable=true -->\n| <!-- id=\"mw2\" --> class=x | a\n|}",
             "Text contenteditable=\"true\" id=\"mw1\" style=\"-moz-box-shadow: 1px\"");
 
     // WHEN

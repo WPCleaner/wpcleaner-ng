@@ -12,10 +12,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112.AttributeAreas.AttributeArea;
-import org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112.AttributeScanner.Attribute;
 
 final class StyleDeclarations {
 
@@ -40,7 +40,7 @@ final class StyleDeclarations {
   private StyleDeclarations() {}
 
   static Stream<CheckError> analyze(
-      final String text, final AttributeArea area, final Attribute style) {
+      final String text, final AttributeArea area, final TagAttribute style) {
     final List<Declaration> declarations = parse(text, style);
     return IntStream.range(0, declarations.size())
         .boxed()
@@ -50,7 +50,7 @@ final class StyleDeclarations {
   private static Optional<CheckError> analyzeDeclaration(
       final String text,
       final AttributeArea area,
-      final Attribute style,
+      final TagAttribute style,
       final List<Declaration> declarations,
       final int index) {
     final Declaration declaration = declarations.get(index);
@@ -79,7 +79,7 @@ final class StyleDeclarations {
   private static CheckError remove(
       final String text,
       final AttributeArea area,
-      final Attribute style,
+      final TagAttribute style,
       final List<Declaration> declarations,
       final int index,
       final boolean automatic) {
@@ -96,7 +96,7 @@ final class StyleDeclarations {
         automatic);
   }
 
-  private static List<Declaration> parse(final String text, final Attribute style) {
+  private static List<Declaration> parse(final String text, final TagAttribute style) {
     final List<Declaration> declarations = new ArrayList<>();
     int begin = style.valueBegin();
     while (begin < style.valueEnd()) {

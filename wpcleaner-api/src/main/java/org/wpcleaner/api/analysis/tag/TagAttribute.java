@@ -9,4 +9,9 @@ import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
 
 public record TagAttribute(int begin, int end, String name, @Nullable String value, int valueBegin)
-    implements Element {}
+    implements Element {
+
+  public int valueEnd() {
+    return value == null ? valueBegin : valueBegin + value.length();
+  }
+}

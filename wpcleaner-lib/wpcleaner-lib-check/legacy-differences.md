@@ -470,3 +470,6 @@ One section per error, in number order. Add or update the section of an error in
 - `-moz-linear-gradient(` is detected in property values, with a manual suggestion removing the declaration. Legacy
   never matched it.
 - Not ported: replacing the column properties with the column templates of the wiki (`COLUMNS_TEMPLATES`).
+- Attributes come from the page analysis, like the attributes of tags: attributes inside comments are ignored, values
+  between backslash-escaped quotes (`style=\"…\"`) are analyzed, and in tables the attributes stop at the first text
+  that isn't an attribute (a stray quote, `=`, `<`…).
