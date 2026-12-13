@@ -419,6 +419,9 @@ One section per error, in number order. Add or update the section of an error in
   straight quotes, is reported with straight quotes suggested, automatically for `“` and `”`.
 - The `group` attribute is checked like `name` for unbalanced quotes (`<ref group="a>`) and typographic quotes:
   legacy checked only `name`.
+- Extra `/` or quotes between the last attribute and the tag end (`<ref name="a"" />`, `<ref name="a"//>`) are
+  reported, and removed automatically, except a `/` in a start tag (`<ref name="a"/ >`, maybe meant as
+  self-closing): legacy reported nothing.
 
 ## 105 – heading should begin with "="
 

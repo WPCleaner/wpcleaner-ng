@@ -44,6 +44,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 104 – FIXED (the enclosing ref tag reported, without suggestion): broken tag followed by a valid one `<ref n<ref name="laureats" />`: NG reports the valid tag instead of `<ref n` (inferred: the inner tag is unparsed) → misleading text, 1 page (*40e cérémonie des AVN Awards*). frwiki 2026-12 (16th run).
 - 104 – FIXED (a name between typographic quotes reported, with straight quotes suggested, automatic for “ and ”): unquoted name between typographic quotes `<ref name=“abbaye”>`: valid for MediaWiki (the quotes are part of the name) but probably meant as straight quotes; legacy reports, NG silent → legacy only, part of ~142 pages. frwiki 2026-12 (16th run).
 - 104 – FIXED (`group` checked like `name`, balanced quotes suggested): unbalanced quote in `group` `<ref group="grec>`: NG checked only `name` → legacy only, 5 pages. frwiki 2026-12 (16th run).
+- 104 – FIXED (extra `/` or quotes before the tag end reported and removed): `<ref name="philippe" / />`, `<ref name="x"" />`, `<ref name="x"//>`: valid tags for the page analysis, NG silent → legacy only, 6 pages. frwiki 2026-12 (16th run).
 
 ## NG right, legacy wrong
 

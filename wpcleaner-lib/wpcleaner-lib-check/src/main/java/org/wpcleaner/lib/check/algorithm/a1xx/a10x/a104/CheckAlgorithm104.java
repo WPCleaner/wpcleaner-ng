@@ -78,7 +78,9 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
           : analyzeUnparsedTagStart(text, index);
     }
     if (tag != null && !isBrokenRef(text, tag)) {
-      return isRef(tag) ? analyzeAttributeValues(text, tag) : Optional.empty();
+      return isRef(tag)
+          ? analyzeAttributeValues(text, tag).or(() -> analyzeTagEnd(text, tag))
+          : Optional.empty();
     }
     if (tag != null && hasOnlyEmptyName(tag)) {
       return Optional.of(
@@ -141,6 +143,13 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
               : List.of());
     }
     return Optional.empty();
+  }
+
+  private static Optional<CheckError> analyzeTagEnd(final String text, final TagElement tag) {
+    return RefTagEndReplacements.compute(text, tag)
+        .map(
+            replacement ->
+                new CheckError(ALGORITHM_NUMBER, tag.begin(), tag.end(), List.of(replacement)));
   }
 
   private static boolean isGuessableValue(final String value) {
