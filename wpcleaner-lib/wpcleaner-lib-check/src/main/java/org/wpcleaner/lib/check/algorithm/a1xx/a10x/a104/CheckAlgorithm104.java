@@ -1,0 +1,133 @@
+package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a104;
+
+/*
+ * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Component;
+import org.wpcleaner.api.analysis.Element;
+import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.tag.HtmlTagType;
+import org.wpcleaner.api.analysis.tag.TagAttribute;
+import org.wpcleaner.api.analysis.tag.TagElement;
+import org.wpcleaner.api.analysis.tag.TagKind;
+import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.lib.check.CheckAlgorithm;
+import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
+import org.wpcleaner.lib.check.algorithm.TextExclusions;
+
+@Component
+public class CheckAlgorithm104 implements CheckAlgorithm {
+
+  static final int ALGORITHM_NUMBER = 104;
+  private static final String NAME_ATTRIBUTE = "name";
+  private static final String QUOTES = "\"'";
+  private static final char ESCAPE = '\\';
+
+  @Override
+  public int number() {
+    return ALGORITHM_NUMBER;
+  }
+
+  @Override
+  public List<CheckError> analyze(final PageAnalysis analysis) {
+    final String text = analysis.getText();
+    final IgnoredAreas ignoredAreas = findIgnoredAreas(analysis);
+    final Map<Integer, TagElement> tagsByBegin =
+        analysis.getTags().stream()
+            .collect(
+                Collectors.toMap(TagElement::begin, Function.identity(), (first, second) -> first));
+    return IntStream.iterate(
+            text.indexOf(TagElement.TOKEN_START),
+            index -> index >= 0,
+            index -> text.indexOf(TagElement.TOKEN_START, index + 1))
+        .filter(index -> !ignoredAreas.contains(index))
+        .mapToObj(index -> analyzeTagStart(text, index, tagsByBegin.get(index)))
+        .flatMap(Optional::stream)
+        .toList();
+  }
+
+  private static IgnoredAreas findIgnoredAreas(final PageAnalysis analysis) {
+    return new IgnoredAreas(
+        TextExclusions.of(analysis),
+        analysis.getCompleteTags().stream()
+            .filter(
+                tag -> HtmlTagType.CODE.getNormalizedName().equals(tag.startTag().normalizedName()))
+            .<Element>map(tag -> tag)
+            .toList());
+  }
+
+  private static Optional<CheckError> analyzeTagStart(
+      final String text, final int index, @Nullable final TagElement tag) {
+    if (tag != null && !isBrokenRef(text, tag)) {
+      return Optional.empty();
+    }
+    if (tag != null && hasOnlyEmptyName(tag)) {
+      return Optional.of(
+          new CheckError(
+              ALGORITHM_NUMBER,
+              tag.begin(),
+              tag.end(),
+              List.of(new Replacement(RefNameReplacements.REF_WITHOUT_NAME, true))));
+    }
+    return RefNameTag.find(text, index)
+        .map(
+            refName ->
+                new CheckError(
+                    ALGORITHM_NUMBER,
+                    refName.begin(),
+                    refName.end(),
+                    RefNameReplacements.compute(text, refName)));
+  }
+
+  private static boolean isBrokenRef(final String text, final TagElement tag) {
+    return WikiTagType.REF.getNormalizedName().equals(tag.normalizedName())
+        && tag.attributes().stream()
+            .anyMatch(
+                attribute ->
+                    attribute.value() == null
+                        || (NAME_ATTRIBUTE.equalsIgnoreCase(attribute.name())
+                            && isInvalidName(text, attribute, attribute.value())));
+  }
+
+  private static boolean hasOnlyEmptyName(final TagElement tag) {
+    return tag.kind() == TagKind.START
+        && tag.attributes().size() == 1
+        && NAME_ATTRIBUTE.equalsIgnoreCase(tag.attributes().getFirst().name())
+        && "".equals(tag.attributes().getFirst().value());
+  }
+
+  private static boolean isInvalidName(
+      final String text, final TagAttribute attribute, final String value) {
+    if (value.isEmpty()) {
+      return true;
+    }
+    final int openingQuote = attribute.valueBegin() - 1;
+    if (openingQuote < 0
+        || QUOTES.indexOf(text.charAt(openingQuote)) < 0
+        || (openingQuote > 0 && text.charAt(openingQuote - 1) == ESCAPE)) {
+      return isFollowedByQuote(text, attribute.valueBegin() + value.length());
+    }
+    return hasUnbalancedQuotes(text, openingQuote, attribute.valueBegin(), value);
+  }
+
+  private static boolean isFollowedByQuote(final String text, final int valueEnd) {
+    return valueEnd < text.length() && QUOTES.indexOf(text.charAt(valueEnd)) >= 0;
+  }
+
+  private static boolean hasUnbalancedQuotes(
+      final String text, final int openingQuote, final int valueBegin, final String value) {
+    final int closingQuote = valueBegin + value.length();
+    return closingQuote >= text.length() || text.charAt(closingQuote) != text.charAt(openingQuote);
+  }
+}
