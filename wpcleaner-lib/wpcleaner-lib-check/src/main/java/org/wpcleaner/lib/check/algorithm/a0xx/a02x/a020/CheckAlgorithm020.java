@@ -12,6 +12,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.html.HtmlCharacter;
+import org.wpcleaner.lib.check.algorithm.html.HtmlEntityNames;
 import org.wpcleaner.lib.check.algorithm.html.HtmlNamedEntity;
 
 @Component
@@ -19,6 +20,7 @@ public class CheckAlgorithm020 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 20;
   private static final List<HtmlCharacter> HTML_CHARACTERS = List.of(HtmlCharacter.SYMBOL_DAGGER);
+  private static final HtmlEntityNames HTML_ENTITY_NAMES = HtmlEntityNames.of(HTML_CHARACTERS);
 
   @Override
   public int number() {
@@ -27,7 +29,7 @@ public class CheckAlgorithm020 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    return HtmlNamedEntity.findWithSemicolon(analysis, HTML_CHARACTERS).stream()
+    return HtmlNamedEntity.findWithSemicolon(analysis, HTML_ENTITY_NAMES).stream()
         .map(
             entity ->
                 new CheckError(

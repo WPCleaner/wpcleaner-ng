@@ -5,13 +5,12 @@ package org.wpcleaner.lib.check.algorithm.html;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.Collection;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.PageAnalysisCacheKey;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
@@ -21,60 +20,68 @@ public record HtmlNamedEntity(int begin, int end, HtmlCharacter character) {
 
   private static final char AMPERSAND = '&';
   private static final char SEMICOLON = ';';
+  private static final PageAnalysisCacheKey<TextExclusions> CACHED_EXCLUSIONS =
+      new PageAnalysisCacheKey<>(HtmlNamedEntity::createExclusions);
 
   public static List<HtmlNamedEntity> findWithSemicolon(
-      final PageAnalysis analysis, final Collection<HtmlCharacter> characters) {
+      final PageAnalysis analysis, final HtmlEntityNames names) {
     final String text = analysis.getText();
     return find(
         analysis,
-        ampersand ->
-            characters.stream()
-                .map(character -> of(text, ampersand, character))
-                .filter(entity -> isAt(text, entity.end(), SEMICOLON))
-                .map(entity -> new HtmlNamedEntity(ampersand, entity.end() + 1, entity.character()))
-                .findFirst());
+        ampersand -> {
+          final int nameBegin = ampersand + 1;
+          final int searchEnd = Math.min(text.length(), nameBegin + names.longestName() + 1);
+          for (int semicolon = nameBegin; semicolon < searchEnd; semicolon++) {
+            if (text.charAt(semicolon) == SEMICOLON) {
+              final int entityEnd = semicolon + 1;
+              return names
+                  .find(text.substring(nameBegin, semicolon))
+                  .map(character -> new HtmlNamedEntity(ampersand, entityEnd, character));
+            }
+          }
+          return Optional.empty();
+        });
   }
 
   public static List<HtmlNamedEntity> findWithoutSemicolon(
-      final PageAnalysis analysis, final Collection<HtmlCharacter> characters) {
+      final PageAnalysis analysis, final HtmlEntityNames names) {
     final String text = analysis.getText();
-    final List<HtmlCharacter> longestFirst =
-        characters.stream()
-            .sorted(
-                Comparator.comparingInt(
-                        (HtmlCharacter character) -> character.getEntityName().length())
-                    .reversed())
-            .toList();
     return find(
         analysis,
-        ampersand ->
-            longestFirst.stream()
-                .map(character -> of(text, ampersand, character))
-                .filter(entity -> entity.end() <= text.length())
-                .findFirst()
-                .filter(entity -> !isAt(text, entity.end(), SEMICOLON)));
+        ampersand -> {
+          final int nameBegin = ampersand + 1;
+          for (int nameEnd = Math.min(text.length(), nameBegin + names.longestName());
+              nameEnd > nameBegin;
+              nameEnd--) {
+            final Optional<HtmlCharacter> character =
+                names.find(text.substring(nameBegin, nameEnd));
+            if (character.isPresent()) {
+              return isAt(text, nameEnd, SEMICOLON)
+                  ? Optional.empty()
+                  : Optional.of(new HtmlNamedEntity(ampersand, nameEnd, character.get()));
+            }
+          }
+          return Optional.empty();
+        });
   }
 
   private static List<HtmlNamedEntity> find(
       final PageAnalysis analysis, final EntityFinder finder) {
     final String text = analysis.getText();
-    final TextExclusions exclusions = createExclusions(analysis);
-    return IntStream.range(0, text.length())
-        .filter(index -> text.charAt(index) == AMPERSAND)
-        .filter(index -> !exclusions.contains(index))
-        .boxed()
-        .flatMap(index -> finder.findAt(index).stream())
-        .toList();
-  }
-
-  private static HtmlNamedEntity of(
-      final String text, final int ampersand, final HtmlCharacter character) {
-    final String name = character.getEntityName();
-    final int nameBegin = ampersand + 1;
-    return new HtmlNamedEntity(
-        ampersand,
-        text.startsWith(name, nameBegin) ? nameBegin + name.length() : Integer.MAX_VALUE,
-        character);
+    final int firstAmpersand = text.indexOf(AMPERSAND);
+    if (firstAmpersand < 0) {
+      return List.of();
+    }
+    final TextExclusions exclusions = analysis.getCached(CACHED_EXCLUSIONS);
+    final List<HtmlNamedEntity> entities = new ArrayList<>();
+    for (int ampersand = firstAmpersand;
+        ampersand >= 0;
+        ampersand = text.indexOf(AMPERSAND, ampersand + 1)) {
+      if (!exclusions.contains(ampersand)) {
+        finder.findAt(ampersand).ifPresent(entities::add);
+      }
+    }
+    return List.copyOf(entities);
   }
 
   private static boolean isAt(final String text, final int index, final char character) {
