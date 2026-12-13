@@ -110,6 +110,32 @@ class CheckAlgorithm105Test {
     Assertions.assertThat(errors).isEmpty();
   }
 
+  @DisplayName("should ignore headings preceded by comments on their line")
+  @Test
+  void ignoreHeadingsPrecededByComments() {
+    // GIVEN
+    final String text = "<!-- a --><!-- b -->== History ==\n<!-- c\nd -->=== Early years ===";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
+  @DisplayName("should report a heading without opening equal signs after a comment")
+  @Test
+  void reportHeadingWithoutOpeningEqualsAfterComment() {
+    // GIVEN
+    final String text = "<!-- a -->History ==";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors).containsExactly(error(text, "History ==", "== History =="));
+  }
+
   @DisplayName("should report equal signs in other functions")
   @Test
   void reportInOtherFunctions() {

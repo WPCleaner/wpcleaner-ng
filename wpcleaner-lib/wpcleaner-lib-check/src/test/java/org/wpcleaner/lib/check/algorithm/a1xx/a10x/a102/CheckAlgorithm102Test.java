@@ -144,6 +144,17 @@ class CheckAlgorithm102Test {
             new CheckError(ALGORITHM, 107, 112, List.of()));
   }
 
+  @DisplayName("should ignore PMID parameters holding only comments")
+  @Test
+  void ignorePmidParametersWithOnlyComments() {
+    // WHEN
+    final List<CheckError> errors =
+        analyze("A {{Article|pmid=<!-- c -->}} b {{Article|pmid = <!-- c --> <!-- d -->\n}} c");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should check the configured parameters of PMID templates")
   @Test
   void reportPmidTemplates() {

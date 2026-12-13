@@ -312,9 +312,17 @@ class CheckAlgorithm010Test {
     final String startingTemplate = "[[{{1er|régiment}} b]]";
     final String parameter = "[[C{{{1}}}]]";
     final String interwiki = "[[w:Lee Enfield {{n°|4}}|a]]";
+    final String emptyTemplateName = "[[Festival{{|32e| festival}} du film]]";
     final String text =
         String.join(
-            " ", template, startingTemplate, parameter, interwiki, "[[D|{{e}}]]", "[[w:E|{{f}}]]");
+            " ",
+            template,
+            startingTemplate,
+            parameter,
+            interwiki,
+            emptyTemplateName,
+            "[[D|{{e}}]]",
+            "[[w:E|{{f}}]]");
 
     // WHEN
     final List<CheckError> errors = analyze(ARTICLE, text);
@@ -325,7 +333,8 @@ class CheckAlgorithm010Test {
             unclosed(text, template),
             unclosed(text, startingTemplate),
             unclosed(text, parameter),
-            unclosed(text, interwiki));
+            unclosed(text, interwiki),
+            unclosed(text, emptyTemplateName));
   }
 
   @DisplayName("should report without replacement a link with an invalid title")

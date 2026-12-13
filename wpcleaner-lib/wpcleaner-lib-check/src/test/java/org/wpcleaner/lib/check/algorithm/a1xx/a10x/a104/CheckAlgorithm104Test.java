@@ -71,6 +71,93 @@ class CheckAlgorithm104Test {
                 ALGORITHM, 1, 1 + tag.length(), List.of(new Replacement(replacement, automatic))));
   }
 
+  @DisplayName("should suggest straight quotes for a name between typographic quotes")
+  @ParameterizedTest(name = "{0} -> {1} (automatic: {2})")
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '`',
+      value = {
+        "<ref name=“abbaye”>|<ref name=\"abbaye\">|true",
+        "<ref name=”a:b”>|<ref name=\"a:b\">|true",
+        "<ref name=“abbaye”/>|<ref name=\"abbaye\"/>|true",
+        "<ref name=“a” group=b>|<ref name=\"a\" group=b>|true",
+        "<ref name=„a”>|<ref name=\"a\">|false",
+        "<ref name=«a»>|<ref name=\"a\">|false",
+        "<ref group=“N”>|<ref group=\"N\">|true",
+      })
+  void suggestStraightQuotes(final String tag, final String replacement, final boolean automatic) {
+    // GIVEN
+    final PageAnalysis analysis =
+        PageAnalysisTestFactory.createPageAnalysis(TITLE, "a" + tag + "text</ref> b");
+
+    // WHEN
+    final List<CheckError> errors = algorithm.analyze(analysis);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 1, 1 + tag.length(), List.of(new Replacement(replacement, automatic))));
+  }
+
+  @DisplayName("should suggest balanced quotes for a broken reference group")
+  @ParameterizedTest(name = "{0} -> {1} (automatic: {2})")
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '`',
+      value = {
+        "<ref group=\"grec>|<ref group=\"grec\">|true",
+        "<ref name=\"a\" group=\"grec>|<ref name=\"a\" group=\"grec\">|true",
+        "<ref group=grec\">|<ref group=\"grec\">|true",
+        "<REF GROUP=\"grec>|<REF GROUP=\"grec\">|true",
+        "<ref group=\"a:b>|<ref group=\"a:b\">|false",
+      })
+  void suggestBalancedQuotesForGroup(
+      final String tag, final String replacement, final boolean automatic) {
+    // GIVEN
+    final PageAnalysis analysis =
+        PageAnalysisTestFactory.createPageAnalysis(TITLE, "a" + tag + "text</ref> b");
+
+    // WHEN
+    final List<CheckError> errors = algorithm.analyze(analysis);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 1, 1 + tag.length(), List.of(new Replacement(replacement, automatic))));
+  }
+
+  @DisplayName("should remove extra slashes or quotes before the end of a reference tag")
+  @ParameterizedTest(name = "{0} -> {1} (automatic: {2})")
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '`',
+      value = {
+        "<ref name=\"philippe\" / />|<ref name=\"philippe\" />|true",
+        "<ref name=\"x\"\" />|<ref name=\"x\" />|true",
+        "<ref name=\"x\"//>|<ref name=\"x\" />|true",
+        "<ref name=\"Le Soir\" '/>|<ref name=\"Le Soir\" />|true",
+        "<ref name=\"x\" \">|<ref name=\"x\">|true",
+        "<ref name=a group=\"b\"'>|<ref name=a group=\"b\">|true",
+        "<ref name=\"n\"/ >|<ref name=\"n\">|false",
+      })
+  void removeExtraCharactersAtTagEnd(
+      final String tag, final String replacement, final boolean automatic) {
+    // GIVEN
+    final PageAnalysis analysis =
+        PageAnalysisTestFactory.createPageAnalysis(TITLE, "a" + tag + "text</ref> b");
+
+    // WHEN
+    final List<CheckError> errors = algorithm.analyze(analysis);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM, 1, 1 + tag.length(), List.of(new Replacement(replacement, automatic))));
+  }
+
   @DisplayName("should report without suggestion a broken reference name that can't be guessed")
   @ParameterizedTest(name = "{0}")
   @CsvSource(
@@ -82,6 +169,8 @@ class CheckAlgorithm104Test {
         "<ref name=a\"b:c\">",
         "<ref name b:c>",
         "<ref name=\"\" group=\"a\">",
+        "<ref group=\"a' />",
+        "<ref group=\"a />",
       })
   void reportWithoutSuggestion(final String tag) {
     // GIVEN
@@ -115,6 +204,22 @@ class CheckAlgorithm104Test {
             new CheckError(ALGORITHM, 32, 41, List.of()));
   }
 
+  @DisplayName("should report the enclosing reference tag of a reference name inside it")
+  @Test
+  void reportEnclosingReferenceTag() {
+    // GIVEN
+    final String brokenTag = "<ref n<ref name=\"a\" />";
+    final PageAnalysis analysis =
+        PageAnalysisTestFactory.createPageAnalysis(TITLE, "b" + brokenTag + "ame=\"a\" /> c");
+
+    // WHEN
+    final List<CheckError> errors = algorithm.analyze(analysis);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(new CheckError(ALGORITHM, 1, 1 + brokenTag.length(), List.of()));
+  }
+
   @DisplayName("should not report correct tags and tags in ignored areas")
   @Test
   void ignoreCorrectTags() {
@@ -123,10 +228,11 @@ class CheckAlgorithm104Test {
         PageAnalysisTestFactory.createPageAnalysis(
             TITLE,
             """
-            <ref name="a">x</ref> <ref name=b/> <ref name='c' group=d>y</ref> <ref group="e>
+            <ref name="a">x</ref> <ref name=b/> <ref name='c' group=d>y</ref> <ref group="">
             <ref names="f> <references name> <span name> <span name=""> <refname="k> <ref>z</ref>
             <!-- <ref name="g> --> <nowiki><ref name="h></nowiki> <code><ref name="i></code>
-            <ref name=\\"j\\">
+            <ref name=\\"j\\"> <ref name="“l”"> <ref name=“> <ref name=l’m>
+            <ref name="m" /> <ref name="o" > <ref name=p />
             """);
 
     // WHEN

@@ -229,6 +229,7 @@ public final class PageAnalysisTestFactory {
             new MagicWord(
                 "nonewsectionlink", List.of("__NONEWSECTIONLINK__"), false, true, false, false),
             new MagicWord("tag", List.of("tag"), false, false, true, false),
+            new MagicWord("time", List.of("time"), false, false, true, false),
             new MagicWord("img_alt", List.of("alt=$1"), true, false, false, false),
             new MagicWord("img_link", List.of("lien=$1", "link=$1"), true, false, false, false),
             new MagicWord("img_right", List.of("droite", "right"), true, false, false, false),

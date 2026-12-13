@@ -113,6 +113,23 @@ class CheckAlgorithm060Test {
         .containsExactly(Assertions.tuple(begin, begin + 2));
   }
 
+  @DisplayName(
+      "should match a closing bracket with an opening bracket left open in a nested template")
+  @Test
+  void matchBracketOpenedInNestedTemplate() {
+    // GIVEN
+    final String text =
+        "{{Prononciation API|{{nowrap|[{{Coloré|a}}}}əɹ]}} {{Externe|{{Interne|[[Paris]]}}]}}";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::begin)
+        .containsExactly(text.lastIndexOf("]}}"));
+  }
+
   @DisplayName("should ignore the templates and parameters given by legacy properties")
   @Test
   void ignoreTemplatesFromLegacy() {

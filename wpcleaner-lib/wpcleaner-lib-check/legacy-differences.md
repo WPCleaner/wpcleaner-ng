@@ -165,6 +165,8 @@ One section per error, in number order. Add or update the section of an error in
 - A template nested in a parameter is checked on its own, not again as part of the parameter of the outer template.
   Legacy reported the same `]` once per template level. As a result, the content of an ignored template
   (`{{math|]0,1]}}`) is also ignored when it is nested in another template.
+- A `[` left open by a nested template matches a `]` written after it in the parameter
+  (`{{Prononciation API|{{nowrap|[a}}b]}}`), as on the rendered page.
 - All the tags whose content isn't wikitext are skipped, not only the legacy list (`math`, `chem`, `nowiki`, `score`,
   `source`, `syntaxhighlight`).
 
@@ -172,6 +174,11 @@ One section per error, in number order. Add or update the section of an error in
 
 - Texts differing from the target only by entities (`[[12 mars|12&nbsp;mars]]`) are still reported.
 - Suggestions dropping a comment of the link are manual.
+- Interwiki links whose text is the link as written (`[[:en:Paris|en:Paris]]`, `[[wikt:chat|''wikt:chat'']]`) are
+  reported, like Check Wiki does: legacy checks internal links only.
+- A dot alone before the text (`[[Annette Wieviorka|.Annette Wieviorka]]`) is reported, like Check Wiki does, except
+  before a file extension of up to 4 letters or digits (`[[PDF|.PDF]]`) or a number (`[[280 British|.280 British]]`):
+  legacy never reports it.
 
 ## 066 – image caption fully in small
 
@@ -404,8 +411,10 @@ One section per error, in number order. Add or update the section of an error in
 ## 104 – unbalanced quotes or empty name in a reference tag
 
 - Detection relies on the page analysis: a `<ref>` tag whose attributes are parsed correctly is not reported. A
-  parsed `<ref>` is reported when an attribute has no value, or its `name` is empty, has unbalanced quotes
-  (`<ref name="a>`) or is followed by a quote (`<ref name=a">`). Legacy scanned the text only.
+  parsed `<ref>` is reported when an attribute has no value, or its `name` is empty, or its `name` or `group` has
+  unbalanced quotes (`<ref name="a>`) or is followed by a quote (`<ref name=a">`). Legacy scanned the text only.
+- Mixed quotes (`<ref name='a">`), probably a user mistake, are reported as unbalanced quotes: legacy checked one
+  kind of quote at a time and reported nothing.
 - Tags inside `<code>` are ignored, like comments and `<nowiki>`.
 - `<ref` and `name` are found whatever their case (`<REF NAME="a>`).
 - A start tag with only an empty name (`<ref name="">`) is replaced with `<ref>` automatically.
@@ -413,6 +422,15 @@ One section per error, in number order. Add or update the section of an error in
   it into a start tag without end.
 - A name with characters other than letters, digits and ` -_,.` is also recovered after a quote right after the
   equal sign (`<ref name="a:b>` gives `<ref name="a:b">`): legacy gave no suggestion.
+- A reference name tag inside a `<ref>` tag that is not reported otherwise (`<ref n<ref name="a" />`, MediaWiki
+  reads the whole as one tag) reports the enclosing tag, without suggestion: legacy reported nothing.
+- An unquoted name between typographic quotes (`<ref name=“a”>`), valid for MediaWiki but probably meant as
+  straight quotes, is reported with straight quotes suggested, automatically for `“` and `”`.
+- The `group` attribute is checked like `name` for unbalanced quotes (`<ref group="a>`) and typographic quotes:
+  legacy checked only `name`.
+- Extra `/` or quotes between the last attribute and the tag end (`<ref name="a"" />`, `<ref name="a"//>`) are
+  reported, and removed automatically, except a `/` in a start tag (`<ref name="a"/ >`, maybe meant as
+  self-closing): legacy reported nothing.
 
 ## 105 – heading should begin with "="
 

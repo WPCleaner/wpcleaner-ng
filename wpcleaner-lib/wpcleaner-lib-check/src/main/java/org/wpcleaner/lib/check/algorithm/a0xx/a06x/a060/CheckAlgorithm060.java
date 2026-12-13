@@ -121,7 +121,9 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
         if (exclusions.contains(index)) {
           index++;
         } else if (templateEnds.containsKey(index)) {
-          index = templateEnds.get(index);
+          final int templateEnd = templateEnds.get(index);
+          openingBrackets += countUnclosedOpeningBrackets(index, templateEnd);
+          index = templateEnd;
         } else if (current == OPENING_BRACKET) {
           openingBrackets++;
           index++;
@@ -135,6 +137,21 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
         }
       }
       return Optional.empty();
+    }
+
+    private int countUnclosedOpeningBrackets(final int begin, final int end) {
+      int openingBrackets = 0;
+      for (int index = begin; index < end; index++) {
+        if (!exclusions.contains(index)) {
+          final char current = text.charAt(index);
+          if (current == OPENING_BRACKET) {
+            openingBrackets++;
+          } else if (current == CLOSING_BRACKET && openingBrackets > 0) {
+            openingBrackets--;
+          }
+        }
+      }
+      return openingBrackets;
     }
 
     private CheckError createError(final int begin, final int parameterEnd) {
