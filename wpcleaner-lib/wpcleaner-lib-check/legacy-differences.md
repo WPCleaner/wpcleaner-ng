@@ -165,6 +165,8 @@ One section per error, in number order. Add or update the section of an error in
 - A template nested in a parameter is checked on its own, not again as part of the parameter of the outer template.
   Legacy reported the same `]` once per template level. As a result, the content of an ignored template
   (`{{math|]0,1]}}`) is also ignored when it is nested in another template.
+- A `[` left open by a nested template matches a `]` written after it in the parameter
+  (`{{Prononciation API|{{nowrap|[a}}b]}}`), as on the rendered page.
 - All the tags whose content isn't wikitext are skipped, not only the legacy list (`math`, `chem`, `nowiki`, `score`,
   `source`, `syntaxhighlight`).
 

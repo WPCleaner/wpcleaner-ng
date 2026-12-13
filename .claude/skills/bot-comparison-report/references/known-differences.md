@@ -20,7 +20,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 
 ## Change needed (NG defects)
 
-- 060 – `[` opened in a nested template and closed in the parent parameter `{{Prononciation API|{{nowrap|[{{Coloré|…}}}}əɹ]}}`: `CheckAlgorithm060` skips nested templates when counting `[`, so the `]` is unmatched; legacy does not skip nested templates (inferred) → NG false positive, 1 sampled page (*Islandais*, 10 hits). frwiki 2026-11 (9th run).
+None.
 
 ## Decision needed (to ask the maintainer, not to fix)
 
@@ -93,6 +93,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 076 – FIXED (#362, image and interwiki link targets checked; confirmed in the 14th run: Check Wiki only 114 → 0, NG 152 / Check Wiki 150): `%20` in image links (`[[Fichier:X%20Y.jpg]]`) and interwiki links (`[[:en:X%20Y]]`): Check Wiki reports them, NG and legacy only internal links (`getInternalLinks`) and `[[http…%20…]]` → Check Wiki only, 113 pages (61 images, 53 interwiki). FIXED (decided: report image and interwiki link targets too; a caption or link text keeps its `%20`; language links without a leading colon not seen, not covered). frwiki 2026-11 (13th run).
 - 078 – repeated `<references group="x"/>` with refs of the group between them: valid in MediaWiki (each list shows the refs since the previous one), reported by NG like legacy `CheckErrorAlgorithm078` (13 of 63 sampled pages, e.g. *11e législature de la Colombie-Britannique*); the others are real duplicates (empty repeated lists in the Saskatchewan législature pages). Check Wiki lists 1 page (*Khodja*, not detected by NG). FIXED (decided: report only lists with no ref of their group between them; refs produced by templates such as `{{Note}}` are not seen, so lists separated only by them are still reported). frwiki 2026-11 (13th run).
 - 100 – FIXED (branch `check-100-li-starting-list-item`): `#<li value="N"> …` idiom to continue numbering (*Abbaye de Hardehausen*): reported by NG, and by legacy per its code → 108 of 151 NG pages, Check Wiki 0; `checkarticle.cgi`: no 100 on 12 such pages nor on 6 `</li>` pages. MediaWiki puts the `<li>` in the list (`#a↵#<li value="29">b` → `<li class="mw-empty-elt"></li><li value="29">b</li>`): a `<li>` start tag beginning a `#`/`*` item is no longer reported. frwiki 2026-12 (15th run).
+- 060 – FIXED (a `[` left open by a nested template counted in the parent parameter): `[` opened in a nested template and closed in the parent parameter `{{Prononciation API|{{nowrap|[{{Coloré|…}}}}əɹ]}}`: `CheckAlgorithm060` skips nested templates when counting `[`, so the `]` is unmatched; legacy does not skip nested templates (inferred) → NG false positive, 1 sampled page (*Islandais*, 10 hits). frwiki 2026-11 (9th run).
 
 ## Decided (intended differences)
 
