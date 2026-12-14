@@ -503,3 +503,10 @@ One section per error, in number order. Add or update the section of an error in
 - The template names are used as written in the configuration, without the namespace and first letter normalization
   of legacy.
 - Only references with a start and an end tag are considered, like legacy (`getCompleteTags`).
+
+## 505 – image without alternative description
+
+- An alternative description is the `alt` parameter (in any alias of the wiki) with a non-blank value, taken from the
+  parameter analyzed by the page analysis. Legacy took the text after the first `=` of the parameter.
+- Gallery images are not analyzed, as in legacy (only images with the `[[File:…]]` syntax).
+- No replacement is suggested, as in legacy.
