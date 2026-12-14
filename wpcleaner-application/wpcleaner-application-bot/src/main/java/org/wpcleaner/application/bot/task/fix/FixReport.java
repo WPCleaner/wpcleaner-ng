@@ -16,6 +16,8 @@ import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 public final class FixReport implements AutoCloseable {
 
+  private static final char WIKITEXT_LINE_END = '\n';
+
   private final BufferedWriter writer;
 
   public FixReport(final Path file) throws IOException {
@@ -34,7 +36,7 @@ public final class FixReport implements AutoCloseable {
                     .build(),
                 result,
                 algorithms));
-    writer.newLine();
+    writer.write(WIKITEXT_LINE_END);
     writer.flush();
   }
 

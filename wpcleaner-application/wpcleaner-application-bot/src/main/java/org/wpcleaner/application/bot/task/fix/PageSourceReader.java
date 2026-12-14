@@ -5,6 +5,7 @@ package org.wpcleaner.application.bot.task.fix;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
@@ -16,7 +17,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
@@ -92,11 +92,13 @@ public final class PageSourceReader {
   }
 
   private static List<Path> locateFiles(final String pattern) throws IOException {
-    final Path path = Path.of(pattern);
-    final Path folder = Objects.requireNonNullElse(path.getParent(), CURRENT_FOLDER);
+    final int folderEnd =
+        Math.max(pattern.lastIndexOf('/'), pattern.lastIndexOf(File.separatorChar));
+    final Path folder =
+        folderEnd < 0 ? CURRENT_FOLDER : Path.of(pattern.substring(0, folderEnd + 1));
+    final String fileNamePattern = pattern.substring(folderEnd + 1);
     final List<Path> files = new ArrayList<>();
-    try (DirectoryStream<Path> stream =
-        Files.newDirectoryStream(folder, path.getFileName().toString())) {
+    try (DirectoryStream<Path> stream = Files.newDirectoryStream(folder, fileNamePattern)) {
       stream.forEach(files::add);
     }
     if (files.isEmpty()) {
