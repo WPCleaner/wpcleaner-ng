@@ -6,9 +6,12 @@ package org.wpcleaner.application.bot;
  */
 
 import java.util.List;
+import java.util.stream.Stream;
 import org.springframework.boot.test.context.TestComponent;
 import org.wpcleaner.api.api.Credential;
 import org.wpcleaner.api.api.CredentialsReader;
+import org.wpcleaner.api.api.query.meta.siteinfo.Namespace;
+import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 import org.wpcleaner.application.base.ApplicationLogin;
@@ -18,6 +21,19 @@ public final class BotCredentialsReader implements CredentialsReader {
 
   public static final WikiDefinition WIKI = WikipediaDefinitions.FR;
   public static final String USERNAME = "Bot";
+  public static final List<Namespace> NAMESPACES =
+      Stream.concat(
+              ApplicationLogin.USER_NAMESPACES.stream(),
+              Stream.of(
+                  new Namespace(
+                      "Category",
+                      "first-letter",
+                      false,
+                      CommonNamespaces.CATEGORY.id,
+                      "Catégorie",
+                      "Catégorie",
+                      true)))
+          .toList();
 
   @Override
   public List<Credential> getCredentials() {

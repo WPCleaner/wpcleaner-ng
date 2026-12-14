@@ -122,6 +122,45 @@ class BotScriptReaderTest {
     Assertions.assertThat(script.algorithms()).containsExactlyInAnyOrder(17, 48);
   }
 
+  @DisplayName("should read an additional algorithms task")
+  @Test
+  void readAdditionalAlgorithmsTask() throws IOException {
+    // GIVEN
+    final Path file =
+        givenScript(
+            """
+            tasks:
+              - type: additionalAlgorithms
+                algorithms: [64, 566]
+            """);
+
+    // WHEN
+    final BotScript script = reader.read(file);
+
+    // THEN
+    Assertions.assertThat(script.tasks())
+        .containsExactly(new AdditionalAlgorithmsTask(Set.of(64, 566)));
+    Assertions.assertThat(script.algorithms()).containsExactlyInAnyOrder(64, 566);
+  }
+
+  @DisplayName("should reject additional algorithms tasks with unknown algorithms")
+  @Test
+  void readAdditionalAlgorithmsTaskWithUnknownAlgorithm() throws IOException {
+    // GIVEN
+    final Path file =
+        givenScript(
+            """
+            tasks:
+              - type: additionalAlgorithms
+                algorithms: [64, 999]
+            """);
+
+    // WHEN / THEN
+    Assertions.assertThatThrownBy(() -> reader.read(file))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("[999]");
+  }
+
   @DisplayName("should reject fix tasks listing pages of algorithms without list on Check Wiki")
   @Test
   void readFixTaskWithoutCheckWikiList() throws IOException {
