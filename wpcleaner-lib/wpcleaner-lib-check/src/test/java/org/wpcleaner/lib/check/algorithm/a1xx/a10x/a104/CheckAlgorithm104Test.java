@@ -100,6 +100,39 @@ class CheckAlgorithm104Test {
                 ALGORITHM, 1, 1 + tag.length(), List.of(new Replacement(replacement, automatic))));
   }
 
+  @DisplayName("should suggest straight quotes automatically only if the name keeps its content")
+  @ParameterizedTest(name = "{0} (automatic: {1})")
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '`',
+      value = {
+        "<ref name=\"other\">other</ref>|true",
+        "<ref name=\"a\">text</ref>|true",
+        "<ref name=\"a\">other</ref>|false",
+        "<ref name=\"a\" />|false",
+        "<ref name=\" a \">other</ref>|false",
+      })
+  void suggestStraightQuotesForTakenName(final String otherRef, final boolean automatic) {
+    // GIVEN
+    final String tag = "<ref name=“a”>";
+    final PageAnalysis analysis =
+        PageAnalysisTestFactory.createPageAnalysis(
+            TITLE, "a" + tag + "text</ref> b <ref name=“a” /> c " + otherRef);
+
+    // WHEN
+    final List<CheckError> errors = algorithm.analyze(analysis);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .first()
+        .isEqualTo(
+            new CheckError(
+                ALGORITHM,
+                1,
+                1 + tag.length(),
+                List.of(new Replacement("<ref name=\"a\">", automatic))));
+  }
+
   @DisplayName("should suggest balanced quotes for a broken reference group")
   @ParameterizedTest(name = "{0} -> {1} (automatic: {2})")
   @CsvSource(
