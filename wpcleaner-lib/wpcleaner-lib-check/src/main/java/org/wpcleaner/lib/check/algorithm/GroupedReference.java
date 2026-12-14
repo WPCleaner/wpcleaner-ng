@@ -12,7 +12,7 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 
-public record GroupedReference(String group, Element element) {
+public record GroupedReference(String group, Element element, TagElement startTag) {
 
   public static final String DEFAULT_GROUP = "";
   private static final String GROUP = "group";
@@ -21,11 +21,11 @@ public record GroupedReference(String group, Element element) {
       final PageAnalysis analysis, final WikiTagType tagType) {
     return Stream.concat(
         analysis.getCompleteTags(tagType).stream()
-            .map(tag -> new GroupedReference(findGroup(tag.startTag()), tag)),
+            .map(tag -> new GroupedReference(findGroup(tag.startTag()), tag, tag.startTag())),
         analysis.getTags().stream()
             .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
             .filter(tag -> tag.is(tagType))
-            .map(tag -> new GroupedReference(findGroup(tag), tag)));
+            .map(tag -> new GroupedReference(findGroup(tag), tag, tag)));
   }
 
   public static String findGroup(final TagElement tag) {
