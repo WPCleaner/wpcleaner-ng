@@ -510,3 +510,9 @@ One section per error, in number order. Add or update the section of an error in
   parameter analyzed by the page analysis. Legacy took the text after the first `=` of the parameter.
 - Gallery images are not analyzed, as in legacy (only images with the `[[File:…]]` syntax).
 - No replacement is suggested, as in legacy.
+
+## 506 – reference with a numeric name
+
+- Same detection as legacy: a `ref` tag, with content or self-closing, whose `name` attribute is made only of digits
+  once trimmed; the whole tag is reported and there is no suggestion.
+- Tags come from the page analysis, so `ref` tags inside comments are ignored.
