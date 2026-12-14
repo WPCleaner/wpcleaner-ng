@@ -535,3 +535,11 @@ One section per error, in number order. Add or update the section of an error in
 - Templates are matched by their normalized title (namespace, case of the first letter, underscores), a transclusion
   from another namespace (`{{:Foo}}`) is matched with its own namespace.
 - Like legacy, `<noinclude>`, `<includeonly>` and `<onlyinclude>` are not interpreted, and there is no replacement.
+
+## 509 – internal link could be compacted
+
+- Links with an empty text (`[[A|]]s`, unresolved pipe trick) are not reported. Legacy reported them and built `[[A|s]]`.
+- A link is compacted with the same builder as the other algorithms: when the compacted text is the target followed by a link trail (`[[Paris|Pari]]sian`), the result is the simple link (`[[Paris]]ian`).
+- The leading colon of the link is kept.
+- Image links are not reported (not internal links in the page analysis, legacy reported them when followed by letters).
+- The replacement is marked automatic, as the legacy automatic fix, which compacted every link.
