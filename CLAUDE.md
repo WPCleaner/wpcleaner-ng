@@ -84,6 +84,17 @@ If Gradle reports "ambiguous matches", the error lists the valid module names.
   if there is none, create `releases/v<next version>.md` by copying `releases/_template.md` and replacing `$version`.
 - Every change of interest for the user (new feature, visible change, bug fix) adds a line to the right section
   of the next release notes, in the same commit. Internal changes (refactoring, tests, tooling) don't.
+- In New features and Bug fixes, group the lines by theme under `### <Theme>` sub-headings (never `## `,
+  which `scripts/release.py` reads as a new section). Reuse an existing theme before creating one; current themes,
+  in this order: `Lists of pages`, `Page analysis`, `Check Wiki`, `Linter`, `Bot`.
+  Don't repeat the theme in its lines (`* Error 64: …` under `### Check Wiki`, not `* Check Wiki error 64: …`),
+  unless the line would no longer make sense without it (`* Bot application`).
+- Order the lines logically inside a theme, inserting a new line at its place rather than at the end:
+  - `Check Wiki`: general changes first (supported errors, display, menu, suggestions, global fixes, highlighting,
+    false positives), then one line per error by increasing error number; a line about several errors goes
+    with its lowest error number, after the lines about that error alone.
+  - `Page analysis` bug fixes: from the most general (titles, links) to the most specific (templates, tags).
+  - Other themes: related lines next to each other, the main feature before its refinements.
 - Actions the maintainer must do before publishing the release (screenshots to add or retake on the wiki,
   checks to run…) go in an optional last section `## :clipboard: TODO before release`, one bullet per action.
   Add it when needed, remove an item when it is done and the section when it is empty:
