@@ -98,6 +98,22 @@ class CheckAlgorithm067Test {
             error(text, "." + REF_A, "last", replacement(REF_A + ".", true)));
   }
 
+  @DisplayName("should keep the line breaks before the references after them")
+  @Test
+  void keepLineBreaksBeforeReferences() {
+    // GIVEN
+    final String text = "paragraph.\n\n" + REF_A + "Suite\nline. \n" + REF_A + "Suite";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Lyon", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(text, ".\n\n" + REF_A, "paragraph", replacement(REF_A + ".\n\n", true)),
+            error(text, ". \n" + REF_A, "line", replacement(REF_A + ".\n", true)));
+  }
+
   @DisplayName("should skip bold and italic before the following text, but not literal apostrophes")
   @Test
   void skipFormattingBeforeFollowingText() {

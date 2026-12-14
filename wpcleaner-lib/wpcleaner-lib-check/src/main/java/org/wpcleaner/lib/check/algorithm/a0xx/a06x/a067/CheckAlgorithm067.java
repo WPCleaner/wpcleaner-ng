@@ -6,6 +6,7 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a067;
  */
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,7 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
   private static final char SEMICOLON = ';';
   private static final char SPACE = ' ';
   private static final char NEW_LINE = '\n';
+  private static final String LINE_BREAK = "\n";
   private static final Pattern ENTITY =
       Pattern.compile("&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+)$");
 
@@ -159,6 +161,8 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
     final String movedSpaces = allPunctuation.startsWith(PERIOD) ? "" : spaces;
     final String comments =
         joinComments(context.analysis(), punctuationEnd, group.getFirst().begin());
+    final String lineBreaks =
+        extractLineBreaks(context.analysis(), punctuationEnd, group.getFirst().begin());
     final int afterReferences = SkippedCharacters.SPACES.forward(text, group.getLast().end());
     final int punctuationAfterEnd = skipPunctuationAfter(text, afterReferences);
     final String punctuationAfter = text.substring(afterReferences, punctuationAfterEnd);
@@ -186,17 +190,19 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
             replacements.add(
                 createReplacement(
                     abbreviation,
-                    comments + references + punctuationAfter,
-                    shortReferences + punctuationAfter)));
+                    comments + references + punctuationAfter + lineBreaks,
+                    shortReferences + punctuationAfter + lineBreaks)));
     replacements.add(
         new Replacement(
-            kept + movedSpaces + allPunctuation,
-            keptLabel + movedSpaces + allPunctuation,
+            kept + movedSpaces + allPunctuation + lineBreaks,
+            keptLabel + movedSpaces + allPunctuation + lineBreaks,
             automatic));
     if (!punctuationAfter.isEmpty() && !punctuationAfter.equals(allPunctuation)) {
       replacements.add(
           new Replacement(
-              kept + spaces + punctuationAfter, keptLabel + spaces + punctuationAfter, false));
+              kept + spaces + punctuationAfter + lineBreaks,
+              keptLabel + spaces + punctuationAfter + lineBreaks,
+              false));
     }
     return new CheckError(ALGORITHM_NUMBER, errorBegin, end, replacements);
   }
@@ -216,6 +222,19 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
         .filter(comment -> comment.begin() >= from && comment.end() <= to)
         .map(comment -> text.substring(comment.begin(), comment.end()))
         .collect(Collectors.joining());
+  }
+
+  private static String extractLineBreaks(
+      final PageAnalysis analysis, final int from, final int to) {
+    final StringBuilder whitespace = new StringBuilder(analysis.getText().substring(from, to));
+    analysis.getComments().stream()
+        .filter(comment -> comment.begin() >= from && comment.end() <= to)
+        .sorted(Comparator.comparingInt(CommentElement::begin).reversed())
+        .forEach(comment -> whitespace.delete(comment.begin() - from, comment.end() - from));
+    final int firstLineBreak = whitespace.indexOf(LINE_BREAK);
+    return firstLineBreak < 0
+        ? ""
+        : whitespace.substring(firstLineBreak, whitespace.lastIndexOf(LINE_BREAK) + 1);
   }
 
   private static int skipBefore(final String text, final int index, final char character) {
