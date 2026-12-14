@@ -50,10 +50,8 @@ public class CheckAlgorithm509 implements CheckAlgorithm {
       return Optional.empty();
     }
     final String compacted =
-        InternalLinkBuilder.to(link.target())
-            .withAnchor(link.anchor())
+        InternalLinkBuilder.from(link)
             .withText(link.text() + text.substring(link.end(), trailEnd))
-            .withColon(link.leadingColon())
             .build();
     return Optional.of(
         new CheckError(

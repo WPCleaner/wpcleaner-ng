@@ -57,10 +57,7 @@ record ClosingBraces(
         ignoredAreas,
         curlyBracketElements,
         findClosingPositions(analysis),
-        analysis.getCompleteTags().stream()
-            .filter(
-                tag -> WikiTagType.REF.getNormalizedName().equals(tag.startTag().normalizedName()))
-            .toList());
+        analysis.getCompleteTags(WikiTagType.REF));
   }
 
   private static Set<Integer> findClosingPositions(final PageAnalysis analysis) {

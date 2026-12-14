@@ -37,8 +37,6 @@ public class CheckAlgorithm012 implements CheckAlgorithm {
   }
 
   private static boolean isListItemWithValue(final TagElement tag) {
-    return HtmlTagType.LI.getNormalizedName().equals(tag.normalizedName())
-        && tag.attributes().stream()
-            .anyMatch(attribute -> VALUE.equalsIgnoreCase(attribute.name()));
+    return tag.is(HtmlTagType.LI) && tag.findAttribute(VALUE).isPresent();
   }
 }

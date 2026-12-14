@@ -52,8 +52,7 @@ final class GalleryAnalyzer {
 
   List<GalleryElement> analyze(final List<CompleteTagElement> completeTags) {
     return completeTags.stream()
-        .filter(
-            tag -> WikiTagType.GALLERY.getNormalizedName().equals(tag.startTag().normalizedName()))
+        .filter(tag -> tag.is(WikiTagType.GALLERY))
         .map(this::analyzeGallery)
         .toList();
   }

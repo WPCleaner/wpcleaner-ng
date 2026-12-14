@@ -46,14 +46,12 @@ public record ReferenceGrouper(
 
   public static List<Element> findReferences(
       final PageAnalysis analysis, final Set<PageTitle> referenceTemplates) {
-    final String ref = WikiTagType.REF.getNormalizedName();
     final List<Element> references =
         Stream.of(
-                analysis.getCompleteTags().stream()
-                    .filter(tag -> ref.equals(tag.startTag().normalizedName())),
+                analysis.getCompleteTags(WikiTagType.REF).stream(),
                 analysis.getTags().stream()
                     .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                    .filter(tag -> ref.equals(tag.normalizedName())),
+                    .filter(tag -> tag.is(WikiTagType.REF)),
                 analysis.getTemplates().stream()
                     .filter(template -> referenceTemplates.contains(template.title())))
             .<Element>flatMap(stream -> stream)
@@ -125,6 +123,6 @@ public record ReferenceGrouper(
   }
 
   private boolean isGroupingTag(final TagElement tag) {
-    return tags.stream().anyMatch(type -> type.getNormalizedName().equals(tag.normalizedName()));
+    return tags.stream().anyMatch(tag::is);
   }
 }

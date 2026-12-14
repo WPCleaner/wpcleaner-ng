@@ -26,6 +26,10 @@ public record InternalLinkBuilder(
     return new InternalLinkBuilder(target, null, null, false, true);
   }
 
+  public static InternalLinkBuilder from(final InternalLinkElement link) {
+    return to(link.target()).withAnchor(link.anchor()).withColon(link.leadingColon());
+  }
+
   public InternalLinkBuilder withAnchor(@Nullable final String newAnchor) {
     return new InternalLinkBuilder(target, newAnchor, text, colon, linkTrail);
   }

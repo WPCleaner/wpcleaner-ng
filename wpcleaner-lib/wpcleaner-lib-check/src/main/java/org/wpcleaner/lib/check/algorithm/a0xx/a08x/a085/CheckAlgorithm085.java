@@ -103,11 +103,10 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
     if (attributes.isEmpty()) {
       return Attributes.SAFE;
     }
-    final String name = tag.startTag().normalizedName();
-    if (HtmlTagType.SPAN.getNormalizedName().equals(name)) {
+    if (tag.is(HtmlTagType.SPAN)) {
       return checkSpanAttributes(attributes);
     }
-    if (HtmlTagType.DIV.getNormalizedName().equals(name)) {
+    if (tag.is(HtmlTagType.DIV)) {
       return checkDivAttributes(attributes);
     }
     return Attributes.UNSAFE;

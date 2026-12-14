@@ -27,8 +27,6 @@ final class ReferenceCollector {
 
   private static final String GROUP = "group";
   private static final String NAME = "name";
-  private static final String REF = WikiTagType.REF.getNormalizedName();
-  private static final String REFERENCES = WikiTagType.REFERENCES.getNormalizedName();
 
   private final PageAnalysis analysis;
   private final ReferencesTemplateDefinitions referencesTemplates;
@@ -40,26 +38,19 @@ final class ReferenceCollector {
     this.analysis = analysis;
     this.referencesTemplates = referencesTemplates;
     this.templates = new InnermostFinder<>(analysis.getTemplates());
-    this.completeReferences = findCompleteTags(analysis, REFERENCES);
+    this.completeReferences = analysis.getCompleteTags(WikiTagType.REFERENCES);
   }
 
   static boolean hasSeveralCompleteRefs(final PageAnalysis analysis) {
-    return findCompleteTags(analysis, REF).size() > 1;
-  }
-
-  private static List<CompleteTagElement> findCompleteTags(
-      final PageAnalysis analysis, final String name) {
-    return analysis.getCompleteTags().stream()
-        .filter(tag -> name.equals(tag.startTag().normalizedName()))
-        .toList();
+    return analysis.getCompleteTags(WikiTagType.REF).size() > 1;
   }
 
   List<Reference> findReferences() {
     final Map<TagElement, CompleteTagElement> completeRefs =
-        findCompleteTags(analysis, REF).stream()
+        analysis.getCompleteTags(WikiTagType.REF).stream()
             .collect(Collectors.toMap(CompleteTagElement::startTag, Function.identity()));
     return analysis.getTags().stream()
-        .filter(tag -> REF.equals(tag.normalizedName()))
+        .filter(tag -> tag.is(WikiTagType.REF))
         .flatMap(tag -> createReference(tag, completeRefs.get(tag)).stream())
         .toList();
   }
@@ -128,7 +119,7 @@ final class ReferenceCollector {
   List<ReferencesElement> findReferencesElements() {
     return Stream.concat(
             analysis.getTags().stream()
-                .filter(tag -> REFERENCES.equals(tag.normalizedName()))
+                .filter(tag -> tag.is(WikiTagType.REFERENCES))
                 .flatMap(this::createReferencesElement),
             analysis.getTemplates().stream()
                 .filter(referencesTemplates::contains)
@@ -149,9 +140,7 @@ final class ReferenceCollector {
   }
 
   private static Optional<String> findAttributeValue(final TagElement tag, final String name) {
-    return tag.attributes().stream()
-        .filter(attribute -> name.equalsIgnoreCase(attribute.name()))
-        .findFirst()
+    return tag.findAttribute(name)
         .map(attribute -> Objects.requireNonNullElse(attribute.value(), "").trim());
   }
 }

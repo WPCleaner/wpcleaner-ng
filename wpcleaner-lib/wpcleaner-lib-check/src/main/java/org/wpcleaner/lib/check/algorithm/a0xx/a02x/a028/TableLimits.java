@@ -38,11 +38,7 @@ record TableLimits(List<TableLimit> starts, List<TableLimit> ends, List<TableLim
 
   static TableLimits find(final PageAnalysis analysis, final Set<PageTitle> endTemplates) {
     final TextExclusions exclusions = TextExclusions.of(analysis);
-    final List<CompleteTagElement> codeTags =
-        analysis.getCompleteTags().stream()
-            .filter(
-                tag -> HtmlTagType.CODE.getNormalizedName().equals(tag.startTag().normalizedName()))
-            .toList();
+    final List<CompleteTagElement> codeTags = analysis.getCompleteTags(HtmlTagType.CODE);
     final Area area = new Area(exclusions, codeTags);
     final String text = analysis.getText();
     final List<TableLimit> starts =
@@ -80,7 +76,7 @@ record TableLimits(List<TableLimit> starts, List<TableLimit> ends, List<TableLim
       final PageAnalysis analysis, final TagKind kind, final Area area) {
     return analysis.getTags().stream()
         .filter(tag -> tag.kind() == kind)
-        .filter(tag -> HtmlTagType.TABLE.getNormalizedName().equals(tag.normalizedName()))
+        .filter(tag -> tag.is(HtmlTagType.TABLE))
         .filter(tag -> area.isAnalyzed(tag.begin()))
         .map(tag -> new TableLimit(tag.begin(), tag.end()));
   }

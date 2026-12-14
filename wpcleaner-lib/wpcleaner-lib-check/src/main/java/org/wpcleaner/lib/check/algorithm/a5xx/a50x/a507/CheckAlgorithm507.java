@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a50x.a507;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -34,9 +33,9 @@ public class CheckAlgorithm507 implements CheckAlgorithm {
   }
 
   private static boolean hasNoCaption(final TagElement galleryTag) {
-    return galleryTag.attributes().stream()
-        .filter(attribute -> CAPTION_ATTRIBUTE.equalsIgnoreCase(attribute.name()))
-        .map(TagAttribute::value)
-        .noneMatch(value -> value != null && !value.isBlank());
+    return galleryTag
+        .findAttributeValue(CAPTION_ATTRIBUTE)
+        .filter(value -> !value.isBlank())
+        .isEmpty();
   }
 }

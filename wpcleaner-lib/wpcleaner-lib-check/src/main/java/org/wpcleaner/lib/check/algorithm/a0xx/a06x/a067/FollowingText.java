@@ -111,10 +111,7 @@ enum FollowingText {
     if (text.charAt(index) == TAG_START) {
       return analysis.getTags().stream()
               .filter(tag -> tag.begin() == index)
-              .anyMatch(
-                  tag ->
-                      END_OF_LINE_TAGS.stream()
-                          .anyMatch(type -> type.getNormalizedName().equals(tag.normalizedName())))
+              .anyMatch(tag -> END_OF_LINE_TAGS.stream().anyMatch(tag::is))
           ? END_OF_LINE
           : OTHER;
     }

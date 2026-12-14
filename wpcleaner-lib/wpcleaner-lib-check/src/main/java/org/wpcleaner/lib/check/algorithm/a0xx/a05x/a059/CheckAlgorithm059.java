@@ -73,11 +73,7 @@ public class CheckAlgorithm059 implements CheckAlgorithm {
             analysis.getComments().stream()
                 .collect(Collectors.toMap(CommentElement::end, comment -> comment)),
             analysis.getCompleteTags().stream()
-                .filter(
-                    tag ->
-                        WikiTagType.HIERO
-                            .getNormalizedName()
-                            .equals(tag.startTag().normalizedName()))
+                .filter(tag -> tag.is(WikiTagType.HIERO))
                 .collect(Collectors.toMap(CompleteTagElement::end, tag -> tag)));
     return analysis.getTemplates().stream()
         .filter(template -> !ignoredTemplates.contains(template.title()))

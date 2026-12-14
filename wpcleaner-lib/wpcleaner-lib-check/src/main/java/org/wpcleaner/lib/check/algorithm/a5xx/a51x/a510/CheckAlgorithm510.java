@@ -75,8 +75,8 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
 
   private static List<Replacement> createExpansionReplacements(
       final InternalLinkElement link, final boolean automaticAllowed) {
-    final String expanded = builder(link).withText(expandPipeTrick(link)).build();
-    final String simple = builder(link).build();
+    final String expanded = InternalLinkBuilder.from(link).withText(expandPipeTrick(link)).build();
+    final String simple = InternalLinkBuilder.from(link).build();
     return expanded.equals(simple)
         ? List.of(new Replacement(simple, automaticAllowed))
         : List.of(new Replacement(expanded, automaticAllowed), new Replacement(simple, false));
@@ -90,20 +90,14 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
                 .withColon(link.leadingColon())
                 .build(),
             false),
-        new Replacement(builder(link).build(), false));
+        new Replacement(InternalLinkBuilder.from(link).build(), false));
   }
 
   private static List<Replacement> createAnchorReplacements(
       final InternalLinkElement link, final boolean automatic) {
     return List.of(
-        new Replacement(builder(link).build(), automatic),
-        new Replacement(builder(link).withText(link.anchor()).build(), false));
-  }
-
-  private static InternalLinkBuilder builder(final InternalLinkElement link) {
-    return InternalLinkBuilder.to(link.target())
-        .withAnchor(link.anchor())
-        .withColon(link.leadingColon());
+        new Replacement(InternalLinkBuilder.from(link).build(), automatic),
+        new Replacement(InternalLinkBuilder.from(link).withText(link.anchor()).build(), false));
   }
 
   private static String expandPipeTrick(final InternalLinkElement link) {

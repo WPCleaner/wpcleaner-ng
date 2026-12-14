@@ -125,12 +125,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
     final Set<String> links = new LinkedHashSet<>();
     for (final String part : parts) {
       if (!part.isBlank()) {
-        links.add(
-            InternalLinkBuilder.to(link.target())
-                .withAnchor(link.anchor())
-                .withText(part)
-                .withColon(link.leadingColon())
-                .build());
+        links.add(InternalLinkBuilder.from(link).withText(part).build());
       }
     }
     final boolean automatic = !emptyTarget && links.size() == 1;

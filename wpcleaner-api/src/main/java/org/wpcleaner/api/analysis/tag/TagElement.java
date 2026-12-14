@@ -7,6 +7,7 @@ package org.wpcleaner.api.analysis.tag;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import org.wpcleaner.api.analysis.Element;
 
@@ -29,5 +30,23 @@ public record TagElement(
 
   public Optional<TagType> type() {
     return TagTypeRepository.findTagType(normalizedName());
+  }
+
+  public boolean is(final TagType type) {
+    return type.getNormalizedName().equals(normalizedName());
+  }
+
+  public Optional<TagAttribute> findAttribute(final String attributeName) {
+    return attributes.stream()
+        .filter(attribute -> attributeName.equalsIgnoreCase(attribute.name()))
+        .findFirst();
+  }
+
+  public Optional<String> findAttributeValue(final String attributeName) {
+    return attributes.stream()
+        .filter(attribute -> attributeName.equalsIgnoreCase(attribute.name()))
+        .map(TagAttribute::value)
+        .filter(Objects::nonNull)
+        .findFirst();
   }
 }

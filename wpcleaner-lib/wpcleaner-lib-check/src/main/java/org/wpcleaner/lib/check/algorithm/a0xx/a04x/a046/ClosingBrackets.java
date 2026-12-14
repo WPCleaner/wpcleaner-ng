@@ -60,9 +60,7 @@ record ClosingBrackets(
 
   private static List<CompleteTagElement> findCompleteTags(
       final PageAnalysis analysis, final WikiTagType type) {
-    return analysis.getCompleteTags().stream()
-        .filter(tag -> type.getNormalizedName().equals(tag.startTag().normalizedName()))
-        .toList();
+    return analysis.getCompleteTags(type);
   }
 
   boolean isIgnored(final int index) {

@@ -7,7 +7,6 @@ package org.wpcleaner.api.analysis.wiki;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
@@ -23,9 +22,8 @@ final class GalleryCaptions {
   static List<Area> find(final List<CompleteTagElement> completeTags) {
     return completeTags.stream()
         .map(CompleteTagElement::startTag)
-        .filter(tag -> WikiTagType.GALLERY.getNormalizedName().equals(tag.normalizedName()))
-        .flatMap(tag -> tag.attributes().stream())
-        .filter(attribute -> CAPTION.equals(attribute.name().toLowerCase(Locale.ROOT)))
+        .filter(tag -> tag.is(WikiTagType.GALLERY))
+        .flatMap(tag -> tag.findAttribute(CAPTION).stream())
         .filter(attribute -> Objects.nonNull(attribute.value()))
         .map(GalleryCaptions::toArea)
         .toList();

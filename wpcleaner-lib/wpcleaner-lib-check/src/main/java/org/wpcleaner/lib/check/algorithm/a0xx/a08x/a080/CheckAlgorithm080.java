@@ -40,11 +40,7 @@ public class CheckAlgorithm080 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final String text = analysis.getText();
-    final List<CompleteTagElement> refs =
-        analysis.getCompleteTags().stream()
-            .filter(
-                tag -> WikiTagType.REF.getNormalizedName().equals(tag.startTag().normalizedName()))
-            .toList();
+    final List<CompleteTagElement> refs = analysis.getCompleteTags(WikiTagType.REF);
     final List<Element> skippedElements =
         Stream.of(analysis.getInternalLinks(), analysis.getImages(), analysis.getTemplates())
             .flatMap(List::stream)

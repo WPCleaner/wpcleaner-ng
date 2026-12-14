@@ -38,11 +38,7 @@ public class CheckAlgorithm079 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final List<CompleteTagElement> refs =
-        analysis.getCompleteTags().stream()
-            .filter(
-                tag -> WikiTagType.REF.getNormalizedName().equals(tag.startTag().normalizedName()))
-            .toList();
+    final List<CompleteTagElement> refs = analysis.getCompleteTags(WikiTagType.REF);
     return analysis.getExternalLinks().stream()
         .filter(link -> link.text() == null || link.text().isBlank())
         .flatMap(link -> analyzeLink(analysis, refs, link).stream())

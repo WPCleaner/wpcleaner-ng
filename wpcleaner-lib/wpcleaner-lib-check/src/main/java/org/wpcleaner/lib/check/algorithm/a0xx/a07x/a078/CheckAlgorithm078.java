@@ -78,10 +78,9 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
   }
 
   private static Stream<GroupedReferences> findReferencesTags(final PageAnalysis analysis) {
-    final String references = WikiTagType.REFERENCES.getNormalizedName();
     return analysis.getTags().stream()
         .filter(tag -> tag.kind() != TagKind.END)
-        .filter(tag -> references.equals(tag.normalizedName()))
+        .filter(tag -> tag.is(WikiTagType.REFERENCES))
         .map(
             tag ->
                 new GroupedReferences(
@@ -94,10 +93,9 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
   }
 
   private static Map<String, List<Integer>> findRefBegins(final PageAnalysis analysis) {
-    final String ref = WikiTagType.REF.getNormalizedName();
     return analysis.getTags().stream()
         .filter(tag -> tag.kind() != TagKind.END)
-        .filter(tag -> ref.equals(tag.normalizedName()))
+        .filter(tag -> tag.is(WikiTagType.REF))
         .collect(
             Collectors.groupingBy(
                 GroupedReference::findGroup,

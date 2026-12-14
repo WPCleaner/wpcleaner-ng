@@ -64,11 +64,7 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   private static IgnoredAreas findIgnoredAreas(final PageAnalysis analysis) {
     return new IgnoredAreas(
         TextExclusions.of(analysis),
-        analysis.getCompleteTags().stream()
-            .filter(
-                tag -> HtmlTagType.CODE.getNormalizedName().equals(tag.startTag().normalizedName()))
-            .<Element>map(tag -> tag)
-            .toList());
+        analysis.getCompleteTags(HtmlTagType.CODE).stream().<Element>map(tag -> tag).toList());
   }
 
   private static Optional<CheckError> analyzeTagStart(
@@ -230,7 +226,7 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   }
 
   private static boolean isRef(final TagElement tag) {
-    return WikiTagType.REF.getNormalizedName().equals(tag.normalizedName());
+    return tag.is(WikiTagType.REF);
   }
 
   private static boolean isBrokenRef(final String text, final TagElement tag) {

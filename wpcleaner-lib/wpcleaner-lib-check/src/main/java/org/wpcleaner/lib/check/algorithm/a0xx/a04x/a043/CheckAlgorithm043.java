@@ -71,9 +71,7 @@ public class CheckAlgorithm043 implements CheckAlgorithm {
   }
 
   private static List<CompleteTagElement> findReferences(final PageAnalysis analysis) {
-    return analysis.getCompleteTags().stream()
-        .filter(tag -> WikiTagType.REF.getNormalizedName().equals(tag.startTag().normalizedName()))
-        .toList();
+    return analysis.getCompleteTags(WikiTagType.REF);
   }
 
   private static int findMaxEnd(

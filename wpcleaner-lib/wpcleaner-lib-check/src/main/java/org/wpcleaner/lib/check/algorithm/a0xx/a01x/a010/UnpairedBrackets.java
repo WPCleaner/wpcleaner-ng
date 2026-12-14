@@ -48,13 +48,7 @@ record UnpairedBrackets(PageAnalysis analysis, SingleBrackets singleBrackets) {
     }
     return Optional.of(
         new ElementReplacement(
-            link.begin(),
-            link.end(),
-            InternalLinkBuilder.to(link.target())
-                .withAnchor(link.anchor())
-                .withText(cleanText)
-                .withColon(link.leadingColon())
-                .build()));
+            link.begin(), link.end(), InternalLinkBuilder.from(link).withText(cleanText).build()));
   }
 
   private Optional<ElementReplacement> analyzeImage(final ImageElement image) {

@@ -149,9 +149,7 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
 
   private static List<CompleteTagElement> findTags(
       final PageAnalysis analysis, final TagType type) {
-    return analysis.getCompleteTags().stream()
-        .filter(tag -> type.getNormalizedName().equals(tag.startTag().normalizedName()))
-        .toList();
+    return analysis.getCompleteTags(type);
   }
 
   private static Optional<CheckError> analyzeImage(

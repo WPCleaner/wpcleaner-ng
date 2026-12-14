@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
-import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 
 record ClearReplacements(
@@ -38,11 +37,7 @@ record ClearReplacements(
   }
 
   private static Optional<String> findAttribute(final TagElement tag, final String name) {
-    return tag.attributes().stream()
-        .filter(attribute -> name.equalsIgnoreCase(attribute.name()))
-        .findFirst()
-        .map(TagAttribute::value)
-        .map(String::trim);
+    return tag.findAttributeValue(name).map(String::trim);
   }
 
   private static Optional<String> findStyleValue(final String style) {

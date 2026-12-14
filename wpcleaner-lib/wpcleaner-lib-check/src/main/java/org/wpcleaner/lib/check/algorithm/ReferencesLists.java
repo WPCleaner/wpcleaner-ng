@@ -22,15 +22,13 @@ record ReferencesLists(List<Element> lists) {
 
   static ReferencesLists of(
       final PageAnalysis analysis, final WPCleanerConfiguration wpcleanerConfiguration) {
-    final String references = WikiTagType.REFERENCES.getNormalizedName();
     final List<String> referencesTemplateNames =
         wpcleanerConfiguration.getLines(WPCleanerParameter.REFERENCES_TEMPLATES).stream()
             .map(line -> ConfigurationParser.splitLine(line).getFirst())
             .toList();
     return new ReferencesLists(
         Stream.<Element>concat(
-                analysis.getCompleteTags().stream()
-                    .filter(tag -> references.equals(tag.startTag().normalizedName())),
+                analysis.getCompleteTags(WikiTagType.REFERENCES).stream(),
                 ReferencesTemplates.of(analysis, referencesTemplateNames)
                     .findTemplates(analysis)
                     .stream())

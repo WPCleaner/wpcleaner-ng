@@ -153,15 +153,11 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
         || analysis.getPageTitle().namespace() == CommonNamespaces.USER_TALK.id
         || analysis.getFunctions().stream()
             .anyMatch(function -> SECTION_TRANSCLUSION_MAGIC_WORDS.contains(function.magicWord()))
-        || analysis.getTags().stream()
-            .anyMatch(tag -> WikiTagType.SECTION.getNormalizedName().equals(tag.normalizedName()));
+        || analysis.getTags().stream().anyMatch(tag -> tag.is(WikiTagType.SECTION));
   }
 
   private static List<CompleteTagElement> findImagemaps(final PageAnalysis analysis) {
-    return analysis.getCompleteTags().stream()
-        .filter(
-            tag -> WikiTagType.IMAGEMAP.getNormalizedName().equals(tag.startTag().normalizedName()))
-        .toList();
+    return analysis.getCompleteTags(WikiTagType.IMAGEMAP);
   }
 
   private static List<Element> findIgnoredAreas(
