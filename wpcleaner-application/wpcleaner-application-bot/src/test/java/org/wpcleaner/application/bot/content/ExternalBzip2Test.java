@@ -42,7 +42,7 @@ class ExternalBzip2Test {
     Assertions.assertThat(input).isEmpty();
   }
 
-  @DisplayName("should report the failure of bzip2 when the stream is closed")
+  @DisplayName("should report the failure of bzip2 with its error output when the stream is closed")
   @Test
   void reportFailure() throws IOException {
     // GIVEN
@@ -54,7 +54,8 @@ class ExternalBzip2Test {
     // WHEN / THEN
     Assertions.assertThatThrownBy(() -> readAndClose(input.orElseThrow()))
         .isInstanceOf(IOException.class)
-        .hasMessageStartingWith("bzip2 failed with exit code");
+        .hasMessageStartingWith("bzip2 failed with exit code")
+        .hasMessageContaining("Data integrity error");
   }
 
   private Path givenContentFile() throws IOException {
