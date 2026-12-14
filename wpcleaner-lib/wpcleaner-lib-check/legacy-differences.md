@@ -516,3 +516,10 @@ One section per error, in number order. Add or update the section of an error in
 - Same detection as legacy: a `ref` tag, with content or self-closing, whose `name` attribute is made only of digits
   once trimmed; the whole tag is reported and there is no suggestion.
 - Tags come from the page analysis, so `ref` tags inside comments are ignored.
+
+## 507 – gallery without caption
+
+- Only complete galleries (opening and closing tags) are reported, as analyzed by the page analysis: galleries in
+  `<nowiki>`, comments or without closing tag are ignored. Legacy looked at every opening tag.
+- The `caption` attribute is searched whatever its case, as in legacy; a blank value counts as no caption.
+- No suggestion, as in legacy.
