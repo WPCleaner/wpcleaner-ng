@@ -20,6 +20,8 @@ import org.wpcleaner.lib.check.algorithm.InnermostFinder;
 public final class IdentifierTextAreas {
 
   private static final char LINK_BEGIN = '[';
+  static final String SKIPPED_AREA_FIRST_CHARACTERS =
+      String.valueOf(TagElement.TOKEN_START) + LINK_BEGIN;
 
   private final PageAnalysis analysis;
   private final InnermostFinder<CommentElement> comments;

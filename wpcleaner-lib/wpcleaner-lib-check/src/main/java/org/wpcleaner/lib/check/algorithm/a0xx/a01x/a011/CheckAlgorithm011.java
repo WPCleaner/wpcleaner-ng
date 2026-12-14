@@ -16,6 +16,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.html.HtmlCharacter;
+import org.wpcleaner.lib.check.algorithm.html.HtmlEntityNames;
 import org.wpcleaner.lib.check.algorithm.html.HtmlNamedEntity;
 
 @Component
@@ -205,6 +206,7 @@ public class CheckAlgorithm011 implements CheckAlgorithm {
           HtmlCharacter.LETTER_SMALL_Y_UMLAUT_MARK,
           HtmlCharacter.LETTER_CAPITAL_Y_UMLAUT_MARK,
           HtmlCharacter.LETTER_SMALL_ZETA);
+  private static final HtmlEntityNames HTML_ENTITY_NAMES = HtmlEntityNames.of(HTML_CHARACTERS);
 
   @Override
   public int number() {
@@ -216,7 +218,7 @@ public class CheckAlgorithm011 implements CheckAlgorithm {
     if (hasMathTag(analysis) || hasMathTemplate(analysis)) {
       return List.of();
     }
-    return HtmlNamedEntity.findWithSemicolon(analysis, HTML_CHARACTERS).stream()
+    return HtmlNamedEntity.findWithSemicolon(analysis, HTML_ENTITY_NAMES).stream()
         .map(entity -> createError(analysis, entity))
         .toList();
   }

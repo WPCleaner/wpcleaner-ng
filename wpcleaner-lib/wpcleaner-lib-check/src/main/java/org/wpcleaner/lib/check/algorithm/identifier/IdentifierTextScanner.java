@@ -14,6 +14,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.Innermost;
+import org.wpcleaner.lib.check.algorithm.NextCharacterFinder;
 
 public final class IdentifierTextScanner<E extends IdentifierElement> {
 
@@ -41,9 +42,13 @@ public final class IdentifierTextScanner<E extends IdentifierElement> {
   }
 
   public List<E> scan() {
-    int index = 0;
+    final NextCharacterFinder candidates =
+        new NextCharacterFinder(
+            text,
+            IdentifierTextAreas.SKIPPED_AREA_FIRST_CHARACTERS + syntax.prefixFirstCharacters());
+    int index = candidates.next(0);
     while (index < text.length() - 1) {
-      index = scanAt(index);
+      index = candidates.next(scanAt(index));
     }
     return List.copyOf(identifiers);
   }

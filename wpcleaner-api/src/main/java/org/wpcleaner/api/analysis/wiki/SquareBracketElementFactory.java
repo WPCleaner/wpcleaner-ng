@@ -6,7 +6,10 @@ package org.wpcleaner.api.analysis.wiki;
  */
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -17,6 +20,7 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.analysis.languagelink.LanguageLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
+import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
@@ -24,9 +28,11 @@ import org.wpcleaner.api.repository.namespace.Namespace;
 final class SquareBracketElementFactory {
 
   private static final String LEADING_COLON = ":";
+  private static final ConfigurationCache<Map<String, Interwiki>> INTERWIKIS_BY_LOWER_CASE_PREFIX =
+      new ConfigurationCache<>();
 
   @Nullable private final Namespace categoryNamespace;
-  private final List<Interwiki> interwikis;
+  private final Map<String, Interwiki> interwikisByLowerCasePrefix;
   @Nullable private final String mainPage;
   private final PageTitleNormalizer pageTitleNormalizer;
   private final List<CategoryElement> categories;
@@ -41,13 +47,28 @@ final class SquareBracketElementFactory {
       final PageTitleNormalizer pageTitleNormalizer) {
     this.categoryNamespace =
         Namespace.findNamespace(namespaces, CommonNamespaces.CATEGORY.id).orElse(null);
-    this.interwikis = interwikis;
+    this.interwikisByLowerCasePrefix =
+        INTERWIKIS_BY_LOWER_CASE_PREFIX.get(
+            List.of(interwikis), () -> mapInterwikisByLowerCasePrefix(interwikis));
     this.mainPage = mainPage;
     this.pageTitleNormalizer = pageTitleNormalizer;
     this.categories = new ArrayList<>();
     this.internalLinks = new ArrayList<>();
     this.interwikiLinks = new ArrayList<>();
     this.languageLinks = new ArrayList<>();
+  }
+
+  private static Map<String, Interwiki> mapInterwikisByLowerCasePrefix(
+      final List<Interwiki> interwikis) {
+    final Map<String, Interwiki> interwikisByPrefix = new HashMap<>();
+    interwikis.forEach(
+        interwiki ->
+            interwikisByPrefix.putIfAbsent(interwiki.prefix().toLowerCase(Locale.ROOT), interwiki));
+    return Map.copyOf(interwikisByPrefix);
+  }
+
+  private Optional<Interwiki> findInterwiki(final String prefix) {
+    return Optional.ofNullable(interwikisByLowerCasePrefix.get(prefix.toLowerCase(Locale.ROOT)));
   }
 
   List<CategoryElement> getCategories() {
@@ -88,7 +109,7 @@ final class SquareBracketElementFactory {
     final String beforeColumn =
         PageTitleNormalizer.normalizeSpaces(titleTarget.substring(0, column));
     final String afterColumn = titleTarget.substring(column + 1);
-    final Optional<Interwiki> interwikiOpt = Interwiki.findInterwiki(interwikis, beforeColumn);
+    final Optional<Interwiki> interwikiOpt = findInterwiki(beforeColumn);
     if (interwikiOpt.isPresent()) {
       final Interwiki interwiki = interwikiOpt.get();
       if (interwiki.localInterwiki()) {
@@ -138,7 +159,7 @@ final class SquareBracketElementFactory {
     }
     final String beforeColumn =
         PageTitleNormalizer.normalizeSpaces(titleTarget.substring(0, column));
-    final Optional<Interwiki> interwiki = Interwiki.findInterwiki(interwikis, beforeColumn);
+    final Optional<Interwiki> interwiki = findInterwiki(beforeColumn);
     if (interwiki.isEmpty()) {
       return persistInternalLink(linkParts, linkTarget, titleTarget);
     }

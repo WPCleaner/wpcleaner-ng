@@ -19,6 +19,10 @@ public record IdentifierTextSyntax(
 
   private static final String ANCHOR_SEPARATOR = "#";
 
+  String prefixFirstCharacters() {
+    return prefix.substring(0, 1) + incorrectPrefix.charAt(0);
+  }
+
   boolean isPrefixFirstCharacter(final char character) {
     return character == prefix.charAt(0) || character == incorrectPrefix.charAt(0);
   }

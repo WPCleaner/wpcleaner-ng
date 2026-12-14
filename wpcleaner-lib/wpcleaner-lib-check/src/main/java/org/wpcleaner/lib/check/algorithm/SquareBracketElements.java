@@ -5,12 +5,15 @@ package org.wpcleaner.lib.check.algorithm;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.PageAnalysisCacheKey;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 
@@ -21,17 +24,26 @@ public final class SquareBracketElements {
   private static final char PIPE = '|';
   private static final String CURLY_BRACKETS = "{}";
   private static final String TEMPLATE_START = "{{";
+  private static final PageAnalysisCacheKey<List<Element>> CACHED_ELEMENTS =
+      new PageAnalysisCacheKey<>(SquareBracketElements::findElements);
 
   private SquareBracketElements() {}
 
   public static List<Element> of(final PageAnalysis analysis) {
-    final List<Element> curlyBracketElements = findCurlyBracketElements(analysis);
+    return analysis.getCached(CACHED_ELEMENTS);
+  }
+
+  private static List<Element> findElements(final PageAnalysis analysis) {
+    final ElementsByBegin curlyBracketElements = findCurlyBracketElements(analysis);
+    final ElementsByBegin knownCurlyBracketElements = findKnownCurlyBracketElements(analysis);
     return Stream.<List<? extends Element>>of(
             analysis.getInternalLinks().stream()
                 .filter(link -> !hasInvalidTitle(link))
                 .filter(
                     link -> !hasCurlyBracketElementInTarget(analysis, link, curlyBracketElements))
-                .filter(link -> !hasUnknownTemplateStartInTarget(analysis, link))
+                .filter(
+                    link ->
+                        !hasUnknownTemplateStartInTarget(analysis, link, knownCurlyBracketElements))
                 .toList(),
             analysis.getImages(),
             analysis.getCategories(),
@@ -39,7 +51,9 @@ public final class SquareBracketElements {
             analysis.getInterwikiLinks().stream()
                 .filter(
                     link -> !hasCurlyBracketElementInTarget(analysis, link, curlyBracketElements))
-                .filter(link -> !hasUnknownTemplateStartInTarget(analysis, link))
+                .filter(
+                    link ->
+                        !hasUnknownTemplateStartInTarget(analysis, link, knownCurlyBracketElements))
                 .toList())
         .<Element>flatMap(List::stream)
         .toList();
@@ -75,19 +89,27 @@ public final class SquareBracketElements {
             + LINK_END);
   }
 
-  private static List<Element> findCurlyBracketElements(final PageAnalysis analysis) {
-    return Stream.<List<? extends Element>>of(analysis.getTemplates(), analysis.getParameters())
-        .<Element>flatMap(List::stream)
-        .toList();
+  private static ElementsByBegin findCurlyBracketElements(final PageAnalysis analysis) {
+    return ElementsByBegin.of(
+        Stream.<List<? extends Element>>of(analysis.getTemplates(), analysis.getParameters())
+            .<Element>flatMap(List::stream)
+            .toList());
+  }
+
+  private static ElementsByBegin findKnownCurlyBracketElements(final PageAnalysis analysis) {
+    return ElementsByBegin.of(
+        Stream.<List<? extends Element>>of(
+                analysis.getTemplates(), analysis.getFunctions(), analysis.getParameters())
+            .<Element>flatMap(List::stream)
+            .toList());
   }
 
   private static boolean hasCurlyBracketElementInTarget(
-      final PageAnalysis analysis, final Element link, final List<Element> curlyBracketElements) {
+      final PageAnalysis analysis, final Element link, final ElementsByBegin curlyBracketElements) {
     final String text = analysis.getText();
     final int targetBegin = link.begin() + LINK_START.length();
-    return curlyBracketElements.stream()
-        .filter(element -> targetBegin <= element.begin() && element.begin() < link.end())
-        .min(Element.COMPARATOR)
+    return curlyBracketElements
+        .firstBeginningBetween(targetBegin, link.end())
         .filter(first -> text.indexOf(PIPE, targetBegin, first.begin()) < 0)
         .filter(
             first -> first.begin() != targetBegin || first.end() != link.end() - LINK_END.length())
@@ -95,14 +117,12 @@ public final class SquareBracketElements {
   }
 
   private static boolean hasUnknownTemplateStartInTarget(
-      final PageAnalysis analysis, final Element link) {
+      final PageAnalysis analysis,
+      final Element link,
+      final ElementsByBegin allKnownCurlyBracketElements) {
     final String text = analysis.getText();
     final List<Element> knownCurlyBracketElements =
-        Stream.<List<? extends Element>>of(
-                analysis.getTemplates(), analysis.getFunctions(), analysis.getParameters())
-            .<Element>flatMap(List::stream)
-            .filter(element -> link.begin() < element.begin() && element.begin() < link.end())
-            .toList();
+        allKnownCurlyBracketElements.beginningBetween(link.begin() + 1, link.end());
     final int targetEnd = link.end() - LINK_END.length();
     int index = link.begin() + LINK_START.length();
     while (index < targetEnd && text.charAt(index) != PIPE) {
@@ -120,5 +140,52 @@ public final class SquareBracketElements {
       }
     }
     return false;
+  }
+
+  private record ElementsByBegin(List<Element> elements, List<Integer> indexesByBegin) {
+
+    static ElementsByBegin of(final List<Element> elements) {
+      return new ElementsByBegin(
+          elements,
+          IntStream.range(0, elements.size())
+              .boxed()
+              .sorted(Comparator.comparing(elements::get, Element.COMPARATOR))
+              .toList());
+    }
+
+    Optional<Element> firstBeginningBetween(final int begin, final int end) {
+      final int position = firstPositionBeginningAtOrAfter(begin);
+      return Optional.of(position)
+          .filter(found -> found < indexesByBegin.size())
+          .map(this::elementAt)
+          .filter(element -> element.begin() < end);
+    }
+
+    List<Element> beginningBetween(final int begin, final int end) {
+      return IntStream.range(firstPositionBeginningAtOrAfter(begin), indexesByBegin.size())
+          .takeWhile(position -> elementAt(position).begin() < end)
+          .map(indexesByBegin::get)
+          .sorted()
+          .mapToObj(elements::get)
+          .toList();
+    }
+
+    private Element elementAt(final int position) {
+      return elements.get(indexesByBegin.get(position));
+    }
+
+    private int firstPositionBeginningAtOrAfter(final int begin) {
+      int low = 0;
+      int high = indexesByBegin.size();
+      while (low < high) {
+        final int middle = (low + high) >>> 1;
+        if (elementAt(middle).begin() < begin) {
+          low = middle + 1;
+        } else {
+          high = middle;
+        }
+      }
+      return low;
+    }
   }
 }

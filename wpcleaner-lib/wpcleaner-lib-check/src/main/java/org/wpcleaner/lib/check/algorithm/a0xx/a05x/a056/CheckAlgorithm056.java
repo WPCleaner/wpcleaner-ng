@@ -21,6 +21,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
+import org.wpcleaner.lib.check.algorithm.NextCharacterFinder;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
 @Component
@@ -86,25 +87,23 @@ public class CheckAlgorithm056 implements CheckAlgorithm {
     final String text = analysis.getText();
     final List<CheckError> errors = new ArrayList<>();
     final IgnoredAreas ignoredAreas = findIgnoredAreas(analysis);
-    int index = 0;
+    final NextCharacterFinder candidates = new NextCharacterFinder(text, ARROW_FIRST_CHARACTERS);
+    int index = candidates.next(0);
     while (index < text.length()) {
       final Optional<Arrow> arrow = findArrow(text, index);
       if (arrow.isPresent()) {
         if (!ignoredAreas.contains(index)) {
           errors.add(createError(analysis, index, arrow.get()));
         }
-        index += arrow.get().text().length();
+        index = candidates.next(index + arrow.get().text().length());
       } else {
-        index++;
+        index = candidates.next(index + 1);
       }
     }
     return errors;
   }
 
   private static Optional<Arrow> findArrow(final String text, final int index) {
-    if (ARROW_FIRST_CHARACTERS.indexOf(text.charAt(index)) < 0) {
-      return Optional.empty();
-    }
     for (final Arrow arrow : ARROWS) {
       if (text.startsWith(arrow.text(), index)) {
         return Optional.of(arrow);
