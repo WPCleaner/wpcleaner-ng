@@ -497,3 +497,9 @@ One section per error, in number order. Add or update the section of an error in
 - Titles are those found by the page analysis: a title written in a comment or a `<nowiki>` tag is not a title, so
   its links are not reported.
 - Same behavior otherwise: every internal link in a title is reported, with its displayed text as a manual suggestion.
+
+## 504 – reference in title
+
+- The template names are used as written in the configuration, without the namespace and first letter normalization
+  of legacy.
+- Only references with a start and an end tag are considered, like legacy (`getCompleteTags`).
