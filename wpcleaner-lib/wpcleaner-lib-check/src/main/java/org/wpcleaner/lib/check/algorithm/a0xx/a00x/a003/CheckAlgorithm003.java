@@ -139,18 +139,15 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
   }
 
   private static boolean hasReferencesTag(final PageAnalysis analysis) {
-    final String references = WikiTagType.REFERENCES.getNormalizedName();
-    return analysis.getCompleteTags().stream()
-            .anyMatch(tag -> references.equals(tag.startTag().normalizedName()))
+    return !analysis.getCompleteTags(WikiTagType.REFERENCES).isEmpty()
         || analysis.getTags().stream()
             .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-            .anyMatch(tag -> references.equals(tag.normalizedName()));
+            .anyMatch(tag -> tag.is(WikiTagType.REFERENCES));
   }
 
   private static List<TagElement> findReferencesTags(final PageAnalysis analysis) {
-    final String references = WikiTagType.REFERENCES.getNormalizedName();
     return analysis.getTags().stream()
-        .filter(tag -> references.equals(tag.normalizedName()))
+        .filter(tag -> tag.is(WikiTagType.REFERENCES))
         .filter(tag -> !analysis.getText().startsWith(INCORRECT_END_TAG, tag.begin()))
         .toList();
   }

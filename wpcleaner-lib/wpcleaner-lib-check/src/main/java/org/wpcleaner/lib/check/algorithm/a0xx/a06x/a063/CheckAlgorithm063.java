@@ -7,7 +7,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a063;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -212,8 +211,7 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
   }
 
   private static boolean hasStyle(final TagElement tag) {
-    return tag.attributes().stream()
-        .anyMatch(attribute -> ATTRIBUTE_STYLE.equals(attribute.name().toLowerCase(Locale.ROOT)));
+    return tag.findAttribute(ATTRIBUTE_STYLE).isPresent();
   }
 
   private static Optional<CompleteTagElement> findSurrounding(

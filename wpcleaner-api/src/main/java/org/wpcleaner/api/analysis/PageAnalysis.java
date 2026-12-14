@@ -35,6 +35,7 @@ import org.wpcleaner.api.analysis.table.TableElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.TagContainer;
 import org.wpcleaner.api.analysis.tag.TagElement;
+import org.wpcleaner.api.analysis.tag.TagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.timeline.TimelineContainer;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
@@ -256,5 +257,9 @@ public final class PageAnalysis {
 
   public List<CompleteTagElement> getCompleteTags() {
     return tags.getCompleteTags();
+  }
+
+  public List<CompleteTagElement> getCompleteTags(final TagType type) {
+    return tags.getCompleteTags().stream().filter(tag -> tag.is(type)).toList();
   }
 }

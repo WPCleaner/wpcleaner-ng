@@ -38,19 +38,13 @@ public class CheckAlgorithm504 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final List<CompleteTagElement> references = findReferences(analysis);
+    final List<CompleteTagElement> references = analysis.getCompleteTags(WikiTagType.REF);
     if (references.isEmpty()) {
       return List.of();
     }
     final List<TemplateConfiguration> templates = readTemplates(analysis);
     return analysis.getTitles().stream()
         .flatMap(title -> createError(analysis.getText(), title, references, templates).stream())
-        .toList();
-  }
-
-  private static List<CompleteTagElement> findReferences(final PageAnalysis analysis) {
-    return analysis.getCompleteTags().stream()
-        .filter(tag -> WikiTagType.REF.getNormalizedName().equals(tag.startTag().normalizedName()))
         .toList();
   }
 

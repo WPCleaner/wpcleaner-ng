@@ -143,14 +143,7 @@ class PageAnalysisPerformanceTest {
             + analysis.getInterwikiLinks().size()
             + analysis.getLanguageLinks().size()
             + analysis.getCategories().size());
-    counts.put(
-        "references",
-        (int)
-            analysis.getCompleteTags().stream()
-                .filter(
-                    tag ->
-                        WikiTagType.REF.getNormalizedName().equals(tag.startTag().normalizedName()))
-                .count());
+    counts.put("references", analysis.getCompleteTags(WikiTagType.REF).size());
     counts.put("tables", analysis.getTables().size());
     counts.put(
         "cells",

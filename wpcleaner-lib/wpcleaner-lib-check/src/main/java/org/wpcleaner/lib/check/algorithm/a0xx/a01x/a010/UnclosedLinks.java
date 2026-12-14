@@ -118,7 +118,7 @@ record UnclosedLinks(
   }
 
   private static boolean isCode(final CompleteTagElement tag) {
-    return HtmlTagType.CODE.getNormalizedName().equals(tag.startTag().normalizedName());
+    return tag.is(HtmlTagType.CODE);
   }
 
   private static boolean isInsideOne(final List<CompleteTagElement> areas, final int index) {

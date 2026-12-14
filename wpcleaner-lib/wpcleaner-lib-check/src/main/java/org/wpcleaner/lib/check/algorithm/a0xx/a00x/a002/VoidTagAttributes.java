@@ -19,11 +19,11 @@ import org.wpcleaner.lib.check.Replacement;
 
 record VoidTagAttributes(PageAnalysis analysis, ClearReplacements clearReplacements) {
 
-  private static final String TAG_NAME = HtmlTagType.BR.getNormalizedName();
+  private static final HtmlTagType TAG_TYPE = HtmlTagType.BR;
 
   List<CheckError> analyze(final int algorithm) {
     return analysis.getTags().stream()
-        .filter(tag -> TAG_NAME.equals(tag.normalizedName()))
+        .filter(tag -> tag.is(TAG_TYPE))
         .flatMap(tag -> analyzeTag(algorithm, tag).stream())
         .toList();
   }
@@ -49,7 +49,7 @@ record VoidTagAttributes(PageAnalysis analysis, ClearReplacements clearReplaceme
                         replacement,
                         !replacement.isEmpty()
                             && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id)));
-    final TagBuilder builder = TagBuilder.from(TAG_NAME);
+    final TagBuilder builder = TagBuilder.from(TAG_TYPE.getNormalizedName());
     replacements.add(new Replacement(builder.withKind(TagKind.SELF_CLOSING).build(), false));
     replacements.add(new Replacement(builder.build(), false));
     return replacements;

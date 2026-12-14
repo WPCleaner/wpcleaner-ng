@@ -7,11 +7,9 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a50x.a506;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
@@ -32,12 +30,11 @@ public class CheckAlgorithm506 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     return Stream.concat(
-            analysis.getCompleteTags().stream()
-                .filter(tag -> isReference(tag.startTag()))
+            analysis.getCompleteTags(WikiTagType.REF).stream()
                 .map(tag -> new ReferenceTag(tag.begin(), tag.end(), tag.startTag())),
             analysis.getTags().stream()
                 .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                .filter(CheckAlgorithm506::isReference)
+                .filter(tag -> tag.is(WikiTagType.REF))
                 .map(tag -> new ReferenceTag(tag.begin(), tag.end(), tag)))
         .filter(reference -> hasNumericName(reference.startTag()))
         .sorted(Comparator.comparingInt(ReferenceTag::begin))
@@ -47,17 +44,9 @@ public class CheckAlgorithm506 implements CheckAlgorithm {
         .toList();
   }
 
-  private static boolean isReference(final TagElement tag) {
-    return WikiTagType.REF.getNormalizedName().equals(tag.normalizedName());
-  }
-
   private static boolean hasNumericName(final TagElement tag) {
-    return tag.attributes().stream()
-        .filter(attribute -> ATTRIBUTE_NAME.equalsIgnoreCase(attribute.name()))
-        .map(TagAttribute::value)
-        .filter(Objects::nonNull)
+    return tag.findAttributeValue(ATTRIBUTE_NAME)
         .map(String::trim)
-        .findFirst()
         .filter(name -> !name.isEmpty())
         .filter(name -> name.chars().allMatch(Character::isDigit))
         .isPresent();

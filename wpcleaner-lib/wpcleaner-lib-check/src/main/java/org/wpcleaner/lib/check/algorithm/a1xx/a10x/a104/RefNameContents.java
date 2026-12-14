@@ -15,14 +15,12 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
-import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 
 final class RefNameContents {
 
-  private static final String REF = WikiTagType.REF.getNormalizedName();
   private static final String NAME = "name";
 
   private final PageAnalysis analysis;
@@ -49,12 +47,11 @@ final class RefNameContents {
 
   private Map<String, Set<String>> collectContentsByName() {
     final Map<TagElement, CompleteTagElement> completeRefs =
-        analysis.getCompleteTags().stream()
-            .filter(tag -> REF.equals(tag.startTag().normalizedName()))
+        analysis.getCompleteTags(WikiTagType.REF).stream()
             .collect(Collectors.toMap(CompleteTagElement::startTag, Function.identity()));
     final Map<String, Set<String>> contents = new HashMap<>();
     analysis.getTags().stream()
-        .filter(tag -> REF.equals(tag.normalizedName()) && tag.kind() != TagKind.END)
+        .filter(tag -> tag.is(WikiTagType.REF) && tag.kind() != TagKind.END)
         .forEach(
             tag ->
                 findName(tag)
@@ -68,12 +65,7 @@ final class RefNameContents {
   }
 
   private static Optional<String> findName(final TagElement tag) {
-    return tag.attributes().stream()
-        .filter(attribute -> NAME.equalsIgnoreCase(attribute.name()))
-        .findFirst()
-        .map(TagAttribute::value)
-        .map(String::trim)
-        .filter(name -> !name.isEmpty());
+    return tag.findAttributeValue(NAME).map(String::trim).filter(name -> !name.isEmpty());
   }
 
   private Optional<String> findContent(@Nullable final CompleteTagElement completeRef) {

@@ -50,7 +50,7 @@ public class CheckAlgorithm062 implements CheckAlgorithm {
   }
 
   private static boolean isReference(final CompleteTagElement tag) {
-    return WikiTagType.REF.getNormalizedName().equals(tag.startTag().normalizedName());
+    return tag.is(WikiTagType.REF);
   }
 
   private static IntStream findPrefixes(

@@ -75,11 +75,7 @@ public class CheckAlgorithm046 implements CheckAlgorithm {
         Stream.<List<? extends Element>>of(
                 analysis.getTags(),
                 analysis.getCompleteTags().stream()
-                    .filter(
-                        tag ->
-                            HtmlTagType.CODE
-                                .getNormalizedName()
-                                .equals(tag.startTag().normalizedName()))
+                    .filter(tag -> tag.is(HtmlTagType.CODE))
                     .toList())
             .<Element>flatMap(List::stream)
             .toList());

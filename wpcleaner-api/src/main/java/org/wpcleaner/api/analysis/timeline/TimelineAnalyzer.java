@@ -33,8 +33,7 @@ final class TimelineAnalyzer {
   List<TimelineLinkElement> analyze(final List<CompleteTagElement> completeTags) {
     final List<TimelineLinkElement> links = new ArrayList<>();
     completeTags.stream()
-        .filter(
-            tag -> WikiTagType.TIMELINE.getNormalizedName().equals(tag.startTag().normalizedName()))
+        .filter(tag -> tag.is(WikiTagType.TIMELINE))
         .forEach(tag -> new ContentScan(tag.startTag().end(), tag.endTag().begin(), links).scan());
     return links;
   }

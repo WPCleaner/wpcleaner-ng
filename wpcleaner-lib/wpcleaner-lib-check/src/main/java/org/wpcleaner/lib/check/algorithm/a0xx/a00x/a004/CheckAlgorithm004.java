@@ -15,7 +15,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
-import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
@@ -30,7 +29,7 @@ import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
 public class CheckAlgorithm004 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 4;
-  private static final String TAG_NAME = HtmlTagType.A.getNormalizedName();
+  private static final HtmlTagType TAG_TYPE = HtmlTagType.A;
   private static final String HREF = "href";
   private static final String TELEPHONE_PROTOCOL = "tel:";
   private static final Set<String> IGNORED_TAG_NAMES =
@@ -50,12 +49,9 @@ public class CheckAlgorithm004 implements CheckAlgorithm {
         analysis.getCompleteTags().stream()
             .filter(tag -> IGNORED_TAG_NAMES.contains(tag.startTag().normalizedName()))
             .toList();
-    final List<CompleteTagElement> completeTags =
-        analysis.getCompleteTags().stream()
-            .filter(tag -> TAG_NAME.equals(tag.startTag().normalizedName()))
-            .toList();
+    final List<CompleteTagElement> completeTags = analysis.getCompleteTags(TAG_TYPE);
     return analysis.getTags().stream()
-        .filter(tag -> TAG_NAME.equals(tag.normalizedName()))
+        .filter(tag -> tag.is(TAG_TYPE))
         .filter(tag -> !tag.isInsideOne(ignoredAreas))
         .filter(tag -> !isCompleteEndTag(tag, completeTags))
         .map(tag -> createError(analysis, tag, completeTags))
@@ -119,12 +115,7 @@ public class CheckAlgorithm004 implements CheckAlgorithm {
   }
 
   private static Optional<String> findHref(final TagElement tag) {
-    return tag.attributes().stream()
-        .filter(attribute -> HREF.equalsIgnoreCase(attribute.name()))
-        .findFirst()
-        .map(TagAttribute::value)
-        .map(String::trim)
-        .filter(value -> !value.isEmpty());
+    return tag.findAttributeValue(HREF).map(String::trim).filter(value -> !value.isEmpty());
   }
 
   private static boolean isProtocol(final List<Protocol> protocols, final String value) {

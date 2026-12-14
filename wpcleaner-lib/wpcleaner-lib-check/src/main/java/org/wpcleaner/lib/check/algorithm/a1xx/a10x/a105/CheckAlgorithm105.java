@@ -87,12 +87,7 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
     return new IgnoredAreas(
         TextExclusions.of(analysis),
         Stream.<Stream<? extends Element>>of(
-                analysis.getCompleteTags().stream()
-                    .filter(
-                        tag ->
-                            HtmlTagType.CODE
-                                .getNormalizedName()
-                                .equals(tag.startTag().normalizedName())),
+                analysis.getCompleteTags().stream().filter(tag -> tag.is(HtmlTagType.CODE)),
                 analysis.getFunctions().stream().filter(CheckAlgorithm105::isTimelineFunction),
                 analysis.getExternalLinks().stream())
             .<Element>flatMap(elements -> elements)
