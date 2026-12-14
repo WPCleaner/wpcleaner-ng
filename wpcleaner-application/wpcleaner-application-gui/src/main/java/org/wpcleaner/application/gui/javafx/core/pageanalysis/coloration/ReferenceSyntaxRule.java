@@ -6,19 +6,16 @@ package org.wpcleaner.application.gui.javafx.core.pageanalysis.coloration;
  */
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.application.gui.core.style.PageAnalysisStylePropertiesInitializer;
 
 @Component
 public class ReferenceSyntaxRule implements PageSyntaxRule {
 
-  private static final Set<String> REFERENCE_TAGS =
-      Set.of(WikiTagType.REF.getNormalizedName(), WikiTagType.REFERENCES.getNormalizedName());
+  private static final List<WikiTagType> REFERENCE_TAGS =
+      List.of(WikiTagType.REF, WikiTagType.REFERENCES);
 
   @Override
   public String getStyleName() {
@@ -27,14 +24,9 @@ public class ReferenceSyntaxRule implements PageSyntaxRule {
 
   @Override
   public List<RuleRange> getRanges(final PageAnalysis pageAnalysis) {
-    return Stream.concat(
-            pageAnalysis.getCompleteTags().stream()
-                .filter(tag -> REFERENCE_TAGS.contains(tag.startTag().normalizedName()))
-                .map(tag -> new RuleRange(tag.begin(), tag.end())),
-            pageAnalysis.getTags().stream()
-                .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                .filter(tag -> REFERENCE_TAGS.contains(tag.normalizedName()))
-                .map(tag -> new RuleRange(tag.begin(), tag.end())))
+    return REFERENCE_TAGS.stream()
+        .flatMap(type -> pageAnalysis.getClosedTags(type).stream())
+        .map(tag -> new RuleRange(tag.begin(), tag.end()))
         .toList();
   }
 }

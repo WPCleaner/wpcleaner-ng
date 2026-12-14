@@ -16,7 +16,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.TagElement;
-import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
@@ -139,10 +138,7 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
   }
 
   private static boolean hasReferencesTag(final PageAnalysis analysis) {
-    return !analysis.getCompleteTags(WikiTagType.REFERENCES).isEmpty()
-        || analysis.getTags().stream()
-            .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-            .anyMatch(tag -> tag.is(WikiTagType.REFERENCES));
+    return !analysis.getClosedTags(WikiTagType.REFERENCES).isEmpty();
   }
 
   private static List<TagElement> findReferencesTags(final PageAnalysis analysis) {

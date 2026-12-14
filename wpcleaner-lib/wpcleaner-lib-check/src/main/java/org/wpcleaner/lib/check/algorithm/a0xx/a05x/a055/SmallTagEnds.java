@@ -16,7 +16,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.table.TableCell;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagElement;
-import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
@@ -47,11 +46,7 @@ final class SmallTagEnds {
             .filter(tag -> tag.type().filter(HtmlTagType.BR::equals).isPresent())
             .collect(Collectors.toMap(TagElement::end, TagElement::begin, Math::min));
     this.referenceBegins =
-        Stream.concat(
-                analysis.getCompleteTags().stream()
-                    .filter(completeTag -> isReference(completeTag.startTag())),
-                analysis.getTags().stream()
-                    .filter(tag -> tag.kind() == TagKind.SELF_CLOSING && isReference(tag)))
+        analysis.getClosedTags(WikiTagType.REF).stream()
             .collect(Collectors.toMap(Element::end, Element::begin, Math::min));
   }
 
@@ -137,10 +132,6 @@ final class SmallTagEnds {
             referenceBegin ->
                 referenceBegin > 0
                     && PUNCTUATION_BEFORE_REFERENCE.indexOf(text.charAt(referenceBegin - 1)) < 0);
-  }
-
-  private static boolean isReference(final TagElement tag) {
-    return tag.type().filter(WikiTagType.REF::equals).isPresent();
   }
 
   private static boolean isBetween(final TagElement tag, final int begin, final int end) {
