@@ -17,6 +17,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.TextExclusions;
 import org.wpcleaner.lib.check.algorithm.a1xx.a11x.a112.AttributeAreas.AttributeArea;
 
 @Component
@@ -39,25 +40,20 @@ public class CheckAlgorithm112 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final String text = analysis.getText();
-    final List<Element> preprocessorElements =
-        Stream.of(analysis.getTemplates(), analysis.getFunctions(), analysis.getParameters())
-            .<Element>flatMap(List::stream)
-            .toList();
+    final TextExclusions preprocessorElements =
+        new TextExclusions(
+            Stream.of(analysis.getTemplates(), analysis.getFunctions(), analysis.getParameters())
+                .<Element>flatMap(List::stream)
+                .map(element -> new TextExclusions.Area(element.begin(), element.end()))
+                .toList());
     return AttributeAreas.find(analysis)
         .flatMap(
             area ->
                 area.attributes().stream()
-                    .filter(attribute -> !isPreprocessed(attribute, preprocessorElements))
+                    .filter(attribute -> !preprocessorElements.contains(attribute.begin()))
                     .flatMap(attribute -> analyzeAttribute(text, area, attribute)))
         .sorted(Element.COMPARATOR)
         .toList();
-  }
-
-  private static boolean isPreprocessed(
-      final TagAttribute attribute, final List<Element> preprocessorElements) {
-    return preprocessorElements.stream()
-        .anyMatch(
-            element -> element.begin() <= attribute.begin() && attribute.begin() < element.end());
   }
 
   private static Stream<CheckError> analyzeAttribute(
