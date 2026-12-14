@@ -29,6 +29,7 @@ import org.wpcleaner.api.api.query.prop.langlinks.MockApiLanglinks;
 import org.wpcleaner.api.api.query.prop.links.MockApiLinks;
 import org.wpcleaner.api.api.query.prop.linkshere.MockApiLinksHere;
 import org.wpcleaner.api.api.query.prop.revisions.MockApiRevisions;
+import org.wpcleaner.api.api.query.prop.templates.MockApiTemplates;
 import org.wpcleaner.api.rest.lint.MockRestLint;
 
 @ConditionalOnProperty(MediaWikiServerConfiguration.ENABLED_PROPERTY)
@@ -123,6 +124,11 @@ public class MediaWikiServerConfiguration {
   @Bean
   public MockApiRevisions mockApiRevisions(final MockRestServiceServer mediaWikiServer) {
     return new MockApiRevisions(mediaWikiServer);
+  }
+
+  @Bean
+  public MockApiTemplates mockApiTemplates(final MockRestServiceServer mediaWikiServer) {
+    return new MockApiTemplates(mediaWikiServer);
   }
 
   @Bean

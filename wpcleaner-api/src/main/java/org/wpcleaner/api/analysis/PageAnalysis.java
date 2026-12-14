@@ -101,7 +101,18 @@ public final class PageAnalysis {
   }
 
   public PageAnalysis withText(final String otherText) {
-    return otherTextAnalyzer.apply(otherText);
+    final PageAnalysis other = otherTextAnalyzer.apply(otherText);
+    cache.entrySet().stream()
+        .filter(entry -> entry.getKey().isKeptForOtherTexts())
+        .forEach(entry -> other.cache.put(entry.getKey(), entry.getValue()));
+    return other;
+  }
+
+  public <T> void store(final PageAnalysisCacheKey<T> key, final T value) {
+    if (!key.isKeptForOtherTexts()) {
+      throw new IllegalArgumentException("Only values kept for other texts can be stored");
+    }
+    cache.put(key, value);
   }
 
   @SuppressWarnings("unchecked")

@@ -22,6 +22,7 @@ import org.wpcleaner.application.gui.javafx.core.style.JavaFxStylePropertiesRegi
 import org.wpcleaner.application.gui.javafx.core.window.JavaFxWindowServices;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 import org.wpcleaner.lib.check.CheckWikiSummary;
+import org.wpcleaner.lib.check.algorithm.a5xx.a50x.a508.MissingTemplatesRetriever;
 import org.wpcleaner.lib.check.formatting.AutomaticFormatter;
 import org.wpcleaner.lib.check.server.CheckWikiServer;
 import org.wpcleaner.lib.image.ImageLoader;
@@ -41,6 +42,7 @@ public record JavaFxAnalysisWindowServices(
     ImageLoader imageLoader,
     KnownDefinitions knownDefinitions,
     LinterCategoryRepository linterCategories,
+    MissingTemplatesRetriever missingTemplatesRetriever,
     PageAnalysisFactory pageAnalysisFactory,
     RestLint restLint,
     JavaFxStylePropertiesRegistry styleRegistry,

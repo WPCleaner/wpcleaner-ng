@@ -49,6 +49,33 @@ class PageAnalysisCacheTest {
     Assertions.assertThat(computations).hasValue(2);
   }
 
+  @DisplayName("should keep a stored value for the analysis of another text of the page")
+  @Test
+  void keepStoredValueForOtherText() {
+    // GIVEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("abc");
+    final PageAnalysisCacheKey<String> pageData =
+        PageAnalysisCacheKey.keptForOtherTexts(_ -> "unknown");
+    analysis.store(pageData, "retrieved");
+
+    // WHEN
+    final String otherData = analysis.withText("abcde").getCached(pageData);
+
+    // THEN
+    Assertions.assertThat(otherData).isEqualTo("retrieved");
+  }
+
+  @DisplayName("should refuse to store a value computed from the text")
+  @Test
+  void refuseStoringTextValue() {
+    // GIVEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("abc");
+    final PageAnalysisCacheKey<Integer> textLength = new PageAnalysisCacheKey<>(_ -> 0);
+
+    // WHEN / THEN
+    Assertions.assertThatIllegalArgumentException().isThrownBy(() -> analysis.store(textLength, 3));
+  }
+
   private static int countLength(final PageAnalysis analysis, final AtomicInteger computations) {
     computations.incrementAndGet();
     return analysis.getText().length();

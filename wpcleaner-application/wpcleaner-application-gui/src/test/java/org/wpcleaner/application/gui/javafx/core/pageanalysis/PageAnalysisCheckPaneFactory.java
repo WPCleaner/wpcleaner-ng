@@ -91,11 +91,7 @@ public final class PageAnalysisCheckPaneFactory {
 
   public PageAnalysisCheckPane createPane() {
     return new PageAnalysisCheckPane(
-        colorizer,
-        new JavaFxImageLoader(imageLoader),
-        algorithmRegistry,
-        PageAnalysisTestFactory.createPageAnalysisFactory(),
-        actionServices::browse);
+        colorizer, new JavaFxImageLoader(imageLoader), algorithmRegistry, actionServices::browse);
   }
 
   public void givenWPCleanerConfiguration(final Map<String, String> generalProperties) {

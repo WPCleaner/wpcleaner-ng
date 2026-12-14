@@ -59,10 +59,12 @@ public enum QueryParameters {
   }
 
   public enum Properties {
+    INFO("info"),
     LANGLINKS("langlinks"),
     LINKS("links"),
     LINKS_HERE("linkshere"),
-    REVISIONS("revisions");
+    REVISIONS("revisions"),
+    TEMPLATES("templates");
 
     public final String value;
 
