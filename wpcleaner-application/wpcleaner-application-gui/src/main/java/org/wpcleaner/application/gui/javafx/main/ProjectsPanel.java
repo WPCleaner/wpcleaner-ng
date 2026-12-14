@@ -32,7 +32,6 @@ final class ProjectsPanel extends VBox {
 
   static final String CHECK_WIKI_ID = "check-wiki";
 
-  private static final int MAX_CHECK_WIKI_PAGES = 100;
   private static final int CHECK_WIKI_GROUP_SIZE = 10;
 
   private final JavaFxMainWindowServices services;
@@ -141,7 +140,8 @@ final class ProjectsPanel extends VBox {
     @Override
     public List<String> call(final ProgressTracker tracker) {
       try (ProgressStep _ = tracker.start(GT._T("Retrieving pages for %s", name))) {
-        return checkWikiServer.retrievePages(wiki, algorithm.number(), MAX_CHECK_WIKI_PAGES);
+        return checkWikiServer.retrievePages(
+            wiki, algorithm.number(), CheckWikiServer.MAX_LISTED_PAGES);
       }
     }
   }

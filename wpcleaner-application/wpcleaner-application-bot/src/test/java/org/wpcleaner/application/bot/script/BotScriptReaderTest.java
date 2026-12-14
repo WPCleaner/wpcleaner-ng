@@ -79,6 +79,89 @@ class BotScriptReaderTest {
     Assertions.assertThat(task.algorithms()).containsExactlyInAnyOrder(17, 48);
   }
 
+  @DisplayName("should read a fix task with its sources and default values")
+  @Test
+  void readFixTask() throws IOException {
+    // GIVEN
+    final Path file =
+        givenScript(
+            """
+            tasks:
+              - type: fix
+                comment: Corrections
+                sources:
+                  - type: localFiles
+                    files: [lists/*.txt]
+                  - type: checkWiki
+                    algorithms: [48]
+                  - type: wikiPages
+                    pages: [Projet:Liste]
+                  - type: categoryMembers
+                    categories: [Catégorie:Ville]
+                changes:
+                  algorithms: [17]
+            """);
+
+    // WHEN
+    final BotScript script = reader.read(file);
+
+    // THEN
+    Assertions.assertThat(script.tasks())
+        .containsExactly(
+            new FixTask(
+                null,
+                List.of(
+                    new LocalFilesSource(List.of("lists/*.txt")),
+                    new CheckWikiSource(List.of(48)),
+                    new WikiPagesSource(List.of("Projet:Liste")),
+                    new CategoryMembersSource(
+                        List.of("Catégorie:Ville"), CategoryMembersSource.DIRECT_MEMBERS)),
+                new FixChanges(List.of(17), List.of(), true),
+                "Corrections",
+                false));
+    Assertions.assertThat(script.algorithms()).containsExactlyInAnyOrder(17, 48);
+  }
+
+  @DisplayName("should reject fix tasks listing pages of algorithms without list on Check Wiki")
+  @Test
+  void readFixTaskWithoutCheckWikiList() throws IOException {
+    // GIVEN
+    final Path file =
+        givenScript(
+            """
+            tasks:
+              - type: fix
+                comment: Corrections
+                sources:
+                  - type: checkWiki
+                    algorithms: [566]
+                changes:
+                  algorithms: [566]
+            """);
+
+    // WHEN / THEN
+    Assertions.assertThatThrownBy(() -> reader.read(file))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("[566]");
+  }
+
+  @DisplayName("should reject fix tasks without changes")
+  @Test
+  void readFixTaskWithoutChanges() throws IOException {
+    // GIVEN
+    final Path file =
+        givenScript(
+            """
+            tasks:
+              - type: fix
+                comment: Corrections
+                sources: []
+            """);
+
+    // WHEN / THEN
+    Assertions.assertThatThrownBy(() -> reader.read(file)).isInstanceOf(IOException.class);
+  }
+
   @DisplayName("should reject scripts with an unknown type of task")
   @Test
   void readUnknownTask() throws IOException {

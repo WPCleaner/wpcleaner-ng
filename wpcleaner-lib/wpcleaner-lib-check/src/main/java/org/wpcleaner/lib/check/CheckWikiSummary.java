@@ -35,15 +35,18 @@ public class CheckWikiSummary {
     if (fixedAlgorithms.isEmpty()) {
       return "";
     }
-    final String names =
-        fixedAlgorithms.stream()
-            .map(algorithm -> algorithmRegistry.getName(wiki, algorithm))
-            .distinct()
-            .collect(Collectors.joining(ALGORITHMS_SEPARATOR));
+    final String names = names(wiki, fixedAlgorithms);
     final String comment = getComment(configurationRepository.getConfiguration(wiki));
     return comment.contains(ALGORITHMS_PLACEHOLDER)
         ? comment.replace(ALGORITHMS_PLACEHOLDER, names)
         : "%s (%s)".formatted(comment, names);
+  }
+
+  public String names(final WikiDefinition wiki, final List<CheckAlgorithm> algorithms) {
+    return algorithms.stream()
+        .map(algorithm -> algorithmRegistry.getName(wiki, algorithm))
+        .distinct()
+        .collect(Collectors.joining(ALGORITHMS_SEPARATOR));
   }
 
   private static String getComment(final WPCleanerConfiguration configuration) {

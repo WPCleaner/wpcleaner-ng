@@ -14,6 +14,7 @@ public record Edit(
     @JsonProperty("pageid") @Nullable Integer pageId,
     @JsonProperty("title") @Nullable String title,
     @JsonProperty("nochange") @Nullable Boolean noChange,
+    @JsonProperty("newrevid") @Nullable Integer newRevId,
     @JsonProperty("newtimestamp") @Nullable Instant newTimestamp) {
 
   public static final String RESULT_SUCCESS = "Success";

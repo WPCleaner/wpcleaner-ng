@@ -6,6 +6,7 @@ package org.wpcleaner.lib.check;
  */
 
 import java.util.List;
+import java.util.Optional;
 import org.wpcleaner.api.analysis.Element;
 
 public record CheckError(
@@ -39,5 +40,9 @@ public record CheckError(
         .filter(Replacement.class::isInstance)
         .map(Replacement.class::cast)
         .toList();
+  }
+
+  public Optional<Replacement> automaticReplacement() {
+    return replacements().stream().filter(Replacement::automatic).findFirst();
   }
 }

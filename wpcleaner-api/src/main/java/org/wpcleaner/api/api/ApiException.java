@@ -22,14 +22,18 @@ public class ApiException extends RuntimeException {
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   private final transient String details;
+  private final transient List<String> errorCodes;
 
   public ApiException(final String message, final List<ApiError> errors) {
-    this(message, buildDetails(errors));
+    super(message);
+    this.details = buildDetails(errors);
+    this.errorCodes = errors.stream().map(ApiError::code).toList();
   }
 
   public ApiException(final String message, final String details) {
     super(message);
     this.details = details;
+    this.errorCodes = List.of();
   }
 
   public ApiException(final String message, final Throwable cause) {
@@ -39,6 +43,13 @@ public class ApiException extends RuntimeException {
   public ApiException(final String message, final Throwable cause, final String details) {
     super(message, cause);
     this.details = details;
+    this.errorCodes = List.of();
+  }
+
+  private ApiException(final String message, final ApiException cause) {
+    super(message, cause);
+    this.details = cause.details;
+    this.errorCodes = cause.errorCodes;
   }
 
   public static ApiException of(final Throwable e, final String message) {
@@ -47,7 +58,7 @@ public class ApiException extends RuntimeException {
       if (Objects.equals(message, apiException.getMessage())) {
         return apiException;
       }
-      return new ApiException(message, apiException, apiException.getDetails());
+      return new ApiException(message, apiException);
     }
     if ((e instanceof InterruptedException || e instanceof ExecutionException)
         && e.getCause() != null) {
@@ -70,5 +81,9 @@ public class ApiException extends RuntimeException {
 
   public String getDetails() {
     return details;
+  }
+
+  public List<String> getErrorCodes() {
+    return errorCodes;
   }
 }
