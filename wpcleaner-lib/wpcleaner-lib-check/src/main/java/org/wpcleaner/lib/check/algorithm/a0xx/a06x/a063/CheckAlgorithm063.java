@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.tag.ClosedTagElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagBuilder;
@@ -77,12 +78,7 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       final List<CompleteTagElement> completeTags,
       final Set<TagElement> matchedTags) {
     final Stream<CheckError> completeSmallErrors =
-        Stream.concat(
-                completeTags.stream()
-                    .filter(completeTag -> isOfType(completeTag, HtmlTagType.SMALL)),
-                analysis.getTags().stream()
-                    .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                    .filter(tag -> isOfType(tag, HtmlTagType.SMALL)))
+        analysis.getClosedTags(HtmlTagType.SMALL).stream()
             .flatMap(
                 small -> findSurrounding(completeTags, small.begin(), SMALL_SURROUNDINGS).stream())
             .map(surrounding -> createError(surrounding, List.of()));
@@ -124,14 +120,8 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       final List<CompleteTagElement> completeTags,
       final List<String> separators) {
     final List<Element> references =
-        Stream.concat(
-                completeTags.stream()
-                    .filter(completeTag -> isOfType(completeTag, WikiTagType.REF))
-                    .map(Element.class::cast),
-                analysis.getTags().stream()
-                    .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                    .filter(tag -> isOfType(tag, WikiTagType.REF)))
-            .sorted(Element.COMPARATOR)
+        analysis.getClosedTags(WikiTagType.REF).stream()
+            .<Element>map(ClosedTagElement::element)
             .toList();
     return Stream.concat(
         completeTags.stream()

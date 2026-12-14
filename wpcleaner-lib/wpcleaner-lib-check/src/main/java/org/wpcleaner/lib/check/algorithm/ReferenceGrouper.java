@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.tag.ClosedTagElement;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.TagType;
@@ -48,10 +49,7 @@ public record ReferenceGrouper(
       final PageAnalysis analysis, final Set<PageTitle> referenceTemplates) {
     final List<Element> references =
         Stream.of(
-                analysis.getCompleteTags(WikiTagType.REF).stream(),
-                analysis.getTags().stream()
-                    .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
-                    .filter(tag -> tag.is(WikiTagType.REF)),
+                analysis.getClosedTags(WikiTagType.REF).stream().map(ClosedTagElement::element),
                 analysis.getTemplates().stream()
                     .filter(template -> referenceTemplates.contains(template.title())))
             .<Element>flatMap(stream -> stream)

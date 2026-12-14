@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.comment.CommentElement;
@@ -32,9 +33,11 @@ import org.wpcleaner.api.analysis.preformatted.PreformattedElement;
 import org.wpcleaner.api.analysis.preprocessor.PreprocessorContainer;
 import org.wpcleaner.api.analysis.redirect.RedirectElement;
 import org.wpcleaner.api.analysis.table.TableElement;
+import org.wpcleaner.api.analysis.tag.ClosedTagElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.TagContainer;
 import org.wpcleaner.api.analysis.tag.TagElement;
+import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.TagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.timeline.TimelineContainer;
@@ -261,5 +264,16 @@ public final class PageAnalysis {
 
   public List<CompleteTagElement> getCompleteTags(final TagType type) {
     return tags.getCompleteTags().stream().filter(tag -> tag.is(type)).toList();
+  }
+
+  public List<ClosedTagElement> getClosedTags(final TagType type) {
+    return Stream.concat(
+            getCompleteTags(type).stream().map(ClosedTagElement::of),
+            tags.getTags().stream()
+                .filter(tag -> tag.kind() == TagKind.SELF_CLOSING)
+                .filter(tag -> tag.is(type))
+                .map(ClosedTagElement::ofSelfClosing))
+        .sorted(Element.COMPARATOR)
+        .toList();
   }
 }
