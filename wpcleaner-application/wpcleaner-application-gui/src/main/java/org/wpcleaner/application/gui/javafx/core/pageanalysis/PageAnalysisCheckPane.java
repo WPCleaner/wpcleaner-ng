@@ -14,7 +14,6 @@ import javafx.scene.input.ContextMenuEvent;
 import javafx.util.Duration;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.application.gui.javafx.JavaFxImageLoader;
 import org.wpcleaner.application.gui.javafx.core.pageanalysis.coloration.PageSyntaxColorizer;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -29,7 +28,6 @@ public final class PageAnalysisCheckPane extends SplitPane {
   private static final Duration ANALYSIS_DELAY = Duration.millis(500);
 
   private final CheckAlgorithmRegistry algorithmRegistry;
-  private final PageAnalysisFactory analysisFactory;
   private final PauseTransition analysisDelay;
   private final CheckErrorsPane errorsPane;
   private final PageAnalysisAreaPane areaPane;
@@ -45,11 +43,9 @@ public final class PageAnalysisCheckPane extends SplitPane {
       final PageSyntaxColorizer colorizer,
       final JavaFxImageLoader imageLoader,
       final CheckAlgorithmRegistry algorithmRegistry,
-      final PageAnalysisFactory analysisFactory,
       final Consumer<String> browseAction) {
     super();
     this.algorithmRegistry = algorithmRegistry;
-    this.analysisFactory = analysisFactory;
     this.analysisDelay = new PauseTransition(ANALYSIS_DELAY);
     this.browseAction = browseAction;
     this.errorsPane =
@@ -176,8 +172,7 @@ public final class PageAnalysisCheckPane extends SplitPane {
     final PageAnalysis currentAnalysis = analysis;
     final String text = getArea().getText();
     if (currentAnalysis != null && !currentAnalysis.getText().equals(text)) {
-      updateAnalysis(
-          analysisFactory.analysis(currentAnalysis.getWiki(), currentAnalysis.getTitle(), text));
+      updateAnalysis(currentAnalysis.withText(text));
     }
   }
 

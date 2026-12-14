@@ -523,3 +523,15 @@ One section per error, in number order. Add or update the section of an error in
   `<nowiki>`, comments or without closing tag are ignored. Legacy looked at every opening tag.
 - The `caption` attribute is searched whatever its case, as in legacy; a blank value counts as no caption.
 - No suggestion, as in legacy.
+
+## 508 – missing template
+
+- The list of missing templates comes from the page analysis window, not from the text: when a page is loaded for
+  analysis and the algorithm is active on the wiki, one `generator=templates` request lists which templates of the
+  saved page don't exist. Legacy did the same with `getTemplates()` filled by its full analysis.
+- The list belongs to the analysis of the page (`MissingTemplates`, kept by `PageAnalysis.withText` when the text is
+  edited) and is dropped with it: a template added by editing the text is not reported until the page is reloaded.
+- The bot, working from dumps, never loads this data: it reports nothing (no request per page, no false positive).
+- Templates are matched by their normalized title (namespace, case of the first letter, underscores), a transclusion
+  from another namespace (`{{:Foo}}`) is matched with its own namespace.
+- Like legacy, `<noinclude>`, `<includeonly>` and `<onlyinclude>` are not interpreted, and there is no replacement.

@@ -35,9 +35,11 @@ import org.wpcleaner.application.gui.javafx.core.control.BrowserButton;
 import org.wpcleaner.application.gui.javafx.core.pageanalysis.PageAnalysisCheckPane;
 import org.wpcleaner.application.gui.javafx.core.window.JavaFxWindow;
 import org.wpcleaner.lib.check.CheckAlgorithm;
+import org.wpcleaner.lib.check.algorithm.a5xx.a50x.a508.MissingTemplates;
 import org.wpcleaner.lib.check.server.CheckWikiDetection;
 import org.wpcleaner.lib.image.ImageCollection;
 
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 public final class PageAnalysisPanel extends StackPane {
 
   public static final String OPEN_HISTORY_ID = "open-history";
@@ -66,7 +68,6 @@ public final class PageAnalysisPanel extends StackPane {
             services.colorizer(),
             imageLoader,
             services.checkAlgorithmRegistry(),
-            services.pageAnalysisFactory(),
             services.actionServices()::browse);
     this.summaryPane = new PageSummaryPane();
     checkPane
@@ -142,10 +143,12 @@ public final class PageAnalysisPanel extends StackPane {
         new LoadPageContentTask(), this::updateAnalysisArea, this::updateAnalysisAreaWithError);
   }
 
-  private final class LoadPageContentTask implements LongRunningTask<List<Page>> {
+  private record LoadedPage(List<Page> pages, MissingTemplates missingTemplates) {}
+
+  private final class LoadPageContentTask implements LongRunningTask<LoadedPage> {
 
     @Override
-    public List<Page> call(final ProgressTracker tracker) {
+    public LoadedPage call(final ProgressTracker tracker) {
       try (ProgressStep _ = tracker.start(GT._T("Retrieving page content"))) {
         final RevisionsQuery query =
             RevisionsQuery.emptyBuilder()
@@ -155,14 +158,15 @@ public final class PageAnalysisPanel extends StackPane {
                         RevisionsParameters.Properties.TIMESTAMP))
                 .slots(Set.of(Slot.MAIN))
                 .build();
-        return services
-            .apiRevisions()
-            .retrieveRevisionsByTitle(getWiki(), List.of(pageName), query);
+        return new LoadedPage(
+            services.apiRevisions().retrieveRevisionsByTitle(getWiki(), List.of(pageName), query),
+            services.missingTemplatesRetriever().retrieveMissingTemplatesOf(getWiki(), pageName));
       }
     }
   }
 
-  private void updateAnalysisArea(final List<Page> pages) {
+  private void updateAnalysisArea(final LoadedPage loadedPage) {
+    final List<Page> pages = loadedPage.pages();
     if (pages.isEmpty()) {
       owner.showWarning(GT._T("Error loading the page"), GT._T("Page not found."));
       return;
@@ -183,8 +187,10 @@ public final class PageAnalysisPanel extends StackPane {
     }
 
     baseTimestamp = revision.timestamp();
-    checkPane.updateAnalysis(
-        services.pageAnalysisFactory().analysis(getWiki(), pageName, slot.content()));
+    final PageAnalysis analysis =
+        services.pageAnalysisFactory().analysis(getWiki(), pageName, slot.content());
+    loadedPage.missingTemplates().storeIn(analysis);
+    checkPane.updateAnalysis(analysis);
     resetInitialErrors();
     checkPane.applyAutomaticFixes();
     applyAutomaticFormatting();
