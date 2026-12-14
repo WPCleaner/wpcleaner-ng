@@ -50,12 +50,13 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
     final String text = analysis.getText();
     final IgnoredAreas ignoredAreas = findIgnoredAreas(analysis);
     final InnermostFinder<TagElement> tags = new InnermostFinder<>(analysis.getTags());
+    final RefNameContents refNames = new RefNameContents(analysis);
     return IntStream.iterate(
             text.indexOf(TagElement.TOKEN_START),
             index -> index >= 0,
             index -> text.indexOf(TagElement.TOKEN_START, index + 1))
         .filter(index -> !ignoredAreas.contains(index))
-        .mapToObj(index -> analyzeTagStart(text, index, tags.find(index).orElse(null)))
+        .mapToObj(index -> analyzeTagStart(text, refNames, index, tags.find(index).orElse(null)))
         .flatMap(Optional::stream)
         .toList();
   }
@@ -71,15 +72,18 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   }
 
   private static Optional<CheckError> analyzeTagStart(
-      final String text, final int index, @Nullable final TagElement tag) {
+      final String text,
+      final RefNameContents refNames,
+      final int index,
+      @Nullable final TagElement tag) {
     if (tag != null && tag.begin() < index) {
-      return isUnreportedRef(text, tag)
+      return isUnreportedRef(text, refNames, tag)
           ? analyzeTagStartInsideRef(text, index, tag)
           : analyzeUnparsedTagStart(text, index);
     }
     if (tag != null && !isBrokenRef(text, tag)) {
       return isRef(tag)
-          ? analyzeAttributeValues(text, tag).or(() -> analyzeTagEnd(text, tag))
+          ? analyzeAttributeValues(text, refNames, tag).or(() -> analyzeTagEnd(text, tag))
           : Optional.empty();
     }
     if (tag != null && hasOnlyEmptyName(tag)) {
@@ -114,9 +118,10 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   }
 
   private static Optional<CheckError> analyzeAttributeValues(
-      final String text, final TagElement tag) {
+      final String text, final RefNameContents refNames, final TagElement tag) {
     for (final TagAttribute attribute : tag.attributes()) {
-      final Optional<List<Replacement>> replacements = suggestQuotedValue(text, tag, attribute);
+      final Optional<List<Replacement>> replacements =
+          suggestQuotedValue(text, refNames, tag, attribute);
       if (replacements.isPresent()) {
         return Optional.of(
             new CheckError(ALGORITHM_NUMBER, tag.begin(), tag.end(), replacements.orElseThrow()));
@@ -126,13 +131,16 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   }
 
   private static Optional<List<Replacement>> suggestQuotedValue(
-      final String text, final TagElement tag, final TagAttribute attribute) {
+      final String text,
+      final RefNameContents refNames,
+      final TagElement tag,
+      final TagAttribute attribute) {
     final String value = attribute.value();
     if (value == null || !CHECKED_ATTRIBUTES.contains(attribute.name().toLowerCase(Locale.ROOT))) {
       return Optional.empty();
     }
     if (isSurroundedByTypographicQuotes(text, attribute, value)) {
-      return Optional.of(List.of(withStraightQuotes(text, tag, attribute, value)));
+      return Optional.of(List.of(withStraightQuotes(text, refNames, tag, attribute, value)));
     }
     if (GROUP_ATTRIBUTE.equalsIgnoreCase(attribute.name())
         && !value.isEmpty()
@@ -171,17 +179,24 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
   }
 
   private static Replacement withStraightQuotes(
-      final String text, final TagElement tag, final TagAttribute attribute, final String value) {
+      final String text,
+      final RefNameContents refNames,
+      final TagElement tag,
+      final TagAttribute attribute,
+      final String value) {
+    final String unquotedValue = value.substring(1, value.length() - 1);
     final boolean automatic =
         AUTOMATIC_TYPOGRAPHIC_QUOTES.indexOf(value.charAt(0)) >= 0
-            && AUTOMATIC_TYPOGRAPHIC_QUOTES.indexOf(value.charAt(value.length() - 1)) >= 0;
+            && AUTOMATIC_TYPOGRAPHIC_QUOTES.indexOf(value.charAt(value.length() - 1)) >= 0
+            && (!NAME_ATTRIBUTE.equalsIgnoreCase(attribute.name())
+                || refNames.canRename(value, unquotedValue));
     return new Replacement(
         withQuotedValue(
             text,
             tag,
             attribute.valueBegin(),
             attribute.valueBegin() + value.length(),
-            value.substring(1, value.length() - 1)),
+            unquotedValue),
         automatic);
   }
 
@@ -209,8 +224,9 @@ public class CheckAlgorithm104 implements CheckAlgorithm {
         + text.substring(quotedEnd, tag.end());
   }
 
-  private static boolean isUnreportedRef(final String text, final TagElement tag) {
-    return isRef(tag) && analyzeTagStart(text, tag.begin(), tag).isEmpty();
+  private static boolean isUnreportedRef(
+      final String text, final RefNameContents refNames, final TagElement tag) {
+    return isRef(tag) && analyzeTagStart(text, refNames, tag.begin(), tag).isEmpty();
   }
 
   private static boolean isRef(final TagElement tag) {
