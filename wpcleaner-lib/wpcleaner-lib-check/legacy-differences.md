@@ -491,3 +491,9 @@ One section per error, in number order. Add or update the section of an error in
 - Attributes come from the page analysis, like the attributes of tags: attributes inside comments are ignored, values
   between backslash-escaped quotes (`style=\"…\"`) are analyzed, and in tables the attributes stop at the first text
   that isn't an attribute (a stray quote, `=`, `<`…).
+
+## 503 – internal link in title
+
+- Titles are those found by the page analysis: a title written in a comment or a `<nowiki>` tag is not a title, so
+  its links are not reported.
+- Same behavior otherwise: every internal link in a title is reported, with its displayed text as a manual suggestion.
