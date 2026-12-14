@@ -538,6 +538,7 @@ One section per error, in number order. Add or update the section of an error in
 
 ## 509 – internal link could be compacted
 
+- The link trail is the wiki's own (`linktrail` of the site information, `[a-z]+` on English Wikipedia), letters when the wiki doesn't give it. Legacy took all the letters, so `[[A|b]]é` was compacted into `[[A|bé]]` on English Wikipedia, where `é` is not part of the link.
 - Links with an empty text (`[[A|]]s`, unresolved pipe trick) are not reported. Legacy reported them and built `[[A|s]]`.
 - A link is compacted with the same builder as the other algorithms: when the compacted text is the target followed by a link trail (`[[Paris|Pari]]sian`), the result is the simple link (`[[Paris]]ian`).
 - The leading colon of the link is kept.

@@ -6,13 +6,14 @@ package org.wpcleaner.api.analysis.internallink;
  */
 
 import org.jspecify.annotations.Nullable;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 
 public record InternalLinkBuilder(
     String target,
     @Nullable String anchor,
     @Nullable String text,
     boolean colon,
-    boolean linkTrail) {
+    LinkTrail linkTrail) {
 
   private static final String LINK_START = "[[";
   private static final String LINK_END = "]]";
@@ -23,7 +24,7 @@ public record InternalLinkBuilder(
   private static final char SPACE = ' ';
 
   public static InternalLinkBuilder to(final String target) {
-    return new InternalLinkBuilder(target, null, null, false, true);
+    return new InternalLinkBuilder(target, null, null, false, LinkTrail.LETTERS);
   }
 
   public static InternalLinkBuilder from(final InternalLinkElement link) {
@@ -42,8 +43,12 @@ public record InternalLinkBuilder(
     return new InternalLinkBuilder(target, anchor, text, newColon, linkTrail);
   }
 
+  public InternalLinkBuilder withLinkTrail(final LinkTrail newLinkTrail) {
+    return new InternalLinkBuilder(target, anchor, text, colon, newLinkTrail);
+  }
+
   public InternalLinkBuilder withoutLinkTrail() {
-    return new InternalLinkBuilder(target, anchor, text, colon, false);
+    return withLinkTrail(LinkTrail.NONE);
   }
 
   public String build() {
@@ -63,7 +68,7 @@ public record InternalLinkBuilder(
   }
 
   private boolean isLinkTrail(final String trail) {
-    return trail.isEmpty() || (linkTrail && trail.chars().allMatch(Character::isLetter));
+    return linkTrail.isWholeTrail(trail);
   }
 
   private static boolean isSameTitle(final String title, final String otherTitle) {

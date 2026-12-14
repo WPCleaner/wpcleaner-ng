@@ -53,6 +53,7 @@ public final class SiteInfoTestFactory {
         null,
         null,
         null,
+        null,
         linterCategories,
         null,
         magicLinks,
@@ -67,7 +68,13 @@ public final class SiteInfoTestFactory {
 
   public static General createGeneral(final String mainPage) {
     return new General(
-        null, null, null, null, null, null, null, Map.of(), null, Map.of(), mainPage, null, null,
-        null, null, null, null);
+        null, null, null, null, null, null, null, null, Map.of(), null, Map.of(), mainPage, null,
+        null, null, null, null, null);
+  }
+
+  public static General createGeneralWithLinkTrail(final String linkTrail) {
+    return new General(
+        null, null, null, null, null, null, null, linkTrail, Map.of(), null, Map.of(), null, null,
+        null, null, null, null, null);
   }
 }
