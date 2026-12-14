@@ -543,3 +543,11 @@ One section per error, in number order. Add or update the section of an error in
 - The leading colon of the link is kept.
 - Image links are not reported (not internal links in the page analysis, legacy reported them when followed by letters).
 - The replacement is marked automatic, as the legacy automatic fix, which compacted every link.
+
+## 510 – non-working pipe trick
+
+- The two identical suggestions of the legacy link to a section (`[[A#B]]` twice) are merged into one, with the legacy automatic flag.
+- When the expansion of the pipe trick in a reference or gallery gives the plain link (`[[A#B|]]` expands to `A#B`), only the plain link is suggested, automatic as the expansion.
+- The leading colon of the link is kept in every suggestion.
+- Automatic replacements are only offered for pages of the main namespace (legacy: articles).
+- Links in a `<ref>` or `<gallery>` are found with the complete tags of the page analysis, instead of the surrounding tag.
