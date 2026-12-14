@@ -1,0 +1,46 @@
+package org.wpcleaner.application.bot.task.fix;
+
+/*
+ * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import org.springframework.stereotype.Service;
+import org.wpcleaner.api.api.query.list.categorymembers.ApiCategoryMembers;
+import org.wpcleaner.api.api.query.prop.revisions.ApiRevisions;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
+import org.wpcleaner.application.bot.request.RequestLimits;
+import org.wpcleaner.lib.check.server.CheckWikiServer;
+
+@Service
+public class ReaderFactory {
+
+  private final ApiCategoryMembers apiCategoryMembers;
+  private final ApiRevisions apiRevisions;
+  private final CheckWikiServer checkWikiServer;
+  private final NamespaceRepository namespaceRepository;
+  private final LinkedPagesExtractor linksExtractor;
+
+  public ReaderFactory(
+      final ApiCategoryMembers apiCategoryMembers,
+      final ApiRevisions apiRevisions,
+      final CheckWikiServer checkWikiServer,
+      final NamespaceRepository namespaceRepository,
+      final LinkedPagesExtractor linksExtractor) {
+    this.apiCategoryMembers = apiCategoryMembers;
+    this.apiRevisions = apiRevisions;
+    this.checkWikiServer = checkWikiServer;
+    this.namespaceRepository = namespaceRepository;
+    this.linksExtractor = linksExtractor;
+  }
+
+  public WikiReader wikiReader(final WikiDefinition wiki, final RequestLimits limits) {
+    return new WikiReader(wiki, apiRevisions, apiCategoryMembers, limits);
+  }
+
+  public PageSourceReader pageSourceReader(final WikiDefinition wiki, final WikiReader wikiReader) {
+    return new PageSourceReader(
+        wiki, namespaceRepository.getNamespaces(wiki), linksExtractor, checkWikiServer, wikiReader);
+  }
+}

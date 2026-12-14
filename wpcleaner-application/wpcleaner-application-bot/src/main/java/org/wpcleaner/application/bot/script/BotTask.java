@@ -14,9 +14,11 @@ import java.util.Set;
   @JsonSubTypes.Type(
       value = ProcessContentCurrentTask.class,
       name = ProcessContentCurrentTask.TYPE),
-  @JsonSubTypes.Type(value = FixTask.class, name = FixTask.TYPE)
+  @JsonSubTypes.Type(value = FixTask.class, name = FixTask.TYPE),
+  @JsonSubTypes.Type(value = AdditionalAlgorithmsTask.class, name = AdditionalAlgorithmsTask.TYPE)
 })
-public sealed interface BotTask permits ProcessContentCurrentTask, FixTask {
+public sealed interface BotTask
+    permits ProcessContentCurrentTask, FixTask, AdditionalAlgorithmsTask {
 
   Set<Integer> algorithms();
 

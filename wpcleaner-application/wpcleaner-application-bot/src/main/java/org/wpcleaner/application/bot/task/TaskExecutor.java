@@ -7,6 +7,7 @@ package org.wpcleaner.application.bot.task;
 
 import java.io.IOException;
 import org.springframework.stereotype.Service;
+import org.wpcleaner.application.bot.script.AdditionalAlgorithmsTask;
 import org.wpcleaner.application.bot.script.BotTask;
 import org.wpcleaner.application.bot.script.FixTask;
 import org.wpcleaner.application.bot.script.ProcessContentCurrentTask;
@@ -32,6 +33,8 @@ public class TaskExecutor {
       case ProcessContentCurrentTask processContentCurrent ->
           processContentCurrentExecutor.execute(processContentCurrent, context);
       case FixTask fix -> fixExecutor.execute(fix, context);
+      case AdditionalAlgorithmsTask additionalAlgorithms ->
+          context.replaceAdditionalAlgorithms(additionalAlgorithms.algorithms());
     }
   }
 }

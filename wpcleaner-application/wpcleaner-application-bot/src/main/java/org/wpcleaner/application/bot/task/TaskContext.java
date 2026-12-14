@@ -15,10 +15,21 @@ public record TaskContext(
     WikiDefinition wiki,
     Path contentFolder,
     Path outputFolder,
-    Set<Class<? extends BotTask>> startedTaskTypes) {
+    Set<Class<? extends BotTask>> startedTaskTypes,
+    Set<Integer> additionalAlgorithms) {
 
   public TaskContext(final WikiDefinition wiki, final Path contentFolder, final Path outputFolder) {
-    this(wiki, contentFolder, outputFolder, new HashSet<>());
+    this(wiki, contentFolder, outputFolder, new HashSet<>(), new HashSet<>());
+  }
+
+  @Override
+  public Set<Integer> additionalAlgorithms() {
+    return Set.copyOf(additionalAlgorithms);
+  }
+
+  public void replaceAdditionalAlgorithms(final Set<Integer> algorithms) {
+    additionalAlgorithms.clear();
+    additionalAlgorithms.addAll(algorithms);
   }
 
   public boolean startFirstTaskOfType(final Class<? extends BotTask> taskType) {

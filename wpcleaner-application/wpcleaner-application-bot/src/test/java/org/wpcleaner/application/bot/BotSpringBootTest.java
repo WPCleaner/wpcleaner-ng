@@ -12,6 +12,7 @@ import java.lang.annotation.Target;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.wpcleaner.api.api.MediaWikiServerConfiguration;
 import org.wpcleaner.application.base.ApplicationLogin;
+import org.wpcleaner.application.bot.task.fix.MockWikiContents;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
@@ -20,7 +21,8 @@ import org.wpcleaner.application.base.ApplicationLogin;
       WPCleanerBot.class,
       MediaWikiServerConfiguration.class,
       ApplicationLogin.class,
-      BotCredentialsReader.class
+      BotCredentialsReader.class,
+      MockWikiContents.class
     },
     properties = {
       MediaWikiServerConfiguration.ENABLED_PROPERTY + "=true",

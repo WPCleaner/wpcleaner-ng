@@ -120,6 +120,19 @@ Results are written in the output folder, `fr` being the wiki code:
 Both are emptied when the first `fix` task of a run starts, and the following `fix` tasks of the
 same run add to them.
 
+### additionalAlgorithms
+
+The bot keeps a list of additional algorithms for the following `fix` tasks of the run, which
+apply them with the `additionalAlgorithms` of their own `changes`.
+
+```yaml
+tasks:
+  - type: additionalAlgorithms
+    algorithms: [64, 566]            # replaces the list of a previous additionalAlgorithms task
+  - type: fix
+    ...
+```
+
 ## Development
 
 - Tests: `./gradlew :wpcleaner-application-bot:test`

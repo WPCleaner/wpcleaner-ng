@@ -1,4 +1,4 @@
-package org.wpcleaner.application.bot;
+package org.wpcleaner.application.bot.task.fix;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -11,9 +11,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -28,27 +26,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.wpcleaner.api.api.ApiError;
 import org.wpcleaner.api.api.CurrentUserService;
-import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.api.edit.Edit;
 import org.wpcleaner.api.api.edit.EditQueryByTitle;
 import org.wpcleaner.api.api.edit.EditQueryCommon;
 import org.wpcleaner.api.api.edit.MockApiEdit;
-import org.wpcleaner.api.api.query.Slot;
-import org.wpcleaner.api.api.query.list.categorymembers.CategoryMember;
-import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersParameters;
-import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersQuery;
-import org.wpcleaner.api.api.query.list.categorymembers.MockApiCategoryMembers;
 import org.wpcleaner.api.api.query.meta.siteinfo.Namespace;
 import org.wpcleaner.api.api.query.meta.tokens.MockApiTokens;
-import org.wpcleaner.api.api.query.prop.revisions.MockApiRevisions;
-import org.wpcleaner.api.api.query.prop.revisions.Page;
-import org.wpcleaner.api.api.query.prop.revisions.Revision;
-import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.application.base.ApplicationLogin;
-import org.wpcleaner.application.bot.content.ContentPage;
-import org.wpcleaner.application.bot.task.fix.FixExecutor;
-import org.wpcleaner.application.bot.task.fix.WikiReader;
+import org.wpcleaner.application.bot.BotCredentialsReader;
+import org.wpcleaner.application.bot.BotRunner;
+import org.wpcleaner.application.bot.BotSpringBootTest;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationLoader;
 import org.wpcleaner.lib.check.server.CheckWikiServer;
 import org.wpcleaner.lib.check.server.MockCheckWikiServer;
@@ -57,10 +45,13 @@ import org.wpcleaner.lib.check.server.MockCheckWikiServer;
 class FixTaskTest {
 
   private static final int ALGORITHM = 48;
+  private static final int CATEGORY_WITH_SPACE = 22;
+  private static final int LINK_EQUAL_TO_TEXT = 64;
+  private static final Set<Integer> ALGORITHMS =
+      Set.of(ALGORITHM, CATEGORY_WITH_SPACE, LINK_EQUAL_TO_TEXT);
   private static final String ALGORITHM_NAME = "Lien vers l’article";
   private static final String COMMENT = "Correction syntaxique";
   private static final String CSRF_TOKEN = "csrf-token+\\";
-  private static final Instant TIMESTAMP = Instant.parse("2026-11-01T10:00:00Z");
   private static final int NEW_REVISION = 1001;
   private static final String TITLE_WITH_SLASH = "Œuvres d'AC/DC";
   private static final int LONG_TITLE_ACCENTS = 120;
@@ -69,17 +60,16 @@ class FixTaskTest {
               Stream.of(
                   new Namespace(
                       null, "first-letter", true, CommonNamespaces.MAIN.id, "", "", false)),
-              BotRunnerTest.NAMESPACES.stream())
+              BotCredentialsReader.NAMESPACES.stream())
           .toList();
 
   @Autowired private ApplicationLogin applicationLogin;
   @Autowired private BotRunner botRunner;
   @Autowired private CheckWikiConfigurationLoader checkWikiConfigurationLoader;
   @Autowired private CurrentUserService currentUserService;
-  @Autowired private MockApiCategoryMembers mockApiCategoryMembers;
   @Autowired private MockApiEdit mockApiEdit;
-  @Autowired private MockApiRevisions mockApiRevisions;
   @Autowired private MockApiTokens mockApiTokens;
+  @Autowired private MockWikiContents mockWikiContents;
   @Autowired private MockRestServiceServer mediaWikiServer;
 
   @Value("${version.prefix}")
@@ -111,18 +101,24 @@ class FixTaskTest {
             """
                 .formatted(COMMENT));
     givenLogin();
-    givenContents(List.of("Liste"), List.of(createPage(0, "Liste", "[[Paris]], [[Lyon]]")));
-    givenContents(
+    mockWikiContents.givenContents(
+        List.of("Liste"), List.of(MockWikiContents.createPage(0, "Liste", "[[Paris]], [[Lyon]]")));
+    mockWikiContents.givenContents(
         List.of("Paris", "Lyon"),
         List.of(
-            createPage(0, "Paris", "'''[[Paris]]''' est une ville."),
-            createPage(0, "Lyon", "Lyon est une ville.")));
+            MockWikiContents.createPage(0, "Paris", "'''[[Paris]]''' est une ville."),
+            MockWikiContents.createPage(0, "Lyon", "Lyon est une ville.")));
     mockApiTokens.givenCsrfToken(BotCredentialsReader.WIKI, CSRF_TOKEN);
     mockApiEdit
         .givenEdit(BotCredentialsReader.WIKI, createEdit("Paris", "'''Paris''' est une ville."))
         .willReturn(
             new Edit(
-                Edit.RESULT_SUCCESS, 1, "Paris", null, NEW_REVISION, TIMESTAMP.plusSeconds(1)));
+                Edit.RESULT_SUCCESS,
+                1,
+                "Paris",
+                null,
+                NEW_REVISION,
+                MockWikiContents.TIMESTAMP.plusSeconds(1)));
     new MockCheckWikiServer(mediaWikiServer)
         .givenMarkAsFixed(BotCredentialsReader.WIKI, ALGORITHM, "Paris");
     final Path output = folder.resolve("output");
@@ -164,15 +160,17 @@ class FixTaskTest {
                 .mapToInt(title -> URLEncoder.encode(title, StandardCharsets.UTF_8).length())
                 .sum())
         .isGreaterThan(WikiReader.MAX_ENCODED_TITLES_LENGTH);
-    givenContents(
+    mockWikiContents.givenContents(
         List.of("Liste"),
         List.of(
-            createPage(
+            MockWikiContents.createPage(
                 0,
                 "Liste",
                 titles.stream().map(title -> "[[" + title + "]]").collect(Collectors.joining()))));
-    givenContents(titles.subList(0, 5), createPages(titles.subList(0, 5)));
-    givenContents(titles.subList(5, 6), createPages(titles.subList(5, 6)));
+    mockWikiContents.givenContents(
+        titles.subList(0, 5), MockWikiContents.createPages(titles.subList(0, 5)));
+    mockWikiContents.givenContents(
+        titles.subList(5, 6), MockWikiContents.createPages(titles.subList(5, 6)));
     final Path output = folder.resolve("output");
 
     // WHEN
@@ -221,12 +219,16 @@ class FixTaskTest {
                     COMMENT,
                     folder.resolve("other.txt")));
     givenLogin();
-    givenContents(
+    mockWikiContents.givenContents(
         List.of(TITLE_WITH_SLASH, "Marseille"),
         List.of(
-            createPage(0, TITLE_WITH_SLASH, "'''[[%s]]''' de 1980.".formatted(TITLE_WITH_SLASH)),
-            createPage(0, "Marseille", "{{nobots}}'''[[Marseille]]''' est une ville.")));
-    givenContents(List.of("Lyon"), List.of(createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
+            MockWikiContents.createPage(
+                0, TITLE_WITH_SLASH, "'''[[%s]]''' de 1980.".formatted(TITLE_WITH_SLASH)),
+            MockWikiContents.createPage(
+                0, "Marseille", "{{nobots}}'''[[Marseille]]''' est une ville.")));
+    mockWikiContents.givenContents(
+        List.of("Lyon"),
+        List.of(MockWikiContents.createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
     final Path output = folder.resolve("output");
     Files.createDirectories(output);
     Files.writeString(reportFile(output), "* [[Report of a previous run]]", StandardCharsets.UTF_8);
@@ -248,9 +250,9 @@ class FixTaskTest {
             "* [[%s]] (%s): %s\n* [[Lyon]] (%s): %s\n"
                 .formatted(
                     TITLE_WITH_SLASH,
-                    FixExecutor.SIMULATED,
+                    PageProcessor.SIMULATED,
                     ALGORITHM_NAME,
-                    FixExecutor.SIMULATED,
+                    PageProcessor.SIMULATED,
                     ALGORITHM_NAME));
     Assertions.assertThat(simulationFolder)
         .isDirectoryContaining(path -> "Lyon.txt".equals(path.getFileName().toString()))
@@ -293,23 +295,26 @@ class FixTaskTest {
             ALGORITHM,
             CheckWikiServer.MAX_LISTED_PAGES,
             List.of("Nice"));
-    givenContents(List.of("Nice"), List.of(createPage(0, "Nice", "'''[[Nice]]''' est une ville.")));
-    givenMembers(
+    mockWikiContents.givenContents(
+        List.of("Nice"),
+        List.of(MockWikiContents.createPage(0, "Nice", "'''[[Nice]]''' est une ville.")));
+    mockWikiContents.givenMembers(
         "Catégorie:Ville",
         true,
         List.of(
-            createMember(CommonNamespaces.MAIN.id, "Paris"),
-            createMember(CommonNamespaces.CATEGORY.id, "Catégorie:Ville de France"),
-            createMember(CommonNamespaces.USER.id, "Utilisateur:Bot")));
-    givenMembers(
+            MockWikiContents.createMember(CommonNamespaces.MAIN.id, "Paris"),
+            MockWikiContents.createMember(
+                CommonNamespaces.CATEGORY.id, "Catégorie:Ville de France"),
+            MockWikiContents.createMember(CommonNamespaces.USER.id, "Utilisateur:Bot")));
+    mockWikiContents.givenMembers(
         "Catégorie:Ville de France",
         false,
-        List.of(createMember(CommonNamespaces.MAIN.id, "Lyon")));
-    givenContents(
+        List.of(MockWikiContents.createMember(CommonNamespaces.MAIN.id, "Lyon")));
+    mockWikiContents.givenContents(
         List.of("Paris", "Lyon"),
         List.of(
-            createPage(0, "Paris", "Paris est une ville."),
-            createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
+            MockWikiContents.createPage(0, "Paris", "Paris est une ville."),
+            MockWikiContents.createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
     final Path output = folder.resolve("output");
 
     // WHEN
@@ -325,7 +330,54 @@ class FixTaskTest {
             * [[Nice]] (%1$s): %2$s
             * [[Lyon]] (%1$s): %2$s
             """
-                .formatted(FixExecutor.SIMULATED, ALGORITHM_NAME));
+                .formatted(PageProcessor.SIMULATED, ALGORITHM_NAME));
+  }
+
+  @DisplayName(
+      "should apply the additional algorithms of the additional algorithms task and of the fix task")
+  @Test
+  void simulateFixesWithAdditionalAlgorithms() throws IOException {
+    // GIVEN
+    final Path script =
+        givenScript(
+            """
+            tasks:
+              - type: additionalAlgorithms
+                algorithms: [%d]
+              - type: fix
+                comment: %s
+                simulate: true
+                sources:
+                  - type: wikiPages
+                    pages: [Liste]
+                changes:
+                  algorithms: [%d]
+                  additionalAlgorithms: [%d]
+                  formatting: false
+            """
+                .formatted(LINK_EQUAL_TO_TEXT, COMMENT, ALGORITHM, CATEGORY_WITH_SPACE));
+    givenLogin();
+    mockWikiContents.givenContents(
+        List.of("Liste"), List.of(MockWikiContents.createPage(0, "Liste", "[[Paris]]")));
+    mockWikiContents.givenContents(
+        List.of("Paris"),
+        List.of(
+            MockWikiContents.createPage(
+                0, "Paris", "'''[[Paris]]''' est une [[ville|ville]].\n\n[[Catégorie: Ville]]")));
+    final Path output = folder.resolve("output");
+
+    // WHEN
+    final int exitCode = runBot(script, output);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(exitCode).isEqualTo(BotRunner.SUCCESS);
+    Assertions.assertThat(
+            output
+                .resolve(BotCredentialsReader.WIKI.code() + FixExecutor.SIMULATION_FOLDER_SUFFIX)
+                .resolve("Paris.txt"))
+        .content(StandardCharsets.UTF_8)
+        .isEqualTo("'''Paris''' est une [[ville]].\n\n[[Catégorie:Ville]]");
   }
 
   @DisplayName("should stop when the account is blocked")
@@ -346,9 +398,11 @@ class FixTaskTest {
             """
                 .formatted(COMMENT));
     givenLogin();
-    givenContents(List.of("Liste"), List.of(createPage(0, "Liste", "[[Paris]]")));
-    givenContents(
-        List.of("Paris"), List.of(createPage(0, "Paris", "'''[[Paris]]''' est une ville.")));
+    mockWikiContents.givenContents(
+        List.of("Liste"), List.of(MockWikiContents.createPage(0, "Liste", "[[Paris]]")));
+    mockWikiContents.givenContents(
+        List.of("Paris"),
+        List.of(MockWikiContents.createPage(0, "Paris", "'''[[Paris]]''' est une ville.")));
     mockApiTokens.givenCsrfToken(BotCredentialsReader.WIKI, CSRF_TOKEN);
     mockApiEdit
         .givenEdit(BotCredentialsReader.WIKI, createEdit("Paris", "'''Paris''' est une ville."))
@@ -371,7 +425,7 @@ class FixTaskTest {
   }
 
   private void givenLogin() {
-    checkWikiConfigurationLoader.addAlgorithms(Set.of(ALGORITHM));
+    checkWikiConfigurationLoader.addAlgorithms(ALGORITHMS);
     try {
       applicationLogin.givenLogin(
           BotCredentialsReader.WIKI,
@@ -381,34 +435,13 @@ class FixTaskTest {
                   """
                   error_048_prio_frwiki=3 END
                   error_048_head_frwiki=%s END
+                  error_022_prio_frwiki=3 END
+                  error_064_prio_frwiki=3 END
                   """
                       .formatted(ALGORITHM_NAME)));
     } finally {
-      checkWikiConfigurationLoader.removeAlgorithms(Set.of(ALGORITHM));
+      checkWikiConfigurationLoader.removeAlgorithms(ALGORITHMS);
     }
-  }
-
-  private void givenContents(final List<String> titles, final List<Page> pages) {
-    mockApiRevisions
-        .givenRetrieveRevisionsByTitle(BotCredentialsReader.WIKI, titles, WikiReader.CONTENT_QUERY)
-        .willReturn(pages);
-  }
-
-  private void givenMembers(
-      final String category, final boolean withSubcategories, final List<CategoryMember> members) {
-    final Set<CategoryMembersParameters.Type> types =
-        withSubcategories
-            ? Set.of(
-                CategoryMembersParameters.Type.FILE,
-                CategoryMembersParameters.Type.PAGE,
-                CategoryMembersParameters.Type.SUBCATEGORY)
-            : Set.of(CategoryMembersParameters.Type.FILE, CategoryMembersParameters.Type.PAGE);
-    mockApiCategoryMembers
-        .givenRetrieveCategoryMembersByTitle(
-            BotCredentialsReader.WIKI,
-            category,
-            CategoryMembersQuery.emptyBuilder().limit(Limit.max()).type(types).build())
-        .willReturn(members);
   }
 
   private EditQueryByTitle createEdit(final String title, final String text) {
@@ -417,7 +450,7 @@ class FixTaskTest {
         EditQueryCommon.emptyBuilder()
             .text(text)
             .summary("WPCleanerNG v%s - %s (%s)".formatted(versionPrefix, COMMENT, ALGORITHM_NAME))
-            .baseTimestamp(TIMESTAMP)
+            .baseTimestamp(MockWikiContents.TIMESTAMP)
             .noCreate(true)
             .bot(true)
             .token(CSRF_TOKEN)
@@ -432,32 +465,5 @@ class FixTaskTest {
 
   private static Path reportFile(final Path output) {
     return output.resolve(BotCredentialsReader.WIKI.code() + FixExecutor.REPORT_FILE_SUFFIX);
-  }
-
-  private static CategoryMember createMember(final int namespace, final String title) {
-    return new CategoryMember(namespace, null, null, null, null, title, null);
-  }
-
-  private static List<Page> createPages(final List<String> titles) {
-    return titles.stream().map(title -> createPage(0, title, "Une ville.")).toList();
-  }
-
-  private static Page createPage(final int namespace, final String title, final String content) {
-    final Revision revision =
-        new Revision(
-            null,
-            false,
-            null,
-            null,
-            1,
-            null,
-            null,
-            Map.of(
-                Slot.MAIN.value, new RevisionSlot(content, ContentPage.WIKITEXT_MODEL, null, null)),
-            List.of(),
-            TIMESTAMP,
-            null,
-            null);
-    return new Page(false, namespace, 1, List.of(revision), title);
   }
 }

@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,12 +22,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.wpcleaner.api.api.CurrentUserService;
 import org.wpcleaner.api.api.query.Slot;
-import org.wpcleaner.api.api.query.meta.siteinfo.Namespace;
 import org.wpcleaner.api.api.query.prop.revisions.MockApiRevisions;
 import org.wpcleaner.api.api.query.prop.revisions.Page;
 import org.wpcleaner.api.api.query.prop.revisions.Revision;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.application.base.ApplicationLogin;
 import org.wpcleaner.application.bot.content.ContentFileWriter;
 import org.wpcleaner.application.bot.content.ContentFilesLocator;
@@ -40,19 +37,6 @@ import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationLoader;
 class BotRunnerTest {
 
   private static final String DATE = "2026-11-01";
-  static final List<Namespace> NAMESPACES =
-      Stream.concat(
-              ApplicationLogin.USER_NAMESPACES.stream(),
-              Stream.of(
-                  new Namespace(
-                      "Category",
-                      "first-letter",
-                      false,
-                      CommonNamespaces.CATEGORY.id,
-                      "Catégorie",
-                      "Catégorie",
-                      true)))
-          .toList();
 
   @Autowired private ApplicationLogin applicationLogin;
   @Autowired private BotRunner botRunner;
@@ -237,7 +221,8 @@ class BotRunnerTest {
       applicationLogin.givenLogin(
           BotCredentialsReader.WIKI,
           BotCredentialsReader.USERNAME,
-          new ApplicationLogin.LoginData(NAMESPACES, List.of(), List.of("bot"), List.of())
+          new ApplicationLogin.LoginData(
+                  BotCredentialsReader.NAMESPACES, List.of(), List.of("bot"), List.of())
               .withCheckWikiConfiguration("error_%03d_prio_frwiki=0 END".formatted(algorithm)));
     } finally {
       checkWikiConfigurationLoader.removeAlgorithms(Set.of(algorithm));
