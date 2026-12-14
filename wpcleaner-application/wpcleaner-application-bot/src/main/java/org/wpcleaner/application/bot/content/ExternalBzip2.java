@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -47,7 +48,6 @@ public class ExternalBzip2 {
     final Process process =
         new ProcessBuilder(
                 executable.get().toString(), DECOMPRESS_TO_STANDARD_OUTPUT, file.toString())
-            .redirectError(ProcessBuilder.Redirect.INHERIT)
             .start();
     return Optional.of(new ProcessOutputStream(process, file));
   }
@@ -93,21 +93,29 @@ public class ExternalBzip2 {
         process.destroy();
       }
       super.close();
-      if (endReached) {
-        checkExitCode();
+      try (InputStream errorOutput = process.getErrorStream()) {
+        if (endReached) {
+          checkExitCode(errorOutput);
+        }
       }
     }
 
-    private void checkExitCode() throws IOException {
+    private void checkExitCode(final InputStream errorOutput) throws IOException {
       try {
         final int exitCode = process.waitFor();
         if (exitCode != SUCCESS) {
-          throw new IOException("bzip2 failed with exit code %d on %s".formatted(exitCode, file));
+          throw new IOException(
+              "bzip2 failed with exit code %d on %s: %s"
+                  .formatted(exitCode, file, readErrorOutput(errorOutput)));
         }
       } catch (final InterruptedException e) {
         Thread.currentThread().interrupt();
         throw new IOException("Interrupted while waiting for bzip2 on " + file, e);
       }
+    }
+
+    private static String readErrorOutput(final InputStream errorOutput) throws IOException {
+      return new String(errorOutput.readAllBytes(), Charset.defaultCharset()).strip();
     }
   }
 }
