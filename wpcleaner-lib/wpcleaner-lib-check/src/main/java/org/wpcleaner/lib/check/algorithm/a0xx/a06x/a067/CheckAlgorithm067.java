@@ -261,7 +261,7 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
             following == FollowingText.END_OF_LINE
                 || following == FollowingText.UPPERCASE
                 || following == FollowingText.SAFE_TEMPLATE_PARAMETER;
-        case ELLIPSIS, COLON -> following == FollowingText.END_OF_LINE;
+        case ELLIPSIS -> following == FollowingText.END_OF_LINE;
         case COMMA -> following == FollowingText.LOWERCASE;
         default -> false;
       };
