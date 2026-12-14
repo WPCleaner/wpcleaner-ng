@@ -5,6 +5,7 @@ package org.wpcleaner.application.bot;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -202,7 +203,7 @@ class FixTaskTest {
                 simulate: true
                 sources:
                   - type: localFiles
-                    files: [%s]
+                    files: ['%s']
                 changes:
                   algorithms: [48]
               - type: fix
@@ -210,12 +211,15 @@ class FixTaskTest {
                 simulate: true
                 sources:
                   - type: localFiles
-                    files: [%s]
+                    files: ['%s']
                 changes:
                   algorithms: [48]
             """
                 .formatted(
-                    COMMENT, folder.resolve("list-*.txt"), COMMENT, folder.resolve("other.txt")));
+                    COMMENT,
+                    folder + File.separator + "list-*.txt",
+                    COMMENT,
+                    folder.resolve("other.txt")));
     givenLogin();
     givenContents(
         List.of(TITLE_WITH_SLASH, "Marseille"),
