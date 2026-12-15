@@ -82,17 +82,6 @@ public class DesktopService {
 
   private boolean browseByOS(final URI uri, final String osName) {
     // Fallback on OS dependent method, see https://centerkey.com/java/browser/
-    if (osName.startsWith("Mac OS")) {
-      try {
-        Class.forName("com.apple.eio.FileManager")
-            .getDeclaredMethod("openURL", String.class)
-            .invoke(null, uri.toString());
-      } catch (ReflectiveOperationException e) {
-        logErrorForOS(osName, e);
-      }
-      return true;
-    }
-
     if (osName.startsWith("Windows")) {
       try {
         Runtime.getRuntime()
