@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.repository.mainpage.MainPageRepository;
@@ -49,6 +50,7 @@ class PageContentDisplayTest extends JavaFxTest {
                   new PageAnalysisRepositories(
                       new ExtensionTagRepository(),
                       new InterwikiRepository(),
+                      new LinkTrailRepository(),
                       new MagicLinkRepository(),
                       new MagicWordRepository(),
                       new MainPageRepository(),

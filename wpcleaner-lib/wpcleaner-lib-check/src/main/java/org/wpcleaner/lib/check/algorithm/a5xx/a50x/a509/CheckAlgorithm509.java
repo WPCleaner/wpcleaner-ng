@@ -12,7 +12,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.repository.linktrail.LinkTrail;
-import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -23,12 +22,6 @@ import org.wpcleaner.lib.check.Replacement;
 public class CheckAlgorithm509 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 509;
-
-  private final LinkTrailRepository linkTrailRepository;
-
-  public CheckAlgorithm509(final LinkTrailRepository linkTrailRepository) {
-    this.linkTrailRepository = linkTrailRepository;
-  }
 
   @Override
   public int number() {
@@ -43,7 +36,7 @@ public class CheckAlgorithm509 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final String text = analysis.getText();
-    final LinkTrail linkTrail = linkTrailRepository.getLinkTrail(analysis.getWiki());
+    final LinkTrail linkTrail = analysis.getLinkTrail();
     return analysis.getInternalLinks().stream()
         .flatMap(link -> createError(text, link, linkTrail).stream())
         .toList();

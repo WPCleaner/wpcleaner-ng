@@ -655,6 +655,29 @@ class CheckAlgorithm090Test {
             List.of(new Replacement("[[Index|i]]", false), new Replacement("i", false)));
   }
 
+  @DisplayName("should keep the text when the wiki's link trail doesn't contain its last letters")
+  @Test
+  void linkWithWikiLinkTrail() {
+    // GIVEN
+    final String text = "[https://en.wikipedia.org/wiki/Paris Parisé]";
+
+    // WHEN
+    final List<CheckError> errors =
+        algorithm.analyze(
+            PageAnalysisTestFactory.createPageAnalysis(
+                PageAnalysisTestFactory.ENGLISH_WIKI, "Lyon", text));
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                0,
+                text.length(),
+                List.of(
+                    new Replacement("[[Paris|Parisé]]", true), new Replacement("Parisé", false))));
+  }
+
   private List<CheckError> analyze(final String text) {
     return analyze("Lyon", text);
   }

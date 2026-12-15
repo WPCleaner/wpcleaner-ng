@@ -69,6 +69,27 @@ class CheckAlgorithm076Test {
                 ALGORITHM, 0, text.length(), List.of(new Replacement(replacement, true))));
   }
 
+  @DisplayName("should keep the text when the wiki's link trail doesn't contain its last letters")
+  @Test
+  void internalLinkWithWikiLinkTrail() {
+    // GIVEN
+    final String text = "[[Paris%20Nord|Paris Nordé]]";
+
+    // WHEN
+    final List<CheckError> errors =
+        algorithm.analyze(
+            PageAnalysisTestFactory.createPageAnalysis(PageAnalysisTestFactory.ENGLISH_WIKI, text));
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            new CheckError(
+                ALGORITHM,
+                0,
+                text.length(),
+                List.of(new Replacement("[[Paris Nord|Paris Nordé]]", true))));
+  }
+
   @DisplayName("should report an external link with an encoded space between double brackets")
   @ParameterizedTest
   @ValueSource(strings = {"[http://example.com/a%20b]", "[http://example.com/a%20b Exemple]"})

@@ -7,15 +7,11 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a50x.a509;
 
 import java.util.List;
 import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
-import org.wpcleaner.api.api.ConnectedUser;
-import org.wpcleaner.api.repository.linktrail.LinkTrail;
-import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.GlobalFix;
@@ -27,14 +23,6 @@ class CheckAlgorithm509Test {
   private static final int ALGORITHM = 509;
 
   @Autowired private CheckAlgorithm509 algorithm;
-  @Autowired private LinkTrailRepository linkTrailRepository;
-
-  @AfterEach
-  void resetLinkTrails() {
-    linkTrailRepository.logout(
-        new ConnectedUser(
-            false, PageAnalysisTestFactory.ENGLISH_WIKI, "", false, List.of(), List.of()));
-  }
 
   @DisplayName("should compact a link followed by letters")
   @Test
@@ -84,9 +72,6 @@ class CheckAlgorithm509Test {
   @Test
   void compactWithWikiLinkTrail() {
     // GIVEN
-    linkTrailRepository.setLinkTrail(
-        PageAnalysisTestFactory.ENGLISH_WIKI,
-        LinkTrail.fromPhpRegex("/^([a-z]+)(.*)$/sD").orElseThrow());
     final String text = "a [[Paris|Pari]]sé b [[Lyon|ville]]é c";
 
     // WHEN

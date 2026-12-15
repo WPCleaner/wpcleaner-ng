@@ -45,6 +45,7 @@ import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.api.analysis.wiki.WikiContainer;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
@@ -68,6 +69,7 @@ public final class PageAnalysis {
   private final WikiContainer wikiElements;
   private final TimelineContainer timelines;
   private final List<Interwiki> interwikis;
+  private final LinkTrail linkTrail;
   private final List<MagicWord> magicWords;
   private final List<Protocol> protocols;
   private final Function<String, PageAnalysis> otherTextAnalyzer;
@@ -99,6 +101,7 @@ public final class PageAnalysis {
         new WikiContainer(wiki, this.text, preprocessor, tags, titleNormalizer, repositories);
     this.timelines = new TimelineContainer(this.text, preprocessor);
     this.interwikis = repositories.interwikiRepository().getInterwikis(wiki);
+    this.linkTrail = repositories.linkTrailRepository().getLinkTrail(wiki);
     this.magicWords = repositories.magicWordRepository().getMagicWords(wiki);
     this.protocols = repositories.protocolRepository().getProtocols(wiki);
     this.otherTextAnalyzer = otherText -> new PageAnalysis(wiki, title, otherText, repositories);
@@ -132,6 +135,10 @@ public final class PageAnalysis {
 
   public List<Interwiki> getInterwikis() {
     return interwikis;
+  }
+
+  public LinkTrail getLinkTrail() {
+    return linkTrail;
   }
 
   public Optional<MagicWord> getMagicWord(final String name) {

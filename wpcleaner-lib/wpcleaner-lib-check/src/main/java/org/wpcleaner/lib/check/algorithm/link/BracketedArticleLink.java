@@ -12,9 +12,15 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 
 public record BracketedArticleLink(
-    String target, ArticleUrl url, @Nullable String displayedText, int begin, int end) {
+    String target,
+    ArticleUrl url,
+    @Nullable String displayedText,
+    int begin,
+    int end,
+    LinkTrail linkTrail) {
 
   private static final char PIPE = '|';
   private static final char OPEN = '[';
@@ -51,13 +57,17 @@ public record BracketedArticleLink(
     return parser
         .apply(url)
         .filter(articleUrl -> articleUrl.attributes().isEmpty())
-        .map(articleUrl -> new BracketedArticleLink(url, articleUrl, displayedText, begin, end));
+        .map(
+            articleUrl ->
+                new BracketedArticleLink(
+                    url, articleUrl, displayedText, begin, end, analysis.getLinkTrail()));
   }
 
   public String internalLink() {
     return InternalLinkBuilder.to(url.title())
         .withAnchor(url.fragment())
         .withColon(url.title().charAt(0) == SLASH)
+        .withLinkTrail(linkTrail)
         .withText(displayedText == null || displayedText.isEmpty() ? null : displayedText)
         .build();
   }

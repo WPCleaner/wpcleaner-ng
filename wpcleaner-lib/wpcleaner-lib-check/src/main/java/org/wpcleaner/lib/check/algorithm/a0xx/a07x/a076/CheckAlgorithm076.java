@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -41,7 +42,7 @@ public class CheckAlgorithm076 implements CheckAlgorithm {
     return Stream.of(
             analysis.getInternalLinks().stream()
                 .filter(CheckAlgorithm076::hasEncodedSpace)
-                .map(CheckAlgorithm076::internalLinkError),
+                .map(link -> internalLinkError(link, analysis.getLinkTrail())),
             analysis.getImages().stream()
                 .filter(image -> image.name().contains(ENCODED_SPACE))
                 .map(image -> linkTargetError(text, image)),
@@ -79,11 +80,13 @@ public class CheckAlgorithm076 implements CheckAlgorithm {
         || (anchor != null && anchor.contains(ENCODED_SPACE));
   }
 
-  private static CheckError internalLinkError(final InternalLinkElement link) {
+  private static CheckError internalLinkError(
+      final InternalLinkElement link, final LinkTrail linkTrail) {
     final String anchor = link.anchor();
     final String replacement =
         InternalLinkBuilder.to(decodeSpaces(link.target()))
             .withAnchor(anchor == null ? null : decodeSpaces(anchor))
+            .withLinkTrail(linkTrail)
             .withText(link.text())
             .withColon(link.leadingColon())
             .build();

@@ -38,7 +38,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
     final TextExclusions exclusions = TextExclusions.of(analysis);
     final List<Element> nestedElements = nestedElements(analysis);
     return analysis.getInternalLinks().stream()
-        .map(link -> createError(analysis.getText(), link, exclusions, nestedElements))
+        .map(link -> createError(analysis, link, exclusions, nestedElements))
         .flatMap(Optional::stream)
         .toList();
   }
@@ -54,7 +54,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
   }
 
   private static Optional<CheckError> createError(
-      final String text,
+      final PageAnalysis analysis,
       final InternalLinkElement link,
       final TextExclusions exclusions,
       final List<Element> nestedElements) {
@@ -62,6 +62,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
     if (linkText == null) {
       return Optional.empty();
     }
+    final String text = analysis.getText();
     final int textBegin = link.end() - LINK_END.length() - linkText.length();
     final List<Integer> pipes =
         findPipes(text, textBegin, link.end() - LINK_END.length(), exclusions, nestedElements);
@@ -73,7 +74,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
             ALGORITHM_NUMBER,
             link.begin(),
             link.end(),
-            createReplacements(text, link, linkText, splitText(text, textBegin, pipes, link))));
+            createReplacements(analysis, link, linkText, splitText(text, textBegin, pipes, link))));
   }
 
   private static List<Integer> findPipes(
@@ -117,7 +118,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
   }
 
   private static List<Replacement> createReplacements(
-      final String text,
+      final PageAnalysis analysis,
       final InternalLinkElement link,
       final String linkText,
       final List<String> parts) {
@@ -125,7 +126,11 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
     final Set<String> links = new LinkedHashSet<>();
     for (final String part : parts) {
       if (!part.isBlank()) {
-        links.add(InternalLinkBuilder.from(link).withText(part).build());
+        links.add(
+            InternalLinkBuilder.from(link)
+                .withLinkTrail(analysis.getLinkTrail())
+                .withText(part)
+                .build());
       }
     }
     final boolean automatic = !emptyTarget && links.size() == 1;
@@ -136,7 +141,10 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
     links.forEach(replacement -> replacements.add(new Replacement(replacement, automatic)));
     replacements.add(
         new Replacement(
-            "{{" + text.substring(link.begin() + 2, link.end() - LINK_END.length()) + "}}", false));
+            "{{"
+                + analysis.getText().substring(link.begin() + 2, link.end() - LINK_END.length())
+                + "}}",
+            false));
     return List.copyOf(replacements);
   }
 }
