@@ -552,3 +552,16 @@ One section per error, in number order. Add or update the section of an error in
 - The leading colon of the link is kept in every suggestion.
 - Automatic replacements are only offered for pages of the main namespace (legacy: articles).
 - Links in a `<ref>` or `<gallery>` are found with the complete tags of the page analysis, instead of the surrounding tag.
+
+## 513 – internal link inside external link
+
+- The internal link reported is the first one inside the text of the external link, as analyzed by the page analysis. Legacy looked only at the internal link where its own external link analysis stopped, at the first `]`.
+- The error always covers the whole external link, and every suggestion rewrites the whole link.
+- Text is never moved out of the URL: looking back for the text before the internal link stops at the end of the URL, and the patterns of `texts_after` stop at the closing `]` and are used only when they match some text.
+- Empty `texts_before` entries are ignored. Legacy matched them everywhere.
+- The fix is manual as soon as text remains between the extra text and the closing `]`. Legacy built broken suggestions when a `[` or `{` followed.
+- Moving the internal link before the external link is not suggested when no text would be left in the external link.
+- Extracting a template from the link text (`extraction`) stops at the beginning of the link text.
+- A template replacement is used only when it is not empty. In `template_params`, legacy built `{{|…}}` for an empty replacement.
+- In `template_params`, the error starts at the beginning of the parameter value, positional parameters are found by their number, and template names are matched with the wiki normalization (namespace, first letter, underscores).
+- Not ported: following redirects in `links_first`, `links_last` and `links_full`, the special list of the `wikilink-in-extlink` linter category, and external links without the closing `]` (not external links in the page analysis).
