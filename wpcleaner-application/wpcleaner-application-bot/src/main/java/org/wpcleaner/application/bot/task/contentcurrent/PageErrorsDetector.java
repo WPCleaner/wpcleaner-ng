@@ -44,6 +44,7 @@ public final class PageErrorsDetector {
             .collect(Collectors.toUnmodifiableSet());
   }
 
+  // A bug on one page must not stop the analysis of the other pages of the dump
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public List<ReportedError> detect(final ContentPage page) {
     if (!page.isWikitext() || !namespaces.contains(page.namespace())) {

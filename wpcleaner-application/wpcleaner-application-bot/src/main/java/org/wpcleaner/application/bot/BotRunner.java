@@ -51,6 +51,7 @@ public class BotRunner {
     this.taskExecutor = taskExecutor;
   }
 
+  // Entry point of the bot: any failure is logged and ends with an exit code
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public int run(final String... args) {
     final BotArguments arguments;
