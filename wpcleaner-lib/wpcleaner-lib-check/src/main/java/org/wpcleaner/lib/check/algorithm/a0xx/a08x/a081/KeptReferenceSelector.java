@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
+import org.wpcleaner.lib.check.algorithm.reference.Reference;
+import org.wpcleaner.lib.check.algorithm.reference.ReferenceLocation;
 
 final class KeptReferenceSelector {
 

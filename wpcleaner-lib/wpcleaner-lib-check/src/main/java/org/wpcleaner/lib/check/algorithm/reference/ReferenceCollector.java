@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a08x.a081;
+package org.wpcleaner.lib.check.algorithm.reference;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -23,7 +23,7 @@ import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.InnermostFinder;
 
-final class ReferenceCollector {
+public final class ReferenceCollector {
 
   private static final String GROUP = "group";
   private static final String NAME = "name";
@@ -33,7 +33,7 @@ final class ReferenceCollector {
   private final InnermostFinder<TemplateElement> templates;
   private final List<CompleteTagElement> completeReferences;
 
-  ReferenceCollector(
+  public ReferenceCollector(
       final PageAnalysis analysis, final ReferencesTemplateDefinitions referencesTemplates) {
     this.analysis = analysis;
     this.referencesTemplates = referencesTemplates;
@@ -41,11 +41,11 @@ final class ReferenceCollector {
     this.completeReferences = analysis.getCompleteTags(WikiTagType.REFERENCES);
   }
 
-  static boolean hasSeveralCompleteRefs(final PageAnalysis analysis) {
+  public static boolean hasSeveralCompleteRefs(final PageAnalysis analysis) {
     return analysis.getCompleteTags(WikiTagType.REF).size() > 1;
   }
 
-  List<Reference> findReferences() {
+  public List<Reference> findReferences() {
     final Map<TagElement, CompleteTagElement> completeRefs =
         analysis.getCompleteTags(WikiTagType.REF).stream()
             .collect(Collectors.toMap(CompleteTagElement::startTag, Function.identity()));
@@ -116,7 +116,7 @@ final class ReferenceCollector {
         .max(Comparator.comparingInt(Element::begin));
   }
 
-  List<ReferencesElement> findReferencesElements() {
+  public List<ReferencesElement> findReferencesElements() {
     return Stream.concat(
             analysis.getTags().stream()
                 .filter(tag -> tag.is(WikiTagType.REFERENCES))
