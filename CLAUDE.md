@@ -52,6 +52,13 @@ If Gradle reports "ambiguous matches", the error lists the valid module names.
 - **Private by default**: a method used only in its own class must be `private`.
 - **Composition over inheritance.**
 - **Imports over fully qualified names**, even if a PMD warning must be suppressed.
+- **PMD warnings**: fix the code rather than suppress the warning:
+  - Split a class near the coupling or import limit (a dedicated form, action or test class);
+    group related parameters in a record; catch the specific exception where it is thrown.
+  - When a rule doesn't fit a whole kind of code (records, enums…), change the rule in both
+    `config/pmd/pmd.xml` and `pmd-test.xml` (`violationSuppressXPath`) instead of suppressing it in each class.
+  - Suppress on the narrowest element (the nested builder, not the enclosing record), with a
+    why-comment just above `@SuppressWarnings`.
 - **Reuse existing vocabulary**: don't introduce new terms when refactoring; name things like the surrounding code.
 - **Deduplicate** actively between related services.
 - **Surgical changes**: modify only what the task requires; no unrelated refactoring.
