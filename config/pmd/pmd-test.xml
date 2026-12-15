@@ -77,6 +77,8 @@
     <exclude name="DataClass"/>
     <!-- Excluded for re-definition -->
     <exclude name="ExcessiveParameterList"/>
+    <!-- Excluded for re-definition -->
+    <exclude name="ExcessivePublicCount"/>
     <!-- Field injected by spring (with @Autowired)-->
     <exclude name="ImmutableField"/>
   </rule>
@@ -91,6 +93,12 @@
       <!-- Record constructors annotated for deserialization take one parameter per record component -->
       <property name="violationSuppressXPath"
                 value="self::FormalParameters[parent::ConstructorDeclaration][count(FormalParameter) = count(../../../RecordComponentList/RecordComponent)]"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/ExcessivePublicCount">
+    <properties>
+      <!-- Enum constants are public by nature -->
+      <property name="violationSuppressXPath" value="self::EnumDeclaration"/>
     </properties>
   </rule>
   <rule ref="category/java/design.xml/ExcessiveImports">

@@ -5,7 +5,6 @@ package org.wpcleaner.lib.image;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-@SuppressWarnings("PMD.ExcessivePublicCount")
 public enum ImageCollection {
   ALERT("commons/codex-icon-alert.png"),
   ALERT_ERROR("commons/codex-icon-alert-color-error.png"),
