@@ -5,11 +5,15 @@ package org.wpcleaner.application.gui;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -29,12 +33,18 @@ import org.wpcleaner.application.gui.core.factory.LoginWindowFactory;
     })
 public class WPCleaner {
 
+  private static final Logger LOGGER =
+      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
   static void main(final String... args) {
     if (needsRelaunch()) {
       relaunch(args);
       return;
     }
+    startApplication(args);
+  }
 
+  private static void startApplication(final String... args) {
     try (ConfigurableApplicationContext ctx =
         new SpringApplicationBuilder(WPCleaner.class)
             .web(WebApplicationType.NONE)
@@ -61,35 +71,31 @@ public class WPCleaner {
     return !hasNativeAccess || !hasUnsafeMemory;
   }
 
-  @SuppressWarnings({"PMD.DoNotTerminateVM", "PMD.AvoidCatchingGenericException"})
+  @SuppressWarnings("PMD.DoNotTerminateVM")
   private static void relaunch(final String... args) {
+    final String javaExe =
+        ProcessHandle.current()
+            .info()
+            .command()
+            .orElseGet(() -> System.getProperty("java.home") + "/bin/java");
+    final String classPath = System.getProperty("java.class.path");
+
+    final List<String> command = createCommand(javaExe, classPath);
+
+    command.addAll(Arrays.asList(args));
+
+    final Process process;
     try {
-      final String javaExe =
-          ProcessHandle.current()
-              .info()
-              .command()
-              .orElseGet(() -> System.getProperty("java.home") + "/bin/java");
-      final String classPath = System.getProperty("java.class.path");
-
-      final List<String> command = createCommand(javaExe, classPath);
-
-      command.addAll(Arrays.asList(args));
-
-      final Process process = new ProcessBuilder(command).inheritIO().start();
+      process = new ProcessBuilder(command).inheritIO().start();
+    } catch (final IOException e) {
+      LOGGER.warn("Unable to relaunch the application, starting it in the current JVM", e);
+      startApplication(args);
+      return;
+    }
+    try {
       System.exit(process.waitFor());
-    } catch (final Exception e) {
-      try (ConfigurableApplicationContext ctx =
-          new SpringApplicationBuilder(WPCleaner.class)
-              .web(WebApplicationType.NONE)
-              .headless(false)
-              .run(args)) {
-        final LoginWindowFactory loginWindowFactory = ctx.getBean(LoginWindowFactory.class);
-        loginWindowFactory.displayLoginWindow();
-        loginWindowFactory.waitForExit();
-      } catch (final Exception ex) {
-        e.addSuppressed(ex);
-        throw new IllegalStateException("Failed to launch application", e);
-      }
+    } catch (final InterruptedException _) {
+      Thread.currentThread().interrupt();
     }
   }
 
