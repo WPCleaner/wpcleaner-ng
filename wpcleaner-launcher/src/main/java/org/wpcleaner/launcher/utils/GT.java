@@ -9,6 +9,7 @@ import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.FormatString;
 import org.jspecify.annotations.Nullable;
 
+// Named after the gettext convention: xgettext extracts the GT._T keyword
 @SuppressWarnings("PMD.ShortClassName")
 public final class GT {
 

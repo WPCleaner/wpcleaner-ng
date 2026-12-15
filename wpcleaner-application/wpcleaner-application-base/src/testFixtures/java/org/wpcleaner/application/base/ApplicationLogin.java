@@ -73,6 +73,7 @@ public final class ApplicationLogin {
   private final MockApiTokens mockApiTokens;
   private final MockApiUsers mockApiUsers;
 
+  // One mocked MediaWiki endpoint per kind of request sent while logging in
   @SuppressWarnings("PMD.ExcessiveParameterList")
   public ApplicationLogin(
       final CheckWikiConfigurationLoader checkWikiConfigurationLoader,

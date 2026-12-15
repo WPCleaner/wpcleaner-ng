@@ -71,6 +71,7 @@ public class WPCleaner {
     return !hasNativeAccess || !hasUnsafeMemory;
   }
 
+  // The relaunched JVM runs the application: this JVM only forwards its exit code
   @SuppressWarnings("PMD.DoNotTerminateVM")
   private static void relaunch(final String... args) {
     final String javaExe =

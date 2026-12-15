@@ -27,6 +27,7 @@ import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
+// The getters analyze the text on first access
 @SuppressWarnings("PMD.DataClass")
 public class PreprocessorContainer {
 

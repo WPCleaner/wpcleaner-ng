@@ -86,6 +86,7 @@ public class LoginProcessor implements Processor<LoginProcessor.Input, LoginResu
       String username,
       @SuppressWarnings("ArrayRecordComponent") char[] password,
       boolean demo) {
+    // A password is a single value, not a list of arguments
     @SuppressWarnings("PMD.UseVarargs")
     public static Input forLogin(
         final WikiDefinition wiki, final String username, final char[] password) {
