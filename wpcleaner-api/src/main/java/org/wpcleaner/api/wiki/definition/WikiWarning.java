@@ -7,7 +7,6 @@ package org.wpcleaner.api.wiki.definition;
 
 import org.jspecify.annotations.Nullable;
 
-@SuppressWarnings("PMD.DataClass")
 public record WikiWarning(String text) {
 
   public static final WikiWarning BENGALI = new WikiWarning(languageWarning("Bengali", null));
