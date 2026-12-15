@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a08x.a081;
+package org.wpcleaner.lib.check.algorithm.reference;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -16,16 +16,17 @@ import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 
-record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupArguments) {
+public record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupArguments) {
 
   private static final Pattern ARGUMENTS_SEPARATOR = Pattern.compile(",");
   private static final String QUOTE = "\"";
 
-  ReferencesTemplateDefinitions {
+  public ReferencesTemplateDefinitions {
     groupArguments = Map.copyOf(groupArguments);
   }
 
-  static ReferencesTemplateDefinitions of(final PageAnalysis analysis, final List<String> lines) {
+  public static ReferencesTemplateDefinitions of(
+      final PageAnalysis analysis, final List<String> lines) {
     final Map<PageTitle, List<String>> groupArguments = new HashMap<>();
     lines.stream()
         .map(ConfigurationParser::splitLine)
@@ -51,15 +52,15 @@ record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupArguments
         .toList();
   }
 
-  boolean isEmpty() {
+  public boolean isEmpty() {
     return groupArguments.isEmpty();
   }
 
-  boolean contains(final TemplateElement template) {
+  public boolean contains(final TemplateElement template) {
     return groupArguments.containsKey(template.title());
   }
 
-  String findGroup(final TemplateElement template) {
+  public String findGroup(final TemplateElement template) {
     return groupArguments.getOrDefault(template.title(), List.of()).stream()
         .flatMap(argument -> IdentifierTemplateParameter.findValue(template, argument).stream())
         .findFirst()

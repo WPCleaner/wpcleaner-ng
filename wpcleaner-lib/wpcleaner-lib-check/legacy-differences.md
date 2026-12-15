@@ -565,3 +565,11 @@ One section per error, in number order. Add or update the section of an error in
 - A template replacement is used only when it is not empty. In `template_params`, legacy built `{{|…}}` for an empty replacement.
 - In `template_params`, the error starts at the beginning of the parameter value, positional parameters are found by their number, and template names are matched with the wiki normalization (namespace, first letter, underscores).
 - Not ported: following redirects in `links_first`, `links_last` and `links_full`, the special list of the `wikilink-in-extlink` linter category, and external links without the closing `]` (not external links in the page analysis).
+
+## 514 – missing named reference
+
+- The group of every reference, definition or use, is its `group` attribute, else the group of the surrounding `<references>` tag or references template (`general_references_templates`), as for error 81. Legacy used only the `group` attribute for the uses, so a self-closing reference inside `<references group="n">` was looked up in the default group.
+- Names and groups are trimmed, as in MediaWiki; a reference with an empty `name` is not a named reference.
+- References with a start tag and no end tag are ignored, as in legacy.
+- `ref_by_template` names are accepted only for references of the default group, as in legacy. Templates are matched with the wiki normalization (namespace, first letter, underscores), and template groups (`+Group` in the legacy property, `group:` in YAML) can be used. In YAML, the reference names are the `parameters` of each entry.
+- Suggestions: the short references of all the names defined in the page, sorted by group then name, at most 40 followed by `...`, never automatic, as in legacy.

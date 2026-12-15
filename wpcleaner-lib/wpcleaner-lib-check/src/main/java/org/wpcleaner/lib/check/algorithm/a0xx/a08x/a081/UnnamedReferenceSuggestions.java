@@ -27,6 +27,7 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.TextInput;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
+import org.wpcleaner.lib.check.algorithm.reference.Reference;
 
 final class UnnamedReferenceSuggestions {
 

@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a08x.a081;
+package org.wpcleaner.lib.check.algorithm.reference;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -7,4 +7,4 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a08x.a081;
 
 import org.wpcleaner.api.analysis.Element;
 
-record ReferencesElement(String group, Element element) {}
+public record ReferencesElement(String group, Element element) {}
