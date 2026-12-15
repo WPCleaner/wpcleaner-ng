@@ -49,6 +49,12 @@ class JavaFxWindowTest extends JavaFxTest {
 
     @NonNull
     @Override
+    public String getHelpPage() {
+      return "Main";
+    }
+
+    @NonNull
+    @Override
     public String getName() {
       return "testWindow";
     }
@@ -60,14 +66,12 @@ class JavaFxWindowTest extends JavaFxTest {
     }
   }
 
-  @DisplayName("JavaFxWindow default help page is null and F1 key triggers displayHelp")
+  @DisplayName("JavaFxWindow F1 key triggers displayHelp")
   @Test
-  void defaultHelpPageAndF1Key() throws InterruptedException, ExecutionException, TimeoutException {
+  void f1Key() throws InterruptedException, ExecutionException, TimeoutException {
     runOnJavaFx(
         () -> {
           final TestWindow window = new TestWindow(services);
-
-          Assertions.assertThat(window.getHelpPage()).isNull();
 
           final KeyEvent f1 =
               new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.F1, false, false, false, false);
@@ -79,7 +83,7 @@ class JavaFxWindowTest extends JavaFxTest {
 
     BDDMockito.then(desktopService)
         .should(BDDMockito.timeout(5000).times(2))
-        .browse(WikipediaDefinitions.EN.pageUrl("Wikipedia:WPCleanerNG"));
+        .browse(WikipediaDefinitions.EN.pageUrl("Wikipedia:WPCleanerNG/Main"));
   }
 
   @DisplayName("JavaFxWindow executeAsync runs task and calls afterTask on JavaFX thread")

@@ -81,11 +81,7 @@ public abstract class JavaFxWindow<S extends JavaFxWindowServices> {
     services.actionServices().displayHelp(this);
   }
 
-  @Nullable
-  @SuppressWarnings("PMD.EmptyMethodInAbstractClassShouldBeAbstract")
-  public String getHelpPage() {
-    return null;
-  }
+  public abstract String getHelpPage();
 
   public abstract String getName();
 
