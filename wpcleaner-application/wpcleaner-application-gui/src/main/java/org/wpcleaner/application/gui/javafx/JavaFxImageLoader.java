@@ -22,7 +22,6 @@ public final class JavaFxImageLoader {
     this.imageLoader = imageLoader;
   }
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public Optional<Image> getImage(final ImageCollection image, final ImageSize size) {
     return imageLoader
         .getImageResource(image, size)
@@ -30,7 +29,7 @@ public final class JavaFxImageLoader {
             resource -> {
               try (InputStream is = resource.getInputStream()) {
                 return Optional.of(new Image(is));
-              } catch (final IOException | NullPointerException | IllegalArgumentException _) {
+              } catch (final IOException | IllegalArgumentException _) {
                 return Optional.empty();
               }
             });

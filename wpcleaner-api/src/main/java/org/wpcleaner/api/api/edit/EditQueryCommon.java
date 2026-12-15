@@ -65,6 +65,7 @@ public record EditQueryCommon(
     return new Builder();
   }
 
+  // One field per parameter of the MediaWiki API
   @SuppressWarnings("PMD.TooManyFields")
   public static class Builder {
 

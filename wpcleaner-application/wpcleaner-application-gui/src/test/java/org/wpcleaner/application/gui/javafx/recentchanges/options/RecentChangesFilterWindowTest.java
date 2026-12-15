@@ -86,10 +86,10 @@ class RecentChangesFilterWindowTest extends JavaFxTest {
           Assertions.assertThat(windowWithSeverity.getName()).isEqualTo("recentChangesFilter");
           Assertions.assertThat(windowWithSeverity.getStage().getScene()).isNotNull();
           Assertions.assertThat(windowWithSeverity.getStage().isShowing()).isTrue();
-          Assertions.assertThat(windowWithSeverity.isRejectSelected()).isFalse();
-          Assertions.assertThat(windowWithSeverity.getSelectedSeverity())
+          Assertions.assertThat(windowWithSeverity.getForm().isRejectSelected()).isFalse();
+          Assertions.assertThat(windowWithSeverity.getForm().getSelectedSeverity())
               .isEqualTo(Severity.ALERT_4);
-          Assertions.assertThat(windowWithSeverity.getSelectedUsers())
+          Assertions.assertThat(windowWithSeverity.getForm().getSelectedUsers())
               .containsExactlyInAnyOrder("User1", "User2");
 
           windowWithSeverity.getStage().close();
@@ -108,9 +108,9 @@ class RecentChangesFilterWindowTest extends JavaFxTest {
           final RecentChangesFilterWindow windowWithReject =
               new RecentChangesFilterWindow(services, ownerStage, filterWithReject, _ -> {});
 
-          Assertions.assertThat(windowWithReject.isRejectSelected()).isTrue();
-          Assertions.assertThat(windowWithReject.getSelectedSeverity()).isNull();
-          Assertions.assertThat(windowWithReject.getSelectedUsers()).isEmpty();
+          Assertions.assertThat(windowWithReject.getForm().isRejectSelected()).isTrue();
+          Assertions.assertThat(windowWithReject.getForm().getSelectedSeverity()).isNull();
+          Assertions.assertThat(windowWithReject.getForm().getSelectedUsers()).isEmpty();
 
           windowWithReject.getStage().close();
 
@@ -127,9 +127,9 @@ class RecentChangesFilterWindowTest extends JavaFxTest {
           final RecentChangesFilterWindow windowWithNullSeverity =
               new RecentChangesFilterWindow(services, ownerStage, filterWithNullSeverity, _ -> {});
 
-          Assertions.assertThat(windowWithNullSeverity.isRejectSelected()).isFalse();
-          Assertions.assertThat(windowWithNullSeverity.getSelectedSeverity()).isNull();
-          Assertions.assertThat(windowWithNullSeverity.getSelectedUsers()).isEmpty();
+          Assertions.assertThat(windowWithNullSeverity.getForm().isRejectSelected()).isFalse();
+          Assertions.assertThat(windowWithNullSeverity.getForm().getSelectedSeverity()).isNull();
+          Assertions.assertThat(windowWithNullSeverity.getForm().getSelectedUsers()).isEmpty();
 
           windowWithNullSeverity.getStage().close();
           ownerStage.close();

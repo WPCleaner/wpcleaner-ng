@@ -18,6 +18,12 @@ public final class EmptyWindow<S extends JavaFxWindowServices> extends JavaFxWin
 
   @NonNull
   @Override
+  public String getHelpPage() {
+    return "Main";
+  }
+
+  @NonNull
+  @Override
   public String getName() {
     return "emptyWindow";
   }

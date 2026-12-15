@@ -12,7 +12,6 @@ import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.api.query.list.recentchanges.RecentChangesParameters.Direction;
 import org.wpcleaner.api.api.query.list.recentchanges.RecentChangesParameters.Properties;
 
-@SuppressWarnings("PMD.TooManyFields")
 public record RecentChangesQuery(
     @Nullable Direction direction,
     @Nullable Instant end,
@@ -55,6 +54,8 @@ public record RecentChangesQuery(
     return new Builder();
   }
 
+  // One field per parameter of the MediaWiki API
+  @SuppressWarnings("PMD.TooManyFields")
   public static class Builder {
 
     @Nullable private Direction direction;

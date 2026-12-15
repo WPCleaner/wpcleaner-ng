@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-@SuppressWarnings("PMD.ExcessiveParameterList")
 public record RecentChange(
     boolean autopatrolled,
     boolean bot,

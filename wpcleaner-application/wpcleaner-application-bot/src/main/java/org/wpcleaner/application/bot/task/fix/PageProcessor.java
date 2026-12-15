@@ -102,6 +102,7 @@ public class PageProcessor {
     }
   }
 
+  // A bug on one page must not stop the bot from fixing the other pages
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private Optional<FixedPage> fix(final FixRun run, final SourcePage page, final String text) {
     try {

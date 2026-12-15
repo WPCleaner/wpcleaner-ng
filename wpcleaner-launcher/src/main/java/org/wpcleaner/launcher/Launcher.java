@@ -41,6 +41,7 @@ public final class Launcher {
 
   private Launcher() {}
 
+  // Entry point of the launcher: any failure is shown to the user and ends with an exit code
   @SuppressWarnings("PMD.AvoidCatchingGenericException")
   static void main(final String... args) {
     System.setProperty("java.net.useSystemProxies", "true");

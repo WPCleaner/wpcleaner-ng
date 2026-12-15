@@ -17,7 +17,6 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.api.query.Slot;
 
-@SuppressWarnings("PMD.ExcessiveParameterList")
 public record Revision(
     @Nullable String comment,
     boolean minor,

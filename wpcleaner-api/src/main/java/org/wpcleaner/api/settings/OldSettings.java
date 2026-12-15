@@ -12,7 +12,6 @@ import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
-import org.wpcleaner.api.utils.AutoCatch;
 
 @Service
 public final class OldSettings {
@@ -61,11 +60,19 @@ public final class OldSettings {
   }
 
   private List<String> keys(final Preferences root) {
-    return AutoCatch.run(() -> Arrays.asList(root.keys()));
+    try {
+      return Arrays.asList(root.keys());
+    } catch (final BackingStoreException _) {
+      return List.of();
+    }
   }
 
   @Nullable
   private Preferences node(final Preferences root, final String name) {
-    return AutoCatch.run(() -> root.nodeExists(name)) ? root.node(name) : null;
+    try {
+      return root.nodeExists(name) ? root.node(name) : null;
+    } catch (final BackingStoreException _) {
+      return null;
+    }
   }
 }

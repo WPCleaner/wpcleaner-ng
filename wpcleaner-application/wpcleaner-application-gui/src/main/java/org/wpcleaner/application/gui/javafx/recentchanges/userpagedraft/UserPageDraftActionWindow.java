@@ -50,28 +50,23 @@ final class UserPageDraftActionWindow extends JavaFxWindow<JavaFxRecentChangesWi
   private final ContentReplaceAction userPageAction;
   private final ContentAppendAction userTalkPageAction;
 
-  @SuppressWarnings("PMD.ExcessiveParameterList")
   UserPageDraftActionWindow(
       final JavaFxRecentChangesWindowServices services,
       final Stage owner,
       final WikiDefinition wiki,
       final UserPageDraftConfig config,
-      final String userPageTitle,
-      final String userPageContent,
-      final String userTalkPageTitle,
-      final String userTalkPageContent,
-      final String initialSubPageName,
-      final String initialDraftContent) {
+      final UserPageDraftPages pages) {
     super(services, Objects.requireNonNull(owner));
     stage.initModality(Modality.WINDOW_MODAL);
-    this.userName = UserPageVariables.getUserName(userPageTitle);
+    this.userName = UserPageVariables.getUserName(pages.userPageTitle());
     this.userPageAction =
         new ContentReplaceAction(
             services.colorizer(),
             services.pageAnalysisFactory(),
             services.apiEdit(),
             config.userPage(),
-            new ContentReplaceContext(GT._T("User page"), wiki, userPageTitle, userPageContent));
+            new ContentReplaceContext(
+                GT._T("User page"), wiki, pages.userPageTitle(), pages.userPageContent()));
     this.userTalkPageAction =
         new ContentAppendAction(
             services.colorizer(),
@@ -79,7 +74,10 @@ final class UserPageDraftActionWindow extends JavaFxWindow<JavaFxRecentChangesWi
             services.apiEdit(),
             config.userTalkPage(),
             new ContentAppendContext(
-                GT._T("User talk page"), wiki, userTalkPageTitle, userTalkPageContent));
+                GT._T("User talk page"),
+                wiki,
+                pages.userTalkPageTitle(),
+                pages.userTalkPageContent()));
     this.moveToDraftAction =
         new MoveToDraftAction(
             this,
@@ -92,9 +90,9 @@ final class UserPageDraftActionWindow extends JavaFxWindow<JavaFxRecentChangesWi
             new MoveToDraftContext(
                 GT._T("Move to draft"),
                 wiki,
-                userPageTitle,
-                initialSubPageName,
-                Objects.requireNonNull(initialDraftContent)));
+                pages.userPageTitle(),
+                pages.initialSubPageName(),
+                Objects.requireNonNull(pages.initialDraftContent())));
     stage.setTitle(GT._T("Confirm User Page Draft Action"));
 
     initialize();

@@ -5,20 +5,29 @@ package org.wpcleaner.api.wiki.definition;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.wpcleaner.api.utils.AutoCatch;
 
 public interface WikiDefinitions {
 
   default Set<WikiDefinition> getDefinitions() {
     return Arrays.stream(getClass().getDeclaredFields())
         .filter(field -> Modifier.isStatic(field.getModifiers()))
-        .map(field -> AutoCatch.runOrNull(() -> field.get(this)))
+        .flatMap(field -> getStaticValue(field).stream())
         .filter(WikiDefinition.class::isInstance)
         .map(WikiDefinition.class::cast)
         .collect(Collectors.toUnmodifiableSet());
+  }
+
+  private static Optional<Object> getStaticValue(final Field field) {
+    try {
+      return Optional.ofNullable(field.get(null));
+    } catch (final IllegalAccessException _) {
+      return Optional.empty();
+    }
   }
 }

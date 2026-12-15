@@ -7,7 +7,6 @@ package org.wpcleaner.api.language;
 
 import org.wpcleaner.lib.image.ImageCollection;
 
-@SuppressWarnings("PMD.DataClass")
 public enum Language {
   EN("en", "English", ImageCollection.LANGUAGE_EN),
   FR("fr", "French", ImageCollection.LANGUAGE_FR);

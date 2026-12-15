@@ -46,6 +46,7 @@ record ParseTree(String text, List<ParseTreeElement> elements) {
     return elements.stream().filter(element -> element.kind() == kind).toList();
   }
 
+  // The builder lives only while reading one parse tree
   @SuppressWarnings("PMD.AvoidStringBufferField")
   private static final class Builder {
 

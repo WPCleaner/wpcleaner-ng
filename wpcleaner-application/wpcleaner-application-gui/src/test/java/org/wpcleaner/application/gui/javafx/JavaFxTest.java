@@ -54,19 +54,10 @@ public class JavaFxTest {
     Platform.runLater(runnable);
   }
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   protected <T> T callOnJavaFx(final Supplier<T> supplier)
       throws InterruptedException, ExecutionException, TimeoutException {
-    final CompletableFuture<T> future = new CompletableFuture<>();
-    Platform.runLater(
-        () -> {
-          try {
-            future.complete(supplier.get());
-          } catch (final Throwable e) {
-            future.completeExceptionally(e);
-          }
-        });
-    return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+    return CompletableFuture.supplyAsync(supplier, Platform::runLater)
+        .get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
   }
 
   protected <T> T waitForJavaFx(final Supplier<Optional<T>> lookup)

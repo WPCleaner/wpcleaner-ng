@@ -8,7 +8,6 @@ package org.wpcleaner.application.gui.javafx.recentchanges;
 import com.github.difflib.patch.AbstractDelta;
 import com.github.difflib.patch.Chunk;
 import com.github.difflib.patch.DeltaType;
-import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -20,16 +19,11 @@ import javafx.scene.layout.VBox;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.application.gui.javafx.core.control.RightToLeftTextWrapping;
 import org.wpcleaner.application.gui.javafx.core.style.JavaFxStylePropertiesRegistry;
 
 public final class RecentChangesDifferencesPanel extends HBox {
-
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   private final JavaFxStylePropertiesRegistry styleRegistry;
   private final InlineCssTextArea oldContentArea;
@@ -92,22 +86,24 @@ public final class RecentChangesDifferencesPanel extends HBox {
     }
   }
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private void moveToMatchingParagraph(
       final InlineCssTextArea sourceArea, final InlineCssTextArea targetArea, final boolean newer) {
     if (sourceArea.getLength() == 0) {
       return;
     }
-    try {
-      final int lastSourcePar = sourceArea.lastVisibleParToAllParIndex();
-      final int lastTargetPosition = computeTargetPosition(sourceArea, lastSourcePar, newer);
-      final int firstSourcePar = sourceArea.firstVisibleParToAllParIndex();
-      final int firstTargetPosition = computeTargetPosition(sourceArea, firstSourcePar, newer);
-      targetArea.moveTo((firstTargetPosition + lastTargetPosition) / 2);
-      targetArea.requestFollowCaret();
-    } catch (Exception e) {
-      LOGGER.error("Error in moveToMatchingParagraph: {}", e.getMessage(), e);
+    final int firstSourcePar = sourceArea.firstVisibleParToAllParIndex();
+    if (firstSourcePar < 0) {
+      return;
     }
+    final int lastSourcePar = sourceArea.lastVisibleParToAllParIndex();
+    if (lastSourcePar < 0) {
+      return;
+    }
+    final int firstTargetPosition = computeTargetPosition(sourceArea, firstSourcePar, newer);
+    final int lastTargetPosition = computeTargetPosition(sourceArea, lastSourcePar, newer);
+    final int middleTargetPosition = (firstTargetPosition + lastTargetPosition) / 2;
+    targetArea.moveTo(Math.clamp(middleTargetPosition, 0, targetArea.getLength()));
+    targetArea.requestFollowCaret();
   }
 
   private int computeTargetPosition(

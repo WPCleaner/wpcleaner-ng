@@ -214,6 +214,7 @@ public final class JavaFxLoginWindow extends JavaFxWindow<JavaFxLoginWindowServi
     private final String userVal;
     private final char[] passwordVal;
 
+    // A password is a single value, not a list of arguments
     @SuppressWarnings("PMD.UseVarargs")
     LoginTask(final WikiDefinition selectedWiki, final String userVal, final char[] passwordVal) {
       this.selectedWiki = selectedWiki;

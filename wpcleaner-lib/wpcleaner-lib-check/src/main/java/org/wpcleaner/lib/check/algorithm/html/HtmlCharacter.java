@@ -5,7 +5,6 @@ package org.wpcleaner.lib.check.algorithm.html;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-@SuppressWarnings("PMD.ExcessivePublicCount")
 public enum HtmlCharacter {
   SYMBOL_QUOTATION_MARK("quot", '\"'),
   SYMBOL_INVERTED_EXCLAMATION_MARK("iexcl", '¡'),

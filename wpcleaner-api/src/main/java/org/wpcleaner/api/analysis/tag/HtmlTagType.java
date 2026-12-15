@@ -5,7 +5,6 @@ package org.wpcleaner.api.analysis.tag;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-@SuppressWarnings("PMD.ExcessivePublicCount")
 public enum HtmlTagType implements TagType {
   A("a", Type.REGULAR),
   ABBR("abbr", Type.REGULAR),

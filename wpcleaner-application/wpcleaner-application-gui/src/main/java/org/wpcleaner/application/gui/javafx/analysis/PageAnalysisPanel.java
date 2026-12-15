@@ -36,10 +36,8 @@ import org.wpcleaner.application.gui.javafx.core.pageanalysis.PageAnalysisCheckP
 import org.wpcleaner.application.gui.javafx.core.window.JavaFxWindow;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.algorithm.a5xx.a50x.a508.MissingTemplates;
-import org.wpcleaner.lib.check.server.CheckWikiDetection;
 import org.wpcleaner.lib.image.ImageCollection;
 
-@SuppressWarnings("PMD.CouplingBetweenObjects")
 public final class PageAnalysisPanel extends StackPane {
 
   public static final String OPEN_HISTORY_ID = "open-history";
@@ -79,8 +77,13 @@ public final class PageAnalysisPanel extends StackPane {
             new TableOfContentsButton(imageLoader, this::showTableOfContents),
             new Separator(),
             new CheckWikiDetectionsButton(
-                imageLoader, getWiki().checkWikiCode() != null, this::retrieveCheckWikiDetections),
-            new LinterErrorsButton(imageLoader, this::retrieveLinterErrors),
+                imageLoader,
+                getWiki().checkWikiCode() != null,
+                new CheckWikiDetectionsAction(owner, services, pageName, checkPane)
+                    ::retrieveCheckWikiDetections),
+            new LinterErrorsButton(
+                imageLoader,
+                new LinterErrorsAction(owner, services, pageName, checkPane)::retrieveLinterErrors),
             createBrowserButton(
                 imageLoader,
                 OPEN_PAGE_ID,
@@ -220,84 +223,6 @@ public final class PageAnalysisPanel extends StackPane {
   private void updateSummary() {
     summaryPane.updateAutomaticSummary(
         services.checkWikiSummary().create(getWiki(), checkPane.getFixedAlgorithms()));
-  }
-
-  private void retrieveCheckWikiDetections() {
-    owner.executeAsync(
-        new RetrieveCheckWikiDetectionsTask(),
-        this::displayCheckWikiDetections,
-        this::checkWikiDetectionsWithError);
-  }
-
-  private final class RetrieveCheckWikiDetectionsTask
-      implements LongRunningTask<List<CheckWikiDetection>> {
-
-    @Override
-    public List<CheckWikiDetection> call(final ProgressTracker tracker) {
-      try (ProgressStep _ = tracker.start(GT._T("Retrieving errors detected by Check Wiki"))) {
-        return services.checkWikiServer().retrieveDetections(getWiki(), pageName);
-      }
-    }
-  }
-
-  private void displayCheckWikiDetections(final List<CheckWikiDetection> detections) {
-    if (detections.isEmpty()) {
-      owner.showInformation(
-          GT._T("Check Wiki"), null, GT._T("No errors are currently detected by Check Wiki."));
-      return;
-    }
-    new CheckWikiDetectionsWindow(
-        services, owner.getStage(), pageName, detections, checkPane.getArea());
-  }
-
-  private void checkWikiDetectionsWithError(final Exception e) {
-    owner.showWarning(
-        GT._T("Check Wiki"),
-        GT._T(
-            "Error retrieving errors detected by Check Wiki: %s", String.valueOf(e.getMessage())));
-  }
-
-  private void retrieveLinterErrors() {
-    owner.executeAsync(
-        new RetrieveLinterErrorsTask(checkPane.getArea().getText()),
-        this::displayLinterErrors,
-        this::linterErrorsWithError);
-  }
-
-  private final class RetrieveLinterErrorsTask implements LongRunningTask<List<LinterError>> {
-
-    private final String text;
-
-    private RetrieveLinterErrorsTask(final String text) {
-      this.text = text;
-    }
-
-    @Override
-    public List<LinterError> call(final ProgressTracker tracker) {
-      try (ProgressStep _ = tracker.start(GT._T("Retrieving errors detected by Linter"))) {
-        final WikiDefinition wiki = getWiki();
-        return services.restLint().lint(wiki, pageName, text).stream()
-            .flatMap(
-                error ->
-                    services.linterCategories().findCategory(wiki, error.type()).stream()
-                        .map(category -> new LinterError(error, category)))
-            .toList();
-      }
-    }
-  }
-
-  private void displayLinterErrors(final List<LinterError> errors) {
-    if (errors.isEmpty()) {
-      owner.showInformation(GT._T("Linter"), null, GT._T("No errors are detected by Linter."));
-      return;
-    }
-    new LinterErrorsWindow(services, owner.getStage(), pageName, errors, checkPane.getArea());
-  }
-
-  private void linterErrorsWithError(final Exception e) {
-    owner.showWarning(
-        GT._T("Linter"),
-        GT._T("Error retrieving errors detected by Linter: %s", String.valueOf(e.getMessage())));
   }
 
   private void savePage() {

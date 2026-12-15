@@ -37,6 +37,7 @@ import org.wpcleaner.api.analysis.tag.TagContainer;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
+// Holds every kind of element found in a piece of wikitext, built by one analysis pass
 @SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.DataClass"})
 public class WikiContainer {
 

@@ -23,6 +23,7 @@ public class SiteInfoExtractor {
   private final ProtocolExtractor protocolExtractor;
   private final SpecialPageExtractor specialPageExtractor;
 
+  // One extractor per part of the site information, called in a fixed order by extract
   @SuppressWarnings("PMD.ExcessiveParameterList")
   public SiteInfoExtractor(
       final ExtensionTagExtractor extensionTagExtractor,

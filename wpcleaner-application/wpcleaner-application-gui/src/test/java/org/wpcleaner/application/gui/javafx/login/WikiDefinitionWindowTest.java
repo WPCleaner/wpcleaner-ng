@@ -106,8 +106,8 @@ class WikiDefinitionWindowTest extends JavaFxTest {
         () -> {
           final WikiDefinitionWindow window =
               new WikiDefinitionWindow(services, null, addedFuture::complete);
-          lookup(window, WikiDefinitionWindow.NAME_ID, TextField.class).setText("CustomWiki");
-          lookup(window, WikiDefinitionWindow.LANGUAGE_ID, TextField.class).setText("fr");
+          lookup(window, WikiDefinitionForm.NAME_ID, TextField.class).setText("CustomWiki");
+          lookup(window, WikiDefinitionForm.LANGUAGE_ID, TextField.class).setText("fr");
           lookup(window, WikiDefinitionWindow.OK_ID, Button.class).fire();
         });
 
@@ -131,11 +131,10 @@ class WikiDefinitionWindowTest extends JavaFxTest {
           final WikiDefinitionWindow window =
               new WikiDefinitionWindow(services, null, addedFuture::complete);
           final ComboBox<WikiBuilderType> familyComboBox =
-              lookupGeneric(window, WikiDefinitionWindow.FAMILY_ID, ComboBox.class);
+              lookupGeneric(window, WikiDefinitionForm.FAMILY_ID, ComboBox.class);
           familyComboBox.getSelectionModel().select(WikiBuilderType.FANDOM);
-          lookup(window, WikiDefinitionWindow.NAME_ID, TextField.class).setText("Memory Alpha");
-          lookup(window, WikiDefinitionWindow.SUBDOMAIN_ID, TextField.class)
-              .setText("memory-alpha");
+          lookup(window, WikiDefinitionForm.NAME_ID, TextField.class).setText("Memory Alpha");
+          lookup(window, WikiDefinitionForm.SUBDOMAIN_ID, TextField.class).setText("memory-alpha");
           lookup(window, WikiDefinitionWindow.OK_ID, Button.class).fire();
         });
 
@@ -157,8 +156,8 @@ class WikiDefinitionWindowTest extends JavaFxTest {
             () -> {
               final WikiDefinitionWindow created =
                   new WikiDefinitionWindow(services, null, _ -> added.set(true));
-              lookup(created, WikiDefinitionWindow.NAME_ID, TextField.class).setText("CustomWiki");
-              lookup(created, WikiDefinitionWindow.LANGUAGE_ID, TextField.class).setText("fr");
+              lookup(created, WikiDefinitionForm.NAME_ID, TextField.class).setText("CustomWiki");
+              lookup(created, WikiDefinitionForm.LANGUAGE_ID, TextField.class).setText("fr");
               lookup(created, WikiDefinitionWindow.OK_ID, Button.class).fire();
               return created;
             });

@@ -10,6 +10,7 @@
   <rule ref="category/java/bestpractices.xml">
     <!-- Excluded for re-definition -->
     <exclude name="GuardLogStatement"/>
+    <!-- Single-method interfaces are mostly extension points implemented by beans, not lambda targets -->
     <exclude name="ImplicitFunctionalInterface"/>
   </rule>
   <rule ref="category/java/errorprone.xml/AvoidLiteralsInIfCondition">
@@ -62,6 +63,31 @@
     <exclude name="ExcessiveImports"/>
     <!-- Excluded for re-definition -->
     <exclude name="TooManyMethods"/>
+    <!-- Excluded for re-definition -->
+    <exclude name="DataClass"/>
+    <!-- Excluded for re-definition -->
+    <exclude name="ExcessiveParameterList"/>
+    <!-- Excluded for re-definition -->
+    <exclude name="ExcessivePublicCount"/>
+  </rule>
+  <rule ref="category/java/design.xml/DataClass">
+    <properties>
+      <!-- Records and enums are meant to carry data -->
+      <property name="violationSuppressXPath" value="self::RecordDeclaration | self::EnumDeclaration"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/ExcessiveParameterList">
+    <properties>
+      <!-- Record constructors annotated for deserialization take one parameter per record component -->
+      <property name="violationSuppressXPath"
+                value="self::FormalParameters[parent::ConstructorDeclaration][count(FormalParameter) = count(../../../RecordComponentList/RecordComponent)]"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/ExcessivePublicCount">
+    <properties>
+      <!-- Enum constants are public by nature -->
+      <property name="violationSuppressXPath" value="self::EnumDeclaration"/>
+    </properties>
   </rule>
   <rule ref="category/java/design.xml/ExcessiveImports">
     <properties>

@@ -11,6 +11,8 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import org.springframework.core.io.Resource;
 
@@ -28,15 +30,26 @@ public final class JsonUtils {
   }
 
   public static <T> T readValue(final Resource resource, final Class<T> valueType) {
-    return AutoCatch.run(
-        () -> readValue(resource.getContentAsString(StandardCharsets.UTF_8), valueType));
+    try {
+      return readValue(resource.getContentAsString(StandardCharsets.UTF_8), valueType);
+    } catch (final IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   public static <T> T readValue(final String json, final Class<T> valueType) {
-    return AutoCatch.run(() -> MAPPER.readValue(json, valueType));
+    try {
+      return MAPPER.readValue(json, valueType);
+    } catch (final IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 
   public static <T> void writeValue(final File file, final T value) {
-    AutoCatch.run(() -> PRETTY_WRITER.writeValue(file, value));
+    try {
+      PRETTY_WRITER.writeValue(file, value);
+    } catch (final IOException e) {
+      throw new UncheckedIOException(e);
+    }
   }
 }
