@@ -22,6 +22,8 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ErrorReplacement;
 import org.wpcleaner.lib.check.GlobalFix;
 
+// Facade of the page analysis component: wires the errors pane, the text area and the actions
+// plugged in by the windows
 @SuppressWarnings("PMD.CouplingBetweenObjects")
 public final class PageAnalysisCheckPane extends SplitPane {
 
