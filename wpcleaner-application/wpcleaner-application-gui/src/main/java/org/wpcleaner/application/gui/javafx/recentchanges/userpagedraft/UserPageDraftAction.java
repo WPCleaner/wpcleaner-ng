@@ -116,12 +116,13 @@ public final class UserPageDraftAction implements RecentChangesConfigurableActio
             displayActionWindow(
                 wiki,
                 config,
-                userPageTitle,
-                userTalkPageTitle,
-                initialSubPageName,
-                pagesContent.getOrDefault(userPageTitle, ""),
-                pagesContent.getOrDefault(userTalkPageTitle, ""),
-                pagesContent.getOrDefault(initialDraftTitle, "")),
+                new UserPageDraftPages(
+                    userPageTitle,
+                    pagesContent.getOrDefault(userPageTitle, ""),
+                    userTalkPageTitle,
+                    pagesContent.getOrDefault(userTalkPageTitle, ""),
+                    initialSubPageName,
+                    pagesContent.getOrDefault(initialDraftTitle, ""))),
         e ->
             owner.showError(
                 GT._T(
@@ -131,25 +132,8 @@ public final class UserPageDraftAction implements RecentChangesConfigurableActio
   }
 
   private void displayActionWindow(
-      final WikiDefinition wiki,
-      final UserPageDraftConfig config,
-      final String userPageTitle,
-      final String userTalkPageTitle,
-      final String initialSubPageName,
-      final String userPageContent,
-      final String userTalkPageContent,
-      final String initialDraftContent) {
-    new UserPageDraftActionWindow(
-        services,
-        owner.getStage(),
-        wiki,
-        config,
-        userPageTitle,
-        userPageContent,
-        userTalkPageTitle,
-        userTalkPageContent,
-        initialSubPageName,
-        initialDraftContent);
+      final WikiDefinition wiki, final UserPageDraftConfig config, final UserPageDraftPages pages) {
+    new UserPageDraftActionWindow(services, owner.getStage(), wiki, config, pages);
   }
 
   private File getConfigFile(final String wikiCode) {

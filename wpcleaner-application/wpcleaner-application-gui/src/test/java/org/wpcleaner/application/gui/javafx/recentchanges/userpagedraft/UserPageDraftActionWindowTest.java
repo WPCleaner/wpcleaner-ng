@@ -318,12 +318,13 @@ class UserPageDraftActionWindowTest extends JavaFxTest {
                   owner,
                   WIKI,
                   config,
-                  userPageTitle,
-                  "Initial user page",
-                  userTalkPageTitle,
-                  "Initial talk page",
-                  "Draft",
-                  "Initial draft");
+                  new UserPageDraftPages(
+                      userPageTitle,
+                      "Initial user page",
+                      userTalkPageTitle,
+                      "Initial talk page",
+                      "Draft",
+                      "Initial draft"));
           currentWindow = created;
           return created;
         });
