@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -43,6 +44,19 @@ record InterwikiIndex(Map<String, List<Interwiki>> interwikisByHost) {
                     Map.Entry::getKey,
                     LinkedHashMap::new,
                     Collectors.mapping(Map.Entry::getValue, Collectors.toUnmodifiableList()))));
+  }
+
+  Optional<InterwikiUrl> findInterwikiUrl(final String url) {
+    return ArticleUrl.parse(url)
+        .flatMap(
+            uri ->
+                findInterwikis(uri).stream()
+                    .flatMap(
+                        interwiki ->
+                            ArticleUrl.of(interwiki, uri)
+                                .map(articleUrl -> new InterwikiUrl(interwiki, articleUrl))
+                                .stream())
+                    .findFirst());
   }
 
   List<Interwiki> findInterwikis(final URI uri) {
