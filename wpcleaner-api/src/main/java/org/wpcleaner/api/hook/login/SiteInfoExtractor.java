@@ -14,6 +14,7 @@ public class SiteInfoExtractor {
 
   private final ExtensionTagExtractor extensionTagExtractor;
   private final InterwikiExtractor interwikiExtractor;
+  private final LinkTrailExtractor linkTrailExtractor;
   private final LinterCategoryExtractor linterCategoryExtractor;
   private final MagicLinkExtractor magicLinkExtractor;
   private final MagicWordExtractor magicWordExtractor;
@@ -22,9 +23,11 @@ public class SiteInfoExtractor {
   private final ProtocolExtractor protocolExtractor;
   private final SpecialPageExtractor specialPageExtractor;
 
+  @SuppressWarnings("PMD.ExcessiveParameterList")
   public SiteInfoExtractor(
       final ExtensionTagExtractor extensionTagExtractor,
       final InterwikiExtractor interwikiExtractor,
+      final LinkTrailExtractor linkTrailExtractor,
       final LinterCategoryExtractor linterCategoryExtractor,
       final MagicLinkExtractor magicLinkExtractor,
       final MagicWordExtractor magicWordExtractor,
@@ -34,6 +37,7 @@ public class SiteInfoExtractor {
       final SpecialPageExtractor specialPageExtractor) {
     this.extensionTagExtractor = extensionTagExtractor;
     this.interwikiExtractor = interwikiExtractor;
+    this.linkTrailExtractor = linkTrailExtractor;
     this.linterCategoryExtractor = linterCategoryExtractor;
     this.magicLinkExtractor = magicLinkExtractor;
     this.magicWordExtractor = magicWordExtractor;
@@ -51,6 +55,7 @@ public class SiteInfoExtractor {
     magicWordExtractor.extract(wiki, siteInfo);
     magicLinkExtractor.extract(wiki, siteInfo);
     mainPageExtractor.extract(wiki, siteInfo);
+    linkTrailExtractor.extract(wiki, siteInfo);
     linterCategoryExtractor.extract(wiki, siteInfo);
     specialPageExtractor.extract(wiki, siteInfo);
   }

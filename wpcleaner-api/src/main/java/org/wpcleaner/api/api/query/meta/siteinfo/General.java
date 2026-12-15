@@ -20,6 +20,7 @@ public record General(
     @JsonProperty("dbversion") @Nullable String dbVersion,
     @JsonProperty("generator") @Nullable String generator,
     @JsonProperty("lang") @Nullable String lang,
+    @JsonProperty("linktrail") @Nullable String linkTrail,
     @JsonProperty("linter") @JsonSetter(nulls = Nulls.AS_EMPTY) Map<String, List<String>> linter,
     @JsonProperty("logo") @Nullable String logo,
     @JsonProperty("magiclinks") @JsonSetter(nulls = Nulls.AS_EMPTY) Map<String, Boolean> magicLinks,

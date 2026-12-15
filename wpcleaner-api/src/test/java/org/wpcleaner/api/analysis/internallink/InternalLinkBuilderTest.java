@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 
 class InternalLinkBuilderTest {
 
@@ -77,6 +78,23 @@ class InternalLinkBuilderTest {
     Assertions.assertThat(withoutTrail).isEqualTo("[[Paris|Parisiens]]");
     Assertions.assertThat(sameWithoutTrail).isEqualTo("[[Paris]]");
     assertLink(trail, PARIS, null, "Parisiens");
+  }
+
+  @DisplayName("should use the link trail of the wiki")
+  @Test
+  void useWikiLinkTrail() {
+    // GIVEN
+    final InternalLinkBuilder builder =
+        InternalLinkBuilder.to(PARIS)
+            .withLinkTrail(LinkTrail.fromPhpRegex("/^([a-z]+)(.*)$/sD").orElseThrow());
+
+    // WHEN
+    final String trail = builder.withText("Parisiens").build();
+    final String otherLetters = builder.withText("Parisé").build();
+
+    // THEN
+    Assertions.assertThat(trail).isEqualTo("[[Paris]]iens");
+    Assertions.assertThat(otherLetters).isEqualTo("[[Paris|Parisé]]");
   }
 
   @DisplayName("should add the anchor to the target")
