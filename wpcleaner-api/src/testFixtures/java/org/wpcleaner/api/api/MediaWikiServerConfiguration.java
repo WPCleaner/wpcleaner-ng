@@ -33,6 +33,7 @@ import org.wpcleaner.api.api.query.prop.templates.MockApiTemplates;
 import org.wpcleaner.api.rest.lint.MockRestLint;
 
 @ConditionalOnProperty(MediaWikiServerConfiguration.ENABLED_PROPERTY)
+// Declares one mock per MediaWiki endpoint: grows with each endpoint supported by the API
 @SuppressWarnings("PMD.CouplingBetweenObjects")
 @TestConfiguration
 public class MediaWikiServerConfiguration {
