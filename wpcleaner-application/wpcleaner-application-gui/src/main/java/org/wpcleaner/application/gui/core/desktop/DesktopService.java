@@ -5,8 +5,9 @@ package org.wpcleaner.application.gui.core.desktop;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.awt.Desktop;
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.lang.reflect.Method;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -35,21 +36,6 @@ public class DesktopService {
           "kazehakase",
           "mozilla");
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
-  public boolean isDesktopSupported() {
-    try {
-      final Class<?> desktopClass = Class.forName("java.awt.Desktop");
-      final Method method = desktopClass.getMethod("isDesktopSupported", (Class<?>[]) null);
-      return (Boolean) method.invoke(null, (Object[]) null);
-    } catch (Exception e) {
-      LOGGER.error(
-          "Exception using Desktop.isDesktopSupported(): {} - {}",
-          e.getClass().getName(),
-          e.getMessage());
-    }
-    return false;
-  }
-
   public void browse(final String url) {
     try {
       browse(new URI(url), _ -> {});
@@ -77,17 +63,12 @@ public class DesktopService {
     defaultAction.accept(uri);
   }
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private boolean browseWithDesktop(final URI uri) {
-    if (isDesktopSupported()) {
+    if (isBrowseSupportedByDesktop()) {
       try {
-        final Class<?> desktopClass = Class.forName("java.awt.Desktop");
-        final Method getDesktopMethod = desktopClass.getMethod("getDesktop", (Class<?>[]) null);
-        final Object desktop = getDesktopMethod.invoke(null, (Object[]) null);
-        final Method browseMethod = desktopClass.getMethod("browse", URI.class);
-        browseMethod.invoke(desktop, uri);
+        Desktop.getDesktop().browse(uri);
         return true;
-      } catch (Exception e) {
+      } catch (IOException e) {
         LOGGER.error(
             "Exception using Desktop.browse(): {} - {}", e.getClass().getName(), e.getMessage());
       }
@@ -95,7 +76,10 @@ public class DesktopService {
     return false;
   }
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
+  private boolean isBrowseSupportedByDesktop() {
+    return Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE);
+  }
+
   private boolean browseByOS(final URI uri, final String osName) {
     // Fallback on OS dependent method, see https://centerkey.com/java/browser/
     if (osName.startsWith("Mac OS")) {
@@ -103,7 +87,7 @@ public class DesktopService {
         Class.forName("com.apple.eio.FileManager")
             .getDeclaredMethod("openURL", String.class)
             .invoke(null, uri.toString());
-      } catch (Exception e) {
+      } catch (ReflectiveOperationException e) {
         logErrorForOS(osName, e);
       }
       return true;
@@ -113,7 +97,7 @@ public class DesktopService {
       try {
         Runtime.getRuntime()
             .exec(new String[] {"rundll32", "url.dll,FileProtocolHandler ", uri.toString()});
-      } catch (Exception e) {
+      } catch (IOException e) {
         logErrorForOS(osName, e);
       }
       return true;
@@ -126,7 +110,6 @@ public class DesktopService {
         "Exception on {} for browseUrl(): {} - {}", osName, e.getClass().getName(), e.getMessage());
   }
 
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private boolean browseWithBrowser(final URI uri, final String browser, final String osName) {
     try {
       if (Runtime.getRuntime().exec(new String[] {"which", browser}).getInputStream().read()
@@ -134,7 +117,7 @@ public class DesktopService {
         Runtime.getRuntime().exec(new String[] {browser, uri.toString()});
         return true;
       }
-    } catch (Exception e) {
+    } catch (IOException e) {
       LOGGER.error(
           "Exception on {} for browseUrl() with browser {}: {} - {}",
           osName,
