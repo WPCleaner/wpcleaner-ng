@@ -10,6 +10,7 @@
   <rule ref="category/java/bestpractices.xml">
     <!-- Excluded for re-definition -->
     <exclude name="GuardLogStatement"/>
+    <!-- Single-method interfaces are mostly extension points implemented by beans, not lambda targets -->
     <exclude name="ImplicitFunctionalInterface"/>
   </rule>
   <rule ref="category/java/errorprone.xml/AvoidLiteralsInIfCondition">

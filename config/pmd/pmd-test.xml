@@ -78,8 +78,14 @@
   </rule>
   <rule ref="category/java/design.xml/ExcessiveImports">
     <properties>
-      <!-- Error at 35 rather than the default 30 -->
+      <!-- Error at 50 rather than the default 30 -->
       <property name="minimum" value="50"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/TooManyMethods">
+    <properties>
+      <!-- Test classes have one method per test case -->
+      <property name="maxmethods" value="50" />
     </properties>
   </rule>
 
