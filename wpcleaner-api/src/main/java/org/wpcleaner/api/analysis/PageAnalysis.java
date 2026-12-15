@@ -52,6 +52,7 @@ import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.repository.protocol.Protocol;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
+// Entry point of the analysis: gives access to every kind of element found in the page
 @SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports"})
 public final class PageAnalysis {
 
