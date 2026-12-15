@@ -17,6 +17,7 @@ import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
@@ -27,7 +28,8 @@ public record ArticleLink(
     int end,
     @Nullable String text,
     boolean colon,
-    boolean automatic) {
+    boolean automatic,
+    LinkTrail linkTrail) {
 
   public static final String URL_FIELD = "url";
   public static final String TEXT_FIELD = "text";
@@ -60,7 +62,8 @@ public record ArticleLink(
                     template.template().end(),
                     template.text(),
                     colon,
-                    automatic))
+                    automatic,
+                    analysis.getLinkTrail()))
         .orElseGet(
             () -> {
               final String text = analysis.getText();
@@ -77,7 +80,8 @@ public record ArticleLink(
                   doubled ? link.end() + 1 : link.end(),
                   cleanText(link.text()),
                   colon,
-                  automatic);
+                  automatic,
+                  analysis.getLinkTrail());
             });
   }
 
@@ -167,7 +171,14 @@ public record ArticleLink(
     final PageTitle title =
         analysis.normalizeTitle(url.title(), CommonNamespaces.MAIN.id).orElse(null);
     return new ArticleLink(
-        url, title, link.begin(), link.end(), link.text(), isColonNeeded(title), false);
+        url,
+        title,
+        link.begin(),
+        link.end(),
+        link.text(),
+        isColonNeeded(title),
+        false,
+        analysis.getLinkTrail());
   }
 
   private static boolean isColonNeeded(@Nullable final PageTitle title) {
@@ -177,7 +188,7 @@ public record ArticleLink(
   }
 
   public ArticleLink withoutAutomatic() {
-    return new ArticleLink(url, title, begin, end, text, colon, false);
+    return new ArticleLink(url, title, begin, end, text, colon, false, linkTrail);
   }
 
   public String timelineLink() {
@@ -185,7 +196,7 @@ public record ArticleLink(
   }
 
   public String internalLink(@Nullable final String displayedText) {
-    return createBuilder().withText(displayedText).build();
+    return createBuilder().withLinkTrail(linkTrail).withText(displayedText).build();
   }
 
   private InternalLinkBuilder createBuilder() {

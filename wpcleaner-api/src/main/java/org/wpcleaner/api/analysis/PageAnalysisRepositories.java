@@ -8,6 +8,7 @@ package org.wpcleaner.api.analysis;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.repository.mainpage.MainPageRepository;
@@ -18,6 +19,7 @@ import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 public record PageAnalysisRepositories(
     ExtensionTagRepository extensionTagRepository,
     InterwikiRepository interwikiRepository,
+    LinkTrailRepository linkTrailRepository,
     MagicLinkRepository magicLinkRepository,
     MagicWordRepository magicWordRepository,
     MainPageRepository mainPageRepository,

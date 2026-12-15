@@ -16,6 +16,7 @@ import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.repository.mainpage.MainPageRepository;
@@ -54,6 +55,7 @@ class PageSyntaxColorizerTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 new InterwikiRepository(),
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),
@@ -104,6 +106,7 @@ class PageSyntaxColorizerTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 interwikiRepository,
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),
@@ -155,6 +158,7 @@ class PageSyntaxColorizerTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 interwikiRepository,
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),
@@ -205,6 +209,7 @@ class PageSyntaxColorizerTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 new InterwikiRepository(),
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),
@@ -247,6 +252,7 @@ class PageSyntaxColorizerTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 new InterwikiRepository(),
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),

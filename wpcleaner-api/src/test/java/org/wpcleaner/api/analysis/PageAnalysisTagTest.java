@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.repository.mainpage.MainPageRepository;
@@ -452,6 +453,7 @@ class PageAnalysisTagTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 new InterwikiRepository(),
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),

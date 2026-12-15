@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.protocol.Protocol;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -91,7 +92,7 @@ public class CheckAlgorithm004 implements CheckAlgorithm {
     href.filter(value -> value.startsWith(TELEPHONE_PROTOCOL))
         .ifPresent(_ -> replacements.add(new Replacement(internalText, true)));
     href.flatMap(value -> ArticleUrl.of(analysis.getWiki(), value))
-        .map(url -> createArticleReplacement(url, internalText))
+        .map(url -> createArticleReplacement(url, internalText, analysis.getLinkTrail()))
         .ifPresent(replacements::add);
     href.filter(value -> isProtocol(analysis.getProtocols(), value))
         .ifPresent(
@@ -105,10 +106,11 @@ public class CheckAlgorithm004 implements CheckAlgorithm {
   }
 
   private static Replacement createArticleReplacement(
-      final ArticleUrl url, final String internalText) {
+      final ArticleUrl url, final String internalText, final LinkTrail linkTrail) {
     return new Replacement(
         InternalLinkBuilder.to(url.title())
             .withAnchor(url.fragment())
+            .withLinkTrail(linkTrail)
             .withText(internalText)
             .build(),
         url.attributes().isEmpty() && url.fragment() == null);

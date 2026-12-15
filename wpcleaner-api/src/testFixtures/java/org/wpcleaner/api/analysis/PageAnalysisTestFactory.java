@@ -13,6 +13,8 @@ import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkType;
 import org.wpcleaner.api.repository.magicword.MagicWord;
@@ -33,6 +35,7 @@ public final class PageAnalysisTestFactory {
   public static final WikiDefinition ENGLISH_WIKI = WikipediaDefinitions.EN;
   public static final String MAIN_PAGE = "Wikipédia:Accueil principal";
   private static final String DEFAULT_TITLE = "Title";
+  private static final String ENGLISH_LINK_TRAIL = "/^([a-z]+)(.*)$/sD";
 
   private PageAnalysisTestFactory() {}
 
@@ -58,11 +61,19 @@ public final class PageAnalysisTestFactory {
         new PageAnalysisRepositories(
             createExtensionTagRepository(),
             createInterwikiRepository(),
+            createLinkTrailRepository(),
             createMagicLingRepository(),
             createMagicWordRepository(),
             createMainPageRepository(),
             createNamespaceRepository(),
             createProtocolRepository()));
+  }
+
+  private static @NonNull LinkTrailRepository createLinkTrailRepository() {
+    final LinkTrailRepository linkTrailRepository = new LinkTrailRepository();
+    LinkTrail.fromPhpRegex(ENGLISH_LINK_TRAIL)
+        .ifPresent(linkTrail -> linkTrailRepository.setLinkTrail(ENGLISH_WIKI, linkTrail));
+    return linkTrailRepository;
   }
 
   private static @NonNull InterwikiRepository createInterwikiRepository() {
@@ -155,9 +166,12 @@ public final class PageAnalysisTestFactory {
 
   private static @NonNull ProtocolRepository createProtocolRepository() {
     final ProtocolRepository protocolRepository = new ProtocolRepository();
-    protocolRepository.addProtocol(WIKI, new Protocol("https://"));
-    protocolRepository.addProtocol(WIKI, new Protocol("http://"));
-    protocolRepository.addProtocol(WIKI, new Protocol("//"));
+    Stream.of(WIKI, ENGLISH_WIKI)
+        .forEach(
+            wiki ->
+                Stream.of("https://", "http://", "//")
+                    .forEach(
+                        protocol -> protocolRepository.addProtocol(wiki, new Protocol(protocol))));
     return protocolRepository;
   }
 

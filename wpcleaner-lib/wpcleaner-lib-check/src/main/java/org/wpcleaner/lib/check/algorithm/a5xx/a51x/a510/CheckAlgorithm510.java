@@ -14,6 +14,7 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -50,7 +51,12 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
         .filter(link -> link.text() != null && link.text().isEmpty())
         .flatMap(
             link ->
-                createError(link, link.isInsideOne(unexpandedAreas), automaticAllowed, redirect)
+                createError(
+                    link,
+                    link.isInsideOne(unexpandedAreas),
+                    automaticAllowed,
+                    redirect,
+                    analysis.getLinkTrail())
                     .stream())
         .toList();
   }
@@ -59,14 +65,15 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
       final InternalLinkElement link,
       final boolean inUnexpandedArea,
       final boolean automaticAllowed,
-      final boolean redirect) {
+      final boolean redirect,
+      final LinkTrail linkTrail) {
     final List<Replacement> replacements;
     if (inUnexpandedArea) {
-      replacements = createExpansionReplacements(link, automaticAllowed);
+      replacements = createExpansionReplacements(link, automaticAllowed, linkTrail);
     } else if (link.target().length() > 1 && link.target().charAt(0) == SUBPAGE_SEPARATOR) {
       replacements = createSubpageReplacements(link);
     } else if (link.anchor() != null && !link.anchor().isEmpty()) {
-      replacements = createAnchorReplacements(link, automaticAllowed && redirect);
+      replacements = createAnchorReplacements(link, automaticAllowed && redirect, linkTrail);
     } else {
       return Optional.empty();
     }
@@ -74,8 +81,12 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
   }
 
   private static List<Replacement> createExpansionReplacements(
-      final InternalLinkElement link, final boolean automaticAllowed) {
-    final String expanded = InternalLinkBuilder.from(link).withText(expandPipeTrick(link)).build();
+      final InternalLinkElement link, final boolean automaticAllowed, final LinkTrail linkTrail) {
+    final String expanded =
+        InternalLinkBuilder.from(link)
+            .withLinkTrail(linkTrail)
+            .withText(expandPipeTrick(link))
+            .build();
     final String simple = InternalLinkBuilder.from(link).build();
     return expanded.equals(simple)
         ? List.of(new Replacement(simple, automaticAllowed))
@@ -94,10 +105,12 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
   }
 
   private static List<Replacement> createAnchorReplacements(
-      final InternalLinkElement link, final boolean automatic) {
+      final InternalLinkElement link, final boolean automatic, final LinkTrail linkTrail) {
     return List.of(
         new Replacement(InternalLinkBuilder.from(link).build(), automatic),
-        new Replacement(InternalLinkBuilder.from(link).withText(link.anchor()).build(), false));
+        new Replacement(
+            InternalLinkBuilder.from(link).withLinkTrail(linkTrail).withText(link.anchor()).build(),
+            false));
   }
 
   private static String expandPipeTrick(final InternalLinkElement link) {

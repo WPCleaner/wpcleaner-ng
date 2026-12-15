@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
+import org.wpcleaner.api.repository.linktrail.LinkTrail;
 
 public record LanguageLinkCheck(
     String label, String host, String distantTitle, String localTitle, List<String> texts)
@@ -19,18 +20,22 @@ public record LanguageLinkCheck(
     texts = List.copyOf(texts);
   }
 
-  public List<String> replacements(@Nullable final String languageLink, final boolean localExists) {
+  public List<String> replacements(
+      @Nullable final String languageLink, final boolean localExists, final LinkTrail linkTrail) {
     return Stream.of(
             Optional.ofNullable(languageLink), Optional.of(localTitle).filter(_ -> localExists))
         .flatMap(Optional::stream)
-        .flatMap(this::links)
+        .flatMap(target -> links(target, linkTrail))
         .distinct()
         .toList();
   }
 
-  private Stream<String> links(final String target) {
+  private Stream<String> links(final String target, final LinkTrail linkTrail) {
     return Stream.concat(
-        texts.stream().map(text -> InternalLinkBuilder.to(target).withText(text).build()),
+        texts.stream()
+            .map(
+                text ->
+                    InternalLinkBuilder.to(target).withLinkTrail(linkTrail).withText(text).build()),
         Stream.of(InternalLinkBuilder.to(target).build()));
   }
 }

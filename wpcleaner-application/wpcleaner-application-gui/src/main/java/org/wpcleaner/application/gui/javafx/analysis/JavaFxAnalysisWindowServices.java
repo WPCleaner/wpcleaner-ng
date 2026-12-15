@@ -12,6 +12,7 @@ import org.wpcleaner.api.api.edit.ApiEditWrapper;
 import org.wpcleaner.api.api.expandtemplates.ApiExpandTemplates;
 import org.wpcleaner.api.api.query.prop.langlinks.ApiLanglinks;
 import org.wpcleaner.api.api.query.prop.revisions.ApiRevisions;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.linter.LinterCategoryRepository;
 import org.wpcleaner.api.rest.lint.RestLint;
 import org.wpcleaner.api.wiki.definition.KnownDefinitions;
@@ -41,6 +42,7 @@ public record JavaFxAnalysisWindowServices(
     PageSyntaxColorizer colorizer,
     ImageLoader imageLoader,
     KnownDefinitions knownDefinitions,
+    LinkTrailRepository linkTrails,
     LinterCategoryRepository linterCategories,
     MissingTemplatesRetriever missingTemplatesRetriever,
     PageAnalysisFactory pageAnalysisFactory,

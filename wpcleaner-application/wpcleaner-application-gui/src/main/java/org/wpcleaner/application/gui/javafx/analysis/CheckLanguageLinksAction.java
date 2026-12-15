@@ -140,7 +140,10 @@ final class CheckLanguageLinksAction implements LanguageLinkCheckAction {
     }
     final LanguageLinkCheck languageLinkCheck = task.languageLinkCheck;
     final List<String> replacements =
-        languageLinkCheck.replacements(result.languageLink(), result.localExists());
+        languageLinkCheck.replacements(
+            result.languageLink(),
+            result.localExists(),
+            services.linkTrails().getLinkTrail(task.localWiki));
     if (replacements.isEmpty()) {
       owner.showInformation(languageLinkCheck.label(), null, createMessage(task, result));
       return;
@@ -224,7 +227,10 @@ final class CheckLanguageLinksAction implements LanguageLinkCheckAction {
         return;
       }
       final List<String> choices =
-          task.languageLinkCheck.replacements(result.languageLink(), result.localExists());
+          task.languageLinkCheck.replacements(
+              result.languageLink(),
+              result.localExists(),
+              services.linkTrails().getLinkTrail(task.localWiki));
       if (choices.isEmpty()) {
         inputText(error, index);
         return;

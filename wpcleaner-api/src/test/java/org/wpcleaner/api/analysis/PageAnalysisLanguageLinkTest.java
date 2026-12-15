@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.repository.mainpage.MainPageRepository;
@@ -48,6 +49,7 @@ class PageAnalysisLanguageLinkTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 interwikiRepository,
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),
@@ -80,6 +82,7 @@ class PageAnalysisLanguageLinkTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 interwikiRepository,
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),
@@ -110,6 +113,7 @@ class PageAnalysisLanguageLinkTest {
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
                 interwikiRepository,
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 new MagicWordRepository(),
                 new MainPageRepository(),
@@ -216,6 +220,7 @@ class PageAnalysisLanguageLinkTest {
         new PageAnalysisRepositories(
             new ExtensionTagRepository(),
             interwikiRepository,
+            new LinkTrailRepository(),
             new MagicLinkRepository(),
             new MagicWordRepository(),
             mainPageRepository,

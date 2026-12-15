@@ -21,6 +21,7 @@ import org.wpcleaner.api.repository.CaseType;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
+import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
 import org.wpcleaner.api.repository.magiclink.MagicLinkRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
@@ -175,6 +176,7 @@ class PageSyntaxRulesTest {
             new PageAnalysisRepositories(
                 extensionTagRepository,
                 new InterwikiRepository(),
+                new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 magicWordRepository,
                 new MainPageRepository(),
