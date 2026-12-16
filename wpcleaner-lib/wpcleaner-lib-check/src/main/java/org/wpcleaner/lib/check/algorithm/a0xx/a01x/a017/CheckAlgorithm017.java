@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a01x.a017;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -26,7 +25,6 @@ import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.DeletedArea;
 import org.wpcleaner.lib.check.algorithm.IgnoredTemplates;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -84,9 +82,7 @@ public class CheckAlgorithm017 implements CheckAlgorithm {
     return IgnoredTemplates.createIgnoredFilter(
         analysis,
         checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
+            .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
             .getTemplateParameters(PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_PARAMETERS));
   }
 

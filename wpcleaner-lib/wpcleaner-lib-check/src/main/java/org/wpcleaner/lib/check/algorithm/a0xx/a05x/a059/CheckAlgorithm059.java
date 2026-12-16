@@ -86,10 +86,7 @@ public class CheckAlgorithm059 implements CheckAlgorithm {
 
   private Set<PageTitle> findIgnoredTemplates(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     return configuration.getStrings(PARAMETER_TEMPLATES).stream()
         .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
         .collect(Collectors.toSet());

@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a09x.a096;
  */
 
 import java.util.List;
-import java.util.Map;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.title.TitleElement;
@@ -40,10 +39,7 @@ public class CheckAlgorithm096 implements CheckAlgorithm {
     }
     final int firstTitleBegin = titles.getFirst().begin();
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     return TablesOfContents.find(analysis, configuration).stream()
         .filter(toc -> toc.begin() > firstTitleBegin)
         .map(toc -> new CheckError(ALGORITHM_NUMBER, toc.begin(), toc.end(), List.of()))

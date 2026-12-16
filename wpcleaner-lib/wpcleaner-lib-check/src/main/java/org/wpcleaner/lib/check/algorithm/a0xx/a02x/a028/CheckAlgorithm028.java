@@ -48,10 +48,7 @@ public class CheckAlgorithm028 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final TableLimits limits =
         TableLimits.find(analysis, findEndTemplates(analysis, configuration));
     final Set<TableLimit> startsClosedWithoutTemplates =

@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.identifier.isbn;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -49,10 +48,7 @@ public class IsbnNumberAnalyzer {
     final WPCleanerConfiguration wpcleanerConfiguration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(algorithmNumber)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(algorithmNumber, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), algorithmNumber);
     final IdentifierIgnoreRules ignoreRules =
         new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);
     final IdentifierHelpRequest helpRequest = IdentifierHelpRequest.isbn(wpcleanerConfiguration);

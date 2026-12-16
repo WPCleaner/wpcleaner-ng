@@ -124,10 +124,7 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
 
   private Stream<GroupedReferences> findReferencesTemplates(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     return ReferencesTemplates.of(analysis, configuration.getUnsplitStrings(PARAMETER_TEMPLATES))
         .findTemplates(analysis)
         .stream()

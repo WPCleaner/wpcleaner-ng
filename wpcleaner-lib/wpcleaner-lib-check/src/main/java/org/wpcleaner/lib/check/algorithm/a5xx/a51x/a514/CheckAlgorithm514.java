@@ -27,7 +27,6 @@ import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.algorithm.reference.Reference;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceCollector;
 import org.wpcleaner.lib.check.algorithm.reference.ReferencesTemplateDefinitions;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
 
@@ -98,9 +97,7 @@ public class CheckAlgorithm514 implements CheckAlgorithm {
       final PageAnalysis analysis, final WPCleanerConfiguration wpcleanerConfiguration) {
     final Map<String, List<String>> namesByTemplate =
         checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
+            .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
             .getTemplateParameterLists(
                 PARAMETER_REF_BY_TEMPLATE,
                 TemplateGroups.of(

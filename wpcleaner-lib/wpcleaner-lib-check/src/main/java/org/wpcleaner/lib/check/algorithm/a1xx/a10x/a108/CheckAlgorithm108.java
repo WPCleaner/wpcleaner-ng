@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a108;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -53,10 +52,7 @@ public class CheckAlgorithm108 implements CheckAlgorithm {
     final WPCleanerConfiguration wpcleanerConfiguration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final Optional<String> reasonPattern =
         configuration
             .getString(PARAMETER_REASON_CHECKSUM)

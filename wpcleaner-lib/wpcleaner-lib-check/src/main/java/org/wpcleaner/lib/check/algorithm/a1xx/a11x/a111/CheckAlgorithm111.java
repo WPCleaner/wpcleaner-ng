@@ -83,10 +83,7 @@ public class CheckAlgorithm111 implements CheckAlgorithm {
 
   private Stream<ReferencesList> findReferencesTemplates(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final List<Map<String, String>> templates =
         configuration.getFieldValues(PARAMETER_TEMPLATES, TEMPLATE_FIELDS);
     return (templates.isEmpty()
