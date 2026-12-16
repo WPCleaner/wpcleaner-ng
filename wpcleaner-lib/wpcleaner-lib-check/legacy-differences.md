@@ -595,3 +595,8 @@ One section per error, in number order. Add or update the section of an error in
 - Only spaces are removed at the beginning of the content of a tag placed at the start of a line, as in legacy.
 - The templates of the `apostrophe_template`, `asterisk_template`, `open_sb_template` and `close_sb_template` parameters replace every matching character of the content, ignoring empty names. The legacy `close_dsb_template` and `open_dsb_template` settings of French Wikipedia were not used by legacy and are not ported.
 - No suggestion is automatic, as in legacy.
+
+## 520 – weird characters in main namespace
+
+- The pawn (♙) is detected as well as the snowman (☃). Legacy declared the pawn in a comment only, although the description of the error on frwiki names both. This will cause differences in the bot comparison.
+- Not ported: the `abuse_filter` parameter and the list of pages built from the abuse log.
