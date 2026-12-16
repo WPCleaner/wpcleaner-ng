@@ -586,3 +586,12 @@ One section per error, in number order. Add or update the section of an error in
 ## 516 – `<br />` tags in main namespace
 
 - No difference with legacy: every `<br>`, `</br>` and `<br />` tag outside comments, nowiki and other ignored areas is reported in the main namespace, with no suggestion.
+
+## 518 – nowiki tags in main namespace
+
+- Reported only in the main namespace, as in legacy.
+- Not ported: the `abuse_filter` parameter and the special list of pages built from the abuse log, the replacement of a URL with the URL templates (`general_url_templates`) and the exclusion of tags already reported by errors 553, 554, 555 and 565 (not implemented yet).
+- A `<nowiki/>` alone in the text of an internal link (`[[A|<nowiki/>]]`) suggests removing the whole link, as in legacy. In other cases, the suggestions replace the tag with a space or remove it. Legacy also offered replacements of the whole link for the tag range, which duplicated the link.
+- Only spaces are removed at the beginning of the content of a tag placed at the start of a line, as in legacy.
+- The templates of the `apostrophe_template`, `asterisk_template`, `open_sb_template` and `close_sb_template` parameters replace every matching character of the content, ignoring empty names. The legacy `close_dsb_template` and `open_dsb_template` settings of French Wikipedia were not used by legacy and are not ported.
+- No suggestion is automatic, as in legacy.
