@@ -27,6 +27,13 @@ public class CheckWikiConfigurationRepository implements LogoutHook {
     return configurations.getOrDefault(wiki, CheckWikiConfiguration.EMPTY);
   }
 
+  public CheckAlgorithmConfiguration getAlgorithmConfiguration(
+      final WikiDefinition wiki, final int algorithmNumber) {
+    return getConfiguration(wiki)
+        .getAlgorithm(algorithmNumber)
+        .orElseGet(() -> new CheckAlgorithmConfiguration(algorithmNumber, Map.of()));
+  }
+
   public boolean isActive(final WikiDefinition wiki, final int algorithmNumber) {
     return getConfiguration(wiki)
         .getAlgorithm(algorithmNumber)

@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a05x.a052;
  */
 
 import java.util.List;
-import java.util.Map;
 import java.util.function.Predicate;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -17,7 +16,6 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredTemplates;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -68,9 +66,7 @@ public class CheckAlgorithm052 implements CheckAlgorithm {
     return IgnoredTemplates.createIgnoredFilter(
         analysis,
         checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
+            .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
             .getTemplateParameters(PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_PARAMETERS));
   }
 

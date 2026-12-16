@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a09x.a091;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -67,9 +66,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     final CheckWikiConfiguration checkWikiConfiguration =
         checkWikiRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
-        checkWikiConfiguration
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final boolean onlyLanguage = configuration.getBoolean(PARAMETER_ONLY_LANGUAGE, true);
     final boolean onlyLocal = configuration.getBoolean(PARAMETER_ONLY_LOCAL, true);
     final InterwikiIndex interwikis =

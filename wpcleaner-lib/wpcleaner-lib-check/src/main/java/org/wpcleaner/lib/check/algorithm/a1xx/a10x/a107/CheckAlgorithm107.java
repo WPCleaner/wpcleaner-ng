@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a107;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -22,7 +21,6 @@ import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnSuggestions;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -55,9 +53,7 @@ public class CheckAlgorithm107 implements CheckAlgorithm {
         wpcleanerRepository.getConfiguration(analysis.getWiki());
     final Optional<String> reasonPattern =
         checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
+            .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
             .getString(PARAMETER_REASON);
     final IdentifierIgnoreRules ignoreRules =
         new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);

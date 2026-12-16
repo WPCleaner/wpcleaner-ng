@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a100;
  */
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -83,10 +82,7 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
 
   private List<TemplateElement> findItemStartTemplates(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final Set<PageTitle> templateTitles =
         configuration.getStrings(PARAMETER_TEMPLATES).stream()
             .map(String::trim)

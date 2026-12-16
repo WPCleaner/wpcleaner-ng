@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -64,10 +63,7 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
       return List.of();
     }
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final ArticleLinkTemplates templates =
         new ArticleLinkTemplates(
             configuration.getTemplateDefinitions(

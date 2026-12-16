@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -55,10 +54,7 @@ public class CheckAlgorithm069 implements CheckAlgorithm {
     final WPCleanerConfiguration wpcleanerConfiguration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final List<SuggestedIdentifierTemplate> suggestedTemplates =
         SuggestedIdentifierTemplate.of(wpcleanerConfiguration, WPCleanerParameter.ISBN_TEMPLATES);
     final IsbnCorrections corrections = new IsbnCorrections(analysis.getText(), suggestedTemplates);

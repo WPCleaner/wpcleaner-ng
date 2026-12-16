@@ -7,7 +7,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a04x.a046;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
@@ -18,7 +17,6 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 import org.wpcleaner.lib.check.algorithm.TitleTemplateLinks;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -47,10 +45,7 @@ public class CheckAlgorithm046 implements CheckAlgorithm {
     final TitleTemplateLinks titleTemplateLinks =
         TitleTemplateLinks.of(
             analysis,
-            checkWikiRepository
-                .getConfiguration(analysis.getWiki())
-                .getAlgorithm(ALGORITHM_NUMBER)
-                .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of())));
+            checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER));
     final List<CheckError> errors = new ArrayList<>();
     int index = text.indexOf(LINK_END);
     while (index >= 0) {

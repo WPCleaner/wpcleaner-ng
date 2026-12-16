@@ -7,7 +7,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a04x.a048;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -82,10 +81,7 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
       return List.of();
     }
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final WPCleanerConfiguration wpcleanerConfiguration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
     final boolean imagemapReported = configuration.getBoolean(PARAMETER_IMAGEMAP);

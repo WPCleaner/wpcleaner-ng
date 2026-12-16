@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a50x.a504;
  */
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -50,10 +49,7 @@ public class CheckAlgorithm504 implements CheckAlgorithm {
 
   private List<TemplateConfiguration> readTemplates(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     return TemplateConfiguration.of(configuration);
   }
 

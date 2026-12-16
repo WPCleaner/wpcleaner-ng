@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a101;
  */
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
@@ -16,7 +15,6 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -46,10 +44,7 @@ public class CheckAlgorithm101 implements CheckAlgorithm {
     }
     final OrdinalSuffixes suffixes =
         OrdinalSuffixes.of(
-            checkWikiRepository
-                .getConfiguration(analysis.getWiki())
-                .getAlgorithm(ALGORITHM_NUMBER)
-                .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of())));
+            checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER));
     return supTags.stream()
         .flatMap(tag -> findError(analysis.getText(), tag, suffixes).stream())
         .toList();

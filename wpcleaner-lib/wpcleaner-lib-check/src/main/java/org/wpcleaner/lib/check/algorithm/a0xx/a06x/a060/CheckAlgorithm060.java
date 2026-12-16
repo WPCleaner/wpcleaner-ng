@@ -23,7 +23,6 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateParameters;
 
@@ -51,9 +50,7 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final TemplateParameters ignored =
         checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()))
+            .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
             .getTemplateParameters(PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_PARAMETERS);
     final Set<PageTitle> ignoredTemplates =
         ignored.templates().stream()

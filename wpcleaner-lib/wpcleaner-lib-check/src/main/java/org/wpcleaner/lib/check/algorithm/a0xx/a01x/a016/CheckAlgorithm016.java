@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a01x.a016;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
@@ -50,10 +49,7 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final EnabledControlCharacters enabled = new EnabledControlCharacters(configuration);
     final List<Element> areas =
         configuration.getBoolean(PARAMETER_ONLY_TEMPLATES)

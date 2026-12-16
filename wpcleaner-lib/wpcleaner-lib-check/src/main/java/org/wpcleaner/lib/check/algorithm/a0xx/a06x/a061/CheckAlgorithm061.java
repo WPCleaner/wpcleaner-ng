@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a061;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -58,10 +57,7 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final String separator = configuration.getString(PARAMETER_SEPARATOR).orElse("");
     final Set<PageTitle> templates =
         configuration.getStrings(PARAMETER_TEMPLATES).stream()

@@ -7,7 +7,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a08x.a084;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
@@ -49,10 +48,7 @@ public class CheckAlgorithm084 implements CheckAlgorithm {
       return List.of();
     }
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final int maxLevel = getMaxLevel(configuration);
     final List<String> texts = configuration.getUnsplitStrings(PARAMETER_TEXTS);
     return IntStream.range(0, titles.size())

@@ -6,7 +6,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a03x.a037;
  */
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -58,9 +57,7 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
     final CheckWikiConfiguration checkWikiConfiguration =
         checkWikiRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
-        checkWikiConfiguration
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final String title = analysis.getPageTitle().text();
     final String checkedTitle =
         title.substring(0, Math.min(title.length(), getFirstCharacters(configuration)));

@@ -92,10 +92,7 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
         !referencesTemplates.isEmpty()
             && analysis.getPageTitle().namespace() != CommonNamespaces.USER.id;
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final UnnamedReferenceSuggestions unnamedSuggestions =
         new UnnamedReferenceSuggestions(
             analysis,

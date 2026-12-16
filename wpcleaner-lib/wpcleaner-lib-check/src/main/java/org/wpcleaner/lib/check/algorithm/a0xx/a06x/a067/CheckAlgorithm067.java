@@ -72,10 +72,7 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository
-            .getConfiguration(analysis.getWiki())
-            .getAlgorithm(ALGORITHM_NUMBER)
-            .orElseGet(() -> new CheckAlgorithmConfiguration(ALGORITHM_NUMBER, Map.of()));
+        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final String separator = configuration.getString(PARAMETER_SEPARATOR).orElse("");
     final Map<PageTitle, Set<String>> safeTemplates = new HashMap<>();
     configuration
