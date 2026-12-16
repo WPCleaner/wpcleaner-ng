@@ -14,10 +14,11 @@ import org.wpcleaner.api.api.query.prop.templates.Template;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
+import org.wpcleaner.lib.check.PageDataRetriever;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Service
-public class MissingTemplatesRetriever {
+public class MissingTemplatesRetriever implements PageDataRetriever {
 
   private final ApiTemplates apiTemplates;
   private final CheckWikiConfigurationRepository checkWikiRepository;
@@ -32,8 +33,8 @@ public class MissingTemplatesRetriever {
     this.namespaceRepository = namespaceRepository;
   }
 
-  public MissingTemplates retrieveMissingTemplatesOf(
-      final WikiDefinition wiki, final String pageTitle) {
+  @Override
+  public MissingTemplates retrieve(final WikiDefinition wiki, final String pageTitle) {
     return checkWikiRepository.isActive(wiki, CheckAlgorithm508.ALGORITHM_NUMBER)
         ? missingAmong(wiki, apiTemplates.retrieveTemplatesByTitle(wiki, List.of(pageTitle), null))
         : MissingTemplates.UNKNOWN;

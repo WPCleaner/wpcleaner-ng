@@ -35,8 +35,7 @@ import org.wpcleaner.application.gui.javafx.core.control.BrowserButton;
 import org.wpcleaner.application.gui.javafx.core.pageanalysis.PageAnalysisCheckPane;
 import org.wpcleaner.application.gui.javafx.core.window.JavaFxWindow;
 import org.wpcleaner.lib.check.CheckAlgorithm;
-import org.wpcleaner.lib.check.algorithm.a5xx.a50x.a508.MissingTemplates;
-import org.wpcleaner.lib.check.algorithm.a5xx.a51x.a515.RedirectsToPage;
+import org.wpcleaner.lib.check.PageData;
 import org.wpcleaner.lib.image.ImageCollection;
 
 public final class PageAnalysisPanel extends StackPane {
@@ -147,8 +146,7 @@ public final class PageAnalysisPanel extends StackPane {
         new LoadPageContentTask(), this::updateAnalysisArea, this::updateAnalysisAreaWithError);
   }
 
-  private record LoadedPage(
-      List<Page> pages, MissingTemplates missingTemplates, RedirectsToPage redirectsToPage) {}
+  private record LoadedPage(List<Page> pages, List<PageData> pageData) {}
 
   private final class LoadPageContentTask implements LongRunningTask<LoadedPage> {
 
@@ -165,8 +163,9 @@ public final class PageAnalysisPanel extends StackPane {
                 .build();
         return new LoadedPage(
             services.apiRevisions().retrieveRevisionsByTitle(getWiki(), List.of(pageName), query),
-            services.missingTemplatesRetriever().retrieveMissingTemplatesOf(getWiki(), pageName),
-            services.redirectsToPageRetriever().retrieveRedirectsTo(getWiki(), pageName));
+            services.pageDataRetrievers().stream()
+                .map(retriever -> retriever.retrieve(getWiki(), pageName))
+                .toList());
       }
     }
   }
@@ -195,8 +194,7 @@ public final class PageAnalysisPanel extends StackPane {
     baseTimestamp = revision.timestamp();
     final PageAnalysis analysis =
         services.pageAnalysisFactory().analysis(getWiki(), pageName, slot.content());
-    loadedPage.missingTemplates().storeIn(analysis);
-    loadedPage.redirectsToPage().storeIn(analysis);
+    loadedPage.pageData().forEach(data -> data.storeIn(analysis));
     checkPane.updateAnalysis(analysis);
     resetInitialErrors();
     checkPane.applyAutomaticFixes();

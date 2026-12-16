@@ -21,10 +21,11 @@ import org.wpcleaner.api.api.query.prop.linkshere.Page;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
+import org.wpcleaner.lib.check.PageDataRetriever;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Service
-public class RedirectsToPageRetriever {
+public class RedirectsToPageRetriever implements PageDataRetriever {
 
   private static final LinksHereQuery REDIRECTS_ONLY =
       LinksHereQuery.emptyBuilder()
@@ -46,7 +47,8 @@ public class RedirectsToPageRetriever {
     this.namespaceRepository = namespaceRepository;
   }
 
-  public RedirectsToPage retrieveRedirectsTo(final WikiDefinition wiki, final String pageTitle) {
+  @Override
+  public RedirectsToPage retrieve(final WikiDefinition wiki, final String pageTitle) {
     return checkWikiRepository.isActive(wiki, CheckAlgorithm515.ALGORITHM_NUMBER)
         ? titlesOf(
             wiki, apiLinksHere.retrieveLinksHereByTitle(wiki, List.of(pageTitle), REDIRECTS_ONLY))

@@ -152,8 +152,7 @@ class CheckAlgorithm515Test {
     givenPriority("0");
 
     // WHEN
-    final RedirectsToPage retrieved =
-        retriever.retrieveRedirectsTo(PageAnalysisTestFactory.WIKI, PAGE);
+    final RedirectsToPage retrieved = retriever.retrieve(PageAnalysisTestFactory.WIKI, PAGE);
 
     // THEN
     mediaWikiServer.verify();
@@ -182,8 +181,7 @@ class CheckAlgorithm515Test {
     mockApiLinksHere
         .givenRetrieveLinksHereByTitle(PageAnalysisTestFactory.WIKI, List.of(PAGE), query)
         .willReturn(List.of(page(redirects)));
-    final RedirectsToPage retrieved =
-        retriever.retrieveRedirectsTo(PageAnalysisTestFactory.WIKI, PAGE);
+    final RedirectsToPage retrieved = retriever.retrieve(PageAnalysisTestFactory.WIKI, PAGE);
     mediaWikiServer.verify();
     mediaWikiServer.reset();
     return retrieved;

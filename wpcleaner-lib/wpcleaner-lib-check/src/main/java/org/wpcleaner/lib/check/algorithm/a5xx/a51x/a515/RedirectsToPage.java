@@ -9,8 +9,9 @@ import java.util.Set;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisCacheKey;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.lib.check.PageData;
 
-public record RedirectsToPage(Set<PageTitle> titles) {
+public record RedirectsToPage(Set<PageTitle> titles) implements PageData {
 
   static final RedirectsToPage UNKNOWN = new RedirectsToPage(Set.of());
 
@@ -25,6 +26,7 @@ public record RedirectsToPage(Set<PageTitle> titles) {
     return analysis.getCached(STORED_REDIRECTS_TO_PAGE);
   }
 
+  @Override
   public void storeIn(final PageAnalysis analysis) {
     analysis.store(STORED_REDIRECTS_TO_PAGE, this);
   }
