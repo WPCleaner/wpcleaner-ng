@@ -5,6 +5,7 @@ package org.wpcleaner.application.gui.javafx.analysis;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.api.api.CurrentUserService;
@@ -23,8 +24,7 @@ import org.wpcleaner.application.gui.javafx.core.style.JavaFxStylePropertiesRegi
 import org.wpcleaner.application.gui.javafx.core.window.JavaFxWindowServices;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 import org.wpcleaner.lib.check.CheckWikiSummary;
-import org.wpcleaner.lib.check.algorithm.a5xx.a50x.a508.MissingTemplatesRetriever;
-import org.wpcleaner.lib.check.algorithm.a5xx.a51x.a515.RedirectsToPageRetriever;
+import org.wpcleaner.lib.check.PageDataRetriever;
 import org.wpcleaner.lib.check.formatting.AutomaticFormatter;
 import org.wpcleaner.lib.check.server.CheckWikiServer;
 import org.wpcleaner.lib.image.ImageLoader;
@@ -45,9 +45,8 @@ public record JavaFxAnalysisWindowServices(
     KnownDefinitions knownDefinitions,
     LinkTrailRepository linkTrails,
     LinterCategoryRepository linterCategories,
-    MissingTemplatesRetriever missingTemplatesRetriever,
     PageAnalysisFactory pageAnalysisFactory,
-    RedirectsToPageRetriever redirectsToPageRetriever,
+    List<PageDataRetriever> pageDataRetrievers,
     RestLint restLint,
     JavaFxStylePropertiesRegistry styleRegistry,
     CurrentUserService user,

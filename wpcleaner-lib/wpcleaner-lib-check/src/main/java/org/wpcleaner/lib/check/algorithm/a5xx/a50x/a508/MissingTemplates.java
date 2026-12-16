@@ -9,8 +9,9 @@ import java.util.Set;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisCacheKey;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.lib.check.PageData;
 
-public record MissingTemplates(Set<PageTitle> titles) {
+public record MissingTemplates(Set<PageTitle> titles) implements PageData {
 
   static final MissingTemplates UNKNOWN = new MissingTemplates(Set.of());
 
@@ -25,6 +26,7 @@ public record MissingTemplates(Set<PageTitle> titles) {
     return analysis.getCached(STORED_MISSING_TEMPLATES);
   }
 
+  @Override
   public void storeIn(final PageAnalysis analysis) {
     analysis.store(STORED_MISSING_TEMPLATES, this);
   }

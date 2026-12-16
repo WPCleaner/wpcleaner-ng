@@ -133,7 +133,7 @@ class CheckAlgorithm508Test {
 
     // WHEN
     final MissingTemplates retrieved =
-        missingTemplatesRetriever.retrieveMissingTemplatesOf(PageAnalysisTestFactory.WIKI, PAGE);
+        missingTemplatesRetriever.retrieve(PageAnalysisTestFactory.WIKI, PAGE);
 
     // THEN
     mediaWikiServer.verify();
@@ -157,7 +157,7 @@ class CheckAlgorithm508Test {
         .givenRetrieveTemplatesByTitle(PageAnalysisTestFactory.WIKI, List.of(PAGE), null)
         .willReturn(List.of(templates));
     final MissingTemplates missingTemplates =
-        missingTemplatesRetriever.retrieveMissingTemplatesOf(PageAnalysisTestFactory.WIKI, PAGE);
+        missingTemplatesRetriever.retrieve(PageAnalysisTestFactory.WIKI, PAGE);
     mediaWikiServer.verify();
     mediaWikiServer.reset();
     return missingTemplates;
