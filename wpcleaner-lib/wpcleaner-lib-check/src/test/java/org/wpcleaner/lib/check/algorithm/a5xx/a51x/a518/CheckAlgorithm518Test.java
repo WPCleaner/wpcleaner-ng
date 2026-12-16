@@ -161,6 +161,8 @@ class CheckAlgorithm518Test {
     final String atLineStart = "Texte\n" + tag;
     final String inLine = "Texte " + tag;
 
+    Assertions.assertThat(analyze("Paris", tag))
+        .containsExactly(error(tag, tag, replacement("a ")));
     Assertions.assertThat(analyze("Paris", atLineStart))
         .containsExactly(error(atLineStart, tag, replacement("a ")));
     Assertions.assertThat(analyze("Paris", inLine))

@@ -22,6 +22,7 @@ import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.TextLines;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -32,7 +33,6 @@ public class CheckAlgorithm518 implements CheckAlgorithm {
   private static final char LESS_THAN = '<';
   private static final char GREATER_THAN = '>';
   private static final char SPACE = ' ';
-  private static final char LINE_BREAK = '\n';
   private static final String LESS_THAN_ENTITY = "&lt;";
   private static final String GREATER_THAN_ENTITY = "&gt;";
 
@@ -132,7 +132,9 @@ public class CheckAlgorithm518 implements CheckAlgorithm {
         .ifPresent(escaped -> replacements.add(new Replacement(escaped, false)));
     replacements.add(
         new Replacement(
-            isAtLineStart(analysis.getText(), tag.begin()) ? removeLeadingSpaces(content) : content,
+            TextLines.isLineBegin(analysis.getText(), tag.begin())
+                ? removeLeadingSpaces(content)
+                : content,
             false));
     return new CheckError(ALGORITHM_NUMBER, tag.begin(), tag.end(), replacements);
   }
@@ -156,9 +158,5 @@ public class CheckAlgorithm518 implements CheckAlgorithm {
       index++;
     }
     return content.substring(index);
-  }
-
-  private static boolean isAtLineStart(final String text, final int index) {
-    return index > 0 && text.charAt(index - 1) == LINE_BREAK;
   }
 }

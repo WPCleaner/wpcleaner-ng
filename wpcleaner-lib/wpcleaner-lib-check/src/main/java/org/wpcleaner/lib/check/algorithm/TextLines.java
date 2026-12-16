@@ -39,11 +39,15 @@ public final class TextLines {
     return contentEnd;
   }
 
+  public static boolean isLineBegin(final String text, final int index) {
+    return index == 0 || text.charAt(index - 1) == NEW_LINE;
+  }
+
   public static boolean isLineBeginIgnoringSpaces(final String text, final int index) {
     int previous = index;
     while (previous > 0 && text.charAt(previous - 1) == SPACE) {
       previous--;
     }
-    return previous == 0 || text.charAt(previous - 1) == NEW_LINE;
+    return isLineBegin(text, previous);
   }
 }
