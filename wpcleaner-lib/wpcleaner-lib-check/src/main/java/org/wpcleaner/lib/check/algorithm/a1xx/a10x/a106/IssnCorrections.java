@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
@@ -29,7 +28,7 @@ final class IssnCorrections {
   IssnCorrections(
       final PageAnalysis analysis, final List<SuggestedIdentifierTemplate> suggestedTemplates) {
     this.text = analysis.getText();
-    this.article = analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
+    this.article = analysis.getPageTitle().isInMainNamespace();
     this.suggestedTemplates = List.copyOf(suggestedTemplates);
   }
 

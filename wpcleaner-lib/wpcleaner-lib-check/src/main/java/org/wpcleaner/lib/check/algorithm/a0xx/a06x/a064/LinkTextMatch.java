@@ -141,7 +141,7 @@ record LinkTextMatch(String before, String text, String after, boolean automatic
     final boolean automatic =
         (!risk || isBoldAndItalic(analysis, link, linkText, paddingBefore, paddingAfter))
             && textWithoutPadding.indexOf(UNDERSCORE) < 0
-            && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
+            && analysis.getPageTitle().isInMainNamespace();
     return Optional.of(
         new LinkTextMatch(paddingBefore, textWithoutPadding, paddingAfter, automatic, risk));
   }

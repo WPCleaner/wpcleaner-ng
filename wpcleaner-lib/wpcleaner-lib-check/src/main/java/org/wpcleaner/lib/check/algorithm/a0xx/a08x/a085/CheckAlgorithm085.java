@@ -19,7 +19,6 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagType;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
@@ -63,8 +62,7 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final boolean automaticAllowed =
-        analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
+    final boolean automaticAllowed = analysis.getPageTitle().isInMainNamespace();
     return analysis.getCompleteTags().stream()
         .filter(tag -> CHECKED_TAGS.contains(tag.startTag().normalizedName()))
         .flatMap(tag -> analyzeTag(analysis, tag, automaticAllowed).stream())

@@ -69,7 +69,7 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
             analysis,
             separator,
             configuration.getBoolean(PARAMETER_FORCE_SEPARATOR),
-            analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id);
+            analysis.getPageTitle().isInMainNamespace());
     final ReferenceGrouper grouper =
         new ReferenceGrouper(
             GROUPING_PUNCTUATION, separator, false, Set.of(HtmlTagType.SMALL, HtmlTagType.SUB));

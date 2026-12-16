@@ -101,7 +101,7 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
                 .filter(formatting -> formatting.type() == FormattingType.BOLD)
                 .toList());
     final PageTitle pageTitle = analysis.getPageTitle();
-    final boolean anchorReported = pageTitle.namespace() == CommonNamespaces.MAIN.id;
+    final boolean anchorReported = pageTitle.isInMainNamespace();
     final List<InternalLinkElement> links =
         analysis.getInternalLinks().stream()
             .filter(link -> pageTitle.equals(link.title()))

@@ -49,7 +49,7 @@ public class CheckAlgorithm095 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    if (analysis.getPageTitle().namespace() != CommonNamespaces.MAIN.id) {
+    if (!analysis.getPageTitle().isInMainNamespace()) {
       return List.of();
     }
     final Predicate<InternalLinkElement> ignored = createIgnoredFilter(analysis);

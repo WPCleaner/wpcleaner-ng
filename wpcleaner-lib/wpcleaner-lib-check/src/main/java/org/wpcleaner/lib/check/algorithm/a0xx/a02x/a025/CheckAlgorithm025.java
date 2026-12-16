@@ -12,7 +12,6 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.title.TitleElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -88,7 +87,6 @@ public class CheckAlgorithm025 implements CheckAlgorithm {
     return List.of(
         new Replacement(
             replacement.text(),
-            replacement.automatic()
-                && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id));
+            replacement.automatic() && analysis.getPageTitle().isInMainNamespace()));
   }
 }

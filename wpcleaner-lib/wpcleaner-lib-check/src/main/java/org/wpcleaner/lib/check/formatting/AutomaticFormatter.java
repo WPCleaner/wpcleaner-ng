@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 @Service
 public class AutomaticFormatter {
@@ -40,7 +39,7 @@ public class AutomaticFormatter {
   }
 
   public String tidyArticle(final PageAnalysis analysis) {
-    if (analysis.getPageTitle().namespace() != CommonNamespaces.MAIN.id
+    if (!analysis.getPageTitle().isInMainNamespace()
         || !wpcleanerRepository
             .getConfiguration(analysis.getWiki())
             .getBoolean(WPCleanerParameter.AUTO_ACTIVE)) {

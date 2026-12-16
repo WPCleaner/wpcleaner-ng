@@ -15,7 +15,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.languagelink.LanguageLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -40,7 +39,7 @@ public class CheckAlgorithm045 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    if (analysis.getPageTitle().namespace() != CommonNamespaces.MAIN.id) {
+    if (!analysis.getPageTitle().isInMainNamespace()) {
       return List.of();
     }
     final int lastTitleOrCategoryEnd =

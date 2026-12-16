@@ -12,7 +12,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.TagBuilder;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
@@ -67,9 +66,7 @@ record IncorrectVoidTags(PageAnalysis analysis, TextExclusions exclusions, TagKi
     final boolean endsWithToken = text.charAt(scan.index) == TagElement.TOKEN_END;
     final int end = endsWithToken ? scan.index + 1 : scan.index;
     final boolean automatic =
-        (endsWithToken
-                && scan.incorrect
-                && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id)
+        (endsWithToken && scan.incorrect && analysis.getPageTitle().isInMainNamespace())
             || ALWAYS_AUTOMATIC.equals(text.substring(begin, end));
     return Optional.of(
         new CheckError(

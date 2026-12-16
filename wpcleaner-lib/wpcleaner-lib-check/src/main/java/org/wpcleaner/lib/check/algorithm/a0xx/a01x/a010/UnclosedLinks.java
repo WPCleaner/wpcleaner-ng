@@ -288,7 +288,7 @@ record UnclosedLinks(
   }
 
   private boolean isArticle() {
-    return analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
+    return analysis.getPageTitle().isInMainNamespace();
   }
 
   private static int indexOfAny(final String text, final int from, final String characters) {

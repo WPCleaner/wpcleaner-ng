@@ -10,7 +10,6 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
@@ -64,7 +63,7 @@ record DuplicateSections(PageAnalysis analysis, List<TitleElement> titles) {
   }
 
   private boolean isAutomatic(final TitleElement deleted, final TitleElement kept) {
-    return analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id
+    return analysis.getPageTitle().isInMainNamespace()
         && deleted.title().equals(kept.title())
         && TitleReplacement.isReliable(analysis, deleted)
         && TitleReplacement.isReliable(analysis, kept);
