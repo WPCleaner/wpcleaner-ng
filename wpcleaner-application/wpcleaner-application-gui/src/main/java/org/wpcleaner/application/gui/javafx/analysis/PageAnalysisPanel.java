@@ -36,6 +36,7 @@ import org.wpcleaner.application.gui.javafx.core.pageanalysis.PageAnalysisCheckP
 import org.wpcleaner.application.gui.javafx.core.window.JavaFxWindow;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.algorithm.a5xx.a50x.a508.MissingTemplates;
+import org.wpcleaner.lib.check.algorithm.a5xx.a51x.a515.RedirectsToPage;
 import org.wpcleaner.lib.image.ImageCollection;
 
 public final class PageAnalysisPanel extends StackPane {
@@ -146,7 +147,8 @@ public final class PageAnalysisPanel extends StackPane {
         new LoadPageContentTask(), this::updateAnalysisArea, this::updateAnalysisAreaWithError);
   }
 
-  private record LoadedPage(List<Page> pages, MissingTemplates missingTemplates) {}
+  private record LoadedPage(
+      List<Page> pages, MissingTemplates missingTemplates, RedirectsToPage redirectsToPage) {}
 
   private final class LoadPageContentTask implements LongRunningTask<LoadedPage> {
 
@@ -163,7 +165,8 @@ public final class PageAnalysisPanel extends StackPane {
                 .build();
         return new LoadedPage(
             services.apiRevisions().retrieveRevisionsByTitle(getWiki(), List.of(pageName), query),
-            services.missingTemplatesRetriever().retrieveMissingTemplatesOf(getWiki(), pageName));
+            services.missingTemplatesRetriever().retrieveMissingTemplatesOf(getWiki(), pageName),
+            services.redirectsToPageRetriever().retrieveRedirectsTo(getWiki(), pageName));
       }
     }
   }
@@ -193,6 +196,7 @@ public final class PageAnalysisPanel extends StackPane {
     final PageAnalysis analysis =
         services.pageAnalysisFactory().analysis(getWiki(), pageName, slot.content());
     loadedPage.missingTemplates().storeIn(analysis);
+    loadedPage.redirectsToPage().storeIn(analysis);
     checkPane.updateAnalysis(analysis);
     resetInitialErrors();
     checkPane.applyAutomaticFixes();
