@@ -98,6 +98,8 @@ class BotScriptReaderTest {
                     pages: [Projet:Liste]
                   - type: categoryMembers
                     categories: [Catégorie:Ville]
+                  - type: lint
+                    category: missing-end-tag
                 changes:
                   algorithms: [17]
             """);
@@ -115,7 +117,8 @@ class BotScriptReaderTest {
                     new CheckWikiSource(List.of(48)),
                     new WikiPagesSource(List.of("Projet:Liste")),
                     new CategoryMembersSource(
-                        List.of("Catégorie:Ville"), CategoryMembersSource.DIRECT_MEMBERS)),
+                        List.of("Catégorie:Ville"), CategoryMembersSource.DIRECT_MEMBERS),
+                    new LintSource("missing-end-tag")),
                 new FixChanges(List.of(17), List.of(), true),
                 "Corrections",
                 false));

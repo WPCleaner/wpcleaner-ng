@@ -26,6 +26,7 @@ import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.application.bot.script.CategoryMembersSource;
 import org.wpcleaner.application.bot.script.CheckWikiSource;
+import org.wpcleaner.application.bot.script.LintSource;
 import org.wpcleaner.application.bot.script.LocalFilesSource;
 import org.wpcleaner.application.bot.script.PageSource;
 import org.wpcleaner.application.bot.script.WikiPagesSource;
@@ -64,6 +65,7 @@ public final class PageSourceReader {
       case CheckWikiSource checkWiki -> readCheckWiki(checkWiki);
       case WikiPagesSource wikiPages -> readWikiPages(wikiPages);
       case CategoryMembersSource categoryMembers -> categoryMembersReader.read(categoryMembers);
+      case LintSource lint -> readLint(lint);
     };
   }
 
@@ -138,5 +140,15 @@ public final class PageSourceReader {
       }
     }
     return List.copyOf(pages);
+  }
+
+  private List<SourcePage> readLint(final LintSource source) throws InterruptedException {
+    final List<SourcePage> pages =
+        wikiReader.retrieveLintErrors(source.category()).stream()
+            .map(error -> new SourcePage(error.namespace(), error.title()))
+            .distinct()
+            .toList();
+    LOGGER.info("Linter lists {} pages for category {}", pages.size(), source.category());
+    return pages;
   }
 }

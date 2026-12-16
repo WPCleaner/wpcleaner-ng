@@ -7,6 +7,7 @@ package org.wpcleaner.application.bot.task.fix;
 
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.query.list.categorymembers.ApiCategoryMembers;
+import org.wpcleaner.api.api.query.list.linterrors.ApiLintErrors;
 import org.wpcleaner.api.api.query.prop.revisions.ApiRevisions;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -17,6 +18,7 @@ import org.wpcleaner.lib.check.server.CheckWikiServer;
 public class ReaderFactory {
 
   private final ApiCategoryMembers apiCategoryMembers;
+  private final ApiLintErrors apiLintErrors;
   private final ApiRevisions apiRevisions;
   private final CheckWikiServer checkWikiServer;
   private final NamespaceRepository namespaceRepository;
@@ -24,11 +26,13 @@ public class ReaderFactory {
 
   public ReaderFactory(
       final ApiCategoryMembers apiCategoryMembers,
+      final ApiLintErrors apiLintErrors,
       final ApiRevisions apiRevisions,
       final CheckWikiServer checkWikiServer,
       final NamespaceRepository namespaceRepository,
       final LinkedPagesExtractor linksExtractor) {
     this.apiCategoryMembers = apiCategoryMembers;
+    this.apiLintErrors = apiLintErrors;
     this.apiRevisions = apiRevisions;
     this.checkWikiServer = checkWikiServer;
     this.namespaceRepository = namespaceRepository;
@@ -36,7 +40,7 @@ public class ReaderFactory {
   }
 
   public WikiReader wikiReader(final WikiDefinition wiki, final RequestLimits limits) {
-    return new WikiReader(wiki, apiRevisions, apiCategoryMembers, limits);
+    return new WikiReader(wiki, apiRevisions, apiCategoryMembers, apiLintErrors, limits);
   }
 
   public PageSourceReader pageSourceReader(final WikiDefinition wiki, final WikiReader wikiReader) {

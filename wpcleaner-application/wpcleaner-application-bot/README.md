@@ -95,6 +95,8 @@ tasks:
       - type: categoryMembers        # members of categories
         categories: ["Catégorie:Ville"]
         depth: 1                     # optional, 0 (direct members) by default
+      - type: lint                   # pages with lint errors of a category
+        category: missing-end-tag
     changes:
       algorithms: [17, 48]           # main algorithms
       additionalAlgorithms: [64]     # optional, applied only when main algorithms fixed something
