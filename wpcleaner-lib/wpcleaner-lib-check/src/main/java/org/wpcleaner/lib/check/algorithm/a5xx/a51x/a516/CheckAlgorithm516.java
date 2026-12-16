@@ -10,7 +10,6 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 
@@ -26,7 +25,7 @@ public class CheckAlgorithm516 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    if (analysis.getPageTitle().namespace() != CommonNamespaces.MAIN.id) {
+    if (!analysis.getPageTitle().isInMainNamespace()) {
       return List.of();
     }
     return analysis.getTags().stream()

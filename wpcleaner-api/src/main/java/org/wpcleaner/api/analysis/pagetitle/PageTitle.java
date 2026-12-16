@@ -5,4 +5,11 @@ package org.wpcleaner.api.analysis.pagetitle;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-public record PageTitle(int namespace, String text) {}
+import org.wpcleaner.api.repository.namespace.CommonNamespaces;
+
+public record PageTitle(int namespace, String text) {
+
+  public boolean isInMainNamespace() {
+    return namespace == CommonNamespaces.MAIN.id;
+  }
+}

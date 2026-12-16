@@ -13,7 +13,6 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagBuilder;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 
@@ -47,8 +46,7 @@ record VoidTagAttributes(PageAnalysis analysis, ClearReplacements clearReplaceme
                 replacements.add(
                     new Replacement(
                         replacement,
-                        !replacement.isEmpty()
-                            && analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id)));
+                        !replacement.isEmpty() && analysis.getPageTitle().isInMainNamespace())));
     final TagBuilder builder = TagBuilder.from(TAG_TYPE.getNormalizedName());
     replacements.add(new Replacement(builder.withKind(TagKind.SELF_CLOSING).build(), false));
     replacements.add(new Replacement(builder.build(), false));

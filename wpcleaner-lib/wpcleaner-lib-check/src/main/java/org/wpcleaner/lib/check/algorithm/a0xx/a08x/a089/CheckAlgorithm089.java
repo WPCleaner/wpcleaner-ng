@@ -14,7 +14,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.function.FunctionElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -74,7 +73,7 @@ public class CheckAlgorithm089 implements CheckAlgorithm {
             + value.substring(comma + 1)
             + text.substring(sortKey.end(), defaultSort.end());
     final boolean automatic =
-        analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id
+        analysis.getPageTitle().isInMainNamespace()
             && isTitleSimilar(
                 analysis, value.substring(0, comma).strip(), value.substring(comma + 1).strip());
     return Optional.of(

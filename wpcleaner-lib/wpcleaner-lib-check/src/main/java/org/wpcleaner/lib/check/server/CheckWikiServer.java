@@ -18,7 +18,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.api.UserAgent;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
@@ -112,8 +111,7 @@ public class CheckWikiServer {
   public List<CheckAlgorithm> markAsFixed(
       final PageAnalysis analysis, final List<CheckAlgorithm> algorithms) {
     final WikiDefinition wiki = analysis.getWiki();
-    if (wiki.checkWikiCode() == null
-        || analysis.getPageTitle().namespace() != CommonNamespaces.MAIN.id) {
+    if (wiki.checkWikiCode() == null || !analysis.getPageTitle().isInMainNamespace()) {
       return List.of();
     }
     final List<CheckAlgorithm> markedAlgorithms =

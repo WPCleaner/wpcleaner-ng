@@ -20,7 +20,6 @@ import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -70,7 +69,7 @@ public class CheckAlgorithm566 implements CheckAlgorithm {
             ReplacementConfiguration.of(configuration),
             TemplateConfiguration.of(configuration),
             createCategoryViews(analysis, configuration),
-            analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id);
+            analysis.getPageTitle().isInMainNamespace());
     return tags.stream().map(tag -> createError(context, tag)).toList();
   }
 

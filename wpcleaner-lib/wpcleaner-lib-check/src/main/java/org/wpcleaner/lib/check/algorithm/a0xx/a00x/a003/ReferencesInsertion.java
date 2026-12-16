@@ -16,7 +16,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.title.TitleBuilder;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 
@@ -80,8 +79,7 @@ record ReferencesInsertion(
               element ->
                   suggestions.add(suggestBefore(analysis, element, DEFAULT_TITLE_LEVEL, false)));
     }
-    final boolean automaticAllowed =
-        analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
+    final boolean automaticAllowed = analysis.getPageTitle().isInMainNamespace();
     return IntStream.range(0, suggestions.size())
         .mapToObj(
             index -> suggestions.get(index).toError(algorithm, index == 0 && automaticAllowed))

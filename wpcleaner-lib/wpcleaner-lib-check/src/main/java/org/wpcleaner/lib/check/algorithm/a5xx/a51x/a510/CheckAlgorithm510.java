@@ -15,7 +15,6 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.repository.linktrail.LinkTrail;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -44,8 +43,7 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
         analysis.getCompleteTags().stream()
             .filter(tag -> UNEXPANDED_PIPE_TRICK_TAGS.contains(tag.startTag().normalizedName()))
             .toList();
-    final boolean automaticAllowed =
-        analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
+    final boolean automaticAllowed = analysis.getPageTitle().isInMainNamespace();
     final boolean redirect = analysis.getRedirect().isPresent();
     return analysis.getInternalLinks().stream()
         .filter(link -> link.text() != null && link.text().isEmpty())

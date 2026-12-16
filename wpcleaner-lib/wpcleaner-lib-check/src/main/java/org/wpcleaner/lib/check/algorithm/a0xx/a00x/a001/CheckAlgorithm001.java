@@ -70,7 +70,7 @@ public class CheckAlgorithm001 implements CheckAlgorithm {
                     GT._T(
                         "Remove %s namespace from template name",
                         namespace.substring(0, namespace.length() - 1).strip()),
-                    analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id))));
+                    analysis.getPageTitle().isInMainNamespace()))));
   }
 
   private static boolean isTemplate(final PageAnalysis analysis, final String replacement) {
