@@ -13,7 +13,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
   @JsonSubTypes.Type(value = LocalFilesSource.class, name = LocalFilesSource.TYPE),
   @JsonSubTypes.Type(value = CheckWikiSource.class, name = CheckWikiSource.TYPE),
   @JsonSubTypes.Type(value = WikiPagesSource.class, name = WikiPagesSource.TYPE),
-  @JsonSubTypes.Type(value = CategoryMembersSource.class, name = CategoryMembersSource.TYPE)
+  @JsonSubTypes.Type(value = CategoryMembersSource.class, name = CategoryMembersSource.TYPE),
+  @JsonSubTypes.Type(value = LintSource.class, name = LintSource.TYPE)
 })
 public sealed interface PageSource
-    permits LocalFilesSource, CheckWikiSource, WikiPagesSource, CategoryMembersSource {}
+    permits LocalFilesSource, CheckWikiSource, WikiPagesSource, CategoryMembersSource, LintSource {}

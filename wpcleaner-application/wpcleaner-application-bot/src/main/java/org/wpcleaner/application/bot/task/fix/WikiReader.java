@@ -21,6 +21,9 @@ import org.wpcleaner.api.api.query.list.categorymembers.ApiCategoryMembers;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMember;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersParameters;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersQuery;
+import org.wpcleaner.api.api.query.list.linterrors.ApiLintErrors;
+import org.wpcleaner.api.api.query.list.linterrors.LintErrorsQuery;
+import org.wpcleaner.api.api.query.list.linterrors.PageLintError;
 import org.wpcleaner.api.api.query.prop.revisions.ApiRevisions;
 import org.wpcleaner.api.api.query.prop.revisions.Page;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionsParameters;
@@ -51,6 +54,7 @@ public final class WikiReader {
   private final WikiDefinition wiki;
   private final ApiRevisions apiRevisions;
   private final ApiCategoryMembers apiCategoryMembers;
+  private final ApiLintErrors apiLintErrors;
   private final RequestThrottle throttle;
   private final int maxTitles;
 
@@ -58,10 +62,12 @@ public final class WikiReader {
       final WikiDefinition wiki,
       final ApiRevisions apiRevisions,
       final ApiCategoryMembers apiCategoryMembers,
+      final ApiLintErrors apiLintErrors,
       final RequestLimits limits) {
     this.wiki = wiki;
     this.apiRevisions = apiRevisions;
     this.apiCategoryMembers = apiCategoryMembers;
+    this.apiLintErrors = apiLintErrors;
     this.throttle = new RequestThrottle(limits.interval());
     this.maxTitles = limits.maxPageIds();
   }
@@ -117,6 +123,16 @@ public final class WikiReader {
     return retrieve(
         "the members of %s".formatted(category),
         () -> apiCategoryMembers.retrieveCategoryMembersByTitle(wiki, category, query));
+  }
+
+  public static LintErrorsQuery lintErrorsQuery(final String category) {
+    return LintErrorsQuery.emptyBuilder().categories(Set.of(category)).limit(Limit.max()).build();
+  }
+
+  public List<PageLintError> retrieveLintErrors(final String category) throws InterruptedException {
+    return retrieve(
+        "the lint errors of %s".formatted(category),
+        () -> apiLintErrors.retrieveLintErrors(wiki, lintErrorsQuery(category)));
   }
 
   private <T> List<T> retrieve(final String description, final Retrieval<T> retrieval)

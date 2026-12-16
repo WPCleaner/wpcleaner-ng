@@ -51,6 +51,7 @@ class FixTaskTest {
       Set.of(ALGORITHM, CATEGORY_WITH_SPACE, LINK_EQUAL_TO_TEXT);
   private static final String ALGORITHM_NAME = "Lien vers l’article";
   private static final String COMMENT = "Correction syntaxique";
+  private static final String LINT_CATEGORY = "missing-end-tag";
   private static final String CSRF_TOKEN = "csrf-token+\\";
   private static final int NEW_REVISION = 1001;
   private static final String TITLE_WITH_SLASH = "Œuvres d'AC/DC";
@@ -331,6 +332,52 @@ class FixTaskTest {
             * [[Lyon]] (%1$s): %2$s
             """
                 .formatted(PageProcessor.SIMULATED, ALGORITHM_NAME));
+  }
+
+  @DisplayName("should fix once each page with lint errors of the category")
+  @Test
+  void simulateFixesOfLintErrors() throws IOException {
+    // GIVEN
+    final Path script =
+        givenScript(
+            """
+            tasks:
+              - type: fix
+                comment: %s
+                simulate: true
+                namespaces: [0]
+                sources:
+                  - type: lint
+                    category: %s
+                changes:
+                  algorithms: [48]
+            """
+                .formatted(COMMENT, LINT_CATEGORY));
+    givenLogin();
+    mockWikiContents.givenLintErrors(
+        LINT_CATEGORY,
+        List.of(
+            MockWikiContents.createLintError(LINT_CATEGORY, 1, CommonNamespaces.MAIN.id, "Paris"),
+            MockWikiContents.createLintError(
+                LINT_CATEGORY, 2, CommonNamespaces.USER.id, "Utilisateur:Bot"),
+            MockWikiContents.createLintError(LINT_CATEGORY, 3, CommonNamespaces.MAIN.id, "Paris"),
+            MockWikiContents.createLintError(LINT_CATEGORY, 4, CommonNamespaces.MAIN.id, "Lyon")));
+    mockWikiContents.givenContents(
+        List.of("Paris", "Lyon"),
+        List.of(
+            MockWikiContents.createPage(0, "Paris", "Paris est une ville."),
+            MockWikiContents.createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
+    final Path output = folder.resolve("output");
+
+    // WHEN
+    final int exitCode = runBot(script, output);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(exitCode).isEqualTo(BotRunner.SUCCESS);
+    Assertions.assertThat(reportFile(output))
+        .content(StandardCharsets.UTF_8)
+        .isEqualTo("* [[Lyon]] (%s): %s\n".formatted(PageProcessor.SIMULATED, ALGORITHM_NAME));
   }
 
   @DisplayName(

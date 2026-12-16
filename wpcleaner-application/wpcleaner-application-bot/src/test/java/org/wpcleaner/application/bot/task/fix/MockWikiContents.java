@@ -16,6 +16,8 @@ import org.wpcleaner.api.api.query.list.categorymembers.CategoryMember;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersParameters;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersQuery;
 import org.wpcleaner.api.api.query.list.categorymembers.MockApiCategoryMembers;
+import org.wpcleaner.api.api.query.list.linterrors.MockApiLintErrors;
+import org.wpcleaner.api.api.query.list.linterrors.PageLintError;
 import org.wpcleaner.api.api.query.prop.revisions.MockApiRevisions;
 import org.wpcleaner.api.api.query.prop.revisions.Page;
 import org.wpcleaner.api.api.query.prop.revisions.Revision;
@@ -29,13 +31,27 @@ public final class MockWikiContents {
   public static final Instant TIMESTAMP = Instant.parse("2026-11-01T10:00:00Z");
 
   private final MockApiCategoryMembers mockApiCategoryMembers;
+  private final MockApiLintErrors mockApiLintErrors;
   private final MockApiRevisions mockApiRevisions;
 
   public MockWikiContents(
       final MockApiCategoryMembers mockApiCategoryMembers,
+      final MockApiLintErrors mockApiLintErrors,
       final MockApiRevisions mockApiRevisions) {
     this.mockApiCategoryMembers = mockApiCategoryMembers;
+    this.mockApiLintErrors = mockApiLintErrors;
     this.mockApiRevisions = mockApiRevisions;
+  }
+
+  public void givenLintErrors(final String category, final List<PageLintError> errors) {
+    mockApiLintErrors
+        .givenRetrieveLintErrors(BotCredentialsReader.WIKI, WikiReader.lintErrorsQuery(category))
+        .willReturn(errors);
+  }
+
+  public static PageLintError createLintError(
+      final String category, final long lintId, final int namespace, final String title) {
+    return new PageLintError(category, lintId, List.of(), namespace, lintId, Map.of(), null, title);
   }
 
   public void givenContents(final List<String> titles, final List<Page> pages) {
