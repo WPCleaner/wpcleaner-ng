@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClientException;
@@ -129,10 +130,11 @@ public final class WikiReader {
     return LintErrorsQuery.emptyBuilder().categories(Set.of(category)).limit(Limit.max()).build();
   }
 
-  public List<PageLintError> retrieveLintErrors(final String category) throws InterruptedException {
+  public List<PageLintError> retrieveLintErrors(
+      final String category, @Nullable final Integer maxErrors) throws InterruptedException {
     return retrieve(
         "the lint errors of %s".formatted(category),
-        () -> apiLintErrors.retrieveLintErrors(wiki, lintErrorsQuery(category)));
+        () -> apiLintErrors.retrieveLintErrors(wiki, lintErrorsQuery(category), maxErrors));
   }
 
   private <T> List<T> retrieve(final String description, final Retrieval<T> retrieval)

@@ -144,7 +144,7 @@ public final class PageSourceReader {
 
   private List<SourcePage> readLint(final LintSource source) throws InterruptedException {
     final List<SourcePage> pages =
-        wikiReader.retrieveLintErrors(source.category()).stream()
+        wikiReader.retrieveLintErrors(source.category(), source.maxErrors()).stream()
             .map(error -> new SourcePage(error.namespace(), error.title()))
             .distinct()
             .toList();

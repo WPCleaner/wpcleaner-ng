@@ -9,8 +9,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriBuilder;
@@ -35,28 +38,52 @@ public class ApiLintErrors {
 
   public List<PageLintError> retrieveLintErrors(
       final WikiDefinition wiki, final LintErrorsQuery query) {
-    return ApiUtils.processApiResponse(
-        internalRetrieveLintErrors(wiki, query),
-        response ->
-            Optional.ofNullable(response.query()).map(ResponseQuery::lintErrors).orElse(List.of()));
+    return retrieveLintErrors(wiki, query, null);
+  }
+
+  public List<PageLintError> retrieveLintErrors(
+      final WikiDefinition wiki, final LintErrorsQuery query, @Nullable final Integer maxErrors) {
+    final List<PageLintError> lintErrors = new ArrayList<>();
+    Map<String, String> continuation = Map.of();
+    do {
+      final Response response =
+          ApiUtils.processApiResponse(
+              internalRetrieveLintErrors(wiki, query, continuation), Function.identity());
+      lintErrors.addAll(
+          Optional.ofNullable(response.query()).map(ResponseQuery::lintErrors).orElse(List.of()));
+      continuation =
+          Optional.ofNullable(response.continuation())
+              .filter(_ -> maxErrors != null && lintErrors.size() < maxErrors)
+              .orElseGet(Map::of);
+    } while (!continuation.isEmpty());
+    return maxErrors == null || lintErrors.size() <= maxErrors
+        ? List.copyOf(lintErrors)
+        : List.copyOf(lintErrors.subList(0, maxErrors));
   }
 
   @Nullable
   private Response internalRetrieveLintErrors(
-      final WikiDefinition wiki, final LintErrorsQuery query) {
+      final WikiDefinition wiki,
+      final LintErrorsQuery query,
+      final Map<String, String> continuation) {
     return restClient
         .getRestClient(wiki)
         .get()
-        .uri(uriBuilder -> computeUri(uriBuilder, query))
+        .uri(uriBuilder -> computeUri(uriBuilder, query, continuation))
         .retrieve()
         .body(Response.class);
   }
 
-  private static URI computeUri(final UriBuilder uriBuilder, final LintErrorsQuery query) {
+  private static URI computeUri(
+      final UriBuilder uriBuilder,
+      final LintErrorsQuery query,
+      final Map<String, String> continuation) {
     final ApiUriBuilder builder = ApiUriBuilder.of(uriBuilder, ApiParameters.Action.QUERY);
     builder.queryParam(QueryParameters.LIST.value, QueryParameters.List.LINT_ERRORS.value);
     builder.queryParamCollection(LintErrorsParameters.CATEGORIES.value, query.categories());
-    builder.queryParam(LintErrorsParameters.FROM.value, query.from());
+    if (!continuation.containsKey(LintErrorsParameters.FROM.value)) {
+      builder.queryParam(LintErrorsParameters.FROM.value, query.from());
+    }
     builder.queryParam(LintErrorsParameters.LIMIT.value, query.limit(), Limit::value);
     builder.queryParamCollection(
         LintErrorsParameters.NAMESPACE.value,
@@ -64,19 +91,18 @@ public class ApiLintErrors {
         namespace -> Integer.toString(namespace.id()));
     builder.queryParamCollection(LintErrorsParameters.PAGE_ID.value, query.pageId());
     builder.queryParam(LintErrorsParameters.TITLE.value, query.title());
+    continuation.forEach(builder::queryParam);
     return builder.build();
   }
 
   private record Response(
       @JsonProperty("batchcomplete") @Nullable Boolean batchComplete,
-      @JsonProperty("continue") @Nullable ResponseContinue continueData,
+      @JsonProperty("continue") @Nullable Map<String, String> continuation,
       @JsonProperty("docref") @Nullable String docRef,
       @JsonProperty("errors") @JsonSetter(nulls = Nulls.AS_EMPTY) List<ApiError> errors,
       @JsonProperty("query") @Nullable ResponseQuery query,
       @JsonProperty("warnings") @JsonSetter(nulls = Nulls.AS_EMPTY) List<ApiError> warnings)
       implements ApiResponse {}
-
-  private record ResponseContinue(@JsonProperty("lntfrom") @Nullable Long lntFrom) {}
 
   private record ResponseQuery(
       @JsonProperty("linterrors") @JsonSetter(nulls = Nulls.AS_EMPTY)

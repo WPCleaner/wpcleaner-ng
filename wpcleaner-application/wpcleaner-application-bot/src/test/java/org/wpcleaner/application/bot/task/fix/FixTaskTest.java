@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -362,6 +363,60 @@ class FixTaskTest {
                 LINT_CATEGORY, 2, CommonNamespaces.USER.id, "Utilisateur:Bot"),
             MockWikiContents.createLintError(LINT_CATEGORY, 3, CommonNamespaces.MAIN.id, "Paris"),
             MockWikiContents.createLintError(LINT_CATEGORY, 4, CommonNamespaces.MAIN.id, "Lyon")));
+    mockWikiContents.givenContents(
+        List.of("Paris", "Lyon"),
+        List.of(
+            MockWikiContents.createPage(0, "Paris", "Paris est une ville."),
+            MockWikiContents.createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
+    final Path output = folder.resolve("output");
+
+    // WHEN
+    final int exitCode = runBot(script, output);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(exitCode).isEqualTo(BotRunner.SUCCESS);
+    Assertions.assertThat(reportFile(output))
+        .content(StandardCharsets.UTF_8)
+        .isEqualTo("* [[Lyon]] (%s): %s\n".formatted(PageProcessor.SIMULATED, ALGORITHM_NAME));
+  }
+
+  @DisplayName("should follow the lint errors continuation up to the maximum number of errors")
+  @Test
+  void simulateFixesOfLintErrorsUpToMaximum() throws IOException {
+    // GIVEN
+    final Path script =
+        givenScript(
+            """
+            tasks:
+              - type: fix
+                comment: %s
+                simulate: true
+                sources:
+                  - type: lint
+                    category: %s
+                    maxErrors: 3
+                changes:
+                  algorithms: [48]
+            """
+                .formatted(COMMENT, LINT_CATEGORY));
+    givenLogin();
+    final Map<String, String> firstContinuation = Map.of("lntfrom", "3", "continue", "-||");
+    mockWikiContents.givenLintErrors(
+        LINT_CATEGORY,
+        Map.of(),
+        List.of(
+            MockWikiContents.createLintError(LINT_CATEGORY, 1, CommonNamespaces.MAIN.id, "Paris"),
+            MockWikiContents.createLintError(LINT_CATEGORY, 2, CommonNamespaces.MAIN.id, "Lyon")),
+        firstContinuation);
+    mockWikiContents.givenLintErrors(
+        LINT_CATEGORY,
+        firstContinuation,
+        List.of(
+            MockWikiContents.createLintError(LINT_CATEGORY, 3, CommonNamespaces.MAIN.id, "Paris"),
+            MockWikiContents.createLintError(
+                LINT_CATEGORY, 4, CommonNamespaces.MAIN.id, "Marseille")),
+        Map.of("lntfrom", "5", "continue", "-||"));
     mockWikiContents.givenContents(
         List.of("Paris", "Lyon"),
         List.of(

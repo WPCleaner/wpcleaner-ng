@@ -44,9 +44,18 @@ public final class MockWikiContents {
   }
 
   public void givenLintErrors(final String category, final List<PageLintError> errors) {
+    givenLintErrors(category, Map.of(), errors, Map.of());
+  }
+
+  public void givenLintErrors(
+      final String category,
+      final Map<String, String> continuation,
+      final List<PageLintError> errors,
+      final Map<String, String> nextContinuation) {
     mockApiLintErrors
-        .givenRetrieveLintErrors(BotCredentialsReader.WIKI, WikiReader.lintErrorsQuery(category))
-        .willReturn(errors);
+        .givenRetrieveLintErrors(
+            BotCredentialsReader.WIKI, WikiReader.lintErrorsQuery(category), continuation)
+        .willReturn(errors, nextContinuation);
   }
 
   public static PageLintError createLintError(

@@ -25,6 +25,14 @@ import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 @ApiSpringBootTest
 class MockApiLintErrorsTest {
 
+  private static final String CATEGORY = "missing-end-tag";
+  private static final LintErrorsQuery CATEGORY_QUERY =
+      LintErrorsQuery.emptyBuilder().categories(Set.of(CATEGORY)).from(1_000L).build();
+  private static final Map<String, String> FIRST_CONTINUATION =
+      Map.of("lntfrom", "1002", "continue", "-||");
+  private static final Map<String, String> SECOND_CONTINUATION =
+      Map.of("lntfrom", "1004", "continue", "-||");
+
   @Autowired private ApiLintErrors apiLintErrors;
   @Autowired private MockApiLintErrors mockApiLintErrors;
   @Autowired private MockRestServiceServer mediaWikiServer;
@@ -83,5 +91,71 @@ class MockApiLintErrorsTest {
     Assertions.assertThatThrownBy(
             () -> apiLintErrors.retrieveLintErrors(WikipediaDefinitions.FR, query))
         .isInstanceOf(ApiException.class);
+  }
+
+  @DisplayName("Retrieve lint errors without a maximum doesn't follow the continuation")
+  @Test
+  void retrieveLintErrorsWithoutMaximum() {
+    // GIVEN
+    final List<PageLintError> errors = List.of(createLintError(1_000L), createLintError(1_001L));
+    mockApiLintErrors
+        .givenRetrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY)
+        .willReturn(errors, FIRST_CONTINUATION);
+
+    // WHEN
+    final List<PageLintError> result =
+        apiLintErrors.retrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(result).isEqualTo(errors);
+  }
+
+  @DisplayName("Retrieve lint errors with a maximum follows the continuation until it's over")
+  @Test
+  void retrieveLintErrorsWithContinuation() {
+    // GIVEN
+    mockApiLintErrors
+        .givenRetrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY)
+        .willReturn(List.of(createLintError(1_000L), createLintError(1_001L)), FIRST_CONTINUATION);
+    mockApiLintErrors
+        .givenRetrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY, FIRST_CONTINUATION)
+        .willReturn(List.of(createLintError(1_002L)));
+
+    // WHEN
+    final List<PageLintError> result =
+        apiLintErrors.retrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY, 10);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(result)
+        .extracting(PageLintError::lintId)
+        .containsExactly(1_000L, 1_001L, 1_002L);
+  }
+
+  @DisplayName("Retrieve lint errors with a maximum stops at the maximum number of errors")
+  @Test
+  void retrieveLintErrorsUpToMaximum() {
+    // GIVEN
+    mockApiLintErrors
+        .givenRetrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY)
+        .willReturn(List.of(createLintError(1_000L), createLintError(1_001L)), FIRST_CONTINUATION);
+    mockApiLintErrors
+        .givenRetrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY, FIRST_CONTINUATION)
+        .willReturn(List.of(createLintError(1_002L), createLintError(1_003L)), SECOND_CONTINUATION);
+
+    // WHEN
+    final List<PageLintError> result =
+        apiLintErrors.retrieveLintErrors(WikipediaDefinitions.FR, CATEGORY_QUERY, 3);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(result)
+        .extracting(PageLintError::lintId)
+        .containsExactly(1_000L, 1_001L, 1_002L);
+  }
+
+  private static PageLintError createLintError(final long lintId) {
+    return new PageLintError(CATEGORY, lintId, List.of(), 0, lintId, Map.of(), null, "Paris");
   }
 }

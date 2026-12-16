@@ -6,6 +6,7 @@ package org.wpcleaner.api.api.query.list.linterrors;
  */
 
 import java.util.List;
+import java.util.Map;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.wpcleaner.api.api.ApiAnswer;
 import org.wpcleaner.api.api.ApiError;
@@ -25,11 +26,20 @@ public final class MockApiLintErrors {
 
   public LintErrorsAnswer givenRetrieveLintErrors(
       final WikiDefinition wiki, final LintErrorsQuery query) {
+    return givenRetrieveLintErrors(wiki, query, Map.of());
+  }
+
+  public LintErrorsAnswer givenRetrieveLintErrors(
+      final WikiDefinition wiki,
+      final LintErrorsQuery query,
+      final Map<String, String> continuation) {
     final ApiRequestExpectation request =
         ApiRequestExpectation.of(mediaWikiServer, wiki, ApiParameters.Action.QUERY);
     request.queryParam(QueryParameters.LIST.value, QueryParameters.List.LINT_ERRORS.value);
     request.queryParamCollection(LintErrorsParameters.CATEGORIES.value, query.categories());
-    request.queryParam(LintErrorsParameters.FROM.value, query.from());
+    if (!continuation.containsKey(LintErrorsParameters.FROM.value)) {
+      request.queryParam(LintErrorsParameters.FROM.value, query.from());
+    }
     request.queryParam(LintErrorsParameters.LIMIT.value, query.limit(), Limit::value);
     request.queryParamCollection(
         LintErrorsParameters.NAMESPACE.value,
@@ -37,6 +47,7 @@ public final class MockApiLintErrors {
         namespace -> Integer.toString(namespace.id()));
     request.queryParamCollection(LintErrorsParameters.PAGE_ID.value, query.pageId());
     request.queryParam(LintErrorsParameters.TITLE.value, query.title());
+    continuation.forEach(request::queryParam);
     return new LintErrorsAnswer(request.answer());
   }
 
@@ -44,6 +55,11 @@ public final class MockApiLintErrors {
 
     public void willReturn(final List<PageLintError> errors) {
       answer.willReturnQuery("linterrors", errors);
+    }
+
+    public void willReturn(
+        final List<PageLintError> errors, final Map<String, String> continuation) {
+      answer.willReturn(Map.of("continue", continuation, "query", Map.of("linterrors", errors)));
     }
 
     public void willReturnErrors(final List<ApiError> errors) {
