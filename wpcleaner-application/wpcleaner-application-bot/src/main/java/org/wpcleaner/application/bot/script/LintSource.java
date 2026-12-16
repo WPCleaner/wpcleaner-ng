@@ -7,13 +7,17 @@ package org.wpcleaner.application.bot.script;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.jspecify.annotations.Nullable;
 
-public record LintSource(String category) implements PageSource {
+public record LintSource(String category, @Nullable Integer maxErrors) implements PageSource {
 
   public static final String TYPE = "lint";
 
   @JsonCreator
-  public LintSource(@JsonProperty(value = "category", required = true) final String category) {
+  public LintSource(
+      @JsonProperty(value = "category", required = true) final String category,
+      @JsonProperty("maxErrors") @Nullable final Integer maxErrors) {
     this.category = category;
+    this.maxErrors = maxErrors;
   }
 }

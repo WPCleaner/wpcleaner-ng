@@ -97,6 +97,7 @@ tasks:
         depth: 1                     # optional, 0 (direct members) by default
       - type: lint                   # pages with lint errors of a category
         category: missing-end-tag
+        maxErrors: 10000             # optional, follows the continuation up to this number of errors, a single request by default
     changes:
       algorithms: [17, 48]           # main algorithms
       additionalAlgorithms: [64]     # optional, applied only when main algorithms fixed something
