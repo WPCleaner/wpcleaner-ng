@@ -582,3 +582,7 @@ One section per error, in number order. Add or update the section of an error in
 - Links are matched with the normalized title of the redirect (namespace, case of the first letter, underscores), whatever the namespace of the page.
 - A redirect to a section of the page is reported too, as the redirects listed by MediaWiki do not tell the section.
 - Suggestions as in legacy: the displayed text, or the displayed text in bold, never automatic. A link in an image map reports its whole line, with a deletion when the line holds only the link (shared with error 48).
+
+## 516 – `<br />` tags in main namespace
+
+- No difference with legacy: every `<br>`, `</br>` and `<br />` tag outside comments, nowiki and other ignored areas is reported in the main namespace, with no suggestion.
