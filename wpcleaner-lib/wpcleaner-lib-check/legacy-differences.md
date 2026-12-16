@@ -573,3 +573,12 @@ One section per error, in number order. Add or update the section of an error in
 - References with a start tag and no end tag are ignored, as in legacy.
 - `ref_by_template` names are accepted only for references of the default group, as in legacy. Templates are matched with the wiki normalization (namespace, first letter, underscores), and template groups (`+Group` in the legacy property, `group:` in YAML) can be used. In YAML, the reference names are the `parameters` of each entry.
 - Suggestions: the short references of all the names defined in the page, sorted by group then name, at most 40 followed by `...`, never automatic, as in legacy.
+
+## 515 – title linked in text through redirect link
+
+- The redirects to the page come from the page analysis window, not from the text: when a page is loaded for analysis and the algorithm is active on the wiki, one `prop=linkshere` request (`lhshow=redirect`) lists the redirects to the saved page. Legacy used the redirect information of the links of the page, filled by its full analysis.
+- The list belongs to the analysis of the page (`RedirectsToPage`, kept by `PageAnalysis.withText` when the text is edited) and is dropped with it: a redirect created after the page was loaded is not reported until the page is reloaded.
+- The bot, working from dumps, never loads this data: it reports nothing (no request per page, no false positive).
+- Links are matched with the normalized title of the redirect (namespace, case of the first letter, underscores), whatever the namespace of the page.
+- A redirect to a section of the page is reported too, as the redirects listed by MediaWiki do not tell the section.
+- Suggestions as in legacy: the displayed text, or the displayed text in bold, never automatic. A link in an image map reports its whole line, with a deletion when the line holds only the link (shared with error 48).

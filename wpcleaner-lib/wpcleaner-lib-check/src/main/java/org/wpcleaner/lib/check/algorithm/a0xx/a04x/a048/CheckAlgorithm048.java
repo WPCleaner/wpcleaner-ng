@@ -32,7 +32,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.GlobalFix;
-import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.link.ImagemapLinkLine;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
@@ -46,7 +46,6 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
   private static final String PARAMETER_IMAGEMAP = "imagemap";
   private static final String PARAMETER_TEMPLATE_GROUPS = "template_groups";
   private static final Set<String> SECTION_TRANSCLUSION_MAGIC_WORDS = Set.of("lst", "lsth", "lstx");
-  private static final char LINE_END = '\n';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
@@ -125,27 +124,13 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
                 imagemaps.stream()
                     .filter(link::isInside)
                     .findFirst()
-                    .map(imagemap -> createImagemapError(context.text(), imagemap, link))
+                    .map(
+                        imagemap ->
+                            ImagemapLinkLine.createError(
+                                ALGORITHM_NUMBER, context.text(), imagemap, link))
                     .orElseGet(
                         () -> context.createError(link, boldLink.filter(link::equals).isPresent())))
         .toList();
-  }
-
-  private static CheckError createImagemapError(
-      final String text, final CompleteTagElement imagemap, final InternalLinkElement link) {
-    final int lineBegin = text.lastIndexOf(LINE_END, link.begin() - 1) + 1;
-    final int nextLineEnd = text.indexOf(LINE_END, link.end());
-    final int lineEnd =
-        Math.min(nextLineEnd < 0 ? text.length() : nextLineEnd, imagemap.endTag().begin());
-    final boolean deletable =
-        lineBegin > imagemap.startTag().end()
-            && lineEnd < text.length()
-            && text.charAt(lineEnd) == LINE_END;
-    return new CheckError(
-        ALGORITHM_NUMBER,
-        lineBegin,
-        lineEnd,
-        deletable ? List.of(new Replacement("", false)) : List.of());
   }
 
   private static boolean isIgnoredPage(final PageAnalysis analysis) {

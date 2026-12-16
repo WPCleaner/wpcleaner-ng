@@ -10,6 +10,7 @@ module org.wpcleaner.lib.check {
   requires transitive spring.context;
   requires org.yaml.snakeyaml;
   exports org.wpcleaner.lib.check.algorithm.a5xx.a50x.a508;
+  exports org.wpcleaner.lib.check.algorithm.a5xx.a51x.a515;
   exports org.wpcleaner.lib.check.algorithm;
   exports org.wpcleaner.lib.check.configuration;
   exports org.wpcleaner.lib.check.formatting;
@@ -137,6 +138,7 @@ module org.wpcleaner.lib.check {
   opens org.wpcleaner.lib.check.algorithm.a5xx.a51x.a510;
   opens org.wpcleaner.lib.check.algorithm.a5xx.a51x.a513;
   opens org.wpcleaner.lib.check.algorithm.a5xx.a51x.a514;
+  opens org.wpcleaner.lib.check.algorithm.a5xx.a51x.a515;
   opens org.wpcleaner.lib.check.algorithm.a5xx.a56x.a566;
   opens org.wpcleaner.lib.check.algorithm.identifier.isbn;
   opens org.wpcleaner.lib.check.algorithm.identifier.issn;
