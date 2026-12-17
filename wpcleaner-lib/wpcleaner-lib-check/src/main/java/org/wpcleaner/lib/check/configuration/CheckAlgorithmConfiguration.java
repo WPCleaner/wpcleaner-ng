@@ -198,6 +198,56 @@ public record CheckAlgorithmConfiguration(
     return Map.copyOf(parameterLists);
   }
 
+  public List<TemplateParameterValues> getTemplateParameterValues(
+      final String name, final String valuesField, final TemplateGroups groups) {
+    if (parameters != null) {
+      return parameters.getObjects(name).stream()
+          .flatMap(
+              object ->
+                  toTemplateParameterValues(
+                      Stream.concat(
+                              object.getStrings(TEMPLATE_FIELD).stream(),
+                              object.getStrings(GROUP_FIELD).stream()
+                                  .flatMap(group -> groups.getGroupTemplateNames(group).stream()))
+                          .toList(),
+                      object.getStrings(PARAMETERS_FIELD),
+                      object.getStrings(valuesField)))
+          .toList();
+    }
+    return getLines(name).stream()
+        .map(ConfigurationParser::splitLine)
+        .filter(line -> line.size() > 2)
+        .flatMap(
+            line ->
+                toTemplateParameterValues(
+                    List.copyOf(groups.getTemplateNames(line.getFirst())),
+                    List.of(line.get(1)),
+                    line.subList(2, line.size())))
+        .toList();
+  }
+
+  private static Stream<TemplateParameterValues> toTemplateParameterValues(
+      final List<String> templates,
+      final List<String> templateParameters,
+      final List<String> values) {
+    final List<String> trimmedValues =
+        values.stream().map(String::trim).filter(value -> !value.isEmpty()).toList();
+    if (trimmedValues.isEmpty()) {
+      return Stream.empty();
+    }
+    return templates.stream()
+        .map(String::trim)
+        .filter(template -> !template.isEmpty())
+        .flatMap(
+            template ->
+                templateParameters.stream()
+                    .map(String::trim)
+                    .filter(parameter -> !parameter.isEmpty())
+                    .map(
+                        parameter ->
+                            new TemplateParameterValues(template, parameter, trimmedValues)));
+  }
+
   private static void addParameters(
       final Map<String, List<String>> parameterLists,
       final String template,
