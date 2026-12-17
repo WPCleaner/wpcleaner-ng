@@ -600,3 +600,15 @@ One section per error, in number order. Add or update the section of an error in
 
 - The pawn (♙) is detected as well as the snowman (☃). Legacy declared the pawn in a comment only, although the description of the error on frwiki names both. This will cause differences in the bot comparison.
 - Not ported: the `abuse_filter` parameter and the list of pages built from the abuse log.
+
+## 521 – date format in templates
+
+- Templates are matched with the wiki normalization (namespace, first letter, underscores), and template groups (`+Group` in the legacy property, `group:` in YAML) can be used, with the general template groups. Positional parameters are found by their number.
+- In YAML, each entry of `templates` gives its `template` names, its `group` names, its `parameters` (one or several) and its `formats`. Lines for the same template and parameter add their formats together.
+- The error covers the trimmed value. Legacy went up to the next `|`, trailing spaces included.
+- A value with only comments, references and spaces is not reported. Legacy reported it.
+- Month names (`MMM` or longer): the longest name of `months` is matched. Legacy took the first one in the list, so `Jun` before `June` rejected `June 2020`.
+- Long years (`yyy` or longer): at most 9999, as in legacy, but a number too large for an integer is rejected. Legacy accepted it.
+- `''` in a format requires a quote in the value. Legacy skipped it without checking the value.
+- Formats that cannot be read (quote or `{{` not closed) are ignored, and are not listed in the suggestions.
+- Suggestions: the expected formats, as information, as in legacy.
