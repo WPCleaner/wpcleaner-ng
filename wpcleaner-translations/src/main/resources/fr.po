@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-18 16:36+0100\n"
+"POT-Creation-Date: 2026-12-18 17:03+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1401,6 +1401,7 @@ msgid "User"
 msgstr "Utilisateur"
 
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/RecentChangesTableView.java:73
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a524/DuplicateArgument.java:142
 msgid "Comment"
 msgstr "Commentaire"
 
@@ -1588,6 +1589,27 @@ msgstr "Supprimer les balises %s"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a50x/a509/CheckAlgorithm509.java:33
 msgid "Compact links"
 msgstr "Compacter les liens"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a524/DuplicateArgument.java:68
+msgid "Duplicate argument"
+msgstr "Argument dupliqué"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a524/DuplicateArgument.java:99
+msgid "Both values are equal"
+msgstr "Les deux valeurs sont égales"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a524/DuplicateArgument.java:102
+msgid "Other value is empty"
+msgstr "L'autre valeur est vide"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a524/DuplicateArgument.java:105
+msgid "Both values are identical"
+msgstr "Les deux valeurs sont équivalentes"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a524/DuplicateArgument.java:107
+#, java-printf-format
+msgid "Other value: %s"
+msgstr "Autre valeur : %s"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a523/CheckAlgorithm523.java:124
 msgid "First image"

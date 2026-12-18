@@ -629,3 +629,12 @@ One section per error, in number order. Add or update the section of an error in
 - Images with a page (`page=2`) and narrow images are ignored in galleries too. Legacy read neither parameter in galleries.
 - A gallery image covers its whole line, its parameters included. Legacy covered only the name.
 - These differences may appear in the bot comparison.
+
+## 524 – duplicate template argument
+
+- Argument names are compared trimmed and without comments, as MediaWiki does. Legacy compared the names as written.
+- An argument with an empty name (`|=a`) is a named argument. Legacy counted it as a positional argument.
+- Only the earlier occurrence of a duplicate is reported, with the later one as a related area. Legacy also reported the last occurrence, as a warning, and suggested removing it when it was empty.
+- `ignore` accepts template groups (`+Group`) and several templates or parameters separated by commas, like `identical`. In YAML, `identical` and `ignore` entries give their `template` names, their `group` names, their `parameters` and their `values`.
+- Not ported: the `category` parameter and the list of pages of the tracking category.
+- Suggestions as in legacy: the other value as information, the removal of the earlier occurrence when both values are equal, identical or ignored, or when it is empty, and its replacement by a comment when it has a value and a name that is not a number.
