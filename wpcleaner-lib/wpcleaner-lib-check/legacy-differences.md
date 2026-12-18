@@ -619,3 +619,13 @@ One section per error, in number order. Add or update the section of an error in
 - A nowiki tag with text (`== <nowiki>a</nowiki> ==`) makes the title not empty. Legacy skipped every nowiki tag, whatever its content, and reported the title.
 - An equal sign left in the text of the title (`== = ==`, `=== ==`, `====`) is text displayed by MediaWiki, so the title is not reported. Legacy stopped at the first equal sign and reported these titles. This will cause differences in the bot comparison.
 - Suggestion as in legacy: remove the title with its line break, never automatic.
+
+## 523 – duplicated image
+
+- Images are compared by their normalized title (namespace aliases, first letter, underscores), so `[[File:A.jpg]]`, `[[Image:a.jpg]]` and a gallery line `A.jpg` are the same image. Legacy compared the names as written, and missed gallery lines without a namespace.
+- Only later occurrences are reported, with the first one as a related area. Legacy also reported the first occurrence, as a warning.
+- SVG images are ignored whatever the case of the extension (`.SVG` too). Legacy ignored only `.svg`.
+- `min_size` (default 64) is compared with the width only (`100x200px` is 100 wide). Legacy removed every non-digit, reading `100x200px` as 100200. Images with a height only (`x200px`) are not filtered.
+- Images with a page (`page=2`) and narrow images are ignored in galleries too. Legacy read neither parameter in galleries.
+- A gallery image covers its whole line, its parameters included. Legacy covered only the name.
+- These differences may appear in the bot comparison.
