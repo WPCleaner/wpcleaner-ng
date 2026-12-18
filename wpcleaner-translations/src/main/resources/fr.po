@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-15 11:03+0100\n"
+"POT-Creation-Date: 2026-12-18 16:36+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -360,7 +360,7 @@ msgid "Demo"
 msgstr "Démonstration"
 
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:184
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:236
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:237
 msgid "Missing wiki"
 msgstr "Wiki absent"
 
@@ -369,7 +369,7 @@ msgid "You must select a wiki before login!"
 msgstr "Vous devez sélectionner un wiki avant de vous connecter!"
 
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:189
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:242
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:243
 msgid "Missing username"
 msgstr "Nom d'utilisateur manquant"
 
@@ -393,28 +393,28 @@ msgstr "Si vous préférez d'abord essayer WPCleaner, vous pouvez utilise le mod
 msgid "An error occurred during login"
 msgstr "Une erreur est survenue durant la connexion"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:236
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:237
 msgid "You must select a wiki before starting demo mode!"
 msgstr "Vous devez sélectionner un wiki avant de commencer le mode démonstration!"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:243
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:244
 msgid "You must input your username before starting demo mode!"
 msgstr "Vous devez saisir un nom d'utilisateur avant de commencer le mode démonstration!"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:252
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:253
 msgid "An error occurred during demo startup"
 msgstr "Une erreur est survenue durant le démarrage du mode démonstration"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:276
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:277
 msgid "Configuration problems"
 msgstr "Problèmes de configuration"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:278
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:279
 #, java-printf-format
 msgid "%s: %s"
 msgstr "%s : %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:281
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/JavaFxLoginWindow.java:282
 msgid "These configuration pages are ignored:"
 msgstr "Ces pages de configuration sont ignorées :"
 
@@ -486,7 +486,7 @@ msgid "Add wiki"
 msgstr "Ajouter un wiki"
 
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/WikiDefinitionWindow.java:80
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:167
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:165
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftConfigWindow.java:96
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/options/RecentChangesFilterWindow.java:64
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/options/RecentChangesOptionsWindow.java:63
@@ -496,7 +496,7 @@ msgid "OK"
 msgstr "OK"
 
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/login/WikiDefinitionWindow.java:85
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:172
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:170
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftConfigWindow.java:101
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/options/RecentChangesFilterWindow.java:69
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/options/RecentChangesOptionsWindow.java:68
@@ -760,58 +760,58 @@ msgstr "Afficher l'historique de la page dans le navigateur"
 msgid "Retrieving page content"
 msgstr "Récupération du contenu du la page"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:174
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:181
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:188
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:317
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:176
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:183
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:190
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:319
 msgid "Error loading the page"
 msgstr "Erreur au chargement de la page"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:174
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:176
 msgid "Page not found."
 msgstr "Page non trouvée."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:181
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:183
 msgid "No revisions found for this page."
 msgstr "Aucune révision trouvée pour cette page."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:188
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:190
 msgid "No content found for this page."
 msgstr "Pas de contenu trouvé pour cette page."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:250
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:252
 msgid "Saving page"
 msgstr "Enregistrement de la page"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:273
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:312
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:275
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:314
 msgid "Error saving the page"
 msgstr "Erreur à l'enregistrement de la page"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:273
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:275
 #, java-printf-format
 msgid "Result of the edit: %s"
 msgstr "Résultat de la modification : %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:298
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:300
 msgid "Marking errors as fixed"
 msgstr "Marquage des erreurs comme corrigées"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:306
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:308
 msgid "Error marking errors as fixed"
 msgstr "Erreur au marquage des erreurs comme corrigées"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:307
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:309
 #, java-printf-format
 msgid "Error marking errors as fixed: %s"
 msgstr "Erreur au marquage des erreurs comme corrigées : %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:312
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:314
 #, java-printf-format
 msgid "Error saving the page: %s"
 msgstr "Erreur à l'enregistrement de la page : %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:318
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/analysis/PageAnalysisPanel.java:320
 #, java-printf-format
 msgid "Error retrieving page content: %s"
 msgstr "Erreur à la récupération du contenu de la page : %s"
@@ -1045,67 +1045,67 @@ msgstr "Erreur à la récupération des pages"
 msgid "Error retrieving the pages: %s"
 msgstr "Erreur à la récupération des pages : %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:74
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:69
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftConfigWindow.java:52
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingActionWindow.java:66
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingConfigWindow.java:49
 msgid "User page"
 msgstr "Page utilisateur"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:82
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:77
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftConfigWindow.java:60
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingActionWindow.java:74
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingConfigWindow.java:53
 msgid "User talk page"
 msgstr "Page de discussion utilisateur"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:93
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:91
 msgid "Move to draft"
 msgstr "Déplacer vers le brouillon"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:98
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:96
 msgid "Confirm User Page Draft Action"
 msgstr "Confirmer l'action de déplacement au brouillon"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:194
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:192
 msgid "Please provide all required configuration elements."
 msgstr "Merci de renseigner tous les éléments de configuration requis."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:202
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:200
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingActionWindow.java:164
 msgid "Success"
 msgstr "Succès"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:203
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:201
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingActionWindow.java:165
 msgid "Action completed successfully"
 msgstr "Action terminée avec succès"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:205
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:203
 msgid "The user page has been moved to draft and replaced, and the talk page updated."
 msgstr "La page utilisateur a été déplacée vers le brouillon et remplacée, et la page de discussion mise à jour."
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:212
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:210
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingActionWindow.java:173
 #, java-printf-format
 msgid "Error updating pages: %s"
 msgstr "Erreur à la mise à jour de la page : %s"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:220
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:218
 msgid "Moving user page to draft"
 msgstr "Déplacement de la page utilisateur vers le brouillon"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:223
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:221
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingActionWindow.java:181
 msgid "Updating user page"
 msgstr "Mise à jour de la page utilisateur"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:226
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftActionWindow.java:224
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingActionWindow.java:184
 msgid "Updating user talk page"
 msgstr "Mise à jour de la page de discussion de l'utilisateur"
 
-#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftAction.java:128
+#: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagedraft/UserPageDraftAction.java:129
 #: wpcleaner-application/wpcleaner-application-gui/src/main/java/org/wpcleaner/application/gui/javafx/recentchanges/userpagehosting/UserPageHostingAction.java:124
 #, java-printf-format
 msgid "Error loading page contents: %s"
@@ -1458,12 +1458,12 @@ msgstr "Le raccourci n'a pas pu être créé : %s"
 msgid "Do you want to add a shortcut to WPCleaner NG on your desktop?"
 msgstr "Voulez-vous ajouter un raccourci vers WPCleaner NG sur votre bureau ?"
 
-#: wpcleaner-launcher/src/main/java/org/wpcleaner/launcher/Launcher.java:85
+#: wpcleaner-launcher/src/main/java/org/wpcleaner/launcher/Launcher.java:86
 #, java-printf-format
 msgid "The launcher failed: %s"
 msgstr "Le lanceur a échoué : %s"
 
-#: wpcleaner-launcher/src/main/java/org/wpcleaner/launcher/Launcher.java:106
+#: wpcleaner-launcher/src/main/java/org/wpcleaner/launcher/Launcher.java:107
 msgid "Shortcuts can only be created by the installed launcher."
 msgstr "Les raccourcis ne peuvent être créés que par le lanceur installé."
 
@@ -1589,15 +1589,20 @@ msgstr "Supprimer les balises %s"
 msgid "Compact links"
 msgstr "Compacter les liens"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a56x/a566/CheckAlgorithm566.java:105
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:146
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:201
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a523/CheckAlgorithm523.java:124
+msgid "First image"
+msgstr "Première image"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a51x/a513/ExternalLinkAnalyzer.java:168
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a56x/a566/CheckAlgorithm566.java:101
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:143
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:198
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/ExternalLinkAnalyzer.java:140
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a090/ExternalLinkAnalyzer.java:89
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a068/CheckAlgorithm068.java:110
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:122
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a082/CheckAlgorithm082.java:61
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:95
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a082/CheckAlgorithm082.java:60
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:96
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:397
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:398
 msgid "External Viewer"
@@ -1607,11 +1612,11 @@ msgstr "Visionneuse externe"
 msgid "Replace all"
 msgstr "Tout remplacer"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a028/CheckAlgorithm028.java:78
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a028/CheckAlgorithm028.java:75
 msgid "Table end"
 msgstr "Fin de tableau"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a025/CheckAlgorithm025.java:39
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a02x/a025/CheckAlgorithm025.java:38
 msgid "Fix all skipped title levels"
 msgstr "Corriger tous les niveaux de titre sautés"
 
@@ -1623,16 +1628,16 @@ msgstr "Mettre la catégorie en commentaire"
 msgid "Check category"
 msgstr "Vérifier la catégorie"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:45
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:44
 msgid "First title"
 msgstr "Premier titre"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:62
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:130
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:61
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:126
 msgid "Delete section"
 msgstr "Supprimer la section"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:63
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a092/DuplicateSections.java:62
 msgid "Kept title"
 msgstr "Titre conservé"
 
@@ -1648,12 +1653,12 @@ msgstr "Quel texte doit être affiché par le lien ?"
 msgid "Check all language links"
 msgstr "Vérifier tous les liens interlangues"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a078/CheckAlgorithm078.java:146
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a078/CheckAlgorithm078.java:143
 msgid "Kept reference list"
 msgstr "Liste des références conservée"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a07x/a079/CheckAlgorithm079.java:94
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:64
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:63
 msgid "Add a description..."
 msgstr "Ajouter une description..."
 
@@ -1670,19 +1675,19 @@ msgstr "Convertir en balise <ref>"
 msgid "Add a description and convert into <ref> tag"
 msgstr "Ajouter une description et convertir en balise <ref>"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:65
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:64
 msgid "What description would you like to use for the image?"
 msgstr "Quelle description souhaitez-vous utiliser pour l’image ?"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:70
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:69
 msgid "Add an alternate description..."
 msgstr "Ajouter une description alternative..."
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:71
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:70
 msgid "What alternate description would you like to use for the image?"
 msgstr "Quelle description alternative souhaitez-vous utiliser pour l’image ?"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:81
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a030/CheckAlgorithm030.java:80
 msgid "View image"
 msgstr "Ouvrir l’image"
 
@@ -1690,12 +1695,12 @@ msgstr "Ouvrir l’image"
 msgid "Expand"
 msgstr "Développer"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a037/CheckAlgorithm037.java:132
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a03x/a037/CheckAlgorithm037.java:129
 msgid "Add DEFAULTSORT"
 msgstr "Ajouter DEFAULTSORT"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a055/NestedSmallTags.java:164
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a003/CheckAlgorithm003.java:103
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a00x/a003/CheckAlgorithm003.java:99
 msgid "Close tag"
 msgstr "Fermer la balise"
 
@@ -1703,7 +1708,7 @@ msgstr "Fermer la balise"
 msgid "Fix all titles"
 msgstr "Corriger tous les titres"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a052/CheckAlgorithm052.java:44
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a052/CheckAlgorithm052.java:42
 msgid "Move all categories after the last title"
 msgstr "Déplacer toutes les catégories après le dernier titre"
 
@@ -1712,7 +1717,7 @@ msgid "Remove breaks in list"
 msgstr "Supprimer les sauts de ligne dans les listes"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a059/CheckAlgorithm059.java:56
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a045/CheckAlgorithm045.java:38
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a045/CheckAlgorithm045.java:37
 msgid "Delete all"
 msgstr "Tout supprimer"
 
@@ -1720,11 +1725,11 @@ msgstr "Tout supprimer"
 msgid "Fix all bold headlines"
 msgstr "Corriger tous les titres en gras"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:76
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:74
 msgid "Remove all links to title (first in bold)"
 msgstr "Supprimer tous les liens vers le titre (le premier en gras)"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:78
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a04x/a048/CheckAlgorithm048.java:76
 msgid "Remove all links to title"
 msgstr "Supprimer tous les liens vers le titre"
 
@@ -1732,17 +1737,17 @@ msgstr "Supprimer tous les liens vers le titre"
 msgid "Decrease the level of titles before the first title of a lower level"
 msgstr "Diminuer le niveau des titres précédant le premier titre de niveau inférieur"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:88
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:89
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:598
 msgid "Give a name to the <ref> tag"
 msgstr "Donner un nom à la balise <ref>"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:89
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:90
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:599
 msgid "What name would you like to use for the <ref> tag ?"
 msgstr "Quel nom souhaitez-vous utiliser pour la balise <ref> ?"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:107
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:108
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:429
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:433
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:522
@@ -1750,30 +1755,30 @@ msgstr "Quel nom souhaitez-vous utiliser pour la balise <ref> ?"
 msgid "Name the reference from template parameter"
 msgstr "Nommer la référence à partir d’un paramètre de modèle"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:118
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/UnnamedReferenceSuggestions.java:119
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:489
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:550
 msgid "Generate a reference name"
 msgstr "Générer un nom de référence"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:196
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:197
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:155
 msgid "Same reference"
 msgstr "Même référence"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:201
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:202
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:156
 msgid "List of references"
 msgstr "Liste de références"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:215
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081.java:216
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:64
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:296
 #: wpcleaner-lib/wpcleaner-lib-check/src/test/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a081/CheckAlgorithm081Test.java:332
 msgid "Kept reference"
 msgstr "Référence conservée"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:129
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a08x/a084/CheckAlgorithm084.java:125
 #, java-printf-format
 msgid "Add %s"
 msgstr "Ajouter %s"
@@ -1901,7 +1906,7 @@ msgstr "Zone d’usage privé A"
 msgid "Private use area B"
 msgstr "Zone d’usage privé B"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a016/CheckAlgorithm016.java:131
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a016/CheckAlgorithm016.java:127
 msgid "Remove all control characters"
 msgstr "Supprimer tous les caractères de contrôle"
 
@@ -1909,7 +1914,7 @@ msgstr "Supprimer tous les caractères de contrôle"
 msgid "Remove surrounding brackets"
 msgstr "Supprimer les crochets autour"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a017/CheckAlgorithm017.java:119
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a01x/a017/CheckAlgorithm017.java:115
 msgid "Kept category"
 msgstr "Catégorie conservée"
 
@@ -1921,7 +1926,7 @@ msgstr "Augmenter le niveau des titres à partir du premier titre de niveau 1"
 msgid "Replace all pipe magic words"
 msgstr "Remplacer tous les mots magiques {{!}}"
 
-#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a1xx/a10x/a100/CheckAlgorithm100.java:124
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a1xx/a10x/a100/CheckAlgorithm100.java:120
 msgid "List item start"
 msgstr "Début d'élément de liste"
 
