@@ -97,6 +97,9 @@ jobs:
 
   build-macos:
 
+    # macOS arm64 runners are scarce: building on both the pull request and the merge doubled the demand
+    # and the job was often cancelled before getting a runner
+    if: github.event_name == 'push'
     runs-on: macos-latest
     permissions:
       contents: read
