@@ -10,8 +10,8 @@
 
   check_wiki_tool.py config <number> <wiki>...
       Check Wiki settings of the error on each wiki, the WPCleanerNG/Configuration/NNN page,
-      and a YAML draft for that page (lines like Template|parameter are drafted as
-      template/parameters pairs, to adapt to what the algorithm reads). <wiki> is a Check Wiki code like enwiki or frwiki
+      and a YAML draft for that page (lines like Template|parameter|values are drafted as
+      template/group/parameters/values entries, to adapt to what the algorithm reads). <wiki> is a Check Wiki code like enwiki or frwiki
       (host <language>.wikipedia.org), or <code>=<host> for other wikis.
 """
 
@@ -154,16 +154,32 @@ def yaml_flow_list(elements):
     return f"[{', '.join(yaml_scalar(element, True) for element in elements)}]"
 
 
+def split_names(element):
+    return [name.strip() for name in element.split(",") if name.strip()]
+
+
+def yaml_names(elements):
+    return yaml_flow_list(elements) if len(elements) > 1 else yaml_scalar(elements[0])
+
+
 def yaml_template_parameters(name, value_lines):
     lines = [
-        f"# TODO: template parameters found in {name}, check the parameter and fields read by the algorithm",
+        f"# TODO: lines of {name} read as template|parameters|values, check the fields read by the algorithm",
         f"{name}:",
     ]
     for line in value_lines:
-        template, *names = [element for element in split_elements(line) if element]
-        lines.append(f"  - template: {yaml_scalar(template)}")
-        if names:
-            lines.append(f"    parameters: {yaml_flow_list(names)}")
+        template_element, *elements = [element for element in split_elements(line) if element]
+        names = split_names(template_element)
+        fields = [
+            ("template", [element for element in names if not element.startswith("+")]),
+            ("group", [element[1:].strip() for element in names if element.startswith("+")]),
+            ("parameters", split_names(elements[0]) if elements else []),
+        ]
+        entry = [f"{field}: {yaml_names(values)}" for field, values in fields if values]
+        if len(elements) > 1:
+            entry.append(f"values: {yaml_flow_list(elements[1:])}")
+        lines.append(f"  - {entry[0]}")
+        lines += [f"    {field}" for field in entry[1:]]
     return lines
 
 
