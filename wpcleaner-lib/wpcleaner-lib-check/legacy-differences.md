@@ -612,3 +612,10 @@ One section per error, in number order. Add or update the section of an error in
 - `''` in a format requires a quote in the value. Legacy skipped it without checking the value.
 - Formats that cannot be read (quote or `{{` not closed) are ignored, and are not listed in the suggestions.
 - Suggestions: the expected formats, as information, as in legacy.
+
+## 522 – empty title
+
+- A title is empty when its text holds only spaces, comments and empty nowiki tags (`<nowiki />`, `<nowiki> </nowiki>`), as in legacy.
+- A nowiki tag with text (`== <nowiki>a</nowiki> ==`) makes the title not empty. Legacy skipped every nowiki tag, whatever its content, and reported the title.
+- An equal sign left in the text of the title (`== = ==`, `=== ==`, `====`) is text displayed by MediaWiki, so the title is not reported. Legacy stopped at the first equal sign and reported these titles. This will cause differences in the bot comparison.
+- Suggestion as in legacy: remove the title with its line break, never automatic.
