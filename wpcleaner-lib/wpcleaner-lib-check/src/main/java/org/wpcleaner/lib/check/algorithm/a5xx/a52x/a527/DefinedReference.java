@@ -9,9 +9,10 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.lib.check.algorithm.reference.Reference;
+import org.wpcleaner.lib.check.algorithm.reference.ReferenceName;
 
 record DefinedReference(
-    ReferenceKey key, CompleteTagElement element, String rawContent, String text) {
+    ReferenceName name, CompleteTagElement element, String rawContent, String text) {
 
   static Optional<DefinedReference> of(final PageAnalysis analysis, final Reference reference) {
     if (reference.name() == null
@@ -24,11 +25,7 @@ record DefinedReference(
       return Optional.empty();
     }
     return Optional.of(
-        new DefinedReference(
-            new ReferenceKey(reference.group(), reference.name()),
-            element,
-            rawContent,
-            analysis.getText()));
+        new DefinedReference(ReferenceName.of(reference), element, rawContent, analysis.getText()));
   }
 
   String content() {
