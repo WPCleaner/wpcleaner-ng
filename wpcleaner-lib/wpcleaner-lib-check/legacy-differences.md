@@ -702,3 +702,14 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The areas reported are the nested reference tags (from their start tag to their end tag, or the whole self-closing tag) and the prohibited templates found inside a reference.
 - The prohibited templates are read from the `templates` parameter, completed by the template groups named in the `groups` parameter (in the legacy parameter, group names are prefixed by `+`); the group definitions come from the `template_groups` general parameter of the wiki.
 - These differences may appear in the bot comparison.
+
+## 532 – Missing end tag
+
+- Tags are paired by the page analysis (the last start tag with the next end tag of the same name); every start tag of the checked types (`abbr`, `b`, `big`, `blockquote`, `center`, `code`, `div`, `em`, `font`, `h1` to `h9`, `i`, `li`, `ol`, `p`, `s`, `small`, `span`, `strike`, `strong`, `sub`, `sup`, `table`, `td`, `tr`, `tt`, `u`, `ul`) left without end tag is reported, outside comments, `<nowiki>`, `<pre>`, `<score>` and other tags without wiki content.
+- The replacements come from the same contexts as legacy, tried in the same order: tag with only an `id` attribute, link text, image description, table cell, list item, title, template parameter, then two identical tags in a row; the area is then reduced (spaces, comments, surrounding tags and surrounding bold or italic) and the end tag is added at the end of the area, automatically only when the area is balanced for bold and italic, does not contain the same tag nor the text of its name, and has some content.
+- Not ported: the contexts of gallery image descriptions, HTML lists, tags inside other tags and last line of the text (the tags are still reported, without those replacements), the `<center>` closed rather than deleted in a table cell when error 541 is active, the safe-text check of the attributes of the start of a table, and the check that a tag may be left open.
+- The legacy test of an area that must not be crossed by an element (`areInSameArea`) is replaced by a check that no template, parameter, function, link, image, table, table cell or complete tag is partly inside the area.
+- A previous tag of the same name closed by the end tag of a tag at the end of its area must itself have no end tag; legacy count of apostrophes that could loop on some texts is fixed.
+- Not ported: the global fix of legacy.
+- `<tt>` is now a known HTML tag of the page analysis.
+- These differences may appear in the bot comparison.
