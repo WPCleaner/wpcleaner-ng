@@ -648,3 +648,13 @@ One section per error, in number order. Add or update the section of an error in
 - Same rules as legacy otherwise: main namespace only, only the outermost useless span of nested spans, attributes of the wiki (language, direction) or with an empty value are useless but never removed automatically, and the removal is automatic only when all attributes are translation tool garbage (`class="cx-segment"`, `data-segmentid`, `contenteditable`).
 - An anchor template replacement is automatic only for a span whose only attribute is an `id` not starting with `mw` or `cite`, with an anchor template flagged as automatic.
 - These differences may appear in the bot comparison.
+
+## 526 – incorrect date link
+
+- Legacy reported a link followed by `{` (a help request template already added) as a warning; it is a plain error here, without levels.
+- The years are read as numbers up to `max_length` digits, capped at 18 digits, so that a large `max_length` can't overflow.
+- Not ported: the `abuse_filter` and `dump_analysis` parameters and the special list of pages built from them.
+- `min_length`, `max_length`, `min_below` and `min_above` keep the legacy defaults (3, 4, 1, 1). In YAML, `ask_help` entries give a `label` and a `text`.
+- Same rules as legacy otherwise: the displayed text is a year followed only by spaces or `.,:;`, the target starts with a year followed only by a space and words without digits, the error extends over the letters and digits following a link whose text is a year alone, and the replacement completing the year (`[[2005|200]]5`) is automatic.
+- A help request is automatic only for the first `ask_help` entry, when its text is a template, in the main namespace, with a character other than `{` after the link, and a link target without `#`, `(` or `)` and without text glued to the link. Legacy also required the page to be an article, which the main namespace test now covers, and failed with an exception when the glued text ended the page.
+- These differences may appear in the bot comparison.
