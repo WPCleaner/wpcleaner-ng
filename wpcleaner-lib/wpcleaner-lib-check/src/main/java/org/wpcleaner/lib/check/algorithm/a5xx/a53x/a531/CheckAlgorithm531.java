@@ -14,7 +14,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.ClosedTagElement;
-import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -77,16 +76,9 @@ public class CheckAlgorithm531 implements CheckAlgorithm {
     }
     return analysis.getTemplates().stream()
         .filter(template -> prohibitedTemplates.contains(template.title()))
-        .filter(template -> isInsideOne(template, references))
+        .filter(template -> template.isInsideOne(references))
         .map(CheckAlgorithm531::createError)
         .toList();
-  }
-
-  private static boolean isInsideOne(
-      final TemplateElement template, final List<ClosedTagElement> references) {
-    return references.stream()
-        .anyMatch(
-            reference -> reference.begin() < template.begin() && template.end() <= reference.end());
   }
 
   private Set<PageTitle> findProhibitedTemplates(final PageAnalysis analysis) {
