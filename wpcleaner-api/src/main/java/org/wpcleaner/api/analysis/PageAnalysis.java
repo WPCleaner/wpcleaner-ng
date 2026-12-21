@@ -5,11 +5,14 @@ package org.wpcleaner.api.analysis;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
@@ -168,6 +171,16 @@ public final class PageAnalysis {
 
   public Optional<PageTitle> normalizeTitle(final String name, final int defaultNamespace) {
     return titleNormalizer.normalize(name, defaultNamespace);
+  }
+
+  public Optional<PageTitle> normalizeTemplateTitle(final String name) {
+    return normalizeTitle(name, CommonNamespaces.TEMPLATE.id);
+  }
+
+  public Set<PageTitle> normalizeTemplateTitles(final Collection<String> names) {
+    return names.stream()
+        .flatMap(name -> normalizeTemplateTitle(name).stream())
+        .collect(Collectors.toUnmodifiableSet());
   }
 
   public String getText() {

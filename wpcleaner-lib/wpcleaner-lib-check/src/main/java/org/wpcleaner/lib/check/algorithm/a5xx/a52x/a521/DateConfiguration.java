@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
 import org.wpcleaner.lib.check.configuration.TemplateParameterValues;
@@ -51,7 +50,7 @@ record DateConfiguration(List<TemplateDateFormats> templateFormats, List<String>
     templateFormats.forEach(
         formats ->
             analysis
-                .normalizeTitle(formats.template(), CommonNamespaces.TEMPLATE.id)
+                .normalizeTemplateTitle(formats.template())
                 .ifPresent(
                     title ->
                         formatsByTemplate

@@ -20,7 +20,6 @@ import org.wpcleaner.api.analysis.comment.CommentedText;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
@@ -62,7 +61,7 @@ final class UnnamedReferenceSuggestions {
     templateParameters.forEach(
         (template, parameters) ->
             analysis
-                .normalizeTitle(template, CommonNamespaces.TEMPLATE.id)
+                .normalizeTemplateTitle(template)
                 .ifPresent(
                     title ->
                         normalized.merge(title, parameters, UnnamedReferenceSuggestions::concat)));

@@ -8,12 +8,10 @@ package org.wpcleaner.lib.check.algorithm.toc;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 
 public final class TablesOfContents {
@@ -36,9 +34,7 @@ public final class TablesOfContents {
   private static Stream<Element> findTocTemplates(
       final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
     final Set<PageTitle> tocTemplates =
-        configuration.getStrings(PARAMETER_TEMPLATES).stream()
-            .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-            .collect(Collectors.toSet());
+        analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_TEMPLATES));
     return analysis.getTemplates().stream()
         .filter(template -> tocTemplates.contains(template.title()))
         .map(Element.class::cast);

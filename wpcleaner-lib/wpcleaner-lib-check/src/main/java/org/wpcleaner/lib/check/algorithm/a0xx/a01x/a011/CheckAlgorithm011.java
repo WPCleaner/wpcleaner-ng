@@ -11,7 +11,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -229,8 +228,7 @@ public class CheckAlgorithm011 implements CheckAlgorithm {
   }
 
   private static boolean hasMathTemplate(final PageAnalysis analysis) {
-    final PageTitle math =
-        analysis.normalizeTitle(MATH_TEMPLATE, CommonNamespaces.TEMPLATE.id).orElse(null);
+    final PageTitle math = analysis.normalizeTemplateTitle(MATH_TEMPLATE).orElse(null);
     return analysis.getTemplates().stream().anyMatch(template -> template.title().equals(math));
   }
 

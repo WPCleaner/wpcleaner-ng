@@ -14,7 +14,6 @@ import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
@@ -97,7 +96,7 @@ final class IncorrectIsbnFinder {
         .anyMatch(
             fields ->
                 analysis
-                        .normalizeTitle(fields.getFirst(), CommonNamespaces.TEMPLATE.id)
+                        .normalizeTemplateTitle(fields.getFirst())
                         .filter(template.title()::equals)
                         .isPresent()
                     && name.trim().equals(fields.get(1))

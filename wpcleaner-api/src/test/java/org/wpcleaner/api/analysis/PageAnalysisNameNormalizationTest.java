@@ -5,6 +5,8 @@ package org.wpcleaner.api.analysis;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.List;
+import java.util.Set;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,23 @@ class PageAnalysisNameNormalizationTest {
             new PageTitle(10, "Infobox Pays"),
             new PageTitle(10, "X"),
             new PageTitle(10, "X"));
+  }
+
+  @DisplayName("should normalize configured template names in the template namespace")
+  @Test
+  void normalizeTemplateTitles() {
+    // GIVEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("");
+
+    // WHEN
+    final Set<PageTitle> titles =
+        analysis.normalizeTemplateTitles(
+            List.of(" cite_web ", "", "  ", "Modèle:Infobox", "Utilisatrice:Bob", "A|B"));
+
+    // THEN
+    Assertions.assertThat(titles)
+        .containsExactlyInAnyOrder(
+            new PageTitle(10, "Cite web"), new PageTitle(10, "Infobox"), new PageTitle(2, "Bob"));
   }
 
   @DisplayName("should normalize transclusions of pages in other namespaces")
