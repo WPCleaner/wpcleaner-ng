@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.image.ImageElement;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.internallink.InternalLinkBuilder;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.lib.check.CheckError;
@@ -19,7 +20,6 @@ import org.wpcleaner.lib.check.algorithm.TextExclusions.Area;
 
 record UnpairedBrackets(PageAnalysis analysis, SingleBrackets singleBrackets) {
 
-  private static final String ALTERNATE_TEXT = "img_alt";
   private static final int LINK_END_LENGTH = 2;
 
   List<CheckError> analyze(final int algorithm) {
@@ -59,7 +59,7 @@ record UnpairedBrackets(PageAnalysis analysis, SingleBrackets singleBrackets) {
   private Optional<ElementReplacement> analyzeImage(final ImageElement image) {
     final String text = analysis.getText();
     final List<Area> areas =
-        Stream.of(image.findCaption(), image.findParameter(ALTERNATE_TEXT))
+        Stream.of(image.findCaption(), image.findParameter(ImageParameter.ALT))
             .flatMap(Optional::stream)
             .map(parameter -> new Area(parameter.begin(), parameter.end()))
             .sorted(Comparator.comparingInt(Area::begin))

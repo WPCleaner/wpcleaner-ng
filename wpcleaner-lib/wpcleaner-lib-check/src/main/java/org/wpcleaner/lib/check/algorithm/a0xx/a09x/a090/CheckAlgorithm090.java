@@ -39,7 +39,6 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
   private static final String PARAMETER_LINK_TEMPLATES = "link_templates";
   private static final String PARAMETER_OLDID_TEMPLATES = "oldid_templates";
   private static final String PARAMETER_PREFIX_INDEX_TEMPLATES = "prefix_index_templates";
-  private static final String IMAGE_LINK = "img_link";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final SpecialPageRepository specialPageRepository;
@@ -81,13 +80,13 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
         .getImages()
         .forEach(
             image ->
-                analyzeImage(analysis, image.title(), image.findParameter(IMAGE_LINK))
+                analyzeImage(analysis, image.title(), image.findParameter(ImageParameter.LINK))
                     .ifPresent(errors::add));
     analysis.getGalleries().stream()
         .flatMap(gallery -> gallery.images().stream())
         .forEach(
             image ->
-                analyzeImage(analysis, image.title(), image.findParameter(IMAGE_LINK))
+                analyzeImage(analysis, image.title(), image.findParameter(ImageParameter.LINK))
                     .ifPresent(errors::add));
     analysis.getInternalLinks().stream()
         .filter(link -> isLinkToHost(analysis, link))

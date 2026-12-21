@@ -23,7 +23,6 @@ import org.wpcleaner.lib.check.TextInput;
 public class CheckAlgorithm030 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 30;
-  private static final String ALTERNATE_DESCRIPTION = "img_alt";
   private static final String IMAGE_END = "]]";
   private static final String PARAMETER_SEPARATOR = "|";
   private static final String ALTERNATE_DESCRIPTION_PREFIX = "alt=";
@@ -42,8 +41,7 @@ public class CheckAlgorithm030 implements CheckAlgorithm {
     return analysis.getImages().stream()
         .filter(image -> isBlank(image.findCaption().map(ImageParameter::value)))
         .filter(
-            image ->
-                isBlank(image.findParameter(ALTERNATE_DESCRIPTION).map(ImageParameter::argument)))
+            image -> isBlank(image.findParameter(ImageParameter.ALT).map(ImageParameter::argument)))
         .map(image -> createError(analysis, image))
         .toList();
   }
@@ -69,9 +67,7 @@ public class CheckAlgorithm030 implements CheckAlgorithm {
                 GT._T("Add an alternate description..."),
                 GT._T("What alternate description would you like to use for the image?"),
                 createPrefix(
-                        text,
-                        image,
-                        parameter -> !ALTERNATE_DESCRIPTION.equals(parameter.magicWord()))
+                        text, image, parameter -> !ImageParameter.ALT.equals(parameter.magicWord()))
                     + PARAMETER_SEPARATOR
                     + ALTERNATE_DESCRIPTION_PREFIX,
                 IMAGE_END,

@@ -16,6 +16,7 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
@@ -40,7 +41,6 @@ record UnclosedLinks(
   private static final char PIPE = '|';
   private static final String LINK_BREAKERS = "\n[{";
   private static final String LINK_ENDS = "]}";
-  private static final String IMAGE_LINK = "img_link";
   private static final String DEFAULT_IMAGE_LINK = "link=$1";
   private static final String MAGIC_WORD_VALUE = "$1";
 
@@ -167,7 +167,7 @@ record UnclosedLinks(
     if (pipe < 0
         || !text.substring(pipe + 1, image.begin()).isBlank()
         || !text.startsWith(LINK_END, image.end())
-        || image.findParameter(IMAGE_LINK).isPresent()) {
+        || image.findParameter(ImageParameter.LINK).isPresent()) {
       return Optional.empty();
     }
     final String target = text.substring(bracketsEnd, pipe).trim();
@@ -176,7 +176,7 @@ record UnclosedLinks(
     }
     final String imageLink =
         analysis
-            .getMagicWord(IMAGE_LINK)
+            .getMagicWord(ImageParameter.LINK)
             .flatMap(magicWord -> magicWord.aliases().stream().findFirst())
             .orElse(DEFAULT_IMAGE_LINK)
             .replace(MAGIC_WORD_VALUE, target);

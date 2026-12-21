@@ -7,6 +7,7 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a53x.a534;
 
 import java.util.List;
 import java.util.stream.Stream;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 
 final class KnownMistakes {
 
@@ -37,11 +38,12 @@ final class KnownMistakes {
   static final List<OptionSuggestion> ALL =
       Stream.of(
               NON_EXISTING_OPTIONS.stream().map(text -> OptionSuggestion.removal(text, true)),
-              replacements("img_border", "border", false, "bordo", "rand"),
-              replacements("img_center", "center", true, "align=center", "align:center", "centro"),
-              replacements("img_frameless", "frameless", true, "rahmenlos", "безрамки"),
+              replacements(ImageParameter.BORDER, "border", false, "bordo", "rand"),
               replacements(
-                  "img_left",
+                  ImageParameter.CENTER, "center", true, "align=center", "align:center", "centro"),
+              replacements(ImageParameter.FRAMELESS, "frameless", true, "rahmenlos", "безрамки"),
+              replacements(
+                  ImageParameter.LEFT,
                   "left",
                   true,
                   "align=left",
@@ -55,7 +57,7 @@ final class KnownMistakes {
                   "ліворуч",
                   "שמאל"),
               replacements(
-                  "img_right",
+                  ImageParameter.RIGHT,
                   "right",
                   true,
                   "align=right",
@@ -101,7 +103,7 @@ final class KnownMistakes {
                   "дясно",
                   "справа"),
               replacements(
-                  "img_thumbnail",
+                  ImageParameter.THUMBNAIL,
                   "thumb",
                   true,
                   "mini",
@@ -119,7 +121,7 @@ final class KnownMistakes {
                   "мини",
                   "ממוזער"),
               replacements(
-                  "img_upright",
+                  ImageParameter.UPRIGHT,
                   "upright",
                   true,
                   "align=upright",

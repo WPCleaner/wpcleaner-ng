@@ -51,16 +51,16 @@ final class DuplicateOptions {
         keepLast
             ? parameters.subList(0, parameters.size() - 1)
             : parameters.subList(1, parameters.size());
-    final boolean commentRemovedValues = ImageOptionKinds.ALT.equals(kept.magicWord());
+    final boolean commentRemovedValues = ImageParameter.ALT.equals(kept.magicWord());
     return IntStream.range(0, removed.size())
         .boxed()
         .flatMap(index -> errors(kept, removed, index, commentRemovedValues));
   }
 
   private static boolean isLastOneKept(final ImageParameter first) {
-    return ImageOptionKinds.ALT.equals(first.magicWord())
-        || ImageOptionKinds.UPRIGHT.equals(first.magicWord())
-        || ImageOptionKinds.WIDTH.equals(first.magicWord());
+    return ImageParameter.ALT.equals(first.magicWord())
+        || ImageParameter.UPRIGHT.equals(first.magicWord())
+        || ImageParameter.WIDTH.equals(first.magicWord());
   }
 
   private Stream<CheckError> errors(
@@ -107,8 +107,8 @@ final class DuplicateOptions {
       return true;
     }
     return switch (magicWord) {
-      case ImageOptionKinds.ALT -> !argument.isBlank();
-      case ImageOptionKinds.WIDTH -> WIDTH_VALUE.matcher(argument.strip()).matches();
+      case ImageParameter.ALT -> !argument.isBlank();
+      case ImageParameter.WIDTH -> WIDTH_VALUE.matcher(argument.strip()).matches();
       default -> true;
     };
   }

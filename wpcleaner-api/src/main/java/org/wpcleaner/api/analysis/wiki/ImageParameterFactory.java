@@ -20,15 +20,21 @@ final class ImageParameterFactory {
   private static final String MAGIC_WORD_PREFIX = "img_";
   private static final String ARGUMENT_PLACEHOLDER = "$1";
   private static final Set<String> GALLERY_MAGIC_WORDS =
-      Set.of("img_alt", "img_class", "img_lang", "img_link", "img_page", "img_width");
+      Set.of(
+          ImageParameter.ALT,
+          ImageParameter.CLASS,
+          ImageParameter.LANG,
+          ImageParameter.LINK,
+          ImageParameter.PAGE,
+          ImageParameter.WIDTH);
   private static final Pattern NUMERIC =
       Pattern.compile("[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?");
   private static final Pattern ANY = Pattern.compile(".*", Pattern.DOTALL);
   private static final Map<String, Pattern> ARGUMENT_PATTERNS =
       Map.of(
-          "img_width", Pattern.compile("\\d*(x\\d*)?\\s*(px)?\\s*"),
-          "img_page", NUMERIC,
-          "img_upright", NUMERIC);
+          ImageParameter.WIDTH, Pattern.compile("\\d*(x\\d*)?\\s*(px)?\\s*"),
+          ImageParameter.PAGE, NUMERIC,
+          ImageParameter.UPRIGHT, NUMERIC);
 
   private final List<MagicWord> imageMagicWords;
 

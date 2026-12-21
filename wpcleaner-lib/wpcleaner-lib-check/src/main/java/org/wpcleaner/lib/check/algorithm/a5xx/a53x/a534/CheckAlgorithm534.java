@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.image.ImageElement;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 
@@ -60,7 +61,7 @@ public class CheckAlgorithm534 implements CheckAlgorithm {
 
   private static List<String> uprightPrefixes(final PageAnalysis analysis) {
     return analysis
-        .getMagicWord("img_upright")
+        .getMagicWord(ImageParameter.UPRIGHT)
         .map(
             magicWord ->
                 magicWord.aliases().stream()

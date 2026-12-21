@@ -41,7 +41,6 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
   private static final String PARAMETER_LINK_TEMPLATES = "link_templates";
   private static final String PARAMETER_ONLY_LANGUAGE = "only_language";
   private static final String PARAMETER_ONLY_LOCAL = "only_local";
-  private static final String IMAGE_LINK = "img_link";
   private static final char PIPE = '|';
   private static final char NAMESPACE_SEPARATOR = ':';
   private static final char FRAGMENT = '#';
@@ -87,13 +86,21 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         .getImages()
         .forEach(
             image ->
-                analyzeImage(analysis, interwikis, image.title(), image.findParameter(IMAGE_LINK))
+                analyzeImage(
+                        analysis,
+                        interwikis,
+                        image.title(),
+                        image.findParameter(ImageParameter.LINK))
                     .ifPresent(errors::add));
     analysis.getGalleries().stream()
         .flatMap(gallery -> gallery.images().stream())
         .forEach(
             image ->
-                analyzeImage(analysis, interwikis, image.title(), image.findParameter(IMAGE_LINK))
+                analyzeImage(
+                        analysis,
+                        interwikis,
+                        image.title(),
+                        image.findParameter(ImageParameter.LINK))
                     .ifPresent(errors::add));
     analysis
         .getExternalLinks()
