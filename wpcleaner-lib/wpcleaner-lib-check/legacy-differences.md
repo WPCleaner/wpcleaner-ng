@@ -720,3 +720,14 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The replacement is automatic and keeps only one colon, removing the spaces before the extra colons and all the extra colons, as in legacy.
 - Not ported: the list of pages of the Linter category `multi-colon-escape`, available in the Linter lists.
 - These differences may appear in the bot comparison.
+
+## 534 – Bogus image options
+
+- Image options come from the page analysis: an `upright` value that is not numeric, which the analysis reads as a description, is recognized again from the prefix of the `upright` aliases of the wiki.
+- Option names are case-sensitive as in MediaWiki; legacy reported `Thumb` like other mistakes.
+- The error range includes the pipe before the option, so a removal deletes the pipe too, and a replacement starts with a pipe.
+- `border` is independent of the frame formats (`thumb`, `frame`, `frameless`), while legacy considered `thumb|border` as two formats.
+- A description kept (the last one) is shown as a related area, as there is no warning or correct level.
+- The check of unsafe content for automatic replacements is simplified: an image containing `{{`, `{|` or a tag such as `ref`, `math` or `nowiki` is not corrected automatically.
+- Not ported: the list of pages of the Linter category `bogus-image-options`.
+- These differences may appear in the bot comparison.
