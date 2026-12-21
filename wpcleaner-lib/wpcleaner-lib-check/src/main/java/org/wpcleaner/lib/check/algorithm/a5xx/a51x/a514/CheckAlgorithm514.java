@@ -100,9 +100,7 @@ public class CheckAlgorithm514 implements CheckAlgorithm {
         checkWikiRepository
             .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
             .getTemplateParameterLists(
-                PARAMETER_REF_BY_TEMPLATE,
-                TemplateGroups.of(
-                    wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS)));
+                PARAMETER_REF_BY_TEMPLATE, TemplateGroups.of(wpcleanerConfiguration));
     if (namesByTemplate.isEmpty()) {
       return Set.of();
     }

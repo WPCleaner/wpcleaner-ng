@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
+import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 
 public record TemplateGroups(Map<String, Set<String>> groups) {
 
@@ -28,6 +30,10 @@ public record TemplateGroups(Map<String, Set<String>> groups) {
             .collect(
                 Collectors.toUnmodifiableMap(
                     Map.Entry::getKey, entry -> Set.copyOf(entry.getValue())));
+  }
+
+  public static TemplateGroups of(final WPCleanerConfiguration wpcleanerConfiguration) {
+    return of(wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS));
   }
 
   public static TemplateGroups of(final List<String> lines) {
