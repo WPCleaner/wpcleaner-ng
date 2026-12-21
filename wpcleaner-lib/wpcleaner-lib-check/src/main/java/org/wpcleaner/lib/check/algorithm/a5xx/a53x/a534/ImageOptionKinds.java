@@ -7,53 +7,53 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a53x.a534;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 
 final class ImageOptionKinds {
 
-  static final String ALT = "img_alt";
-  static final String UPRIGHT = "img_upright";
-  static final String WIDTH = "img_width";
-  static final Set<String> FRAME_FORMATS = Set.of("img_frameless", "img_framed", "img_thumbnail");
+  static final Set<String> FRAME_FORMATS =
+      Set.of(ImageParameter.FRAMELESS, ImageParameter.FRAMED, ImageParameter.THUMBNAIL);
   static final Set<String> HORIZONTAL_ALIGNMENTS =
-      Set.of("img_center", "img_left", "img_none", "img_right");
+      Set.of(ImageParameter.CENTER, ImageParameter.LEFT, ImageParameter.NONE, ImageParameter.RIGHT);
   static final Set<String> VERTICAL_ALIGNMENTS =
       Set.of(
-          "img_baseline",
-          "img_bottom",
-          "img_middle",
-          "img_sub",
-          "img_super",
-          "img_text_bottom",
-          "img_text_top",
-          "img_top");
+          ImageParameter.BASELINE,
+          ImageParameter.BOTTOM,
+          ImageParameter.MIDDLE,
+          ImageParameter.SUB,
+          ImageParameter.SUPER,
+          ImageParameter.TEXT_BOTTOM,
+          ImageParameter.TEXT_TOP,
+          ImageParameter.TOP);
   static final List<String> SUGGESTED =
       List.of(
-          ALT,
-          "img_baseline",
-          "img_border",
-          "img_bottom",
-          "img_center",
-          "img_class",
-          "img_framed",
-          "img_frameless",
-          "img_lang",
-          "img_left",
-          "img_link",
-          "img_lossy",
-          "img_manualthumb",
-          "img_middle",
-          "img_none",
-          "img_page",
-          "img_right",
-          "img_sub",
-          "img_super",
-          "img_text_bottom",
-          "img_text_top",
-          "img_thumbnail",
-          "img_top",
-          UPRIGHT,
-          WIDTH);
+          ImageParameter.ALT,
+          ImageParameter.BASELINE,
+          ImageParameter.BORDER,
+          ImageParameter.BOTTOM,
+          ImageParameter.CENTER,
+          ImageParameter.CLASS,
+          ImageParameter.FRAMED,
+          ImageParameter.FRAMELESS,
+          ImageParameter.LANG,
+          ImageParameter.LEFT,
+          ImageParameter.LINK,
+          ImageParameter.LOSSY,
+          ImageParameter.MANUAL_THUMB,
+          ImageParameter.MIDDLE,
+          ImageParameter.NONE,
+          ImageParameter.PAGE,
+          ImageParameter.RIGHT,
+          ImageParameter.SUB,
+          ImageParameter.SUPER,
+          ImageParameter.TEXT_BOTTOM,
+          ImageParameter.TEXT_TOP,
+          ImageParameter.THUMBNAIL,
+          ImageParameter.TOP,
+          ImageParameter.UPRIGHT,
+          ImageParameter.WIDTH);
 
   private ImageOptionKinds() {}
 
@@ -65,7 +65,7 @@ final class ImageOptionKinds {
     if (first == null || second == null) {
       return false;
     }
-    return List.of(FRAME_FORMATS, HORIZONTAL_ALIGNMENTS, VERTICAL_ALIGNMENTS).stream()
+    return Stream.of(FRAME_FORMATS, HORIZONTAL_ALIGNMENTS, VERTICAL_ALIGNMENTS)
         .anyMatch(group -> group.contains(first) && group.contains(second));
   }
 }

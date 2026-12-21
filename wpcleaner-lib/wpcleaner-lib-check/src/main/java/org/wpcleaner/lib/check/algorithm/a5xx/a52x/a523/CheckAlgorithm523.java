@@ -33,8 +33,6 @@ public class CheckAlgorithm523 implements CheckAlgorithm {
   private static final int ALGORITHM_NUMBER = 523;
   private static final String PARAMETER_MIN_SIZE = "min_size";
   private static final int DEFAULT_MIN_SIZE = 64;
-  private static final String IMAGE_WIDTH = "img_width";
-  private static final String IMAGE_PAGE = "img_page";
   private static final Pattern WIDTH_DIGITS = Pattern.compile("\\s*(\\d+)");
   private static final String SVG_EXTENSION = ".svg";
 
@@ -85,12 +83,12 @@ public class CheckAlgorithm523 implements CheckAlgorithm {
 
   private static boolean isCandidate(final ImageOccurrence occurrence, final int minSize) {
     return !occurrence.title().text().toLowerCase(Locale.ROOT).endsWith(SVG_EXTENSION)
-        && ImageParameter.findParameter(occurrence.parameters(), IMAGE_PAGE).isEmpty()
+        && ImageParameter.findParameter(occurrence.parameters(), ImageParameter.PAGE).isEmpty()
         && !isNarrowerThan(occurrence, minSize);
   }
 
   private static boolean isNarrowerThan(final ImageOccurrence occurrence, final int minSize) {
-    return ImageParameter.findParameter(occurrence.parameters(), IMAGE_WIDTH)
+    return ImageParameter.findParameter(occurrence.parameters(), ImageParameter.WIDTH)
         .map(ImageParameter::argument)
         .map(WIDTH_DIGITS::matcher)
         .filter(Matcher::lookingAt)

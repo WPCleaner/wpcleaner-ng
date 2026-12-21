@@ -43,7 +43,7 @@ final class UprightValues {
 
   Stream<CheckError> errors(final ImageElement image, final ImageOptions options) {
     return options.all().stream()
-        .filter(parameter -> ImageOptionKinds.UPRIGHT.equals(parameter.magicWord()))
+        .filter(parameter -> ImageParameter.UPRIGHT.equals(parameter.magicWord()))
         .flatMap(parameter -> errors(parameter).stream());
   }
 

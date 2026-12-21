@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 
 final class AliasMatcher {
@@ -67,7 +68,7 @@ final class AliasMatcher {
       return Optional.empty();
     }
     final String value = text.substring(valueBegin.getAsInt(), valueEnd);
-    if (ImageOptionKinds.WIDTH.equals(magicWord.name())
+    if (ImageParameter.WIDTH.equals(magicWord.name())
         && !value.chars().allMatch(Character::isDigit)) {
       return Optional.empty();
     }

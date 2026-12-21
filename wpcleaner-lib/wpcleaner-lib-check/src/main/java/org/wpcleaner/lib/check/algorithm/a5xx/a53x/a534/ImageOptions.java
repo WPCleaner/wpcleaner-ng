@@ -67,7 +67,7 @@ record ImageOptions(
             && uprightPrefixes.stream().anyMatch(parameter.value().strip()::startsWith);
     return malformedUpright
         ? new ImageParameter(
-            parameter.begin(), parameter.end(), parameter.value(), ImageOptionKinds.UPRIGHT, null)
+            parameter.begin(), parameter.end(), parameter.value(), ImageParameter.UPRIGHT, null)
         : parameter;
   }
 }

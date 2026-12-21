@@ -60,7 +60,7 @@ final class OptionSuggester {
       return Optional.of(OptionSuggestion.removal(initialText, true));
     }
     final boolean hasAlternativeText =
-        parameters.stream().anyMatch(other -> ImageOptionKinds.ALT.equals(other.magicWord()));
+        parameters.stream().anyMatch(other -> ImageParameter.ALT.equals(other.magicWord()));
     return hasAlternativeText
         ? Optional.empty()
         : alternativeTextAlias()
@@ -68,14 +68,14 @@ final class OptionSuggester {
                 alias ->
                     new OptionSuggestion(
                         initialText,
-                        ImageOptionKinds.ALT,
+                        ImageParameter.ALT,
                         alias.replace(AliasMatcher.PLACEHOLDER, initialText),
                         false));
   }
 
   private Optional<String> alternativeTextAlias() {
     return analysis
-        .getMagicWord(ImageOptionKinds.ALT)
+        .getMagicWord(ImageParameter.ALT)
         .flatMap(
             magicWord ->
                 magicWord.aliases().stream()
@@ -150,7 +150,7 @@ final class OptionSuggester {
         digitsEnd == AUTOMATIC_WIDTH_DIGITS
             || (digitsEnd == SHORT_WIDTH_DIGITS && unit.length() >= SHORT_WIDTH_DIGITS);
     return analysis
-        .getMagicWord(ImageOptionKinds.WIDTH)
+        .getMagicWord(ImageParameter.WIDTH)
         .flatMap(
             magicWord ->
                 magicWord.aliases().stream()
@@ -160,7 +160,7 @@ final class OptionSuggester {
             alias ->
                 new OptionSuggestion(
                     initialText,
-                    ImageOptionKinds.WIDTH,
+                    ImageParameter.WIDTH,
                     alias.replace(AliasMatcher.PLACEHOLDER, digits),
                     automatic));
   }

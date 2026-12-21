@@ -17,7 +17,6 @@ import org.wpcleaner.lib.check.CheckError;
 public class CheckAlgorithm505 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 505;
-  private static final String IMAGE_ALTERNATIVE_DESCRIPTION = "img_alt";
 
   @Override
   public int number() {
@@ -34,7 +33,7 @@ public class CheckAlgorithm505 implements CheckAlgorithm {
 
   private static boolean hasNoAlternativeDescription(final ImageElement image) {
     return image
-        .findParameter(IMAGE_ALTERNATIVE_DESCRIPTION)
+        .findParameter(ImageParameter.ALT)
         .map(ImageParameter::argument)
         .map(String::isBlank)
         .orElse(true);
