@@ -87,10 +87,8 @@ public class CheckAlgorithm092 implements CheckAlgorithm {
 
   private static int getMaxLevel(final CheckAlgorithmConfiguration configuration) {
     return configuration
-        .getString(PARAMETER_MAX_LEVEL)
-        .map(String::trim)
-        .filter(level -> !level.isEmpty() && level.chars().allMatch(Character::isDigit))
-        .map(Integer::parseInt)
+        .getInteger(PARAMETER_MAX_LEVEL)
+        .filter(level -> level >= 0)
         .orElse(Integer.MAX_VALUE);
   }
 

@@ -120,6 +120,22 @@ public record CheckAlgorithmConfiguration(
     return getLines(name);
   }
 
+  public Optional<Integer> getInteger(final String name) {
+    return getString(name).flatMap(CheckAlgorithmConfiguration::parseInteger);
+  }
+
+  public int getInteger(final String name, final int defaultValue) {
+    return getInteger(name).orElse(defaultValue);
+  }
+
+  private static Optional<Integer> parseInteger(final String value) {
+    try {
+      return Optional.of(Integer.parseInt(value.strip()));
+    } catch (final NumberFormatException _) {
+      return Optional.empty();
+    }
+  }
+
   public Optional<String> getString(final String name) {
     if (parameters != null) {
       return parameters.getStrings(name).stream().findFirst().filter(value -> !value.isEmpty());
