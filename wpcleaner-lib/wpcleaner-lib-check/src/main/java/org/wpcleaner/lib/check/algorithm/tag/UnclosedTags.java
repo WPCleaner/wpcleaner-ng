@@ -8,8 +8,6 @@ package org.wpcleaner.lib.check.algorithm.tag;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.TagBuilder;
 import org.wpcleaner.api.analysis.tag.TagElement;
@@ -25,13 +23,10 @@ public record UnclosedTags(Set<TagType> types, boolean reportSelfClosing) {
   }
 
   public List<CheckError> analyze(final int algorithm, final PageAnalysis analysis) {
-    final Set<TagElement> completeTags =
-        analysis.getCompleteTags().stream()
-            .flatMap(tag -> Stream.of(tag.startTag(), tag.endTag()))
-            .collect(Collectors.toSet());
+    final PairedTags pairedTags = PairedTags.of(analysis.getCompleteTags());
     return analysis.getTags().stream()
         .filter(tag -> tag.type().filter(types::contains).isPresent())
-        .flatMap(tag -> analyzeTag(algorithm, analysis, tag, completeTags).stream())
+        .flatMap(tag -> analyzeTag(algorithm, analysis, tag, pairedTags).stream())
         .toList();
   }
 
@@ -39,11 +34,11 @@ public record UnclosedTags(Set<TagType> types, boolean reportSelfClosing) {
       final int algorithm,
       final PageAnalysis analysis,
       final TagElement tag,
-      final Set<TagElement> completeTags) {
+      final PairedTags pairedTags) {
     if (tag.kind() == TagKind.SELF_CLOSING) {
       return reportSelfClosing ? Optional.of(createRemoval(algorithm, tag)) : Optional.empty();
     }
-    if (!completeTags.contains(tag)) {
+    if (!pairedTags.contains(tag)) {
       return Optional.of(createRemoval(algorithm, tag));
     }
     if (tag.kind() == TagKind.END && hasWhitespaceBeforeEnd(analysis.getText(), tag)) {

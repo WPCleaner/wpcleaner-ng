@@ -5,31 +5,25 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a53x.a532;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.TagType;
+import org.wpcleaner.lib.check.algorithm.tag.PairedTags;
 
 final class TagPairing {
 
   private final List<TagElement> allTags;
   private final List<CompleteTagElement> completeTags;
-  private final Set<TagElement> pairedTags;
+  private final PairedTags pairedTags;
 
   private TagPairing(final List<TagElement> tags, final List<CompleteTagElement> completeTags) {
     this.allTags = tags;
     this.completeTags = completeTags;
-    this.pairedTags = new HashSet<>();
-    completeTags.forEach(
-        complete -> {
-          pairedTags.add(complete.startTag());
-          pairedTags.add(complete.endTag());
-        });
+    this.pairedTags = PairedTags.of(completeTags);
   }
 
   static TagPairing of(final PageAnalysis analysis) {
