@@ -22,6 +22,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.algorithm.Outermost;
 import org.wpcleaner.lib.check.algorithm.tag.AnchorTemplate;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -56,16 +57,16 @@ public class CheckAlgorithm525 implements CheckAlgorithm {
         AnchorTemplate.read(
             checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER),
             wpcleanerRepository.getConfiguration(analysis.getWiki()));
-    final List<CheckError> errors = new ArrayList<>();
-    int lastEnd = 0;
-    for (final ClosedTagElement span : analysis.getClosedTags(HtmlTagType.SPAN)) {
-      final SpanAssessment assessment = SpanAssessment.of(span.startTag(), analysis.getWiki());
-      if (assessment.useless() && span.begin() >= lastEnd) {
-        errors.add(createError(analysis, span, assessment, anchorTemplates));
-        lastEnd = span.end();
-      }
-    }
-    return errors;
+    final List<AssessedSpan> uselessSpans =
+        analysis.getClosedTags(HtmlTagType.SPAN).stream()
+            .map(
+                span ->
+                    new AssessedSpan(span, SpanAssessment.of(span.startTag(), analysis.getWiki())))
+            .filter(span -> span.assessment().useless())
+            .toList();
+    return Outermost.of(uselessSpans).stream()
+        .map(span -> createError(analysis, span.span(), span.assessment(), anchorTemplates))
+        .toList();
   }
 
   private static CheckError createError(

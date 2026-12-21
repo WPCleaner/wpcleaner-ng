@@ -14,13 +14,13 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
-import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.algorithm.Outermost;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -53,22 +53,9 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
     final EnabledControlCharacters enabled = new EnabledControlCharacters(configuration);
     final List<Element> areas =
         configuration.getBoolean(PARAMETER_ONLY_TEMPLATES)
-            ? findOutermostTemplates(analysis)
+            ? Outermost.of(analysis.getTemplates())
             : List.of(new Area(0, analysis.getText().length()));
     return areas.stream().flatMap(area -> analyzeArea(analysis, enabled, area).stream()).toList();
-  }
-
-  private static List<Element> findOutermostTemplates(final PageAnalysis analysis) {
-    final List<Element> templates = new ArrayList<>();
-    int lastEnd = 0;
-    for (final TemplateElement template :
-        analysis.getTemplates().stream().sorted(Element.COMPARATOR).toList()) {
-      if (template.begin() >= lastEnd) {
-        templates.add(template);
-        lastEnd = template.end();
-      }
-    }
-    return List.copyOf(templates);
   }
 
   private static List<CheckError> analyzeArea(
