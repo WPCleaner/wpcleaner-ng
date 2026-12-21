@@ -668,3 +668,11 @@ One section per error, in number order. Add or update the section of an error in
 - The suggestions list the other contents as information, as legacy.
 - Not ported: the `category` parameter and the list of pages of the tracking category.
 - These differences may appear in the bot comparison.
+
+## 528 – PMID magic link
+
+- Magic links come from the page analysis, which follows the MediaWiki rules (`PMID` followed by spaces or non-breaking spaces and digits, outside links, comments and non-wiki tags), and only when the wiki still has PMID magic links enabled; legacy used its own PMID syntax check (`isCorrect`).
+- A magic link inside the value of a PMID template parameter (`pmid=PMID 123`) is not reported, as legacy ignored PMIDs found in template parameters; the PMID templates and `pmid_ignore_templates` settings decide which parameters count.
+- The replacements are never automatic, as in legacy: the suggested PMID templates (`general_pmid_templates`), then the interwiki links (`general_pmid_interwikis`).
+- Not ported: the `category` parameter and the list of pages of the tracking category.
+- These differences may appear in the bot comparison.
