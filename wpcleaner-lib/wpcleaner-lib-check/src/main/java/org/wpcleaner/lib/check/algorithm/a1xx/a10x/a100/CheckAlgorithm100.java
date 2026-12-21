@@ -9,8 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
@@ -28,6 +26,7 @@ import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.TextLines;
+import org.wpcleaner.lib.check.algorithm.tag.PairedTags;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -58,17 +57,14 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
         analysis.getCompleteTags().stream()
             .filter(tag -> isOfType(tag.startTag(), LIST_TAG_TYPES))
             .toList();
-    final Set<TagElement> matchedTags =
-        completeListTags.stream()
-            .flatMap(tag -> Stream.of(tag.startTag(), tag.endTag()))
-            .collect(Collectors.toSet());
+    final PairedTags pairedTags = PairedTags.of(completeListTags);
     final List<CompleteTagElement> lists =
         completeListTags.stream().filter(tag -> isOfType(tag.startTag(), LIST_TYPES)).toList();
     final List<TagElement> listTags =
         analysis.getTags().stream().filter(tag -> isOfType(tag, LIST_TAG_TYPES)).toList();
     final List<TemplateElement> itemStartTemplates = findItemStartTemplates(analysis);
     return listTags.stream()
-        .filter(tag -> !matchedTags.contains(tag))
+        .filter(tag -> !pairedTags.contains(tag))
         .filter(tag -> !isItemInsideList(tag, lists))
         .filter(tag -> !isWikitextListItemStart(analysis.getText(), tag))
         .map(

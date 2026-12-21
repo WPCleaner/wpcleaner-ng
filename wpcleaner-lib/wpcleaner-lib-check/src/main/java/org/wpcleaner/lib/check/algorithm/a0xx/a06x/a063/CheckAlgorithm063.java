@@ -9,7 +9,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
@@ -29,6 +28,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.tag.PairedTags;
 
 @Component
 public class CheckAlgorithm063 implements CheckAlgorithm {
@@ -59,12 +59,9 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       return List.of();
     }
     final List<CompleteTagElement> completeTags = analysis.getCompleteTags();
-    final Set<TagElement> matchedTags =
-        completeTags.stream()
-            .flatMap(completeTag -> Stream.of(completeTag.startTag(), completeTag.endTag()))
-            .collect(Collectors.toSet());
+    final PairedTags pairedTags = PairedTags.of(completeTags);
     return Stream.of(
-            analyzeSmallTags(analysis, completeTags, matchedTags),
+            analyzeSmallTags(analysis, completeTags, pairedTags),
             analyzeReferences(analysis, completeTags, getReferenceSeparators(analysis)),
             analyzeSubSupTags(completeTags))
         .flatMap(errors -> errors)
@@ -76,7 +73,7 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
   private static Stream<CheckError> analyzeSmallTags(
       final PageAnalysis analysis,
       final List<CompleteTagElement> completeTags,
-      final Set<TagElement> matchedTags) {
+      final PairedTags pairedTags) {
     final Stream<CheckError> completeSmallErrors =
         analysis.getClosedTags(HtmlTagType.SMALL).stream()
             .flatMap(
@@ -84,7 +81,7 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
             .map(surrounding -> createError(surrounding, List.of()));
     final Stream<CheckError> unmatchedSmallErrors =
         analysis.getTags().stream()
-            .filter(tag -> tag.kind() != TagKind.SELF_CLOSING && !matchedTags.contains(tag))
+            .filter(tag -> tag.kind() != TagKind.SELF_CLOSING && !pairedTags.contains(tag))
             .filter(tag -> isOfType(tag, HtmlTagType.SMALL))
             .filter(
                 tag -> findSurrounding(completeTags, tag.begin(), SMALL_SURROUNDINGS).isPresent())
