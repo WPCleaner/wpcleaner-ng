@@ -38,6 +38,12 @@ public class IsbnScanner {
     return analysis.getCached(cachedIsbns);
   }
 
+  public static List<String> templateLines(final WPCleanerConfiguration configuration) {
+    return configuration.getString(WPCleanerParameter.ISBN_TEMPLATES).isPresent()
+        ? configuration.getLines(WPCleanerParameter.ISBN_TEMPLATES)
+        : DEFAULT_ISBN_TEMPLATES;
+  }
+
   private List<IsbnElement> findIsbns(final PageAnalysis analysis) {
     final WPCleanerConfiguration configuration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
@@ -50,9 +56,7 @@ public class IsbnScanner {
             analysis,
             new IdentifierTemplateScanner<>(
                 ISBN_PARAMETER, ignoredTemplates, valueScanner::scanValue),
-            configuration.getString(WPCleanerParameter.ISBN_TEMPLATES).isPresent()
-                ? configuration.getLines(WPCleanerParameter.ISBN_TEMPLATES)
-                : DEFAULT_ISBN_TEMPLATES,
+            templateLines(configuration),
             configuration.getLines(WPCleanerParameter.ISBN_HELP_NEEDED_TEMPLATES));
     final IsbnTextScanner textScanner =
         new IsbnTextScanner(

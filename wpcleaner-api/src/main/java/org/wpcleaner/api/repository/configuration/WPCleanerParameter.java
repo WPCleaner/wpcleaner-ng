@@ -33,6 +33,7 @@ public enum WPCleanerParameter {
   ISBN_HELP_NEEDED_TEMPLATES("general_isbn_help_needed_templates", true, true, true),
   ISBN_IGNORE_INCORRECT_TEMPLATES("isbn_ignore_incorrect_templates", true, true, true),
   ISBN_IGNORE_TEMPLATES("isbn_ignore_templates", true, true, true),
+  ISBN_INTERWIKIS("general_isbn_interwikis", true, true, true),
   ISBN_SPECIAL_VALUES("isbn_special_values", true, true, true),
   ISBN_TEMPLATES("general_isbn_templates", true, true, true),
   ISSN_AUTO_DASH_TEMPLATES("issn_auto_dash_templates", true, true, true),
