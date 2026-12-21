@@ -638,3 +638,13 @@ One section per error, in number order. Add or update the section of an error in
 - `ignore` accepts template groups (`+Group`) and several templates or parameters separated by commas, like `identical`. In YAML, `identical` and `ignore` entries give their `template` names, their `group` names, their `parameters` and their `values`.
 - Not ported: the `category` parameter and the list of pages of the tracking category.
 - Suggestions as in legacy: the other value as information, the removal of the earlier occurrence when both values are equal, identical or ignored, or when it is empty, and its replacement by a comment when it has a value and a name that is not a number.
+
+## 525 – useless span tag
+
+- Legacy reported spans with an `id` or a `class` as warnings; they are plain errors here, without levels.
+- Attribute names are compared case-insensitively, and the `cx-segment` class is compared trimmed. Legacy compared them as written.
+- Unclosed `<span>` tags are not reported. Legacy tested for them, but only looked at complete tags, so it never reported them.
+- `anchor_templates` is shared with error 2 (`AnchorTemplate`): legacy lines `template|parameter|automatic`, or YAML entries with `template`, `parameter` and `automatic`, replaced by the general anchor templates when the algorithm has none.
+- Same rules as legacy otherwise: main namespace only, only the outermost useless span of nested spans, attributes of the wiki (language, direction) or with an empty value are useless but never removed automatically, and the removal is automatic only when all attributes are translation tool garbage (`class="cx-segment"`, `data-segmentid`, `contenteditable`).
+- An anchor template replacement is automatic only for a span whose only attribute is an `id` not starting with `mw` or `cite`, with an anchor template flagged as automatic.
+- These differences may appear in the bot comparison.

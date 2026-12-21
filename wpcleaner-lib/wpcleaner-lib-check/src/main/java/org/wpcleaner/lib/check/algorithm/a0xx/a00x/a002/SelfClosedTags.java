@@ -15,9 +15,9 @@ import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagBuilder;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
-import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.tag.AnchorTemplate;
 
 record SelfClosedTags(
     PageAnalysis analysis,
@@ -63,13 +63,7 @@ record SelfClosedTags(
           .ifPresent(
               id ->
                   anchorTemplates.forEach(
-                      anchor ->
-                          replacements.add(
-                              new Replacement(
-                                  TemplateBuilder.from(anchor.template())
-                                      .withParameter(anchor.parameter(), id)
-                                      .build(),
-                                  false))));
+                      anchor -> replacements.add(new Replacement(anchor.build(id), false))));
     }
     replacements.add(new Replacement("", false));
     return new CheckError(algorithm, tag.begin(), tag.end(), replacements);
