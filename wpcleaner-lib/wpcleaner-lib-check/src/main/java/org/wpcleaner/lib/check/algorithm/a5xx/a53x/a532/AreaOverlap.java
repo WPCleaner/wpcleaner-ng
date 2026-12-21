@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.table.TableCell;
 
 final class AreaOverlap {
 
@@ -33,10 +32,7 @@ final class AreaOverlap {
         .forEach(
             table -> {
               elements.add(table);
-              table.rows().stream()
-                  .flatMap(row -> row.cells().stream())
-                  .map(AreaOverlap::asElement)
-                  .forEach(elements::add);
+              table.rows().forEach(row -> elements.addAll(row.cells()));
             });
     return new AreaOverlap(elements);
   }
@@ -52,10 +48,4 @@ final class AreaOverlap {
     }
     return element.begin() < end && end < element.end();
   }
-
-  private static Element asElement(final TableCell cell) {
-    return new CellElement(cell.begin(), cell.end());
-  }
-
-  private record CellElement(int begin, int end) implements Element {}
 }
