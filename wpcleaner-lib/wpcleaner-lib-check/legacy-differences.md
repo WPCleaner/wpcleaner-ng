@@ -713,3 +713,10 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Not ported: the global fix of legacy.
 - `<tt>` is now a known HTML tag of the page analysis.
 - These differences may appear in the bot comparison.
+
+## 533 – Multi colon escape
+
+- A link is reported when its target starts with a colon after the escaping colon (`[[::Test]]`), as found by the page analysis in links outside comments, `<nowiki>` and other non-wiki areas; links to namespaces (`[[::File:A.png]]`) are reported too.
+- The replacement is automatic and keeps only one colon, removing the spaces before the extra colons and all the extra colons, as in legacy.
+- Not ported: the list of pages of the Linter category `multi-colon-escape`, available in the Linter lists.
+- These differences may appear in the bot comparison.
