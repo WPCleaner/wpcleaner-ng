@@ -264,6 +264,21 @@ public final class PageAnalysisTestFactory {
                 false,
                 false),
             new MagicWord("img_width", List.of("$1px"), true, false, false, false),
+            new MagicWord("img_left", List.of("gauche", "left"), true, false, false, false),
+            new MagicWord("img_center", List.of("centre", "center"), true, false, false, false),
+            new MagicWord("img_none", List.of("aucun", "none"), true, false, false, false),
+            new MagicWord("img_border", List.of("bordure", "border"), true, false, false, false),
+            new MagicWord(
+                "img_framed", List.of("cadre", "frame", "framed"), true, false, false, false),
+            new MagicWord(
+                "img_frameless", List.of("sans_cadre", "frameless"), true, false, false, false),
+            new MagicWord(
+                "img_manualthumb", List.of("thumb=$1", "thumbnail=$1"), true, false, false, false),
+            new MagicWord("img_class", List.of("class=$1"), true, false, false, false),
+            new MagicWord("img_top", List.of("top"), true, false, false, false),
+            new MagicWord("img_middle", List.of("middle"), true, false, false, false),
+            new MagicWord("img_bottom", List.of("bottom"), true, false, false, false),
+            new MagicWord("img_sub", List.of("sub"), true, false, false, false),
             new MagicWord("language", List.of("#LANGUE", "#LANGUAGE"), false, false, true, false),
             new MagicWord(
                 "notoc", List.of("__AUCUNSOMMAIRE__", "__NOTOC__"), false, true, false, false),
