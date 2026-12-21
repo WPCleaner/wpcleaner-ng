@@ -676,3 +676,12 @@ One section per error, in number order. Add or update the section of an error in
 - The replacements are never automatic, as in legacy: the suggested PMID templates (`general_pmid_templates`), then the interwiki links (`general_pmid_interwikis`).
 - Not ported: the `category` parameter and the list of pages of the tracking category.
 - These differences may appear in the bot comparison.
+
+## 529 – ISBN magic link
+
+- Magic links come from the page analysis, which follows the MediaWiki rules (`ISBN` followed by spaces or non-breaking spaces and an ISBN-10 or ISBN-13 with optional separators, outside links, comments and non-wiki tags), and only when the wiki still has ISBN magic links enabled; legacy used its own ISBN syntax check (`isCorrect`) and an external link check.
+- A magic link inside the value of an ISBN template parameter (`isbn=ISBN 978...`) is not reported, as legacy ignored ISBNs found in template parameters; the ISBN templates (`general_isbn_templates`, `ISBN|1` when not set), the help needed templates and `isbn_ignore_templates` settings decide which parameters count.
+- The automatic replacements (`automatic` parameter, lines `template|prefix|suffix`; in YAML a list of objects with the fields `template`, `prefix` and `suffix`) are applied in the order of the lines, like legacy; a line is used only when its template is one of the suggested ISBN templates (legacy reported an error without replacement for a template that is not suggested, and did not try the next lines).
+- The text around the ISBN (parentheses and `<small>` tags) is kept by the second suggestion of each replacement, also for the interwiki links (legacy offered the interwiki links only as a replacement of the whole area, dropping the parentheses and tags).
+- Not ported: the `category` parameter and the list of pages of the tracking category.
+- These differences may appear in the bot comparison.

@@ -16,13 +16,18 @@ import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.magiclink.MagicLinkType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierInterwiki;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierLinkFinder;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierParameterValues;
+import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 
 @Component
 public class CheckAlgorithm528 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 528;
+  private static final String PMID_PARAMETER = "pmid";
+  private static final String PMID_PREFIX = "PMID";
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
 
@@ -46,10 +51,17 @@ public class CheckAlgorithm528 implements CheckAlgorithm {
     }
     final WPCleanerConfiguration configuration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
-    final PmidParameterValues parameterValues = new PmidParameterValues(analysis, configuration);
+    final IdentifierParameterValues parameterValues =
+        new IdentifierParameterValues(
+            analysis,
+            PMID_PARAMETER,
+            IgnoredIdentifierTemplate.of(
+                analysis, configuration, WPCleanerParameter.PMID_IGNORE_TEMPLATES),
+            configuration.getLines(WPCleanerParameter.PMID_TEMPLATES));
     final List<SuggestedIdentifierTemplate> templates =
         SuggestedIdentifierTemplate.of(configuration, WPCleanerParameter.PMID_TEMPLATES);
-    final List<PmidInterwiki> interwikis = PmidInterwiki.of(configuration);
+    final List<IdentifierInterwiki> interwikis =
+        IdentifierInterwiki.of(configuration, WPCleanerParameter.PMID_INTERWIKIS, PMID_PREFIX);
     return pmids.stream()
         .filter(pmid -> !parameterValues.contains(pmid.begin()))
         .map(
