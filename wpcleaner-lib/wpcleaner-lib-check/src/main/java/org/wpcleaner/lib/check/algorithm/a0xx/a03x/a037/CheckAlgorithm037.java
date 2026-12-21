@@ -84,10 +84,8 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
 
   private static int getFirstCharacters(final CheckAlgorithmConfiguration configuration) {
     return configuration
-        .getString(PARAMETER_FIRST_CHARACTERS)
-        .map(String::trim)
-        .filter(value -> !value.isEmpty() && value.chars().allMatch(Character::isDigit))
-        .map(Integer::parseInt)
+        .getInteger(PARAMETER_FIRST_CHARACTERS)
+        .filter(value -> value >= 0)
         .orElse(DEFAULT_FIRST_CHARACTERS);
   }
 

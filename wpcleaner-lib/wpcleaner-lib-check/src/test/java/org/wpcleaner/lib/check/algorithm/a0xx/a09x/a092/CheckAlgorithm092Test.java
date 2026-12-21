@@ -197,6 +197,17 @@ class CheckAlgorithm092Test {
         .containsExactly(edit(32, 39, 0, 7));
   }
 
+  @DisplayName(
+      "should report titles of all levels when the level of the legacy parameter is invalid")
+  @ParameterizedTest
+  @ValueSource(strings = {"-1", "99999999999", "two"})
+  void ignoreInvalidMaxLevelFromLegacyParameter(final String maxLevel) {
+    givenConfiguration(Map.of("error_092_max_level_frwiki", maxLevel));
+
+    Assertions.assertThat(analyze("== a ==\n=== b ===\nc\n=== b ===\nd"))
+        .containsExactly(edit(20, 29, 8, 17));
+  }
+
   @DisplayName("should read the parameters from YAML instead of the legacy ones")
   @Test
   void readYamlParameters() {

@@ -71,9 +71,7 @@ public class CheckAlgorithm523 implements CheckAlgorithm {
   private int getMinSize(final PageAnalysis analysis) {
     return checkWikiRepository
         .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
-        .getString(PARAMETER_MIN_SIZE)
-        .flatMap(CheckAlgorithm523::parseSize)
-        .orElse(DEFAULT_MIN_SIZE);
+        .getInteger(PARAMETER_MIN_SIZE, DEFAULT_MIN_SIZE);
   }
 
   private static ImageOccurrence toOccurrence(final ImageElement image) {
