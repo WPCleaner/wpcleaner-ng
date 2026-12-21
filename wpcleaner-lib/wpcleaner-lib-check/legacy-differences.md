@@ -6,6 +6,8 @@ Differences observed in bot comparison runs, and their status, are in
 
 One section per error, in number order. Add or update the section of an error in the same commit as the change.
 
+Not ported for the moment, for all errors: the `category` parameter and the list of pages of the tracking category it names (used in legacy by errors 524, 527, 528, 529 and 530).
+
 ## 002 – `<br>`/`<hr>` with incorrect syntax
 
 - A line break inside `<br>` or `<hr>` is reported, with an automatic fix.
@@ -692,4 +694,11 @@ One section per error, in number order. Add or update the section of an error in
 - A magic link inside the value of an RFC template parameter (`rfc=RFC 2616`) is not reported, as legacy ignored RFCs found in template parameters; the RFC templates (`general_rfc_templates`) and `rfc_ignore_templates` settings decide which parameters count.
 - The replacements are never automatic, as in legacy: the suggested RFC templates (`general_rfc_templates`), then the interwiki links (`general_rfc_interwikis`).
 - Not ported: the `category` parameter and the list of pages of the tracking category, and the action to view the RFC.
+- These differences may appear in the bot comparison.
+
+## 531 – Reference inside reference
+
+- Nested references are found by pairing the `<ref>` and `</ref>` tags like legacy (the innermost start tag with the next end tag), because the page analysis pairs a start tag with the first end tag only, as MediaWiki does; the reference tags inside `<nowiki>`, `<pre>` and other tags without wiki content are ignored, a `<nowiki>` without end tag is not considered as opening such an area.
+- The areas reported are the nested reference tags (from their start tag to their end tag, or the whole self-closing tag) and the prohibited templates found inside a reference.
+- The prohibited templates are read from the `templates` parameter, completed by the template groups named in the `groups` parameter (in the legacy parameter, group names are prefixed by `+`); the group definitions come from the `template_groups` general parameter of the wiki.
 - These differences may appear in the bot comparison.
