@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.comment.CommentBuilder;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -94,7 +95,7 @@ final class DuplicateOptions {
     final String text = analysis.getText();
     final String replacement =
         ImageParameterRanges.withSeparator(text, kept)
-            + HtmlComment.of(text.substring(duplicate.begin(), duplicate.end()));
+            + CommentBuilder.from(text.substring(duplicate.begin(), duplicate.end())).build();
     return ImageParameterRanges.error(
         algorithm, kept, List.of(new Replacement(replacement, automatic)));
   }
