@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-18 17:03+0100\n"
+"POT-Creation-Date: 2026-12-21 15:27+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1580,6 +1580,7 @@ msgid "Template producing a title"
 msgstr "Modèle produisant un titre"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/tag/SmallCaption.java:84
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a525/CheckAlgorithm525.java:94
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a063/CheckAlgorithm063.java:199
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a055/NestedSmallTags.java:141
 #, java-printf-format
@@ -1610,6 +1611,10 @@ msgstr "Les deux valeurs sont équivalentes"
 #, java-printf-format
 msgid "Other value: %s"
 msgstr "Autre valeur : %s"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a525/CheckAlgorithm525.java:116
+msgid "Use an anchor template?"
+msgstr "Utiliser un modèle d'ancre ?"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a523/CheckAlgorithm523.java:124
 msgid "First image"
