@@ -9,7 +9,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
@@ -156,13 +155,10 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
       final PageAnalysis analysis,
       final CheckAlgorithmConfiguration configuration,
       final WPCleanerConfiguration wpcleanerConfiguration) {
-    return ignoredTemplateNames
-        .get(
+    return analysis.normalizeTemplateTitles(
+        ignoredTemplateNames.get(
             List.of(configuration, wpcleanerConfiguration),
-            () -> findIgnoredTemplateNames(configuration, wpcleanerConfiguration))
-        .stream()
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-        .collect(Collectors.toSet());
+            () -> findIgnoredTemplateNames(configuration, wpcleanerConfiguration)));
   }
 
   private static Set<String> findIgnoredTemplateNames(

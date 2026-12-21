@@ -81,7 +81,7 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
         .forEach(
             (name, parameters) ->
                 analysis
-                    .normalizeTitle(name, CommonNamespaces.TEMPLATE.id)
+                    .normalizeTemplateTitle(name)
                     .ifPresent(title -> safeTemplates.put(title, parameters)));
     final int namespace = analysis.getPageTitle().namespace();
     final WPCleanerConfiguration wpcleanerConfiguration =

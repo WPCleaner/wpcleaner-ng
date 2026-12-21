@@ -18,7 +18,6 @@ import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
@@ -110,7 +109,7 @@ public class CheckAlgorithm514 implements CheckAlgorithm {
         .filter(
             entry ->
                 analysis
-                    .normalizeTitle(entry.getKey(), CommonNamespaces.TEMPLATE.id)
+                    .normalizeTemplateTitle(entry.getKey())
                     .filter(usedTemplates::contains)
                     .isPresent())
         .flatMap(entry -> entry.getValue().stream())

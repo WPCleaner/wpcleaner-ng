@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.GroupedReference;
@@ -99,7 +98,7 @@ public class CheckAlgorithm111 implements CheckAlgorithm {
             .map(String::trim)
             .filter(name -> !name.isEmpty());
     return Optional.ofNullable(fields.get(TEMPLATE_FIELD)).stream()
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
+        .flatMap(name -> analysis.normalizeTemplateTitle(name).stream())
         .flatMap(
             title ->
                 analysis.getTemplates().stream()

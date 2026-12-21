@@ -13,7 +13,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 
 public record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupArguments) {
@@ -33,7 +32,7 @@ public record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupAr
         .forEach(
             elements ->
                 analysis
-                    .normalizeTitle(elements.getFirst().trim(), CommonNamespaces.TEMPLATE.id)
+                    .normalizeTemplateTitle(elements.getFirst())
                     .ifPresent(
                         title ->
                             groupArguments.putIfAbsent(

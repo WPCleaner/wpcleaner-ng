@@ -129,7 +129,7 @@ public record ArticleLink(
                     .filter(
                         definition ->
                             analysis
-                                .normalizeTitle(definition.template(), CommonNamespaces.TEMPLATE.id)
+                                .normalizeTemplateTitle(definition.template())
                                 .filter(template.title()::equals)
                                 .isPresent())
                     .filter(

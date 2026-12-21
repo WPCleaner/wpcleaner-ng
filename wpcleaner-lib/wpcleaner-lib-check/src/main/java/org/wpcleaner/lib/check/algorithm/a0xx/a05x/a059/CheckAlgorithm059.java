@@ -24,7 +24,6 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -87,9 +86,7 @@ public class CheckAlgorithm059 implements CheckAlgorithm {
   private Set<PageTitle> findIgnoredTemplates(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    return configuration.getStrings(PARAMETER_TEMPLATES).stream()
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-        .collect(Collectors.toSet());
+    return analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_TEMPLATES));
   }
 
   private record TrailingBreaks(

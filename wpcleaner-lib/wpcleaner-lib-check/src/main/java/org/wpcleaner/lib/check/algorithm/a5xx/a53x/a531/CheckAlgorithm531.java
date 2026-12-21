@@ -8,14 +8,12 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a53x.a531;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.ClosedTagElement;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
@@ -86,9 +84,8 @@ public class CheckAlgorithm531 implements CheckAlgorithm {
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final TemplateGroups groups =
         TemplateGroups.of(wpcleanerRepository.getConfiguration(analysis.getWiki()));
-    return configuration.getTemplateNames(PARAMETER_TEMPLATES, PARAMETER_GROUPS, groups).stream()
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-        .collect(Collectors.toSet());
+    return analysis.normalizeTemplateTitles(
+        configuration.getTemplateNames(PARAMETER_TEMPLATES, PARAMETER_GROUPS, groups));
   }
 
   private static CheckError createError(final Element element) {

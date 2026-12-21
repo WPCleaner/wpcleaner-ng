@@ -14,7 +14,6 @@ import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 public record IgnoredIdentifierTemplate(
     PageTitle title,
@@ -49,7 +48,7 @@ public record IgnoredIdentifierTemplate(
   public static Optional<IgnoredIdentifierTemplate> of(
       final PageAnalysis analysis, final List<String> line) {
     return analysis
-        .normalizeTitle(line.getFirst(), CommonNamespaces.TEMPLATE.id)
+        .normalizeTemplateTitle(line.getFirst())
         .map(
             title ->
                 new IgnoredIdentifierTemplate(
@@ -66,7 +65,7 @@ public record IgnoredIdentifierTemplate(
       return Optional.empty();
     }
     return analysis
-        .normalizeTitle(line.getFirst(), CommonNamespaces.TEMPLATE.id)
+        .normalizeTemplateTitle(line.getFirst())
         .map(title -> new IgnoredIdentifierTemplate(title, null, null, ignoredParameter));
   }
 

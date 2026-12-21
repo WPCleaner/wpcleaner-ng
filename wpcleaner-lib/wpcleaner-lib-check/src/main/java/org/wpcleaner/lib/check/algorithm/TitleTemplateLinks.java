@@ -19,7 +19,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
@@ -68,11 +67,7 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
 
   private static Set<PageTitle> findTitleTemplates(
       final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
-    return configuration.getStrings(PARAMETER_TEMPLATES).stream()
-        .map(String::trim)
-        .filter(name -> !name.isEmpty())
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-        .collect(Collectors.toSet());
+    return analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_TEMPLATES));
   }
 
   private static Optional<Link> findLink(

@@ -8,16 +8,13 @@ package org.wpcleaner.lib.check.algorithm;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.TemplateParameters;
 
 public final class IgnoredTemplates {
@@ -26,16 +23,15 @@ public final class IgnoredTemplates {
 
   public static <E extends Element> Predicate<E> createIgnoredFilter(
       final PageAnalysis analysis, final TemplateParameters ignored) {
-    final Set<PageTitle> templates =
-        ignored.templates().stream()
-            .flatMap(name -> normalizeTemplate(analysis, name).stream())
-            .collect(Collectors.toSet());
+    final Set<PageTitle> templates = analysis.normalizeTemplateTitles(ignored.templates());
     final Map<PageTitle, Set<String>> parameters = new LinkedHashMap<>();
     ignored
         .parameters()
         .forEach(
             (name, names) ->
-                normalizeTemplate(analysis, name).ifPresent(title -> parameters.put(title, names)));
+                analysis
+                    .normalizeTemplateTitle(name)
+                    .ifPresent(title -> parameters.put(title, names)));
     return element ->
         analysis.getTemplates().stream()
             .filter(element::isInside)
@@ -46,11 +42,6 @@ public final class IgnoredTemplates {
                         || parameters.getOrDefault(template.title(), Set.of()).stream()
                             .anyMatch(name -> isInParameter(template, element, name)))
             .isPresent();
-  }
-
-  private static Optional<PageTitle> normalizeTemplate(
-      final PageAnalysis analysis, final String name) {
-    return analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id);
   }
 
   private static boolean isInParameter(

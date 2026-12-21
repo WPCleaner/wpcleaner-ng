@@ -16,7 +16,6 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 final class PageDates {
 
@@ -75,9 +74,6 @@ final class PageDates {
     return Optional.ofNullable(templatesByBegin.get(index))
         .filter(
             template ->
-                analysis
-                    .normalizeTitle(name, CommonNamespaces.TEMPLATE.id)
-                    .filter(template.title()::equals)
-                    .isPresent());
+                analysis.normalizeTemplateTitle(name).filter(template.title()::equals).isPresent());
   }
 }

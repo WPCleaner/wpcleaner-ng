@@ -8,15 +8,11 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a00x.a003;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -59,7 +55,8 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final List<Element> references =
         ReferenceGrouper.findReferences(
-            analysis, findTemplates(analysis, configuration.getStrings(PARAMETER_REF_TEMPLATES)));
+            analysis,
+            analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_REF_TEMPLATES)));
     if (references.isEmpty()
         || hasReferencesTag(analysis)
         || hasReferencesTemplate(analysis, configuration)) {
@@ -83,8 +80,8 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
                               insert,
                               configuration.getStrings(PARAMETER_TITLES),
                               configuration.getStrings(PARAMETER_BEFORE_TITLES),
-                              findTemplates(
-                                  analysis, configuration.getStrings(PARAMETER_BEFORE_TEMPLATES)))
+                              analysis.normalizeTemplateTitles(
+                                  configuration.getStrings(PARAMETER_BEFORE_TEMPLATES)))
                           .suggest(analysis, lastReference)));
       return List.copyOf(errors);
     }
@@ -153,13 +150,5 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
                 ? configuration.getUnsplitStrings(PARAMETER_REFERENCES_TEMPLATES)
                 : templates)
         .isUsedIn(analysis);
-  }
-
-  private static Set<PageTitle> findTemplates(
-      final PageAnalysis analysis, final List<String> names) {
-    return names.stream()
-        .flatMap(
-            name -> analysis.normalizeTitle(name.trim(), CommonNamespaces.TEMPLATE.id).stream())
-        .collect(Collectors.toSet());
   }
 }

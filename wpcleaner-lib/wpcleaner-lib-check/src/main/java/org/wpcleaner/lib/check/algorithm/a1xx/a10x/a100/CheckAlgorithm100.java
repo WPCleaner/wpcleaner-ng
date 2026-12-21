@@ -21,7 +21,6 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.TagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -84,11 +83,7 @@ public class CheckAlgorithm100 implements CheckAlgorithm {
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final Set<PageTitle> templateTitles =
-        configuration.getStrings(PARAMETER_TEMPLATES).stream()
-            .map(String::trim)
-            .filter(name -> !name.isEmpty())
-            .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-            .collect(Collectors.toSet());
+        analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_TEMPLATES));
     return analysis.getTemplates().stream()
         .filter(template -> templateTitles.contains(template.title()))
         .toList();

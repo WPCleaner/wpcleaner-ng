@@ -12,7 +12,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
 import org.wpcleaner.lib.check.configuration.TemplateParameterValues;
@@ -67,7 +66,7 @@ record DuplicateConfiguration(
     return values.stream()
         .flatMap(
             value ->
-                analysis.normalizeTitle(value.template(), CommonNamespaces.TEMPLATE.id).stream()
+                analysis.normalizeTemplateTitle(value.template()).stream()
                     .map(
                         title ->
                             new ValueRule(title, value.parameter(), Set.copyOf(value.values()))))

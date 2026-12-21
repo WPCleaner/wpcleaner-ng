@@ -15,7 +15,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 public final class IdentifierTemplates {
 
@@ -91,7 +90,7 @@ public final class IdentifierTemplates {
 
   private static List<TemplateElement> findTemplates(
       final PageAnalysis analysis, final String name) {
-    final Optional<PageTitle> title = analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id);
+    final Optional<PageTitle> title = analysis.normalizeTemplateTitle(name);
     return analysis.getTemplates().stream()
         .filter(template -> title.filter(template.title()::equals).isPresent())
         .toList();

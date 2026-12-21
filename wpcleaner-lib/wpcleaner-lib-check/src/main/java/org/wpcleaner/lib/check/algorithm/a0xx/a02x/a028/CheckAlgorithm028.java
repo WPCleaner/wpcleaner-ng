@@ -16,7 +16,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -96,8 +95,7 @@ public class CheckAlgorithm028 implements CheckAlgorithm {
       final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
     return configuration.getStrings(PARAMETER_TEMPLATES).stream()
         .map(CheckAlgorithm028::cleanTemplateName)
-        .filter(name -> !name.isEmpty())
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
+        .flatMap(name -> analysis.normalizeTemplateTitle(name).stream())
         .collect(Collectors.toSet());
   }
 

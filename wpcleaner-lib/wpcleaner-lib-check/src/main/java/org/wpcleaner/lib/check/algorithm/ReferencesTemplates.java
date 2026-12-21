@@ -11,11 +11,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
-import java.util.stream.Collectors;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 public record ReferencesTemplates(Set<PageTitle> titles, List<Pattern> patterns) {
 
@@ -30,9 +28,7 @@ public record ReferencesTemplates(Set<PageTitle> titles, List<Pattern> patterns)
     final List<String> trimmedNames =
         names.stream().map(String::trim).filter(name -> !name.isEmpty()).toList();
     return new ReferencesTemplates(
-        trimmedNames.stream()
-            .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-            .collect(Collectors.toSet()),
+        analysis.normalizeTemplateTitles(trimmedNames),
         trimmedNames.stream().flatMap(name -> toPattern(name).stream()).toList());
   }
 

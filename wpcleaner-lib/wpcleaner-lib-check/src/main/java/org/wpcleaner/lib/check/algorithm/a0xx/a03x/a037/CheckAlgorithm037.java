@@ -7,13 +7,11 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a03x.a037;
 
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.category.CategoryElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.title.TitleElement;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -145,9 +143,7 @@ public class CheckAlgorithm037 implements CheckAlgorithm {
   private static boolean hasTemplate(
       final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
     final Set<PageTitle> templates =
-        configuration.getStrings(PARAMETER_TEMPLATES).stream()
-            .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.TEMPLATE.id).stream())
-            .collect(Collectors.toSet());
+        analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_TEMPLATES));
     return analysis.getTemplates().stream()
         .anyMatch(template -> templates.contains(template.title()));
   }

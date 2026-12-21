@@ -10,7 +10,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 record IssnFormattingTemplate(PageTitle title, String parameter) {
 
@@ -20,7 +19,7 @@ record IssnFormattingTemplate(PageTitle title, String parameter) {
         .filter(fields -> fields.size() > 1)
         .flatMap(
             fields ->
-                analysis.normalizeTitle(fields.getFirst(), CommonNamespaces.TEMPLATE.id).stream()
+                analysis.normalizeTemplateTitle(fields.getFirst()).stream()
                     .map(title -> new IssnFormattingTemplate(title, fields.get(1).trim())))
         .toList();
   }
