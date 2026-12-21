@@ -18,8 +18,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierInterwiki;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierLinkFinder;
-import org.wpcleaner.lib.check.algorithm.identifier.IdentifierParameterValues;
-import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierMagicLinks;
 import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 
 @Component
@@ -42,28 +41,20 @@ public class CheckAlgorithm528 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final List<MagicLinkElement> pmids =
-        analysis.getMagicLinks().stream()
-            .filter(link -> link.type() == MagicLinkType.PMID)
-            .toList();
-    if (pmids.isEmpty()) {
-      return List.of();
-    }
     final WPCleanerConfiguration configuration =
         wpcleanerRepository.getConfiguration(analysis.getWiki());
-    final IdentifierParameterValues parameterValues =
-        new IdentifierParameterValues(
-            analysis,
-            PMID_PARAMETER,
-            IgnoredIdentifierTemplate.of(
-                analysis, configuration, WPCleanerParameter.PMID_IGNORE_TEMPLATES),
-            configuration.getLines(WPCleanerParameter.PMID_TEMPLATES));
+    final List<MagicLinkElement> pmids =
+        new IdentifierMagicLinks(
+                MagicLinkType.PMID,
+                PMID_PARAMETER,
+                WPCleanerParameter.PMID_IGNORE_TEMPLATES,
+                configuration.getLines(WPCleanerParameter.PMID_TEMPLATES))
+            .outsideParameterValues(analysis, configuration);
     final List<SuggestedIdentifierTemplate> templates =
         SuggestedIdentifierTemplate.of(configuration, WPCleanerParameter.PMID_TEMPLATES);
     final List<IdentifierInterwiki> interwikis =
         IdentifierInterwiki.of(configuration, WPCleanerParameter.PMID_INTERWIKIS, PMID_PREFIX);
     return pmids.stream()
-        .filter(pmid -> !parameterValues.contains(pmid.begin()))
         .map(
             pmid ->
                 new CheckError(

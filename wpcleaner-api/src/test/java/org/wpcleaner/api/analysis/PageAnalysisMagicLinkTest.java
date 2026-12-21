@@ -29,6 +29,20 @@ class PageAnalysisMagicLinkTest {
             new MagicLinkElement(31, 41, MagicLinkType.PMID, "12345"));
   }
 
+  @DisplayName("should analyze RFC magic links")
+  @Test
+  void analyzeRfcMagicLinks() {
+    // GIVEN
+    final String text = "Voir RFC 2616.";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getMagicLinks())
+        .containsExactly(new MagicLinkElement(5, 13, MagicLinkType.RFC, "2616"));
+  }
+
   @DisplayName("should analyze magic link with a non-breaking space inside a template")
   @Test
   void analyzeMagicLinkWithNonBreakingSpace() {
@@ -43,11 +57,12 @@ class PageAnalysisMagicLinkTest {
         .containsExactly(new MagicLinkElement(4, 24, MagicLinkType.ISBN, "123456789X"));
   }
 
-  @DisplayName("should not analyze disabled, invalid or glued magic links")
+  @DisplayName("should not analyze invalid or glued magic links")
   @Test
   void analyzeInvalidMagicLinks() {
     // GIVEN
-    final String text = "RFC 1234 ISBN 123 ISBN1234567890 xISBN 1234567890 ISBN 12345678901";
+    final String text =
+        "RFC1234 RFC: 1234 ISBN 123 ISBN1234567890 xISBN 1234567890 ISBN 12345678901";
 
     // WHEN
     final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);

@@ -16,8 +16,7 @@ import org.wpcleaner.api.repository.magiclink.MagicLinkType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierInterwiki;
-import org.wpcleaner.lib.check.algorithm.identifier.IdentifierParameterValues;
-import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierMagicLinks;
 import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
@@ -46,22 +45,18 @@ public class CheckAlgorithm529 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
+    final WPCleanerConfiguration configuration =
+        wpcleanerRepository.getConfiguration(analysis.getWiki());
     final List<MagicLinkElement> isbns =
-        analysis.getMagicLinks().stream()
-            .filter(link -> link.type() == MagicLinkType.ISBN)
-            .toList();
+        new IdentifierMagicLinks(
+                MagicLinkType.ISBN,
+                ISBN_PARAMETER,
+                WPCleanerParameter.ISBN_IGNORE_TEMPLATES,
+                IsbnScanner.templateLines(configuration))
+            .outsideParameterValues(analysis, configuration);
     if (isbns.isEmpty()) {
       return List.of();
     }
-    final WPCleanerConfiguration configuration =
-        wpcleanerRepository.getConfiguration(analysis.getWiki());
-    final IdentifierParameterValues parameterValues =
-        new IdentifierParameterValues(
-            analysis,
-            ISBN_PARAMETER,
-            IgnoredIdentifierTemplate.of(
-                analysis, configuration, WPCleanerParameter.ISBN_IGNORE_TEMPLATES),
-            IsbnScanner.templateLines(configuration));
     final IsbnReplacements replacements =
         new IsbnReplacements(
             SuggestedIdentifierTemplate.of(configuration, WPCleanerParameter.ISBN_TEMPLATES),
@@ -72,7 +67,6 @@ public class CheckAlgorithm529 implements CheckAlgorithm {
                     analysis.getWiki(), ALGORITHM_NUMBER)));
     final String text = analysis.getText();
     return isbns.stream()
-        .filter(isbn -> !parameterValues.contains(isbn.begin()))
         .map(
             isbn ->
                 replacements

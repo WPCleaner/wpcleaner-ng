@@ -203,6 +203,7 @@ public final class PageAnalysisTestFactory {
     final MagicLinkRepository magicLinkRepository = new MagicLinkRepository();
     magicLinkRepository.enableMagicLink(WIKI, MagicLinkType.ISBN);
     magicLinkRepository.enableMagicLink(WIKI, MagicLinkType.PMID);
+    magicLinkRepository.enableMagicLink(WIKI, MagicLinkType.RFC);
     return magicLinkRepository;
   }
 

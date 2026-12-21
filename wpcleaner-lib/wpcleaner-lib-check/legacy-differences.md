@@ -685,3 +685,11 @@ One section per error, in number order. Add or update the section of an error in
 - The text around the ISBN (parentheses and `<small>` tags) is kept by the second suggestion of each replacement, also for the interwiki links (legacy offered the interwiki links only as a replacement of the whole area, dropping the parentheses and tags).
 - Not ported: the `category` parameter and the list of pages of the tracking category.
 - These differences may appear in the bot comparison.
+
+## 530 – RFC magic link
+
+- Magic links come from the page analysis, which follows the MediaWiki rules (`RFC` followed by spaces or non-breaking spaces and a number, outside links, comments and non-wiki tags), and only when the wiki still has RFC magic links enabled; legacy used its own RFC syntax check (`isCorrect`) and an external link check.
+- A magic link inside the value of an RFC template parameter (`rfc=RFC 2616`) is not reported, as legacy ignored RFCs found in template parameters; the RFC templates (`general_rfc_templates`) and `rfc_ignore_templates` settings decide which parameters count.
+- The replacements are never automatic, as in legacy: the suggested RFC templates (`general_rfc_templates`), then the interwiki links (`general_rfc_interwikis`).
+- Not ported: the `category` parameter and the list of pages of the tracking category, and the action to view the RFC.
+- These differences may appear in the bot comparison.

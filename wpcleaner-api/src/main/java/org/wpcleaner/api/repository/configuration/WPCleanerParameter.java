@@ -50,6 +50,9 @@ public enum WPCleanerParameter {
   REF_OTHER_SEPARATORS("general_ref_other_separators", true, true, true),
   REF_SEPARATOR("general_ref_separator", true, true, false),
   REFERENCES_TEMPLATES("general_references_templates", true, true, true),
+  RFC_IGNORE_TEMPLATES("rfc_ignore_templates", true, true, true),
+  RFC_INTERWIKIS("general_rfc_interwikis", true, true, true),
+  RFC_TEMPLATES("general_rfc_templates", true, true, true),
   TEMPLATE_GROUPS("general_template_groups", true, true, true);
 
   public final String value;
