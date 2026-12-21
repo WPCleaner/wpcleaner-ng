@@ -658,3 +658,13 @@ One section per error, in number order. Add or update the section of an error in
 - Same rules as legacy otherwise: the displayed text is a year followed only by spaces or `.,:;`, the target starts with a year followed only by a space and words without digits, the error extends over the letters and digits following a link whose text is a year alone, and the replacement completing the year (`[[2005|200]]5`) is automatic.
 - A help request is automatic only for the first `ask_help` entry, when its text is a template, in the main namespace, with a character other than `{` after the link, and a link target without `#`, `(` or `)` and without text glued to the link. Legacy also required the page to be an article, which the main namespace test now covers, and failed with an exception when the glued text ended the page.
 - These differences may appear in the bot comparison.
+
+## 527 – reference with different content
+
+- Legacy reported every reference of the name, the first one as correct (not an error), the others as errors; here the first reference is a related area of the others, which are the errors (when contents differ), and without levels.
+- References are compared by their content without surrounding spaces; when only the surrounding spaces differ, the references with surrounding spaces are reported with an automatic trimming, and the others are not reported. Legacy reported all of them.
+- A reference with a blank content (spaces only) is ignored, as an empty one; legacy ignored only empty contents.
+- The group is the one of the `<references group="...">` tag or references template surrounding the reference when it has no `group` attribute; legacy read only the `group` attribute. Names are compared trimmed.
+- The suggestions list the other contents as information, as legacy.
+- Not ported: the `category` parameter and the list of pages of the tracking category.
+- These differences may appear in the bot comparison.
