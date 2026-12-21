@@ -5,27 +5,14 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a53x.a534;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.Set;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.tag.TagElement;
-import org.wpcleaner.api.analysis.tag.TagType;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 
 record ContentSafety(boolean safe, boolean safeEmpty) {
 
-  private static final Set<TagType> UNSAFE_TAGS =
-      Set.of(
-          WikiTagType.CE,
-          WikiTagType.CHEM,
-          WikiTagType.HIERO,
-          WikiTagType.MATH,
-          WikiTagType.NOWIKI,
-          WikiTagType.REF,
-          WikiTagType.SCORE,
-          WikiTagType.SOURCE,
-          WikiTagType.SYNTAXHIGHLIGHT);
   private static final String TEMPLATE_START = "{{";
   private static final String TABLE_START = "{|";
 
@@ -44,8 +31,10 @@ record ContentSafety(boolean safe, boolean safeEmpty) {
   }
 
   private static boolean isUnsafeTagIn(final TagElement tag, final ImageElement image) {
-    return image.begin() <= tag.begin()
-        && tag.begin() < image.end()
-        && UNSAFE_TAGS.stream().anyMatch(tag::is);
+    return image.begin() <= tag.begin() && tag.begin() < image.end() && isUnsafeTag(tag);
+  }
+
+  private static boolean isUnsafeTag(final TagElement tag) {
+    return tag.is(WikiTagType.REF) || tag.type().filter(type -> !type.hasWikiContent()).isPresent();
   }
 }
