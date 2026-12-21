@@ -6,6 +6,7 @@ package org.wpcleaner.api.analysis.table;
  */
 
 import java.util.List;
+import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.tag.TagAttribute;
 
 public record TableCell(
@@ -14,7 +15,8 @@ public record TableCell(
     int contentBegin,
     boolean header,
     List<TagAttribute> attributes,
-    String content) {
+    String content)
+    implements Element {
 
   public TableCell {
     attributes = List.copyOf(attributes);
