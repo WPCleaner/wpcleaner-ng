@@ -12,7 +12,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
@@ -34,8 +33,7 @@ record DuplicateConfiguration(
   static DuplicateConfiguration of(
       final CheckAlgorithmConfiguration configuration,
       final WPCleanerConfiguration wpcleanerConfiguration) {
-    final TemplateGroups groups =
-        TemplateGroups.of(wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS));
+    final TemplateGroups groups = TemplateGroups.of(wpcleanerConfiguration);
     return new DuplicateConfiguration(
         getTemplateParameterValues(configuration, PARAMETER_IDENTICAL, groups),
         getTemplateParameterValues(configuration, PARAMETER_IGNORE, groups));

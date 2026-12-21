@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
+import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 
 public record CheckAlgorithmConfiguration(
     int number,
@@ -356,6 +357,11 @@ public record CheckAlgorithmConfiguration(
       return TemplateGroups.of(parameters.getStringLists(name));
     }
     return TemplateGroups.of(getLines(name));
+  }
+
+  public TemplateGroups getTemplateGroups(
+      final String name, final WPCleanerConfiguration wpcleanerConfiguration) {
+    return getTemplateGroups(name).merge(TemplateGroups.of(wpcleanerConfiguration));
   }
 
   public List<String> getLines(final String name) {

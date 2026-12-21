@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
@@ -34,11 +33,7 @@ record DateConfiguration(List<TemplateDateFormats> templateFormats, List<String>
       final CheckAlgorithmConfiguration configuration,
       final WPCleanerConfiguration wpcleanerConfiguration) {
     final TemplateGroups groups =
-        configuration
-            .getTemplateGroups(PARAMETER_TEMPLATE_GROUPS)
-            .merge(
-                TemplateGroups.of(
-                    wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS)));
+        configuration.getTemplateGroups(PARAMETER_TEMPLATE_GROUPS, wpcleanerConfiguration);
     return new DateConfiguration(
         configuration
             .getTemplateParameterValues(PARAMETER_TEMPLATES, FIELD_FORMATS, groups)

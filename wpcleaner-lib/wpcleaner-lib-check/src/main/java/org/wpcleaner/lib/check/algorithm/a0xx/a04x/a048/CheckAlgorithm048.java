@@ -169,11 +169,7 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
       final CheckAlgorithmConfiguration configuration,
       final WPCleanerConfiguration wpcleanerConfiguration) {
     final TemplateGroups groups =
-        configuration
-            .getTemplateGroups(PARAMETER_TEMPLATE_GROUPS)
-            .merge(
-                TemplateGroups.of(
-                    wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS)));
+        configuration.getTemplateGroups(PARAMETER_TEMPLATE_GROUPS, wpcleanerConfiguration);
     return Set.copyOf(
         configuration.getTemplateNames(
             PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_GROUPS, groups));

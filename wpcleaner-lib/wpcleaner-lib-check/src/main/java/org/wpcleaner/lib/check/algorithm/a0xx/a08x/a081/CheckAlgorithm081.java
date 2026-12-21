@@ -98,9 +98,7 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
             analysis,
             references,
             configuration.getTemplateParameterLists(
-                PARAMETER_TEMPLATE_PARAMS,
-                TemplateGroups.of(
-                    wpcleanerConfiguration.getLines(WPCleanerParameter.TEMPLATE_GROUPS))),
+                PARAMETER_TEMPLATE_PARAMS, TemplateGroups.of(wpcleanerConfiguration)),
             configuration.getString(PARAMETER_NAME_PREFIX).orElse(""),
             automaticAllowed && configuration.getBoolean(PARAMETER_AUTOMATIC_TITLE));
     return Stream.concat(
