@@ -58,6 +58,7 @@ public enum HtmlTagType implements TagType {
   TD("td", Type.REGULAR),
   TH("th", Type.REGULAR),
   TR("tr", Type.REGULAR),
+  TT("tt", Type.REGULAR),
   TRACK("track", Type.VOID),
   U("u", Type.REGULAR),
   UL("ul", Type.REGULAR),
