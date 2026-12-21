@@ -71,6 +71,16 @@ class CheckAlgorithm534Test {
         .containsExactly(new Replacement("", false));
   }
 
+  @DisplayName("should not remove automatically an image name description next to a pre tag")
+  @Test
+  void keepImageNameRemovalManualWithPreTag() {
+    final List<CheckError> errors = analyze("[[File:A.png|thumb|A.png|desc<pre>a</pre>]]");
+
+    Assertions.assertThat(errors)
+        .flatExtracting(CheckError::replacements)
+        .containsExactly(new Replacement("", false));
+  }
+
   @DisplayName("should remove an empty description")
   @Test
   void removeEmptyDescription() {
