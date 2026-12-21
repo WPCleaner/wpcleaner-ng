@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a5xx.a51x.a514;
+package org.wpcleaner.lib.check.algorithm.reference;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -6,11 +6,10 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a51x.a514;
  */
 
 import java.util.Objects;
-import org.wpcleaner.lib.check.algorithm.reference.Reference;
 
-record ReferenceName(String group, String name) {
+public record ReferenceName(String group, String name) {
 
-  static ReferenceName of(final Reference reference) {
+  public static ReferenceName of(final Reference reference) {
     return new ReferenceName(reference.group(), Objects.requireNonNull(reference.name()));
   }
 }

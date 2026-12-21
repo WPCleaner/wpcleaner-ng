@@ -17,6 +17,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceCollector;
+import org.wpcleaner.lib.check.algorithm.reference.ReferenceName;
 import org.wpcleaner.lib.check.algorithm.reference.ReferencesTemplateDefinitions;
 
 @Component
@@ -46,13 +47,13 @@ public class CheckAlgorithm527 implements CheckAlgorithm {
             wpcleanerRepository
                 .getConfiguration(analysis.getWiki())
                 .getLines(WPCleanerParameter.REFERENCES_TEMPLATES));
-    final Map<ReferenceKey, List<DefinedReference>> referencesByName =
+    final Map<ReferenceName, List<DefinedReference>> referencesByName =
         new ReferenceCollector(analysis, referencesTemplates)
             .findReferences().stream()
                 .flatMap(reference -> DefinedReference.of(analysis, reference).stream())
                 .collect(
                     Collectors.groupingBy(
-                        DefinedReference::key, LinkedHashMap::new, Collectors.toList()));
+                        DefinedReference::name, LinkedHashMap::new, Collectors.toList()));
     return referencesByName.values().stream()
         .filter(references -> references.size() > 1)
         .flatMap(references -> new ContentDifferences(references).createErrors().stream())
