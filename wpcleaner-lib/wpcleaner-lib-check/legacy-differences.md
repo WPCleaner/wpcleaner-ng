@@ -731,3 +731,11 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The check of unsafe content for automatic replacements is simplified: an image containing `{{`, `{|` or a tag such as `ref`, `math` or `nowiki` is not corrected automatically.
 - Not ported: the list of pages of the Linter category `bogus-image-options`.
 - These differences may appear in the bot comparison.
+
+## 535 – Tidy bug affecting font tags wrapping links
+
+- The font tag must have a `color` attribute, and the replacement is automatic only when `color` is its only attribute, as in legacy.
+- The link wrapped by the font tag must be an internal link, an interwiki link or an external link between square brackets; the replacement puts the font tags around the displayed text of the link.
+- An external link without text (a numbered link such as `[https://example.org]`) is reported without replacement, as moving the font tags into the link would change its display.
+- Not ported: the list of pages of the Linter category `tidy-font-bug`.
+- These differences may appear in the bot comparison.
