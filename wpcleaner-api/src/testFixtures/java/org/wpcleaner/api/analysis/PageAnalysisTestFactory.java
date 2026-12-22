@@ -287,6 +287,9 @@ public final class PageAnalysisTestFactory {
             new MagicWord("img_middle", List.of("middle"), true, false, false, false),
             new MagicWord("img_bottom", List.of("bottom"), true, false, false, false),
             new MagicWord("img_sub", List.of("sub"), true, false, false, false),
+            new MagicWord(
+                "timedmedia_thumbtime", List.of("thumbtime=$1"), true, false, false, false),
+            new MagicWord("timedmedia_starttime", List.of("start=$1"), true, false, false, false),
             new MagicWord("language", List.of("#LANGUE", "#LANGUAGE"), false, false, true, false),
             new MagicWord(
                 "notoc", List.of("__AUCUNSOMMAIRE__", "__NOTOC__"), false, true, false, false),

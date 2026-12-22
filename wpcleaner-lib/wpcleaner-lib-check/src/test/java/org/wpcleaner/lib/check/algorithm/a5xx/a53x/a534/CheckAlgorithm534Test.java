@@ -201,6 +201,33 @@ class CheckAlgorithm534Test {
     Assertions.assertThat(analyze("[[File:A.png|upright=0|desc]]")).isEmpty();
   }
 
+  @DisplayName("should not report upright values with a trailing dot or a plus sign")
+  @Test
+  void ignoreUprightWithTrailingDotOrPlusSign() {
+    Assertions.assertThat(
+            analyze("[[File:A.png|upright=2.|desc]] [[File:B.png|upright=+1.5|desc]]"))
+        .isEmpty();
+  }
+
+  @DisplayName("should not report video options as descriptions")
+  @Test
+  void ignoreVideoOptions() {
+    Assertions.assertThat(analyze("[[File:A.webm|thumb|thumbtime=2|start=3|desc]]")).isEmpty();
+  }
+
+  @DisplayName("should not report the cells of a table inside the description")
+  @Test
+  void ignoreTableInDescription() {
+    Assertions.assertThat(analyze("[[File:A.png|thumb|desc\n{|\n|-\n| a || b\n|}\n]]")).isEmpty();
+  }
+
+  @DisplayName("should not report an option containing a comment")
+  @Test
+  void ignoreOptionWithComment() {
+    Assertions.assertThat(analyze("[[File:A.png|thumb <!-- | left -->|600px<!--max-->|desc]]"))
+        .isEmpty();
+  }
+
   @DisplayName("should not report an image with a single description and single options")
   @Test
   void ignoreCorrectImage() {

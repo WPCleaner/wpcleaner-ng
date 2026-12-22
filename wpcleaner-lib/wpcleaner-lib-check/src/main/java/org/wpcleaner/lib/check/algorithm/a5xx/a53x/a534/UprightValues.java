@@ -18,6 +18,8 @@ import org.wpcleaner.lib.check.Replacement;
 final class UprightValues {
 
   private static final Pattern UPRIGHT_PATTERN = Pattern.compile("\\d++(?:\\.\\d++)?|\\.\\d++");
+  private static final Pattern VALID_UPRIGHT =
+      Pattern.compile("\\+?+(?:\\d++(?:\\.\\d*+)?|\\.\\d++)");
   private static final Pattern UPRIGHT_SURE = Pattern.compile("\\d(?:\\.\\d++)?|\\.\\d++");
   private static final Pattern ZERO = Pattern.compile("0++(?:\\.0++)?|\\.0++");
   private static final List<Pattern> DELETABLE =
@@ -57,7 +59,7 @@ final class UprightValues {
 
   private Optional<CheckError> error(
       final ImageParameter parameter, final String prefix, final String value) {
-    if (UPRIGHT_PATTERN.matcher(value.strip()).matches()) {
+    if (VALID_UPRIGHT.matcher(value.strip()).matches()) {
       return Optional.empty();
     }
     final boolean outsideFunction = !containment.isInFunctionOrParameter(parameter.begin());
