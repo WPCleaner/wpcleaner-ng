@@ -10,11 +10,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 
 public record MagicWordIndex(
+    Map<String, MagicWord> magicWordsByName,
     Map<String, List<MagicWord>> variablesByLowerCaseAlias,
     Map<String, List<MagicWord>> functionHooksByLowerCaseAlias,
     List<ModifierAlias> substModifiers,
@@ -27,6 +29,7 @@ public record MagicWordIndex(
   private static final String FUNCTION_SUFFIX = ":";
 
   public MagicWordIndex {
+    magicWordsByName = Map.copyOf(magicWordsByName);
     variablesByLowerCaseAlias = Map.copyOf(variablesByLowerCaseAlias);
     functionHooksByLowerCaseAlias = Map.copyOf(functionHooksByLowerCaseAlias);
     substModifiers = List.copyOf(substModifiers);
@@ -36,11 +39,19 @@ public record MagicWordIndex(
 
   public static MagicWordIndex of(final List<MagicWord> magicWords) {
     return new MagicWordIndex(
+        magicWords.stream()
+            .collect(
+                Collectors.toUnmodifiableMap(
+                    MagicWord::name, Function.identity(), (first, _) -> first)),
         mapByLowerCaseAlias(magicWords, MagicWord::variable),
         mapByLowerCaseAlias(magicWords, MagicWord::functionHook),
         findModifierAliases(magicWords, SUBST_MODIFIERS),
         findModifierAliases(magicWords, MESSAGE_MODIFIERS),
         findModifierAliases(magicWords, RAW_MODIFIERS));
+  }
+
+  public Optional<MagicWord> findByName(final String name) {
+    return Optional.ofNullable(magicWordsByName.get(name));
   }
 
   Optional<MagicWord> findVariable(final String name) {

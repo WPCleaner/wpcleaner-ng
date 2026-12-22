@@ -9,8 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
@@ -25,13 +25,13 @@ public record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupAr
   }
 
   public static ReferencesTemplateDefinitions of(
-      final PageAnalysis analysis, final List<String> lines) {
+      final List<String> lines, final PageTitleNormalizer titleNormalizer) {
     final Map<PageTitle, List<String>> groupArguments = new HashMap<>();
     lines.stream()
         .map(ConfigurationParser::splitLine)
         .forEach(
             elements ->
-                analysis
+                titleNormalizer
                     .normalizeTemplateTitle(elements.getFirst())
                     .ifPresent(
                         title ->

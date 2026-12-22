@@ -32,6 +32,7 @@ import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.paragraph.ParagraphElement;
 import org.wpcleaner.api.analysis.parameter.ParameterElement;
 import org.wpcleaner.api.analysis.preformatted.PreformattedElement;
+import org.wpcleaner.api.analysis.preprocessor.MagicWordIndex;
 import org.wpcleaner.api.analysis.preprocessor.PreprocessorContainer;
 import org.wpcleaner.api.analysis.redirect.RedirectElement;
 import org.wpcleaner.api.analysis.table.TableElement;
@@ -73,7 +74,7 @@ public final class PageAnalysis {
   private final TimelineContainer timelines;
   private final List<Interwiki> interwikis;
   private final LinkTrail linkTrail;
-  private final List<MagicWord> magicWords;
+  private final MagicWordIndex magicWordIndex;
   private final List<Protocol> protocols;
   private final Function<String, PageAnalysis> otherTextAnalyzer;
   private final Map<PageAnalysisCacheKey<?>, Object> cache = new ConcurrentHashMap<>();
@@ -105,7 +106,7 @@ public final class PageAnalysis {
     this.timelines = new TimelineContainer(this.text, preprocessor);
     this.interwikis = repositories.interwikiRepository().getInterwikis(wiki);
     this.linkTrail = repositories.linkTrailRepository().getLinkTrail(wiki);
-    this.magicWords = repositories.magicWordRepository().getMagicWords(wiki);
+    this.magicWordIndex = repositories.magicWordRepository().getMagicWordIndex(wiki);
     this.protocols = repositories.protocolRepository().getProtocols(wiki);
     this.otherTextAnalyzer = otherText -> new PageAnalysis(wiki, title, otherText, repositories);
   }
@@ -145,7 +146,7 @@ public final class PageAnalysis {
   }
 
   public Optional<MagicWord> getMagicWord(final String name) {
-    return magicWords.stream().filter(magicWord -> magicWord.name().equals(name)).findFirst();
+    return magicWordIndex.findByName(name);
   }
 
   public List<Protocol> getProtocols() {

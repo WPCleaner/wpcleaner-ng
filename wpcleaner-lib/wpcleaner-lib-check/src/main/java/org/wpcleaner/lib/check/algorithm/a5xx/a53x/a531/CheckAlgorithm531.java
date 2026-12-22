@@ -13,7 +13,11 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.tag.ClosedTagElement;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
@@ -29,12 +33,20 @@ public class CheckAlgorithm531 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final WikiCacheKey<Set<PageTitle>> cachedProhibitedTemplates =
+      new WikiCacheKey<>(this::findProhibitedTemplates);
 
   public CheckAlgorithm531(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final NamespaceRepository namespaceRepository,
+      final WikiCacheRepository wikiCacheRepository) {
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.namespaceRepository = namespaceRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
   }
 
   @Override
@@ -68,7 +80,8 @@ public class CheckAlgorithm531 implements CheckAlgorithm {
 
   private List<CheckError> findProhibitedTemplates(
       final PageAnalysis analysis, final List<ClosedTagElement> references) {
-    final Set<PageTitle> prohibitedTemplates = findProhibitedTemplates(analysis);
+    final Set<PageTitle> prohibitedTemplates =
+        wikiCacheRepository.getCached(analysis.getWiki(), cachedProhibitedTemplates);
     if (prohibitedTemplates.isEmpty()) {
       return List.of();
     }
@@ -79,13 +92,14 @@ public class CheckAlgorithm531 implements CheckAlgorithm {
         .toList();
   }
 
-  private Set<PageTitle> findProhibitedTemplates(final PageAnalysis analysis) {
+  private Set<PageTitle> findProhibitedTemplates(final WikiDefinition wiki) {
     final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    final TemplateGroups groups =
-        TemplateGroups.of(wpcleanerRepository.getConfiguration(analysis.getWiki()));
-    return analysis.normalizeTemplateTitles(
-        configuration.getTemplateNames(PARAMETER_TEMPLATES, PARAMETER_GROUPS, groups));
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER);
+    final TemplateGroups groups = TemplateGroups.of(wpcleanerRepository.getConfiguration(wiki));
+    return namespaceRepository
+        .getTitleNormalizer(wiki)
+        .normalizeTemplateTitles(
+            configuration.getTemplateNames(PARAMETER_TEMPLATES, PARAMETER_GROUPS, groups));
   }
 
   private static CheckError createError(final Element element) {

@@ -15,39 +15,33 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
-import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.algorithm.reference.ConfiguredReferencesTemplates;
 import org.wpcleaner.lib.check.algorithm.reference.Reference;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceCollector;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceName;
-import org.wpcleaner.lib.check.algorithm.reference.ReferencesTemplateDefinitions;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
-import org.wpcleaner.lib.check.configuration.TemplateGroups;
 
 @Component
 public class CheckAlgorithm514 implements CheckAlgorithm {
 
-  private static final int ALGORITHM_NUMBER = 514;
-  private static final String PARAMETER_REF_BY_TEMPLATE = "ref_by_template";
+  static final int ALGORITHM_NUMBER = 514;
   private static final int MAX_REPLACEMENTS = 40;
   private static final String MORE_REPLACEMENTS = "...";
   private static final Comparator<ReferenceName> NAME_ORDER =
       Comparator.comparing(ReferenceName::group).thenComparing(ReferenceName::name);
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
-  private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final ConfiguredReferencesTemplates configuredReferencesTemplates;
+  private final NamesDefinedByTemplates namesDefinedByTemplates;
 
   public CheckAlgorithm514(
-      final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
-    this.checkWikiRepository = checkWikiRepository;
-    this.wpcleanerRepository = wpcleanerRepository;
+      final ConfiguredReferencesTemplates configuredReferencesTemplates,
+      final NamesDefinedByTemplates namesDefinedByTemplates) {
+    this.configuredReferencesTemplates = configuredReferencesTemplates;
+    this.namesDefinedByTemplates = namesDefinedByTemplates;
   }
 
   @Override
@@ -57,14 +51,8 @@ public class CheckAlgorithm514 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final WPCleanerConfiguration wpcleanerConfiguration =
-        wpcleanerRepository.getConfiguration(analysis.getWiki());
     final List<Reference> namedReferences =
-        new ReferenceCollector(
-                analysis,
-                ReferencesTemplateDefinitions.of(
-                    analysis,
-                    wpcleanerConfiguration.getLines(WPCleanerParameter.REFERENCES_TEMPLATES)))
+        new ReferenceCollector(analysis, configuredReferencesTemplates.of(analysis.getWiki()))
             .findReferences().stream().filter(reference -> reference.name() != null).toList();
     final List<Reference> usages =
         namedReferences.stream().filter(reference -> !reference.hasContent()).toList();
@@ -76,14 +64,13 @@ public class CheckAlgorithm514 implements CheckAlgorithm {
             .filter(Reference::hasContent)
             .map(ReferenceName::of)
             .collect(Collectors.toSet());
-    final Set<String> namesDefinedByTemplates =
-        findNamesDefinedByTemplates(analysis, wpcleanerConfiguration);
+    final Set<String> namesDefinedByUsedTemplates = findNamesDefinedByTemplates(analysis);
     final List<Suggestion> suggestions = createSuggestions(definedNames);
     return usages.stream()
         .filter(
             usage ->
                 !definedNames.contains(ReferenceName.of(usage))
-                    && !isDefinedByTemplate(usage, namesDefinedByTemplates))
+                    && !isDefinedByTemplate(usage, namesDefinedByUsedTemplates))
         .map(usage -> new CheckError(ALGORITHM_NUMBER, usage.begin(), usage.end(), suggestions))
         .toList();
   }
@@ -93,25 +80,16 @@ public class CheckAlgorithm514 implements CheckAlgorithm {
     return usage.group().isEmpty() && namesDefinedByTemplates.contains(usage.name());
   }
 
-  private Set<String> findNamesDefinedByTemplates(
-      final PageAnalysis analysis, final WPCleanerConfiguration wpcleanerConfiguration) {
-    final Map<String, List<String>> namesByTemplate =
-        checkWikiRepository
-            .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
-            .getTemplateParameterLists(
-                PARAMETER_REF_BY_TEMPLATE, TemplateGroups.of(wpcleanerConfiguration));
+  private Set<String> findNamesDefinedByTemplates(final PageAnalysis analysis) {
+    final Map<PageTitle, List<String>> namesByTemplate =
+        namesDefinedByTemplates.of(analysis.getWiki());
     if (namesByTemplate.isEmpty()) {
       return Set.of();
     }
     final Set<PageTitle> usedTemplates =
         analysis.getTemplates().stream().map(TemplateElement::title).collect(Collectors.toSet());
     return namesByTemplate.entrySet().stream()
-        .filter(
-            entry ->
-                analysis
-                    .normalizeTemplateTitle(entry.getKey())
-                    .filter(usedTemplates::contains)
-                    .isPresent())
+        .filter(entry -> usedTemplates.contains(entry.getKey()))
         .flatMap(entry -> entry.getValue().stream())
         .collect(Collectors.toSet());
   }
