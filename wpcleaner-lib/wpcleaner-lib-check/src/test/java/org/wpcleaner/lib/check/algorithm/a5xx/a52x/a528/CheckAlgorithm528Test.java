@@ -26,6 +26,8 @@ class CheckAlgorithm528Test {
   private static final String PMID_TEMPLATES = "general_pmid_templates";
   private static final String PMID_INTERWIKIS = "general_pmid_interwikis";
   private static final String PMID_IGNORE_TEMPLATES = "pmid_ignore_templates";
+  private static final String MAGIC_LINKS_IGNORE_PARAMETERS =
+      "general_magic_links_ignore_parameters";
 
   @Autowired private CheckAlgorithm528 algorithm;
   @Autowired private WPCleanerConfigurationRepository wpcleanerRepository;
@@ -98,6 +100,19 @@ class CheckAlgorithm528Test {
 
     // THEN
     Assertions.assertThat(errors).extracting(CheckError::begin).containsExactly(15);
+  }
+
+  @DisplayName("should not report PMID in the configured parameters of a template")
+  @Test
+  void ignoreConfiguredParameters() {
+    // GIVEN
+    givenConfiguration(Map.of(MAGIC_LINKS_IGNORE_PARAMETERS, "Ouvrage|id"));
+
+    // WHEN
+    final List<CheckError> errors = analyze("{{Ouvrage|id=PMID 12345}} PMID 12345");
+
+    // THEN
+    Assertions.assertThat(errors).extracting(CheckError::begin).containsExactly(26);
   }
 
   @DisplayName("should suggest the PMID templates marked as suggested, then the interwikis")

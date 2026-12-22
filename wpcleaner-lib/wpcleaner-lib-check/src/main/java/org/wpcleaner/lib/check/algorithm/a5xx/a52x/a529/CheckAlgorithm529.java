@@ -59,7 +59,8 @@ public class CheckAlgorithm529 implements CheckAlgorithm {
                 ISBN_PARAMETER,
                 configuredTemplates.ignoredTemplates(
                     wiki, WPCleanerParameter.ISBN_IGNORE_TEMPLATES),
-                configuredTemplates.templates(wiki, WPCleanerParameter.ISBN_TEMPLATES))
+                configuredTemplates.templates(wiki, WPCleanerParameter.ISBN_TEMPLATES),
+                configuredTemplates.magicLinksIgnoredParameters(wiki))
             .outsideParameterValues(analysis);
     if (isbns.isEmpty()) {
       return List.of();

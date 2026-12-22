@@ -53,7 +53,8 @@ public record MagicLinkIdentifier(
                 type,
                 parameterName,
                 configuredIdentifierTemplates.ignoredTemplates(wiki, ignoreTemplates),
-                configuredIdentifierTemplates.templates(wiki, templates))
+                configuredIdentifierTemplates.templates(wiki, templates),
+                configuredIdentifierTemplates.magicLinksIgnoredParameters(wiki))
             .outsideParameterValues(analysis);
     if (magicLinks.isEmpty()) {
       return List.of();

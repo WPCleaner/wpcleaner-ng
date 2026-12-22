@@ -26,6 +26,8 @@ class CheckAlgorithm530Test {
   private static final String RFC_TEMPLATES = "general_rfc_templates";
   private static final String RFC_INTERWIKIS = "general_rfc_interwikis";
   private static final String RFC_IGNORE_TEMPLATES = "rfc_ignore_templates";
+  private static final String MAGIC_LINKS_IGNORE_PARAMETERS =
+      "general_magic_links_ignore_parameters";
 
   @Autowired private CheckAlgorithm530 algorithm;
   @Autowired private WPCleanerConfigurationRepository wpcleanerRepository;
@@ -97,6 +99,20 @@ class CheckAlgorithm530Test {
 
     // THEN
     Assertions.assertThat(errors).extracting(CheckError::begin).containsExactly(14);
+  }
+
+  @DisplayName("should not report RFC nested in the configured parameters of a template")
+  @Test
+  void ignoreConfiguredParameters() {
+    // GIVEN
+    givenConfiguration(Map.of(MAGIC_LINKS_IGNORE_PARAMETERS, "Lien web|titre"));
+
+    // WHEN
+    final List<CheckError> errors =
+        analyze("{{Lien web|titre={{nobr|RFC 1321}}}} {{nobr|RFC 1322}}");
+
+    // THEN
+    Assertions.assertThat(errors).extracting(CheckError::begin).containsExactly(44);
   }
 
   @DisplayName("should suggest the RFC templates marked as suggested, then the interwikis")
