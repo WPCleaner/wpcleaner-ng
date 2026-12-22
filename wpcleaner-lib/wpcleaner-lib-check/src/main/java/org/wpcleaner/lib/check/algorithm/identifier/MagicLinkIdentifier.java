@@ -43,13 +43,14 @@ public record MagicLinkIdentifier(
   public List<CheckError> suggestLinks(
       final int algorithmNumber,
       final PageAnalysis analysis,
-      final WPCleanerConfiguration configuration) {
+      final WPCleanerConfiguration configuration,
+      final SuggestedIdentifierTemplates suggestedIdentifierTemplates) {
     final List<MagicLinkElement> magicLinks =
         new IdentifierMagicLinks(
                 type, parameterName, ignoreTemplates, configuration.getLines(templates))
             .outsideParameterValues(analysis, configuration);
     final List<SuggestedIdentifierTemplate> suggestedTemplates =
-        SuggestedIdentifierTemplate.of(configuration, templates);
+        suggestedIdentifierTemplates.of(analysis.getWiki(), templates);
     final List<IdentifierInterwiki> suggestedInterwikis =
         IdentifierInterwiki.of(configuration, interwikis, prefix);
     return magicLinks.stream()

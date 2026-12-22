@@ -9,7 +9,10 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
@@ -21,11 +24,25 @@ public class CheckAlgorithm513 implements CheckAlgorithm {
   static final int ALGORITHM_NUMBER = 513;
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
-  private final ConfigurationCache<ErrorConfiguration> errorConfigurations =
-      new ConfigurationCache<>();
+  private final WikiCacheRepository wikiCacheRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheKey<PageConfiguration> cachedPageConfigurations =
+      new WikiCacheKey<>(this::createPageConfiguration);
 
-  public CheckAlgorithm513(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm513(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WikiCacheRepository wikiCacheRepository,
+      final NamespaceRepository namespaceRepository) {
     this.checkWikiRepository = checkWikiRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
+    this.namespaceRepository = namespaceRepository;
+  }
+
+  private PageConfiguration createPageConfiguration(final WikiDefinition wiki) {
+    final CheckAlgorithmConfiguration configuration =
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER);
+    return PageConfiguration.of(
+        ErrorConfiguration.of(configuration), namespaceRepository.getTitleNormalizer(wiki));
   }
 
   @Override
@@ -35,13 +52,8 @@ public class CheckAlgorithm513 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final PageConfiguration pageConfiguration =
-        PageConfiguration.of(
-            errorConfigurations.get(
-                List.of(configuration), () -> ErrorConfiguration.of(configuration)),
-            analysis);
+        wikiCacheRepository.getCached(analysis.getWiki(), cachedPageConfigurations);
     final ExternalLinkAnalyzer linkAnalyzer = new ExternalLinkAnalyzer(analysis, pageConfiguration);
     final TemplateParameterAnalyzer parameterAnalyzer =
         new TemplateParameterAnalyzer(analysis, pageConfiguration);

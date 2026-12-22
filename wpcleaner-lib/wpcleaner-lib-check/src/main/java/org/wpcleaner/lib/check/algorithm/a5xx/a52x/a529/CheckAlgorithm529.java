@@ -17,7 +17,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierInterwiki;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierMagicLinks;
-import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplates;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -30,12 +30,15 @@ public class CheckAlgorithm529 implements CheckAlgorithm {
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final SuggestedIdentifierTemplates suggestedTemplates;
 
   public CheckAlgorithm529(
       final WPCleanerConfigurationRepository wpcleanerRepository,
-      final CheckWikiConfigurationRepository checkWikiRepository) {
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final SuggestedIdentifierTemplates suggestedTemplates) {
     this.wpcleanerRepository = wpcleanerRepository;
     this.checkWikiRepository = checkWikiRepository;
+    this.suggestedTemplates = suggestedTemplates;
   }
 
   @Override
@@ -59,7 +62,7 @@ public class CheckAlgorithm529 implements CheckAlgorithm {
     }
     final IsbnReplacements replacements =
         new IsbnReplacements(
-            SuggestedIdentifierTemplate.of(configuration, WPCleanerParameter.ISBN_TEMPLATES),
+            suggestedTemplates.of(analysis.getWiki(), WPCleanerParameter.ISBN_TEMPLATES),
             IdentifierInterwiki.of(
                 configuration, WPCleanerParameter.ISBN_INTERWIKIS, IsbnValues.PREFIX),
             AutomaticReplacement.read(

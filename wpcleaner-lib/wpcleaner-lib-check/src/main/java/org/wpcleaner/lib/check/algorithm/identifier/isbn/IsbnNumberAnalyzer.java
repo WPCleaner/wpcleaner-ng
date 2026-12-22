@@ -15,6 +15,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequest;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequests;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
@@ -31,16 +32,19 @@ public class IsbnNumberAnalyzer {
   private final IsbnRanges isbnRanges;
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final IdentifierHelpRequests identifierHelpRequests;
 
   public IsbnNumberAnalyzer(
       final IsbnScanner isbnScanner,
       final IsbnRanges isbnRanges,
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final IdentifierHelpRequests identifierHelpRequests) {
     this.isbnScanner = isbnScanner;
     this.isbnRanges = isbnRanges;
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.identifierHelpRequests = identifierHelpRequests;
   }
 
   public List<CheckError> analyze(
@@ -51,7 +55,7 @@ public class IsbnNumberAnalyzer {
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), algorithmNumber);
     final IdentifierIgnoreRules ignoreRules =
         new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);
-    final IdentifierHelpRequest helpRequest = IdentifierHelpRequest.isbn(wpcleanerConfiguration);
+    final IdentifierHelpRequest helpRequest = identifierHelpRequests.isbn(analysis.getWiki());
     final List<CheckError> errors = new ArrayList<>();
     for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
       if (isbn.valid() && isbn.number().length() == length) {

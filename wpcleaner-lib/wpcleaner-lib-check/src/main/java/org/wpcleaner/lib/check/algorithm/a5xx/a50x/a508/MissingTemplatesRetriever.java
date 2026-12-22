@@ -41,8 +41,7 @@ public class MissingTemplatesRetriever implements PageDataRetriever {
   }
 
   private MissingTemplates missingAmong(final WikiDefinition wiki, final List<Template> templates) {
-    final PageTitleNormalizer normalizer =
-        PageTitleNormalizer.of(namespaceRepository.getNamespaces(wiki));
+    final PageTitleNormalizer normalizer = namespaceRepository.getTitleNormalizer(wiki);
     return new MissingTemplates(
         templates.stream()
             .filter(Template::missing)

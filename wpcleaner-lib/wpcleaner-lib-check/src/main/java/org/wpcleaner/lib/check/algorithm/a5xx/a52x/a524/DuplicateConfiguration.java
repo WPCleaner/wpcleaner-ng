@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
@@ -57,16 +57,17 @@ record DuplicateConfiguration(
                 new TemplateParameterValues(values.template(), parameter, values.values()));
   }
 
-  DuplicateRules rules(final PageAnalysis analysis) {
-    return new DuplicateRules(toRules(analysis, identical), toRules(analysis, ignored));
+  DuplicateRules rules(final PageTitleNormalizer titleNormalizer) {
+    return new DuplicateRules(
+        toRules(titleNormalizer, identical), toRules(titleNormalizer, ignored));
   }
 
   private static List<ValueRule> toRules(
-      final PageAnalysis analysis, final List<TemplateParameterValues> values) {
+      final PageTitleNormalizer titleNormalizer, final List<TemplateParameterValues> values) {
     return values.stream()
         .flatMap(
             value ->
-                analysis.normalizeTemplateTitle(value.template()).stream()
+                titleNormalizer.normalizeTemplateTitle(value.template()).stream()
                     .map(
                         title ->
                             new ValueRule(title, value.parameter(), Set.copyOf(value.values()))))

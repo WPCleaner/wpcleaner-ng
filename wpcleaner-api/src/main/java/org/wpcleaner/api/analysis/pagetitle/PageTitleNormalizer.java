@@ -5,16 +5,18 @@ package org.wpcleaner.api.analysis.pagetitle;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.web.util.HtmlUtils;
 import org.wpcleaner.api.repository.CaseType;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 
@@ -29,8 +31,6 @@ public final class PageTitleNormalizer {
   private static final char FRAGMENT = '#';
   private static final char CHARACTER_REFERENCE = '&';
   private static final char NAMESPACE_SEPARATOR = ':';
-  private static final ConfigurationCache<PageTitleNormalizer> NORMALIZERS =
-      new ConfigurationCache<>();
 
   private final Map<Integer, CaseType> caseTypesByNamespace;
   private final Map<String, Namespace> namespacesByLowerCaseName;
@@ -38,10 +38,6 @@ public final class PageTitleNormalizer {
   public PageTitleNormalizer(final List<Namespace> namespaces) {
     this.caseTypesByNamespace = mapCaseTypesByNamespace(namespaces);
     this.namespacesByLowerCaseName = mapNamespacesByLowerCaseName(namespaces);
-  }
-
-  public static PageTitleNormalizer of(final List<Namespace> namespaces) {
-    return NORMALIZERS.get(List.of(namespaces), () -> new PageTitleNormalizer(namespaces));
   }
 
   private static Map<Integer, CaseType> mapCaseTypesByNamespace(final List<Namespace> namespaces) {
@@ -118,6 +114,16 @@ public final class PageTitleNormalizer {
 
   private CaseType findCaseType(final int namespace) {
     return caseTypesByNamespace.getOrDefault(namespace, CaseType.FIRST_LETTER);
+  }
+
+  public Optional<PageTitle> normalizeTemplateTitle(final String name) {
+    return normalize(name, CommonNamespaces.TEMPLATE.id);
+  }
+
+  public Set<PageTitle> normalizeTemplateTitles(final Collection<String> names) {
+    return names.stream()
+        .flatMap(name -> normalizeTemplateTitle(name).stream())
+        .collect(Collectors.toUnmodifiableSet());
   }
 
   public static String normalizeSpaces(final String value) {

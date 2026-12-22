@@ -1,4 +1,4 @@
-package org.wpcleaner.api.analysis.wiki;
+package org.wpcleaner.api.analysis.magiclink;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -14,8 +14,12 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.wpcleaner.api.repository.protocol.Protocol;
 
-record MagicLinkPattern(Pattern pattern, Map<Integer, List<ProtocolAnchor>> protocolsByAnchor) {
+public record MagicLinkPattern(
+    Pattern pattern,
+    List<Protocol> protocols,
+    Map<Integer, List<ProtocolAnchor>> protocolsByAnchor) {
 
+  private static final String RELATIVE_PROTOCOL = "//";
   private static final String NO_MATCH = "(?!)";
   private static final String URL_CHARACTER = "[^\\]\\[<>\"\\x00-\\x20\\x7F\\p{Zs}\\x{FFFD}]";
   private static final String ADDRESS = "(?:[0-9.]+|\\[(?i:[0-9a-f:.]+)\\]|" + URL_CHARACTER + ")";
@@ -36,11 +40,16 @@ record MagicLinkPattern(Pattern pattern, Map<Integer, List<ProtocolAnchor>> prot
   private static final List<String> MAGIC_LINK_NAMES = List.of("RFC", "PMID", "ISBN");
   private static final int PROTOCOL_SEPARATOR = ':';
 
-  MagicLinkPattern {
+  public MagicLinkPattern {
+    protocols = List.copyOf(protocols);
     protocolsByAnchor = Map.copyOf(protocolsByAnchor);
   }
 
-  static MagicLinkPattern of(final List<Protocol> protocols) {
+  public static MagicLinkPattern of(final List<Protocol> allProtocols) {
+    final List<Protocol> protocols =
+        allProtocols.stream()
+            .filter(protocol -> !RELATIVE_PROTOCOL.equals(protocol.value()))
+            .toList();
     return new MagicLinkPattern(
         Pattern.compile(
             "(?=["
@@ -50,6 +59,7 @@ record MagicLinkPattern(Pattern pattern, Map<Integer, List<ProtocolAnchor>> prot
                 + ")|"
                 + MAGIC_LINK
                 + ")"),
+        protocols,
         protocols.stream()
             .map(Protocol::value)
             .flatMap(ProtocolAnchor::of)
@@ -57,7 +67,7 @@ record MagicLinkPattern(Pattern pattern, Map<Integer, List<ProtocolAnchor>> prot
                 Collectors.groupingBy(ProtocolAnchor::character, Collectors.toUnmodifiableList())));
   }
 
-  int[] findPossibleBegins(final String text) {
+  public int[] findPossibleBegins(final String text) {
     final IntStream.Builder begins = IntStream.builder();
     for (final String name : MAGIC_LINK_NAMES) {
       for (int begin = text.indexOf(name); begin >= 0; begin = text.indexOf(name, begin + 1)) {
@@ -106,7 +116,7 @@ record MagicLinkPattern(Pattern pattern, Map<Integer, List<ProtocolAnchor>> prot
         + "*";
   }
 
-  record ProtocolAnchor(String protocol, int offset, int character) {
+  public record ProtocolAnchor(String protocol, int offset, int character) {
 
     private static Stream<ProtocolAnchor> of(final String protocol) {
       final int separator = protocol.indexOf(PROTOCOL_SEPARATOR);

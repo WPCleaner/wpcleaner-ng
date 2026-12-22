@@ -21,6 +21,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierLinkFinder;
 import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplates;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnScanner;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
@@ -34,14 +35,17 @@ public class CheckAlgorithm069 implements CheckAlgorithm {
   private final IsbnScanner isbnScanner;
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final SuggestedIdentifierTemplates suggestedIdentifierTemplates;
 
   public CheckAlgorithm069(
       final IsbnScanner isbnScanner,
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final SuggestedIdentifierTemplates suggestedIdentifierTemplates) {
     this.isbnScanner = isbnScanner;
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.suggestedIdentifierTemplates = suggestedIdentifierTemplates;
   }
 
   @Override
@@ -56,7 +60,7 @@ public class CheckAlgorithm069 implements CheckAlgorithm {
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final List<SuggestedIdentifierTemplate> suggestedTemplates =
-        SuggestedIdentifierTemplate.of(wpcleanerConfiguration, WPCleanerParameter.ISBN_TEMPLATES);
+        suggestedIdentifierTemplates.of(analysis.getWiki(), WPCleanerParameter.ISBN_TEMPLATES);
     final IsbnCorrections corrections = new IsbnCorrections(analysis.getText(), suggestedTemplates);
     final IncorrectIsbnFinder incorrectFinder =
         new IncorrectIsbnFinder(analysis, wpcleanerConfiguration, corrections);

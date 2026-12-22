@@ -23,13 +23,12 @@ import org.wpcleaner.api.analysis.gallery.GalleryElement;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.magiclink.MagicLinkElement;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
+import org.wpcleaner.api.analysis.magiclink.MagicLinkPattern;
 import org.wpcleaner.api.repository.magiclink.MagicLinkType;
 import org.wpcleaner.api.repository.protocol.Protocol;
 
 final class MagicLinkAnalyzer {
 
-  private static final String RELATIVE_PROTOCOL = "//";
   private static final Pattern URL_END_ENTITY =
       Pattern.compile("&(lt|gt|nbsp|#x0*(3[CcEe]|[Aa]0)|#0*(60|62|160));");
   private static final Pattern TRAILING_ENTITY =
@@ -44,12 +43,10 @@ final class MagicLinkAnalyzer {
   private static final int NUMBERED_NUMBER_GROUP = 3;
   private static final int ISBN_TYPE_GROUP = 4;
   private static final int ISBN_NUMBER_GROUP = 5;
-  private static final ConfigurationCache<MagicLinkPattern> PATTERNS = new ConfigurationCache<>();
 
   private final String text;
   private final TextBrowser textBrowser;
   private final Set<MagicLinkType> enabledMagicLinks;
-  private final List<Protocol> protocols;
   private final TextContainers containers;
   private final NavigableSet<Integer> curlyBracketElementBegins;
   private final MagicLinkPattern pattern;
@@ -60,20 +57,18 @@ final class MagicLinkAnalyzer {
       final String text,
       final TextBrowser textBrowser,
       final Set<MagicLinkType> enabledMagicLinks,
-      final List<Protocol> protocols,
+      final MagicLinkPattern pattern,
       final TextContainers containers,
       final List<? extends Element> curlyBracketElements) {
     this.text = text;
     this.textBrowser = textBrowser;
     this.enabledMagicLinks = enabledMagicLinks;
-    this.protocols =
-        protocols.stream().filter(protocol -> !RELATIVE_PROTOCOL.equals(protocol.value())).toList();
     this.containers = containers;
     this.curlyBracketElementBegins =
         curlyBracketElements.stream()
             .map(Element::begin)
             .collect(Collectors.toCollection(TreeSet::new));
-    this.pattern = PATTERNS.get(protocols, () -> MagicLinkPattern.of(this.protocols));
+    this.pattern = pattern;
     this.magicLinks = new ArrayList<>();
     this.freeExternalLinks = new ArrayList<>();
   }
@@ -189,7 +184,7 @@ final class MagicLinkAnalyzer {
   }
 
   private int findProtocolLength(final String url) {
-    return protocols.stream()
+    return pattern.protocols().stream()
         .map(Protocol::value)
         .filter(protocol -> url.regionMatches(true, 0, protocol, 0, protocol.length()))
         .mapToInt(String::length)

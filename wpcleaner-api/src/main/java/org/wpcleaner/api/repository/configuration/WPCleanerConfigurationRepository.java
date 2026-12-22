@@ -10,17 +10,24 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
 @Service
 public class WPCleanerConfigurationRepository implements LogoutHook {
 
+  private final WikiCacheRepository wikiCacheRepository;
   private final Map<WikiDefinition, WPCleanerConfiguration> configurations =
       new ConcurrentHashMap<>();
+
+  public WPCleanerConfigurationRepository(final WikiCacheRepository wikiCacheRepository) {
+    this.wikiCacheRepository = wikiCacheRepository;
+  }
 
   public void setConfiguration(
       final WikiDefinition wiki, final WPCleanerConfiguration configuration) {
     configurations.put(wiki, configuration);
+    wikiCacheRepository.clear(wiki);
   }
 
   public WPCleanerConfiguration getConfiguration(final WikiDefinition wiki) {

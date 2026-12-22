@@ -15,6 +15,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationReposito
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequest;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequests;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnElement;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnScanner;
@@ -32,14 +33,17 @@ public class CheckAlgorithm071 implements CheckAlgorithm {
   private final IsbnScanner isbnScanner;
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final IdentifierHelpRequests identifierHelpRequests;
 
   public CheckAlgorithm071(
       final IsbnScanner isbnScanner,
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final IdentifierHelpRequests identifierHelpRequests) {
     this.isbnScanner = isbnScanner;
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.identifierHelpRequests = identifierHelpRequests;
   }
 
   @Override
@@ -57,7 +61,7 @@ public class CheckAlgorithm071 implements CheckAlgorithm {
             .getString(PARAMETER_REASON);
     final IdentifierIgnoreRules ignoreRules =
         new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);
-    final IdentifierHelpRequest helpRequest = IdentifierHelpRequest.isbn(wpcleanerConfiguration);
+    final IdentifierHelpRequest helpRequest = identifierHelpRequests.isbn(analysis.getWiki());
     final List<CheckError> errors = new ArrayList<>();
     for (final IsbnElement isbn : isbnScanner.scan(analysis)) {
       if (isbn.valid()

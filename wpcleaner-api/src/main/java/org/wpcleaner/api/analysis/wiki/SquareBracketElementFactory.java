@@ -6,7 +6,6 @@ package org.wpcleaner.api.analysis.wiki;
  */
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -20,7 +19,6 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.analysis.languagelink.LanguageLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
@@ -28,8 +26,6 @@ import org.wpcleaner.api.repository.namespace.Namespace;
 final class SquareBracketElementFactory {
 
   private static final String LEADING_COLON = ":";
-  private static final ConfigurationCache<Map<String, Interwiki>> INTERWIKIS_BY_LOWER_CASE_PREFIX =
-      new ConfigurationCache<>();
 
   @Nullable private final Namespace categoryNamespace;
   private final Map<String, Interwiki> interwikisByLowerCasePrefix;
@@ -41,30 +37,19 @@ final class SquareBracketElementFactory {
   private final List<LanguageLinkElement> languageLinks;
 
   SquareBracketElementFactory(
-      final List<Interwiki> interwikis,
+      final Map<String, Interwiki> interwikisByLowerCasePrefix,
       @Nullable final String mainPage,
       final List<Namespace> namespaces,
       final PageTitleNormalizer pageTitleNormalizer) {
     this.categoryNamespace =
         Namespace.findNamespace(namespaces, CommonNamespaces.CATEGORY.id).orElse(null);
-    this.interwikisByLowerCasePrefix =
-        INTERWIKIS_BY_LOWER_CASE_PREFIX.get(
-            List.of(interwikis), () -> mapInterwikisByLowerCasePrefix(interwikis));
+    this.interwikisByLowerCasePrefix = interwikisByLowerCasePrefix;
     this.mainPage = mainPage;
     this.pageTitleNormalizer = pageTitleNormalizer;
     this.categories = new ArrayList<>();
     this.internalLinks = new ArrayList<>();
     this.interwikiLinks = new ArrayList<>();
     this.languageLinks = new ArrayList<>();
-  }
-
-  private static Map<String, Interwiki> mapInterwikisByLowerCasePrefix(
-      final List<Interwiki> interwikis) {
-    final Map<String, Interwiki> interwikisByPrefix = new HashMap<>();
-    interwikis.forEach(
-        interwiki ->
-            interwikisByPrefix.putIfAbsent(interwiki.prefix().toLowerCase(Locale.ROOT), interwiki));
-    return Map.copyOf(interwikisByPrefix);
   }
 
   private Optional<Interwiki> findInterwiki(final String prefix) {

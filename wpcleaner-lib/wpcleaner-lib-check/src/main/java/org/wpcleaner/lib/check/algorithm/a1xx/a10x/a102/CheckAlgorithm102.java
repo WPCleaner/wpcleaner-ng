@@ -16,7 +16,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierLinkFinder;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierSuggestions;
-import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplates;
 
 @Component
 public class CheckAlgorithm102 implements CheckAlgorithm {
@@ -24,9 +24,13 @@ public class CheckAlgorithm102 implements CheckAlgorithm {
   static final int ALGORITHM_NUMBER = 102;
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final SuggestedIdentifierTemplates suggestedTemplates;
 
-  public CheckAlgorithm102(final WPCleanerConfigurationRepository wpcleanerRepository) {
+  public CheckAlgorithm102(
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final SuggestedIdentifierTemplates suggestedTemplates) {
     this.wpcleanerRepository = wpcleanerRepository;
+    this.suggestedTemplates = suggestedTemplates;
   }
 
   @Override
@@ -40,7 +44,7 @@ public class CheckAlgorithm102 implements CheckAlgorithm {
         wpcleanerRepository.getConfiguration(analysis.getWiki());
     final PmidCorrections corrections =
         new PmidCorrections(
-            SuggestedIdentifierTemplate.of(configuration, WPCleanerParameter.PMID_TEMPLATES));
+            suggestedTemplates.of(analysis.getWiki(), WPCleanerParameter.PMID_TEMPLATES));
     final IdentifierIgnoreRules ignoreRules = new IdentifierIgnoreRules(analysis, configuration);
     final IdentifierLinkFinder linkFinder = new IdentifierLinkFinder(analysis);
     return PmidScanner.scan(analysis, configuration).stream()

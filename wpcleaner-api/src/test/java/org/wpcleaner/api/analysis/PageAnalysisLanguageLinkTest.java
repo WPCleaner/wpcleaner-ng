@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.analysis.languagelink.LanguageLinkElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
@@ -31,8 +32,10 @@ class PageAnalysisLanguageLinkTest {
   void analyzeLanguageLink() {
     // GIVEN
     final String text = "[[en:Hello]]";
-    final NamespaceRepository namespaceRepository = new NamespaceRepository();
-    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    final NamespaceRepository namespaceRepository =
+        new NamespaceRepository(new WikiCacheRepository());
+    final InterwikiRepository interwikiRepository =
+        new InterwikiRepository(new WikiCacheRepository());
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
         new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
@@ -51,10 +54,10 @@ class PageAnalysisLanguageLinkTest {
                 interwikiRepository,
                 new LinkTrailRepository(),
                 new MagicLinkRepository(),
-                new MagicWordRepository(),
+                new MagicWordRepository(new WikiCacheRepository()),
                 new MainPageRepository(),
                 namespaceRepository,
-                new ProtocolRepository()));
+                new ProtocolRepository(new WikiCacheRepository())));
 
     // THEN
     Assertions.assertThat(analysis.getLanguageLinks()).hasSize(1);
@@ -68,7 +71,8 @@ class PageAnalysisLanguageLinkTest {
   void analyzeLanguageLinkParts() {
     // GIVEN
     final String text = "[[en:Hello world]]";
-    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    final InterwikiRepository interwikiRepository =
+        new InterwikiRepository(new WikiCacheRepository());
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
         new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
@@ -84,10 +88,10 @@ class PageAnalysisLanguageLinkTest {
                 interwikiRepository,
                 new LinkTrailRepository(),
                 new MagicLinkRepository(),
-                new MagicWordRepository(),
+                new MagicWordRepository(new WikiCacheRepository()),
                 new MainPageRepository(),
-                new NamespaceRepository(),
-                new ProtocolRepository()));
+                new NamespaceRepository(new WikiCacheRepository()),
+                new ProtocolRepository(new WikiCacheRepository())));
 
     // THEN
     Assertions.assertThat(analysis.getLanguageLinks())
@@ -99,7 +103,8 @@ class PageAnalysisLanguageLinkTest {
   void analyzeLanguageLinkWithWhitespaceAroundPrefix() {
     // GIVEN
     final String text = "[[ en :X]]";
-    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    final InterwikiRepository interwikiRepository =
+        new InterwikiRepository(new WikiCacheRepository());
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
         new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
@@ -115,10 +120,10 @@ class PageAnalysisLanguageLinkTest {
                 interwikiRepository,
                 new LinkTrailRepository(),
                 new MagicLinkRepository(),
-                new MagicWordRepository(),
+                new MagicWordRepository(new WikiCacheRepository()),
                 new MainPageRepository(),
-                new NamespaceRepository(),
-                new ProtocolRepository()));
+                new NamespaceRepository(new WikiCacheRepository()),
+                new ProtocolRepository(new WikiCacheRepository())));
 
     // THEN
     Assertions.assertThat(analysis.getInternalLinks()).isEmpty();
@@ -204,7 +209,8 @@ class PageAnalysisLanguageLinkTest {
   }
 
   private static PageAnalysis createPageAnalysisWithLocalInterwiki(final String text) {
-    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    final InterwikiRepository interwikiRepository =
+        new InterwikiRepository(new WikiCacheRepository());
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
         new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/", "English", null));
@@ -222,9 +228,9 @@ class PageAnalysisLanguageLinkTest {
             interwikiRepository,
             new LinkTrailRepository(),
             new MagicLinkRepository(),
-            new MagicWordRepository(),
+            new MagicWordRepository(new WikiCacheRepository()),
             mainPageRepository,
-            new NamespaceRepository(),
-            new ProtocolRepository()));
+            new NamespaceRepository(new WikiCacheRepository()),
+            new ProtocolRepository(new WikiCacheRepository())));
   }
 }

@@ -21,7 +21,6 @@ import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
@@ -33,27 +32,25 @@ import org.wpcleaner.lib.check.GlobalFix;
 import org.wpcleaner.lib.check.algorithm.link.ImagemapLinkLine;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
-import org.wpcleaner.lib.check.configuration.TemplateGroups;
 
 @Component
 public class CheckAlgorithm048 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 48;
-  private static final String PARAMETER_IGNORE_GROUPS = "ignore_groups";
-  private static final String PARAMETER_IGNORE_TEMPLATES = "ignore_templates";
   private static final String PARAMETER_IMAGEMAP = "imagemap";
-  private static final String PARAMETER_TEMPLATE_GROUPS = "template_groups";
   private static final Set<String> SECTION_TRANSCLUSION_MAGIC_WORDS = Set.of("lst", "lsth", "lstx");
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
-  private final ConfigurationCache<Set<String>> ignoredTemplateNames = new ConfigurationCache<>();
+  private final IgnoredTemplates ignoredTemplates;
 
   public CheckAlgorithm048(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final IgnoredTemplates ignoredTemplates) {
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.ignoredTemplates = ignoredTemplates;
   }
 
   @Override
@@ -86,8 +83,7 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
     final boolean imagemapReported = configuration.getBoolean(PARAMETER_IMAGEMAP);
     final List<CompleteTagElement> imagemaps = findImagemaps(analysis);
     final List<Element> ignoredAreas = findIgnoredAreas(analysis, imagemapReported, imagemaps);
-    final Set<PageTitle> ignoredTemplates =
-        findIgnoredTemplates(analysis, configuration, wpcleanerConfiguration);
+    final Set<PageTitle> ignoredTemplateTitles = ignoredTemplates.of(analysis.getWiki());
     final ErrorContext context =
         new ErrorContext(
             analysis.getText(),
@@ -106,7 +102,7 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
             .filter(link -> pageTitle.equals(link.title()))
             .filter(link -> anchorReported || link.anchor() == null)
             .filter(link -> !link.isInsideOne(ignoredAreas))
-            .filter(link -> !isInIgnoredTemplate(analysis, link, ignoredTemplates))
+            .filter(link -> !isInIgnoredTemplate(analysis, link, ignoredTemplateTitles))
             .toList();
     final Optional<InternalLinkElement> boldLink =
         links.stream()
@@ -149,26 +145,6 @@ public class CheckAlgorithm048 implements CheckAlgorithm {
                 .filter(includeArea -> includeArea.type() != IncludeAreaType.NO_INCLUDE),
             imagemapReported ? Stream.empty() : imagemaps.stream())
         .toList();
-  }
-
-  private Set<PageTitle> findIgnoredTemplates(
-      final PageAnalysis analysis,
-      final CheckAlgorithmConfiguration configuration,
-      final WPCleanerConfiguration wpcleanerConfiguration) {
-    return analysis.normalizeTemplateTitles(
-        ignoredTemplateNames.get(
-            List.of(configuration, wpcleanerConfiguration),
-            () -> findIgnoredTemplateNames(configuration, wpcleanerConfiguration)));
-  }
-
-  private static Set<String> findIgnoredTemplateNames(
-      final CheckAlgorithmConfiguration configuration,
-      final WPCleanerConfiguration wpcleanerConfiguration) {
-    final TemplateGroups groups =
-        configuration.getTemplateGroups(PARAMETER_TEMPLATE_GROUPS, wpcleanerConfiguration);
-    return Set.copyOf(
-        configuration.getTemplateNames(
-            PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_GROUPS, groups));
   }
 
   private static boolean isInIgnoredTemplate(

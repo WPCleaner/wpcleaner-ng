@@ -36,10 +36,10 @@ final class CurlyBracketElementFactory {
 
   CurlyBracketElementFactory(
       final String text,
-      final List<MagicWord> magicWords,
+      final MagicWordIndex magicWords,
       final PageTitleNormalizer pageTitleNormalizer) {
     this.text = text;
-    this.magicWords = MagicWordIndex.of(magicWords);
+    this.magicWords = magicWords;
     this.pageTitleNormalizer = pageTitleNormalizer;
     this.templates = new ArrayList<>();
     this.functions = new ArrayList<>();

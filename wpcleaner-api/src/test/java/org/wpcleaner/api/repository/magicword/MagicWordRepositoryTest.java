@@ -9,6 +9,7 @@ import java.util.List;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 
@@ -20,7 +21,7 @@ class MagicWordRepositoryTest {
   @Test
   void addMagicWord() {
     // GIVEN
-    final MagicWordRepository repository = new MagicWordRepository();
+    final MagicWordRepository repository = new MagicWordRepository(new WikiCacheRepository());
     final MagicWord pagename =
         new MagicWord("pagename", List.of("PAGENAME"), true, false, true, true);
     final MagicWord ifMagicWord = new MagicWord("if", List.of("if"), false, false, true, false);
@@ -41,7 +42,7 @@ class MagicWordRepositoryTest {
   @Test
   void addMagicWordForEachWiki() {
     // GIVEN
-    final MagicWordRepository repository = new MagicWordRepository();
+    final MagicWordRepository repository = new MagicWordRepository(new WikiCacheRepository());
     final MagicWord pagename =
         new MagicWord("pagename", List.of("PAGENAME"), true, false, true, true);
 

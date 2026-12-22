@@ -13,14 +13,15 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -30,14 +31,20 @@ public class CheckAlgorithm521 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
-  private final ConfigurationCache<DateConfiguration> dateConfigurations =
-      new ConfigurationCache<>();
+  private final WikiCacheRepository wikiCacheRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheKey<DateConfiguration> cachedDateConfigurations =
+      new WikiCacheKey<>(this::createDateConfiguration);
 
   public CheckAlgorithm521(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final WikiCacheRepository wikiCacheRepository,
+      final NamespaceRepository namespaceRepository) {
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
+    this.namespaceRepository = namespaceRepository;
   }
 
   @Override
@@ -50,12 +57,13 @@ public class CheckAlgorithm521 implements CheckAlgorithm {
     if (analysis.getTemplates().isEmpty()) {
       return List.of();
     }
-    final DateConfiguration configuration = getDateConfiguration(analysis);
-    if (configuration.templateFormats().isEmpty()) {
+    final DateConfiguration configuration =
+        wikiCacheRepository.getCached(analysis.getWiki(), cachedDateConfigurations);
+    final Map<PageTitle, Map<String, List<DateFormat>>> formatsByTemplate =
+        configuration.formatsByTemplate();
+    if (formatsByTemplate.isEmpty()) {
       return List.of();
     }
-    final Map<PageTitle, Map<String, List<DateFormat>>> formatsByTemplate =
-        configuration.formatsByTemplate(analysis);
     final PageDates page = new PageDates(analysis, configuration.months());
     return analysis.getTemplates().stream()
         .flatMap(
@@ -66,14 +74,11 @@ public class CheckAlgorithm521 implements CheckAlgorithm {
         .toList();
   }
 
-  private DateConfiguration getDateConfiguration(final PageAnalysis analysis) {
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    final WPCleanerConfiguration wpcleanerConfiguration =
-        wpcleanerRepository.getConfiguration(analysis.getWiki());
-    return dateConfigurations.get(
-        List.of(configuration, wpcleanerConfiguration),
-        () -> DateConfiguration.of(configuration, wpcleanerConfiguration));
+  private DateConfiguration createDateConfiguration(final WikiDefinition wiki) {
+    return DateConfiguration.of(
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER),
+        wpcleanerRepository.getConfiguration(wiki),
+        namespaceRepository.getTitleNormalizer(wiki));
   }
 
   private static Stream<CheckError> analyzeTemplate(

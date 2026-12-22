@@ -11,6 +11,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.api.query.meta.siteinfo.SiteInfo;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.protocol.Protocol;
 import org.wpcleaner.api.repository.protocol.ProtocolRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -24,7 +25,7 @@ class ProtocolExtractorTest {
   @Test
   void extract() {
     // GIVEN
-    final ProtocolRepository repository = new ProtocolRepository();
+    final ProtocolRepository repository = new ProtocolRepository(new WikiCacheRepository());
     final ProtocolExtractor extractor = new ProtocolExtractor(repository);
 
     final SiteInfo siteInfo =

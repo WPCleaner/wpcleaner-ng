@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.jspecify.annotations.NonNull;
 import org.wpcleaner.api.repository.CaseType;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
@@ -77,7 +78,13 @@ public final class PageAnalysisTestFactory {
   }
 
   private static @NonNull InterwikiRepository createInterwikiRepository() {
-    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    final InterwikiRepository interwikiRepository =
+        new InterwikiRepository(new WikiCacheRepository());
+    addInterwikis(interwikiRepository);
+    return interwikiRepository;
+  }
+
+  public static void addInterwikis(final InterwikiRepository interwikiRepository) {
     List.of(
             new Interwiki("aen", true, false, "https://en.wikipedia.org/wiki/$1", null, null),
             new Interwiki("de", true, false, "https://de.wikipedia.org/wiki/$1", "Deutsch", null),
@@ -92,11 +99,11 @@ public final class PageAnalysisTestFactory {
             new Interwiki("wikidata", true, false, "https://www.wikidata.org/wiki/$1", null, null),
             new Interwiki("wikt", true, false, "https://fr.wiktionary.org/wiki/$1", null, null))
         .forEach(interwiki -> interwikiRepository.addInterwiki(WIKI, interwiki));
-    return interwikiRepository;
   }
 
   private static @NonNull NamespaceRepository createNamespaceRepository() {
-    final NamespaceRepository namespaceRepository = new NamespaceRepository();
+    final NamespaceRepository namespaceRepository =
+        new NamespaceRepository(new WikiCacheRepository());
     namespaceRepository.addNamespace(
         WIKI,
         new Namespace(
@@ -165,7 +172,7 @@ public final class PageAnalysisTestFactory {
   }
 
   private static @NonNull ProtocolRepository createProtocolRepository() {
-    final ProtocolRepository protocolRepository = new ProtocolRepository();
+    final ProtocolRepository protocolRepository = new ProtocolRepository(new WikiCacheRepository());
     Stream.of(WIKI, ENGLISH_WIKI)
         .forEach(
             wiki ->
@@ -214,7 +221,8 @@ public final class PageAnalysisTestFactory {
   }
 
   private static @NonNull MagicWordRepository createMagicWordRepository() {
-    final MagicWordRepository magicWordRepository = new MagicWordRepository();
+    final MagicWordRepository magicWordRepository =
+        new MagicWordRepository(new WikiCacheRepository());
     Stream.of(
             new MagicWord("!", List.of("!"), true, false, false, true),
             new MagicWord("=", List.of("="), true, false, false, true),

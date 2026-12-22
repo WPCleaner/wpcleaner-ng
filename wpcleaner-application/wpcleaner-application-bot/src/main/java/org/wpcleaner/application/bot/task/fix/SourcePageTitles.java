@@ -18,7 +18,7 @@ public final class SourcePageTitles {
 
   public SourcePageTitles(final List<Namespace> namespaces) {
     this.namespaces = List.copyOf(namespaces);
-    this.titleNormalizer = PageTitleNormalizer.of(namespaces);
+    this.titleNormalizer = new PageTitleNormalizer(namespaces);
   }
 
   public Optional<PageTitle> normalize(final String title, final int defaultNamespace) {

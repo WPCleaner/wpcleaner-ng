@@ -14,7 +14,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationReposito
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
-import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplate;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplates;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnScanner;
 
 @Component
@@ -24,11 +24,15 @@ public class CheckAlgorithm106 implements CheckAlgorithm {
 
   private final IssnScanner issnScanner;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final SuggestedIdentifierTemplates suggestedTemplates;
 
   public CheckAlgorithm106(
-      final IssnScanner issnScanner, final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final IssnScanner issnScanner,
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final SuggestedIdentifierTemplates suggestedTemplates) {
     this.issnScanner = issnScanner;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.suggestedTemplates = suggestedTemplates;
   }
 
   @Override
@@ -46,7 +50,7 @@ public class CheckAlgorithm106 implements CheckAlgorithm {
             configuration,
             new IssnCorrections(
                 analysis,
-                SuggestedIdentifierTemplate.of(configuration, WPCleanerParameter.ISSN_TEMPLATES)));
+                suggestedTemplates.of(analysis.getWiki(), WPCleanerParameter.ISSN_TEMPLATES)));
     return issnScanner.scan(analysis).stream()
         .map(issn -> finder.find(issn, ALGORITHM_NUMBER))
         .flatMap(Optional::stream)

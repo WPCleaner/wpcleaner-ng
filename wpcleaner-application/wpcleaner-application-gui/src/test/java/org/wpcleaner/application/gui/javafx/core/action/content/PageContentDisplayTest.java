@@ -16,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.api.analysis.PageAnalysisRepositories;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
@@ -49,13 +50,13 @@ class PageContentDisplayTest extends JavaFxTest {
               new PageAnalysisFactory(
                   new PageAnalysisRepositories(
                       new ExtensionTagRepository(),
-                      new InterwikiRepository(),
+                      new InterwikiRepository(new WikiCacheRepository()),
                       new LinkTrailRepository(),
                       new MagicLinkRepository(),
-                      new MagicWordRepository(),
+                      new MagicWordRepository(new WikiCacheRepository()),
                       new MainPageRepository(),
-                      new NamespaceRepository(),
-                      new ProtocolRepository()));
+                      new NamespaceRepository(new WikiCacheRepository()),
+                      new ProtocolRepository(new WikiCacheRepository())));
 
           final PageContentDisplay display =
               new PageContentDisplay(

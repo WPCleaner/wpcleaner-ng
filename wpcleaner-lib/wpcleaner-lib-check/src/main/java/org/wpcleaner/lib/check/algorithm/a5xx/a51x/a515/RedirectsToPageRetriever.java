@@ -56,8 +56,7 @@ public class RedirectsToPageRetriever implements PageDataRetriever {
   }
 
   private RedirectsToPage titlesOf(final WikiDefinition wiki, final List<Page> pages) {
-    final PageTitleNormalizer normalizer =
-        PageTitleNormalizer.of(namespaceRepository.getNamespaces(wiki));
+    final PageTitleNormalizer normalizer = namespaceRepository.getTitleNormalizer(wiki);
     return new RedirectsToPage(
         pages.stream()
             .flatMap(page -> page.linksHere().stream())
