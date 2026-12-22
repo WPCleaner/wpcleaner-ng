@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.magiclink.MagicLinkElement;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.magiclink.MagicLinkType;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckError;
 
 public record MagicLinkIdentifier(
@@ -44,13 +45,21 @@ public record MagicLinkIdentifier(
       final int algorithmNumber,
       final PageAnalysis analysis,
       final WPCleanerConfiguration configuration,
-      final SuggestedIdentifierTemplates suggestedIdentifierTemplates) {
+      final SuggestedIdentifierTemplates suggestedIdentifierTemplates,
+      final ConfiguredIdentifierTemplates configuredIdentifierTemplates) {
+    final WikiDefinition wiki = analysis.getWiki();
     final List<MagicLinkElement> magicLinks =
         new IdentifierMagicLinks(
-                type, parameterName, ignoreTemplates, configuration.getLines(templates))
-            .outsideParameterValues(analysis, configuration);
+                type,
+                parameterName,
+                configuredIdentifierTemplates.ignoredTemplates(wiki, ignoreTemplates),
+                configuredIdentifierTemplates.templates(wiki, templates))
+            .outsideParameterValues(analysis);
+    if (magicLinks.isEmpty()) {
+      return List.of();
+    }
     final List<SuggestedIdentifierTemplate> suggestedTemplates =
-        suggestedIdentifierTemplates.of(analysis.getWiki(), templates);
+        suggestedIdentifierTemplates.of(wiki, templates);
     final List<IdentifierInterwiki> suggestedInterwikis =
         IdentifierInterwiki.of(configuration, interwikis, prefix);
     return magicLinks.stream()

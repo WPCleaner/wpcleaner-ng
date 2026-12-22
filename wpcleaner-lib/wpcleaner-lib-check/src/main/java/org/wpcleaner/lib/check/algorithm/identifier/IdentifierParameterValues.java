@@ -18,7 +18,7 @@ public final class IdentifierParameterValues {
       final PageAnalysis analysis,
       final String parameterName,
       final List<IgnoredIdentifierTemplate> ignoredTemplates,
-      final List<String> templateLines) {
+      final List<IdentifierTemplate> templates) {
     final String text = analysis.getText();
     this.values =
         IdentifierTemplates.scan(
@@ -27,7 +27,7 @@ public final class IdentifierParameterValues {
                 parameterName,
                 ignoredTemplates,
                 (template, parameter, kind) -> Optional.of(toValue(text, template, parameter))),
-            templateLines,
+            templates,
             List.of());
   }
 

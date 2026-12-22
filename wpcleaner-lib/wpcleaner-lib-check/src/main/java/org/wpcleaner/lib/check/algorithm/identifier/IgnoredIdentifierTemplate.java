@@ -8,12 +8,10 @@ package org.wpcleaner.lib.check.algorithm.identifier;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
-import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 
 public record IgnoredIdentifierTemplate(
     PageTitle title,
@@ -26,28 +24,24 @@ public record IgnoredIdentifierTemplate(
   private static final int IGNORED_PARAMETER = 3;
 
   public static List<IgnoredIdentifierTemplate> of(
-      final PageAnalysis analysis,
-      final WPCleanerConfiguration configuration,
-      final WPCleanerParameter parameter) {
-    return configuration.getLines(parameter).stream()
+      final List<String> lines, final PageTitleNormalizer titleNormalizer) {
+    return lines.stream()
         .map(ConfigurationParser::splitLine)
-        .flatMap(line -> of(analysis, line).stream())
+        .flatMap(line -> of(titleNormalizer, line).stream())
         .toList();
   }
 
   public static List<IgnoredIdentifierTemplate> ofIncorrect(
-      final PageAnalysis analysis,
-      final WPCleanerConfiguration configuration,
-      final WPCleanerParameter parameter) {
-    return configuration.getLines(parameter).stream()
+      final List<String> lines, final PageTitleNormalizer titleNormalizer) {
+    return lines.stream()
         .map(ConfigurationParser::splitLine)
-        .flatMap(line -> ofIncorrect(analysis, line).stream())
+        .flatMap(line -> ofIncorrect(titleNormalizer, line).stream())
         .toList();
   }
 
-  public static Optional<IgnoredIdentifierTemplate> of(
-      final PageAnalysis analysis, final List<String> line) {
-    return analysis
+  private static Optional<IgnoredIdentifierTemplate> of(
+      final PageTitleNormalizer titleNormalizer, final List<String> line) {
+    return titleNormalizer
         .normalizeTemplateTitle(line.getFirst())
         .map(
             title ->
@@ -58,13 +52,13 @@ public record IgnoredIdentifierTemplate(
                     field(line, IGNORED_PARAMETER)));
   }
 
-  public static Optional<IgnoredIdentifierTemplate> ofIncorrect(
-      final PageAnalysis analysis, final List<String> line) {
+  private static Optional<IgnoredIdentifierTemplate> ofIncorrect(
+      final PageTitleNormalizer titleNormalizer, final List<String> line) {
     final String ignoredParameter = field(line, PARAMETER_NAME);
     if (ignoredParameter == null) {
       return Optional.empty();
     }
-    return analysis
+    return titleNormalizer
         .normalizeTemplateTitle(line.getFirst())
         .map(title -> new IgnoredIdentifierTemplate(title, null, null, ignoredParameter));
   }
