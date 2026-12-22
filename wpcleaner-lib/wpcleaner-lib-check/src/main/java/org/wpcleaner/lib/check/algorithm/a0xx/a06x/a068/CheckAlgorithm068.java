@@ -22,8 +22,8 @@ import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.InteractiveGlobalFix;
 import org.wpcleaner.lib.check.Suggestion;
 import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
+import org.wpcleaner.lib.check.algorithm.link.ConfiguredLanguageLinkTemplates;
 import org.wpcleaner.lib.check.algorithm.link.LanguageLinkTemplate;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
 public class CheckAlgorithm068 implements CheckAlgorithm {
@@ -32,10 +32,10 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
   private static final String TITLE_PARAMETER = "$1";
   private static final char PREFIX_SEPARATOR = ':';
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final ConfiguredLanguageLinkTemplates configuredLanguageLinkTemplates;
 
-  public CheckAlgorithm068(final CheckWikiConfigurationRepository checkWikiRepository) {
-    this.checkWikiRepository = checkWikiRepository;
+  public CheckAlgorithm068(final ConfiguredLanguageLinkTemplates configuredLanguageLinkTemplates) {
+    this.configuredLanguageLinkTemplates = configuredLanguageLinkTemplates;
   }
 
   @Override
@@ -49,7 +49,7 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
       return List.of();
     }
     final List<LanguageLinkTemplate> templates =
-        LanguageLinkTemplate.of(checkWikiRepository.getConfiguration(analysis.getWiki()));
+        configuredLanguageLinkTemplates.of(analysis.getWiki());
     return analysis.getInterwikiLinks().stream()
         .flatMap(
             link ->

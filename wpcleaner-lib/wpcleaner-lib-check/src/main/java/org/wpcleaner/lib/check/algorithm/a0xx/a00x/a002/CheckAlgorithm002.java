@@ -11,9 +11,12 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.TagKind;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
@@ -31,12 +34,17 @@ public class CheckAlgorithm002 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final WikiCacheKey<List<AnchorTemplate>> cachedAnchorTemplates =
+      new WikiCacheKey<>(this::createAnchorTemplates);
 
   public CheckAlgorithm002(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final WikiCacheRepository wikiCacheRepository) {
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
   }
 
   @Override
@@ -67,7 +75,7 @@ public class CheckAlgorithm002 implements CheckAlgorithm {
             new SelfClosedTags(
                     analysis,
                     clearReplacements,
-                    AnchorTemplate.read(configuration, wpcleanerConfiguration))
+                    wikiCacheRepository.getCached(analysis.getWiki(), cachedAnchorTemplates))
                 .analyze(ALGORITHM_NUMBER).stream(),
             new IncorrectEndTags(analysis, exclusions).analyze(ALGORITHM_NUMBER).stream())
         .flatMap(errors -> errors)
@@ -87,5 +95,11 @@ public class CheckAlgorithm002 implements CheckAlgorithm {
   private static boolean overlaps(final CheckError error, final List<CheckError> errors) {
     return errors.stream()
         .anyMatch(other -> other.begin() < error.end() && error.begin() < other.end());
+  }
+
+  private List<AnchorTemplate> createAnchorTemplates(final WikiDefinition wiki) {
+    return AnchorTemplate.read(
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER),
+        wpcleanerRepository.getConfiguration(wiki));
   }
 }

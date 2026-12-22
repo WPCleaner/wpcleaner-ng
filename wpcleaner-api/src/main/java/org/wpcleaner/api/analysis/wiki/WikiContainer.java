@@ -177,7 +177,9 @@ public class WikiContainer {
         final List<MagicWord> magicWords = repositories.magicWordRepository().getMagicWords(wiki);
         final TitleDecoder titleDecoder = new TitleDecoder(titleNormalizer);
         final Optional<RedirectAnalyzer.Redirect> redirectArea =
-            new RedirectAnalyzer(text, magicWords, titleDecoder).analyze();
+            new RedirectAnalyzer(
+                    text, repositories.magicWordRepository().getRedirectPattern(wiki), titleDecoder)
+                .analyze();
         final int contentBegin =
             redirectArea.map(RedirectAnalyzer.Redirect::contentBegin).orElse(0);
         final TextBrowser textBrowser = new TextBrowser(text);

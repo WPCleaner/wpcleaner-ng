@@ -13,7 +13,11 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.utils.GT;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -39,9 +43,18 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
   private static final char TAG_START = '<';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheKey<ReferencesTemplates> cachedReferencesTemplates =
+      new WikiCacheKey<>(this::createReferencesTemplates);
 
-  public CheckAlgorithm003(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm003(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WikiCacheRepository wikiCacheRepository,
+      final NamespaceRepository namespaceRepository) {
     this.checkWikiRepository = checkWikiRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
+    this.namespaceRepository = namespaceRepository;
   }
 
   @Override
@@ -59,7 +72,9 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
             analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_REF_TEMPLATES)));
     if (references.isEmpty()
         || hasReferencesTag(analysis)
-        || hasReferencesTemplate(analysis, configuration)) {
+        || wikiCacheRepository
+            .getCached(analysis.getWiki(), cachedReferencesTemplates)
+            .isUsedIn(analysis)) {
       return List.of();
     }
     final Element lastReference = references.getLast();
@@ -141,14 +156,14 @@ public class CheckAlgorithm003 implements CheckAlgorithm {
         .toList();
   }
 
-  private static boolean hasReferencesTemplate(
-      final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
+  private ReferencesTemplates createReferencesTemplates(final WikiDefinition wiki) {
+    final CheckAlgorithmConfiguration configuration =
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER);
     final List<String> templates = configuration.getUnsplitStrings(PARAMETER_TEMPLATES);
     return ReferencesTemplates.of(
-            analysis,
-            templates.isEmpty()
-                ? configuration.getUnsplitStrings(PARAMETER_REFERENCES_TEMPLATES)
-                : templates)
-        .isUsedIn(analysis);
+        templates.isEmpty()
+            ? configuration.getUnsplitStrings(PARAMETER_REFERENCES_TEMPLATES)
+            : templates,
+        namespaceRepository.getTitleNormalizer(wiki));
   }
 }

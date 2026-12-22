@@ -9,15 +9,14 @@ import java.util.Comparator;
 import java.util.List;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
+import org.wpcleaner.lib.check.algorithm.identifier.ConfiguredIdentifierTemplates;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplates;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextMatch;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextSyntax;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextSyntax.IncorrectPrefixEnd;
-import org.wpcleaner.lib.check.algorithm.identifier.IgnoredIdentifierTemplate;
 
 final class PmidScanner {
 
@@ -33,17 +32,17 @@ final class PmidScanner {
   private PmidScanner() {}
 
   static List<PmidElement> scan(
-      final PageAnalysis analysis, final WPCleanerConfiguration configuration) {
+      final PageAnalysis analysis, final ConfiguredIdentifierTemplates configuredTemplates) {
     final PmidTemplateScanner valueScanner = new PmidTemplateScanner(analysis);
     final List<PmidElement> pmids =
         IdentifierTemplates.scan(
             analysis,
             new IdentifierTemplateScanner<>(
                 PMID_PARAMETER,
-                IgnoredIdentifierTemplate.of(
-                    analysis, configuration, WPCleanerParameter.PMID_IGNORE_TEMPLATES),
+                configuredTemplates.ignoredTemplates(
+                    analysis.getWiki(), WPCleanerParameter.PMID_IGNORE_TEMPLATES),
                 valueScanner::scanValue),
-            configuration.getLines(WPCleanerParameter.PMID_TEMPLATES),
+            configuredTemplates.templates(analysis.getWiki(), WPCleanerParameter.PMID_TEMPLATES),
             List.of());
     return new IdentifierTextScanner<>(
             analysis, TEXT_SYNTAX, List.of(), pmids, match -> toPmid(analysis, match))

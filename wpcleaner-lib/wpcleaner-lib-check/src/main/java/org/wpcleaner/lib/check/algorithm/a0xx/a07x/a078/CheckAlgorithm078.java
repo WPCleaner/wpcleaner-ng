@@ -18,7 +18,11 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.utils.GT;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
@@ -27,7 +31,6 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.DeletedArea;
 import org.wpcleaner.lib.check.algorithm.GroupedReference;
 import org.wpcleaner.lib.check.algorithm.ReferencesTemplates;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -37,9 +40,18 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
   private static final String PARAMETER_TEMPLATES = "templates";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheKey<ReferencesTemplates> cachedReferencesTemplates =
+      new WikiCacheKey<>(this::createReferencesTemplates);
 
-  public CheckAlgorithm078(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm078(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WikiCacheRepository wikiCacheRepository,
+      final NamespaceRepository namespaceRepository) {
     this.checkWikiRepository = checkWikiRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
+    this.namespaceRepository = namespaceRepository;
   }
 
   @Override
@@ -123,12 +135,19 @@ public class CheckAlgorithm078 implements CheckAlgorithm {
   }
 
   private Stream<GroupedReferences> findReferencesTemplates(final PageAnalysis analysis) {
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    return ReferencesTemplates.of(analysis, configuration.getUnsplitStrings(PARAMETER_TEMPLATES))
+    return wikiCacheRepository
+        .getCached(analysis.getWiki(), cachedReferencesTemplates)
         .findTemplates(analysis)
         .stream()
         .map(template -> new GroupedReferences(GroupedReference.DEFAULT_GROUP, template));
+  }
+
+  private ReferencesTemplates createReferencesTemplates(final WikiDefinition wiki) {
+    return ReferencesTemplates.of(
+        checkWikiRepository
+            .getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER)
+            .getUnsplitStrings(PARAMETER_TEMPLATES),
+        namespaceRepository.getTitleNormalizer(wiki));
   }
 
   private static CheckError createError(

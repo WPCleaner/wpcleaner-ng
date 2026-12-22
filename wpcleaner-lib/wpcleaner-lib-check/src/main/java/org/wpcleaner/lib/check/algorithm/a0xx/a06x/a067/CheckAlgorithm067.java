@@ -19,14 +19,13 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.comment.CommentElement;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.ReferenceGrouper;
 import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
+import org.wpcleaner.lib.check.algorithm.reference.ConfiguredReferencesTemplates;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -51,15 +50,15 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
       Pattern.compile("&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+)$");
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
-  private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final ConfiguredReferencesTemplates configuredReferencesTemplates;
   private final GeneralAbbreviations generalAbbreviations;
 
   public CheckAlgorithm067(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final ConfiguredReferencesTemplates configuredReferencesTemplates,
       final GeneralAbbreviations generalAbbreviations) {
     this.checkWikiRepository = checkWikiRepository;
-    this.wpcleanerRepository = wpcleanerRepository;
+    this.configuredReferencesTemplates = configuredReferencesTemplates;
     this.generalAbbreviations = generalAbbreviations;
   }
 
@@ -83,8 +82,6 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
                     .normalizeTemplateTitle(name)
                     .ifPresent(title -> safeTemplates.put(title, parameters)));
     final int namespace = analysis.getPageTitle().namespace();
-    final WPCleanerConfiguration wpcleanerConfiguration =
-        wpcleanerRepository.getConfiguration(analysis.getWiki());
     final Context context =
         new Context(
             analysis,
@@ -100,7 +97,9 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
         new ReferenceGrouper(GROUPING_PUNCTUATION, separator, true, Set.of());
     final List<Element> references =
         ReferenceGrouper.findReferencesOutsideReferencesLists(
-            analysis, Set.of(), wpcleanerConfiguration);
+            analysis,
+            Set.of(),
+            configuredReferencesTemplates.referencesListTemplates(analysis.getWiki()));
     return grouper.group(analysis, references).stream()
         .flatMap(group -> analyzeGroup(context, group).stream())
         .toList();

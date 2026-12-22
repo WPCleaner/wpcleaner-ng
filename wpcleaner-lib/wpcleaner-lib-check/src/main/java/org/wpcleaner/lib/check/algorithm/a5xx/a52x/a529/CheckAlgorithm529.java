@@ -13,12 +13,13 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.magiclink.MagicLinkType;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.identifier.ConfiguredIdentifierTemplates;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierInterwiki;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierMagicLinks;
 import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplates;
-import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnScanner;
 import org.wpcleaner.lib.check.algorithm.identifier.isbn.IsbnValues;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
@@ -31,14 +32,17 @@ public class CheckAlgorithm529 implements CheckAlgorithm {
   private final WPCleanerConfigurationRepository wpcleanerRepository;
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final SuggestedIdentifierTemplates suggestedTemplates;
+  private final ConfiguredIdentifierTemplates configuredTemplates;
 
   public CheckAlgorithm529(
       final WPCleanerConfigurationRepository wpcleanerRepository,
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final SuggestedIdentifierTemplates suggestedTemplates) {
+      final SuggestedIdentifierTemplates suggestedTemplates,
+      final ConfiguredIdentifierTemplates configuredTemplates) {
     this.wpcleanerRepository = wpcleanerRepository;
     this.checkWikiRepository = checkWikiRepository;
     this.suggestedTemplates = suggestedTemplates;
+    this.configuredTemplates = configuredTemplates;
   }
 
   @Override
@@ -48,18 +52,19 @@ public class CheckAlgorithm529 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final WPCleanerConfiguration configuration =
-        wpcleanerRepository.getConfiguration(analysis.getWiki());
+    final WikiDefinition wiki = analysis.getWiki();
     final List<MagicLinkElement> isbns =
         new IdentifierMagicLinks(
                 MagicLinkType.ISBN,
                 ISBN_PARAMETER,
-                WPCleanerParameter.ISBN_IGNORE_TEMPLATES,
-                IsbnScanner.templateLines(configuration))
-            .outsideParameterValues(analysis, configuration);
+                configuredTemplates.ignoredTemplates(
+                    wiki, WPCleanerParameter.ISBN_IGNORE_TEMPLATES),
+                configuredTemplates.templates(wiki, WPCleanerParameter.ISBN_TEMPLATES))
+            .outsideParameterValues(analysis);
     if (isbns.isEmpty()) {
       return List.of();
     }
+    final WPCleanerConfiguration configuration = wpcleanerRepository.getConfiguration(wiki);
     final IsbnReplacements replacements =
         new IsbnReplacements(
             suggestedTemplates.of(analysis.getWiki(), WPCleanerParameter.ISBN_TEMPLATES),

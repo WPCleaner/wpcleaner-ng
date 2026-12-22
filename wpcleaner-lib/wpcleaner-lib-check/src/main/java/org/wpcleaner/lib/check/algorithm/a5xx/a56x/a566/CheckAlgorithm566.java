@@ -26,16 +26,13 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.tag.UnwantedTags;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
 public class CheckAlgorithm566 implements CheckAlgorithm {
 
-  private static final int ALGORITHM_NUMBER = 566;
+  static final int ALGORITHM_NUMBER = 566;
   private static final UnwantedTags UNWANTED_TAGS = new UnwantedTags(Set.of(HtmlTagType.ABBR));
   private static final String ATTRIBUTE_TITLE = "title";
-  private static final String PARAMETER_CATEGORIES = "categories";
   private static final String CATEGORY_PREFIX = "Category:";
   private static final Set<String> AUTOMATIC_ATTRIBUTES = Set.of(ATTRIBUTE_TITLE, "class");
   private static final Pattern SURROUNDING_SPACES =
@@ -44,10 +41,10 @@ public class CheckAlgorithm566 implements CheckAlgorithm {
   private static final int ABBREVIATION_GROUP = 2;
   private static final int SUFFIX_GROUP = 3;
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final AbbreviationConfigurations abbreviationConfigurations;
 
-  public CheckAlgorithm566(final CheckWikiConfigurationRepository checkWikiRepository) {
-    this.checkWikiRepository = checkWikiRepository;
+  public CheckAlgorithm566(final AbbreviationConfigurations abbreviationConfigurations) {
+    this.abbreviationConfigurations = abbreviationConfigurations;
   }
 
   @Override
@@ -61,14 +58,14 @@ public class CheckAlgorithm566 implements CheckAlgorithm {
     if (tags.isEmpty()) {
       return List.of();
     }
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
+    final AbbreviationConfiguration configuration =
+        abbreviationConfigurations.of(analysis.getWiki());
     final Context context =
         new Context(
             analysis.getText(),
-            ReplacementConfiguration.of(configuration),
-            TemplateConfiguration.of(configuration),
-            createCategoryViews(analysis, configuration),
+            configuration.replacements(),
+            configuration.templates(),
+            createCategoryViews(analysis, configuration.categories()),
             analysis.getPageTitle().isInMainNamespace());
     return tags.stream().map(tag -> createError(context, tag)).toList();
   }
@@ -92,8 +89,8 @@ public class CheckAlgorithm566 implements CheckAlgorithm {
   }
 
   private static List<ExternalView> createCategoryViews(
-      final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
-    return configuration.getUnsplitStrings(PARAMETER_CATEGORIES).stream()
+      final PageAnalysis analysis, final List<String> categories) {
+    return categories.stream()
         .map(category -> CATEGORY_PREFIX + category)
         .map(
             categoryTitle ->

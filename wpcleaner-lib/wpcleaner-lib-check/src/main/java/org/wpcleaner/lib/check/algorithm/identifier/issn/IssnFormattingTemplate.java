@@ -6,20 +6,21 @@ package org.wpcleaner.lib.check.algorithm.identifier.issn;
  */
 
 import java.util.List;
-import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 
 record IssnFormattingTemplate(PageTitle title, String parameter) {
 
-  static List<IssnFormattingTemplate> of(final PageAnalysis analysis, final List<String> lines) {
+  static List<IssnFormattingTemplate> of(
+      final List<String> lines, final PageTitleNormalizer titleNormalizer) {
     return lines.stream()
         .map(ConfigurationParser::splitLine)
         .filter(fields -> fields.size() > 1)
         .flatMap(
             fields ->
-                analysis.normalizeTemplateTitle(fields.getFirst()).stream()
+                titleNormalizer.normalizeTemplateTitle(fields.getFirst()).stream()
                     .map(title -> new IssnFormattingTemplate(title, fields.get(1).trim())))
         .toList();
   }
