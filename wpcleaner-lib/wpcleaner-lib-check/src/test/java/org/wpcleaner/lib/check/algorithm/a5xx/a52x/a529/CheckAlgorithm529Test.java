@@ -29,6 +29,8 @@ class CheckAlgorithm529Test {
   private static final String ISBN_TEMPLATES = "general_isbn_templates";
   private static final String ISBN_INTERWIKIS = "general_isbn_interwikis";
   private static final String ISBN_IGNORE_TEMPLATES = "isbn_ignore_templates";
+  private static final String MAGIC_LINKS_IGNORE_PARAMETERS =
+      "general_magic_links_ignore_parameters";
   private static final String AUTOMATIC = "error_529_automatic_frwiki";
   private static final String TEMPLATES = "ISBN|1|true\nLien ISBN|id,1|true";
   private static final String NUMBER = "978-2-07-036822-5";
@@ -101,6 +103,22 @@ class CheckAlgorithm529Test {
 
     // THEN
     Assertions.assertThat(errors).extracting(CheckError::begin).containsExactly(13);
+  }
+
+  @DisplayName("should not report ISBN in the configured parameters of a template")
+  @Test
+  void ignoreConfiguredParameters() {
+    // GIVEN
+    givenConfiguration(Map.of(MAGIC_LINKS_IGNORE_PARAMETERS, "Ouvrage|id\nNowiki|1"));
+
+    // WHEN
+    final List<CheckError> errors =
+        analyze(
+            "{{Ouvrage|id=ISBN 2070368225|titre=ISBN 2070368225}} {{nowiki|ISBN 2070368225}}"
+                + " {{Autre|id=ISBN 2070368225}}");
+
+    // THEN
+    Assertions.assertThat(errors).extracting(CheckError::begin).containsExactly(35, 91);
   }
 
   @DisplayName("should suggest the ISBN templates marked as suggested, then the interwikis")

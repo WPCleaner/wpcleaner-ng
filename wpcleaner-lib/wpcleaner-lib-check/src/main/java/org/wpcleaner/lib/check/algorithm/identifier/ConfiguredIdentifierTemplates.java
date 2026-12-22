@@ -73,6 +73,10 @@ public class ConfiguredIdentifierTemplates {
         IgnoredIdentifierTemplate::ofIncorrect);
   }
 
+  public List<IgnoredIdentifierTemplate> magicLinksIgnoredParameters(final WikiDefinition wiki) {
+    return ignoredIncorrectTemplates(wiki, WPCleanerParameter.MAGIC_LINKS_IGNORE_PARAMETERS);
+  }
+
   private <T> T getCached(
       final Map<WPCleanerParameter, WikiCacheKey<T>> cacheKeys,
       final WikiDefinition wiki,
