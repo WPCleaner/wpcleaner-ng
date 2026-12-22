@@ -15,8 +15,11 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagBuilder;
 import org.wpcleaner.api.analysis.tag.TagKind;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.api.utils.GT;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
@@ -35,12 +38,17 @@ public class CheckAlgorithm525 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final WikiCacheKey<List<AnchorTemplate>> cachedAnchorTemplates =
+      new WikiCacheKey<>(this::createAnchorTemplates);
 
   public CheckAlgorithm525(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final WikiCacheRepository wikiCacheRepository) {
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
   }
 
   @Override
@@ -54,9 +62,7 @@ public class CheckAlgorithm525 implements CheckAlgorithm {
       return List.of();
     }
     final List<AnchorTemplate> anchorTemplates =
-        AnchorTemplate.read(
-            checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER),
-            wpcleanerRepository.getConfiguration(analysis.getWiki()));
+        wikiCacheRepository.getCached(analysis.getWiki(), cachedAnchorTemplates);
     final List<AssessedSpan> uselessSpans =
         analysis.getClosedTags(HtmlTagType.SPAN).stream()
             .map(
@@ -124,5 +130,11 @@ public class CheckAlgorithm525 implements CheckAlgorithm {
                 new Replacement(
                     anchor.build(id) + content, onlyAnchor && anchor.automatic() && !generatedId))
         .toList();
+  }
+
+  private List<AnchorTemplate> createAnchorTemplates(final WikiDefinition wiki) {
+    return AnchorTemplate.read(
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER),
+        wpcleanerRepository.getConfiguration(wiki));
   }
 }

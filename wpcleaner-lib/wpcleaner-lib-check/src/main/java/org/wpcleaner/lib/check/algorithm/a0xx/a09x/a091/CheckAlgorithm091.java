@@ -25,31 +25,30 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
-import org.wpcleaner.lib.check.algorithm.link.ArticleLink;
 import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
+import org.wpcleaner.lib.check.algorithm.link.ConfiguredLanguageLinkTemplates;
 import org.wpcleaner.lib.check.algorithm.link.LanguageLinkTemplate;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfiguration;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 @Component
 public class CheckAlgorithm091 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 91;
-  private static final String PARAMETER_LINK_TEMPLATES = "link_templates";
   private static final char PIPE = '|';
   private static final char NAMESPACE_SEPARATOR = ':';
   private static final char FRAGMENT = '#';
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
   private final InterwikiIndexes interwikiIndexes;
+  private final ConfiguredArticleLinkTemplates configuredArticleLinkTemplates;
+  private final ConfiguredLanguageLinkTemplates configuredLanguageLinkTemplates;
 
   public CheckAlgorithm091(
-      final CheckWikiConfigurationRepository checkWikiRepository,
-      final InterwikiIndexes interwikiIndexes) {
-    this.checkWikiRepository = checkWikiRepository;
+      final InterwikiIndexes interwikiIndexes,
+      final ConfiguredArticleLinkTemplates configuredArticleLinkTemplates,
+      final ConfiguredLanguageLinkTemplates configuredLanguageLinkTemplates) {
     this.interwikiIndexes = interwikiIndexes;
+    this.configuredArticleLinkTemplates = configuredArticleLinkTemplates;
+    this.configuredLanguageLinkTemplates = configuredLanguageLinkTemplates;
   }
 
   @Override
@@ -62,16 +61,11 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
     if (analysis.getPageTitle().namespace() % 2 != 0) {
       return List.of();
     }
-    final CheckWikiConfiguration checkWikiConfiguration =
-        checkWikiRepository.getConfiguration(analysis.getWiki());
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final InterwikiIndex interwikis = interwikiIndexes.of(analysis.getWiki());
     final List<TemplateDefinition> linkTemplates =
-        configuration.getTemplateDefinitions(
-            PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
+        configuredArticleLinkTemplates.of(analysis.getWiki());
     final List<LanguageLinkTemplate> languageLinkTemplates =
-        LanguageLinkTemplate.of(checkWikiConfiguration);
+        configuredLanguageLinkTemplates.of(analysis.getWiki());
     final ExternalLinkAnalyzer externalLinkAnalyzer =
         new ExternalLinkAnalyzer(analysis, interwikis, linkTemplates, languageLinkTemplates);
     final List<CheckError> errors = new ArrayList<>();

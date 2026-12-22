@@ -13,10 +13,12 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
 import org.wpcleaner.api.analysis.title.TitleElement;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -25,9 +27,15 @@ public class CheckAlgorithm504 implements CheckAlgorithm {
   private static final int ALGORITHM_NUMBER = 504;
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final WikiCacheKey<List<TemplateConfiguration>> cachedTemplates =
+      new WikiCacheKey<>(this::createTemplates);
 
-  public CheckAlgorithm504(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm504(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WikiCacheRepository wikiCacheRepository) {
     this.checkWikiRepository = checkWikiRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
   }
 
   @Override
@@ -41,16 +49,16 @@ public class CheckAlgorithm504 implements CheckAlgorithm {
     if (references.isEmpty()) {
       return List.of();
     }
-    final List<TemplateConfiguration> templates = readTemplates(analysis);
+    final List<TemplateConfiguration> templates =
+        wikiCacheRepository.getCached(analysis.getWiki(), cachedTemplates);
     return analysis.getTitles().stream()
         .flatMap(title -> createError(analysis.getText(), title, references, templates).stream())
         .toList();
   }
 
-  private List<TemplateConfiguration> readTemplates(final PageAnalysis analysis) {
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    return TemplateConfiguration.of(configuration);
+  private List<TemplateConfiguration> createTemplates(final WikiDefinition wiki) {
+    return TemplateConfiguration.of(
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER));
   }
 
   private static Optional<CheckError> createError(
