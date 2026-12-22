@@ -12,14 +12,24 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
 @Service
-public class NamespaceRepository implements LogoutHook {
+public final class NamespaceRepository implements LogoutHook {
 
+  private final WikiCacheRepository wikiCacheRepository;
   private final Map<WikiDefinition, List<Namespace>> namespaces = new ConcurrentHashMap<>();
+  private final WikiCacheKey<PageTitleNormalizer> titleNormalizers =
+      new WikiCacheKey<>(wiki -> new PageTitleNormalizer(getNamespaces(wiki)));
+
+  public NamespaceRepository(final WikiCacheRepository wikiCacheRepository) {
+    this.wikiCacheRepository = wikiCacheRepository;
+  }
 
   public void addNamespace(final WikiDefinition wiki, final Namespace namespace) {
     namespaces.merge(
@@ -33,10 +43,15 @@ public class NamespaceRepository implements LogoutHook {
                 : Stream.concat(wikiNamespaces.stream(), Stream.of(namespace))
                     .sorted(Comparator.comparingInt(Namespace::id))
                     .toList());
+    wikiCacheRepository.clear(wiki);
   }
 
   public List<Namespace> getNamespaces(final WikiDefinition wiki) {
     return namespaces.getOrDefault(wiki, List.of());
+  }
+
+  public PageTitleNormalizer getTitleNormalizer(final WikiDefinition wiki) {
+    return wikiCacheRepository.getCached(wiki, titleNormalizers);
   }
 
   @Override

@@ -16,6 +16,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationReposito
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequest;
+import org.wpcleaner.lib.check.algorithm.identifier.IdentifierHelpRequests;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierIgnoreRules;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnElement;
 import org.wpcleaner.lib.check.algorithm.identifier.issn.IssnScanner;
@@ -32,14 +33,17 @@ public class CheckAlgorithm108 implements CheckAlgorithm {
   private final IssnScanner issnScanner;
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final IdentifierHelpRequests identifierHelpRequests;
 
   public CheckAlgorithm108(
       final IssnScanner issnScanner,
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final IdentifierHelpRequests identifierHelpRequests) {
     this.issnScanner = issnScanner;
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.identifierHelpRequests = identifierHelpRequests;
   }
 
   @Override
@@ -59,7 +63,7 @@ public class CheckAlgorithm108 implements CheckAlgorithm {
             .or(() -> configuration.getString(PARAMETER_REASON));
     final IdentifierIgnoreRules ignoreRules =
         new IdentifierIgnoreRules(analysis, wpcleanerConfiguration);
-    final IdentifierHelpRequest helpRequest = IdentifierHelpRequest.issn(wpcleanerConfiguration);
+    final IdentifierHelpRequest helpRequest = identifierHelpRequests.issn(analysis.getWiki());
     final List<CheckError> errors = new ArrayList<>();
     for (final IssnElement issn : issnScanner.scan(analysis)) {
       if (issn.valid()) {

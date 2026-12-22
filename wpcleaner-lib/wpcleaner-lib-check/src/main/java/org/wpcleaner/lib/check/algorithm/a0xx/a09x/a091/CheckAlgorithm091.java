@@ -17,7 +17,6 @@ import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkType;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.linktrail.LinkTrail;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
@@ -39,17 +38,18 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 91;
   private static final String PARAMETER_LINK_TEMPLATES = "link_templates";
-  private static final String PARAMETER_ONLY_LANGUAGE = "only_language";
-  private static final String PARAMETER_ONLY_LOCAL = "only_local";
   private static final char PIPE = '|';
   private static final char NAMESPACE_SEPARATOR = ':';
   private static final char FRAGMENT = '#';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
-  private final ConfigurationCache<InterwikiIndex> interwikiIndex = new ConfigurationCache<>();
+  private final InterwikiIndexes interwikiIndexes;
 
-  public CheckAlgorithm091(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm091(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final InterwikiIndexes interwikiIndexes) {
     this.checkWikiRepository = checkWikiRepository;
+    this.interwikiIndexes = interwikiIndexes;
   }
 
   @Override
@@ -66,14 +66,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         checkWikiRepository.getConfiguration(analysis.getWiki());
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    final boolean onlyLanguage = configuration.getBoolean(PARAMETER_ONLY_LANGUAGE, true);
-    final boolean onlyLocal = configuration.getBoolean(PARAMETER_ONLY_LOCAL, true);
-    final InterwikiIndex interwikis =
-        interwikiIndex.get(
-            List.of(analysis.getInterwikis(), checkWikiConfiguration),
-            () ->
-                InterwikiIndex.of(
-                    analysis.getInterwikis(), analysis.getWiki(), onlyLanguage, onlyLocal));
+    final InterwikiIndex interwikis = interwikiIndexes.of(analysis.getWiki());
     final List<TemplateDefinition> linkTemplates =
         configuration.getTemplateDefinitions(
             PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));

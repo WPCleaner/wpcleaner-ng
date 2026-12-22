@@ -9,6 +9,7 @@ import java.util.List;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 
@@ -20,7 +21,7 @@ class InterwikiRepositoryTest {
   @Test
   void addInterwiki() {
     // GIVEN
-    final InterwikiRepository repository = new InterwikiRepository();
+    final InterwikiRepository repository = new InterwikiRepository(new WikiCacheRepository());
     final Interwiki first =
         new Interwiki("en", true, false, "https://en.wikipedia.org/wiki/$1", "English", null);
     final Interwiki second =
@@ -49,7 +50,7 @@ class InterwikiRepositoryTest {
   @Test
   void addInterwikiForEachWiki() {
     // GIVEN
-    final InterwikiRepository repository = new InterwikiRepository();
+    final InterwikiRepository repository = new InterwikiRepository(new WikiCacheRepository());
     final Interwiki interwiki =
         new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/$1", "French", null);
 

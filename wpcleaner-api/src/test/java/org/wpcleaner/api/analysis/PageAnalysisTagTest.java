@@ -16,6 +16,7 @@ import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.analysis.tag.TagKind;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.repository.linktrail.LinkTrailRepository;
@@ -452,13 +453,13 @@ class PageAnalysisTagTest {
             text,
             new PageAnalysisRepositories(
                 new ExtensionTagRepository(),
-                new InterwikiRepository(),
+                new InterwikiRepository(new WikiCacheRepository()),
                 new LinkTrailRepository(),
                 new MagicLinkRepository(),
-                new MagicWordRepository(),
+                new MagicWordRepository(new WikiCacheRepository()),
                 new MainPageRepository(),
-                new NamespaceRepository(),
-                new ProtocolRepository()));
+                new NamespaceRepository(new WikiCacheRepository()),
+                new ProtocolRepository(new WikiCacheRepository())));
 
     // THEN
     Assertions.assertThat(analysis.getInternalLinks())

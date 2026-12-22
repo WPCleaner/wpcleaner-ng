@@ -71,6 +71,7 @@ module org.wpcleaner.api {
   exports org.wpcleaner.api.hook.login;
   exports org.wpcleaner.api.language;
   exports org.wpcleaner.api.progress;
+  exports org.wpcleaner.api.repository.cache;
   exports org.wpcleaner.api.repository.configuration;
   exports org.wpcleaner.api.repository.extensiontag;
   exports org.wpcleaner.api.repository.interwiki;
@@ -142,6 +143,7 @@ module org.wpcleaner.api {
   opens org.wpcleaner.api.hook.login;
   opens org.wpcleaner.api.language;
   opens org.wpcleaner.api.progress;
+  opens org.wpcleaner.api.repository.cache;
   opens org.wpcleaner.api.repository.configuration;
   opens org.wpcleaner.api.repository.extensiontag;
   opens org.wpcleaner.api.repository.interwiki;

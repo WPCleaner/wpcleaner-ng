@@ -9,6 +9,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
@@ -26,8 +27,10 @@ class PageAnalysisInterwikiLinkTest {
   void analyzeInterwikiLinkWithNullLanguageInterwiki() {
     // GIVEN
     final String text = "[[fr:Bonjour]]";
-    final NamespaceRepository namespaceRepository = new NamespaceRepository();
-    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    final NamespaceRepository namespaceRepository =
+        new NamespaceRepository(new WikiCacheRepository());
+    final InterwikiRepository interwikiRepository =
+        new InterwikiRepository(new WikiCacheRepository());
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
         new Interwiki("fr", true, false, "https://fr.wikipedia.org/wiki/", null, null));
@@ -43,10 +46,10 @@ class PageAnalysisInterwikiLinkTest {
                 interwikiRepository,
                 new LinkTrailRepository(),
                 new MagicLinkRepository(),
-                new MagicWordRepository(),
+                new MagicWordRepository(new WikiCacheRepository()),
                 new MainPageRepository(),
                 namespaceRepository,
-                new ProtocolRepository()));
+                new ProtocolRepository(new WikiCacheRepository())));
 
     // THEN
     Assertions.assertThat(analysis.getLanguageLinks()).isEmpty();
@@ -60,7 +63,8 @@ class PageAnalysisInterwikiLinkTest {
   void analyzeInterwikiLinkParts() {
     // GIVEN
     final String text = "[[wikt:hello#English|hello]]";
-    final InterwikiRepository interwikiRepository = new InterwikiRepository();
+    final InterwikiRepository interwikiRepository =
+        new InterwikiRepository(new WikiCacheRepository());
     interwikiRepository.addInterwiki(
         PageAnalysisTestFactory.WIKI,
         new Interwiki("wikt", true, false, "https://en.wiktionary.org/wiki/", null, null));
@@ -76,10 +80,10 @@ class PageAnalysisInterwikiLinkTest {
                 interwikiRepository,
                 new LinkTrailRepository(),
                 new MagicLinkRepository(),
-                new MagicWordRepository(),
+                new MagicWordRepository(new WikiCacheRepository()),
                 new MainPageRepository(),
-                new NamespaceRepository(),
-                new ProtocolRepository()));
+                new NamespaceRepository(new WikiCacheRepository()),
+                new ProtocolRepository(new WikiCacheRepository())));
 
     // THEN
     Assertions.assertThat(analysis.getInterwikiLinks())

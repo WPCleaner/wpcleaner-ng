@@ -11,6 +11,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.api.query.meta.siteinfo.SiteInfo;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.magicword.MagicWordRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -25,7 +26,7 @@ class MagicWordExtractorTest {
   @Test
   void extract() {
     // GIVEN
-    final MagicWordRepository repository = new MagicWordRepository();
+    final MagicWordRepository repository = new MagicWordRepository(new WikiCacheRepository());
     final MagicWordExtractor extractor = new MagicWordExtractor(repository);
 
     final SiteInfo siteInfo =

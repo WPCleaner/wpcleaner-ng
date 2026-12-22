@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
 import org.wpcleaner.api.analysis.category.CategoryElement;
@@ -87,7 +86,7 @@ public final class PageAnalysis {
     this.wiki = wiki;
     this.title = title;
     this.namespaces = repositories.namespaceRepository().getNamespaces(wiki);
-    this.titleNormalizer = PageTitleNormalizer.of(namespaces);
+    this.titleNormalizer = repositories.namespaceRepository().getTitleNormalizer(wiki);
     this.pageTitle =
         titleNormalizer
             .normalize(title, CommonNamespaces.MAIN.id)
@@ -174,13 +173,11 @@ public final class PageAnalysis {
   }
 
   public Optional<PageTitle> normalizeTemplateTitle(final String name) {
-    return normalizeTitle(name, CommonNamespaces.TEMPLATE.id);
+    return titleNormalizer.normalizeTemplateTitle(name);
   }
 
   public Set<PageTitle> normalizeTemplateTitles(final Collection<String> names) {
-    return names.stream()
-        .flatMap(name -> normalizeTemplateTitle(name).stream())
-        .collect(Collectors.toUnmodifiableSet());
+    return titleNormalizer.normalizeTemplateTitles(names);
   }
 
   public String getText() {

@@ -15,8 +15,8 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
-import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
@@ -39,21 +39,22 @@ record PageConfiguration(
     linksFull = Map.copyOf(linksFull);
   }
 
-  static PageConfiguration of(final ErrorConfiguration configuration, final PageAnalysis analysis) {
+  static PageConfiguration of(
+      final ErrorConfiguration configuration, final PageTitleNormalizer titleNormalizer) {
     return new PageConfiguration(
         configuration.textsAfter(),
         configuration.textsBefore(),
         byTitle(
-            analysis,
+            titleNormalizer,
             CommonNamespaces.TEMPLATE.id,
             configuration.templates().stream()
                 .collect(
                     Collectors.toMap(
                         TemplateReplacement::template, Function.identity(), (first, _) -> first))),
-        byTitle(analysis, CommonNamespaces.TEMPLATE.id, configuration.templateParameters()),
-        titles(analysis, configuration.linksFirst()),
-        titles(analysis, configuration.linksLast()),
-        byTitle(analysis, CommonNamespaces.MAIN.id, configuration.linksFull()));
+        byTitle(titleNormalizer, CommonNamespaces.TEMPLATE.id, configuration.templateParameters()),
+        titles(titleNormalizer, configuration.linksFirst()),
+        titles(titleNormalizer, configuration.linksLast()),
+        byTitle(titleNormalizer, CommonNamespaces.MAIN.id, configuration.linksFull()));
   }
 
   Optional<ConfiguredTemplate> findConfiguredTemplate(final TemplateElement template) {
@@ -69,19 +70,21 @@ record PageConfiguration(
   }
 
   private static Set<PageTitle> titles(
-      final PageAnalysis analysis, final Collection<String> names) {
+      final PageTitleNormalizer titleNormalizer, final Collection<String> names) {
     return names.stream()
-        .flatMap(name -> analysis.normalizeTitle(name, CommonNamespaces.MAIN.id).stream())
+        .flatMap(name -> titleNormalizer.normalize(name, CommonNamespaces.MAIN.id).stream())
         .collect(Collectors.toUnmodifiableSet());
   }
 
   private static <T> Map<PageTitle, T> byTitle(
-      final PageAnalysis analysis, final int namespace, final Map<String, T> valuesByName) {
+      final PageTitleNormalizer titleNormalizer,
+      final int namespace,
+      final Map<String, T> valuesByName) {
     final Map<PageTitle, T> valuesByTitle = new HashMap<>();
     valuesByName.forEach(
         (name, value) ->
-            analysis
-                .normalizeTitle(name, namespace)
+            titleNormalizer
+                .normalize(name, namespace)
                 .ifPresent(title -> valuesByTitle.putIfAbsent(title, value)));
     return valuesByTitle;
   }

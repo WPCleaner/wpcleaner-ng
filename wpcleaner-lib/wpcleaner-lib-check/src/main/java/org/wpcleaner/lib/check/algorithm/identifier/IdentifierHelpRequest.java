@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Optional;
 import org.wpcleaner.api.analysis.comment.CommentBuilder;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
@@ -23,15 +22,11 @@ public final class IdentifierHelpRequest {
   private static final int FIRST_EXTRA_FIELD = 3;
   private static final char EQUAL = '=';
   private static final String REASON_SEPARATOR = " - ";
-  private static final ConfigurationCache<IdentifierHelpRequest> ISBN_HELP_REQUESTS =
-      new ConfigurationCache<>();
-  private static final ConfigurationCache<IdentifierHelpRequest> ISSN_HELP_REQUESTS =
-      new ConfigurationCache<>();
 
   private final List<List<String>> helpNeededTemplates;
   private final Optional<String> helpNeededComment;
 
-  private IdentifierHelpRequest(
+  IdentifierHelpRequest(
       final WPCleanerConfiguration configuration,
       final WPCleanerParameter templatesParameter,
       final WPCleanerParameter commentParameter) {
@@ -41,26 +36,6 @@ public final class IdentifierHelpRequest {
             .filter(fields -> !fields.getFirst().isBlank())
             .toList();
     this.helpNeededComment = configuration.getString(commentParameter);
-  }
-
-  public static IdentifierHelpRequest isbn(final WPCleanerConfiguration configuration) {
-    return ISBN_HELP_REQUESTS.get(
-        List.of(configuration),
-        () ->
-            new IdentifierHelpRequest(
-                configuration,
-                WPCleanerParameter.ISBN_HELP_NEEDED_TEMPLATES,
-                WPCleanerParameter.ISBN_HELP_NEEDED_COMMENT));
-  }
-
-  public static IdentifierHelpRequest issn(final WPCleanerConfiguration configuration) {
-    return ISSN_HELP_REQUESTS.get(
-        List.of(configuration),
-        () ->
-            new IdentifierHelpRequest(
-                configuration,
-                WPCleanerParameter.ISSN_HELP_NEEDED_TEMPLATES,
-                WPCleanerParameter.ISSN_HELP_NEEDED_COMMENT));
   }
 
   public List<Replacement> replacements(

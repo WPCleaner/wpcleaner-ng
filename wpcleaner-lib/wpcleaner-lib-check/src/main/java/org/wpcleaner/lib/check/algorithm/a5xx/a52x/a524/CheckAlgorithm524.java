@@ -13,13 +13,14 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
@@ -29,14 +30,19 @@ public class CheckAlgorithm524 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
-  private final ConfigurationCache<DuplicateConfiguration> duplicateConfigurations =
-      new ConfigurationCache<>();
+  private final WikiCacheRepository wikiCacheRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheKey<DuplicateRules> cachedRules = new WikiCacheKey<>(this::createRules);
 
   public CheckAlgorithm524(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final WikiCacheRepository wikiCacheRepository,
+      final NamespaceRepository namespaceRepository) {
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
+    this.namespaceRepository = namespaceRepository;
   }
 
   @Override
@@ -49,20 +55,17 @@ public class CheckAlgorithm524 implements CheckAlgorithm {
     if (analysis.getTemplates().isEmpty()) {
       return List.of();
     }
-    final DuplicateRules rules = getDuplicateConfiguration(analysis).rules(analysis);
+    final DuplicateRules rules = wikiCacheRepository.getCached(analysis.getWiki(), cachedRules);
     return analysis.getTemplates().stream()
         .flatMap(template -> analyzeTemplate(analysis.getText(), template, rules))
         .toList();
   }
 
-  private DuplicateConfiguration getDuplicateConfiguration(final PageAnalysis analysis) {
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    final WPCleanerConfiguration wpcleanerConfiguration =
-        wpcleanerRepository.getConfiguration(analysis.getWiki());
-    return duplicateConfigurations.get(
-        List.of(configuration, wpcleanerConfiguration),
-        () -> DuplicateConfiguration.of(configuration, wpcleanerConfiguration));
+  private DuplicateRules createRules(final WikiDefinition wiki) {
+    return DuplicateConfiguration.of(
+            checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER),
+            wpcleanerRepository.getConfiguration(wiki))
+        .rules(namespaceRepository.getTitleNormalizer(wiki));
   }
 
   private static Stream<CheckError> analyzeTemplate(

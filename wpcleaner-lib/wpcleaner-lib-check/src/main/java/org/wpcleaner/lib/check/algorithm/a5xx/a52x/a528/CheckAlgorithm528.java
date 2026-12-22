@@ -12,6 +12,7 @@ import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationReposito
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.identifier.MagicLinkIdentifier;
+import org.wpcleaner.lib.check.algorithm.identifier.SuggestedIdentifierTemplates;
 
 @Component
 public class CheckAlgorithm528 implements CheckAlgorithm {
@@ -19,9 +20,13 @@ public class CheckAlgorithm528 implements CheckAlgorithm {
   static final int ALGORITHM_NUMBER = 528;
 
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final SuggestedIdentifierTemplates suggestedTemplates;
 
-  public CheckAlgorithm528(final WPCleanerConfigurationRepository wpcleanerRepository) {
+  public CheckAlgorithm528(
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final SuggestedIdentifierTemplates suggestedTemplates) {
     this.wpcleanerRepository = wpcleanerRepository;
+    this.suggestedTemplates = suggestedTemplates;
   }
 
   @Override
@@ -32,6 +37,9 @@ public class CheckAlgorithm528 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     return MagicLinkIdentifier.PMID.suggestLinks(
-        ALGORITHM_NUMBER, analysis, wpcleanerRepository.getConfiguration(analysis.getWiki()));
+        ALGORITHM_NUMBER,
+        analysis,
+        wpcleanerRepository.getConfiguration(analysis.getWiki()),
+        suggestedTemplates);
   }
 }

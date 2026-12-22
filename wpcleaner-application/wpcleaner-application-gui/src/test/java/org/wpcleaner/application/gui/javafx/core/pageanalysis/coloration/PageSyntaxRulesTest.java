@@ -18,6 +18,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.api.analysis.PageAnalysisRepositories;
 import org.wpcleaner.api.repository.CaseType;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTag;
 import org.wpcleaner.api.repository.extensiontag.ExtensionTagRepository;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
@@ -162,12 +163,14 @@ class PageSyntaxRulesTest {
     final ExtensionTagRepository extensionTagRepository = new ExtensionTagRepository();
     Stream.of("ref", "references", "gallery")
         .forEach(name -> extensionTagRepository.addExtensionTag(WIKI, new ExtensionTag(name)));
-    final MagicWordRepository magicWordRepository = new MagicWordRepository();
+    final MagicWordRepository magicWordRepository =
+        new MagicWordRepository(new WikiCacheRepository());
     magicWordRepository.addMagicWord(
         WIKI, new MagicWord("if", List.of("si", "if"), false, false, true, false));
     magicWordRepository.addMagicWord(
         WIKI, new MagicWord("toc", List.of("__TOC__"), false, true, false, false));
-    final NamespaceRepository namespaceRepository = new NamespaceRepository();
+    final NamespaceRepository namespaceRepository =
+        new NamespaceRepository(new WikiCacheRepository());
     namespaceRepository.addNamespace(
         WIKI,
         new Namespace(
@@ -175,13 +178,13 @@ class PageSyntaxRulesTest {
     return new PageAnalysisFactory(
             new PageAnalysisRepositories(
                 extensionTagRepository,
-                new InterwikiRepository(),
+                new InterwikiRepository(new WikiCacheRepository()),
                 new LinkTrailRepository(),
                 new MagicLinkRepository(),
                 magicWordRepository,
                 new MainPageRepository(),
                 namespaceRepository,
-                new ProtocolRepository()))
+                new ProtocolRepository(new WikiCacheRepository())))
         .analysis(WIKI, "Title", text);
   }
 

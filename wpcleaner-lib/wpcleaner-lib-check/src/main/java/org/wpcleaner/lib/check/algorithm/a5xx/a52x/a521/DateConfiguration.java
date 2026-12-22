@@ -9,14 +9,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
 import org.wpcleaner.lib.check.configuration.TemplateParameterValues;
 
-record DateConfiguration(List<TemplateDateFormats> templateFormats, List<String> months) {
+record DateConfiguration(
+    Map<PageTitle, Map<String, List<DateFormat>>> formatsByTemplate, List<String> months) {
 
   private static final String PARAMETER_TEMPLATES = "templates";
   private static final String PARAMETER_TEMPLATE_GROUPS = "template_groups";
@@ -24,32 +25,36 @@ record DateConfiguration(List<TemplateDateFormats> templateFormats, List<String>
   private static final String FIELD_FORMATS = "formats";
 
   DateConfiguration {
-    templateFormats = List.copyOf(templateFormats);
+    formatsByTemplate = Map.copyOf(formatsByTemplate);
     months = List.copyOf(months);
   }
 
   static DateConfiguration of(
       final CheckAlgorithmConfiguration configuration,
-      final WPCleanerConfiguration wpcleanerConfiguration) {
+      final WPCleanerConfiguration wpcleanerConfiguration,
+      final PageTitleNormalizer titleNormalizer) {
     final TemplateGroups groups =
         configuration.getTemplateGroups(PARAMETER_TEMPLATE_GROUPS, wpcleanerConfiguration);
     return new DateConfiguration(
-        configuration
-            .getTemplateParameterValues(PARAMETER_TEMPLATES, FIELD_FORMATS, groups)
-            .stream()
-            .map(TemplateDateFormats::of)
-            .toList(),
+        formatsByTemplate(
+            configuration
+                .getTemplateParameterValues(PARAMETER_TEMPLATES, FIELD_FORMATS, groups)
+                .stream()
+                .map(TemplateDateFormats::of)
+                .toList(),
+            titleNormalizer),
         configuration.getStrings(PARAMETER_MONTHS).stream()
             .map(String::trim)
             .filter(month -> !month.isEmpty())
             .toList());
   }
 
-  Map<PageTitle, Map<String, List<DateFormat>>> formatsByTemplate(final PageAnalysis analysis) {
+  private static Map<PageTitle, Map<String, List<DateFormat>>> formatsByTemplate(
+      final List<TemplateDateFormats> templateFormats, final PageTitleNormalizer titleNormalizer) {
     final Map<PageTitle, Map<String, List<DateFormat>>> formatsByTemplate = new HashMap<>();
     templateFormats.forEach(
         formats ->
-            analysis
+            titleNormalizer
                 .normalizeTemplateTitle(formats.template())
                 .ifPresent(
                     title ->

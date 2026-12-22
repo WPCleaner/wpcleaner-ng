@@ -134,7 +134,8 @@ public class PreprocessorContainer {
                 .collect(Collectors.toUnmodifiableSet());
         final List<MagicWord> magicWords = magicWordRepository.getMagicWords(wiki);
         final CurlyBracketElementFactory curlyBracketElementFactory =
-            new CurlyBracketElementFactory(text, magicWords, titleNormalizer);
+            new CurlyBracketElementFactory(
+                text, magicWordRepository.getMagicWordIndex(wiki), titleNormalizer);
         final TitleElementFactory titleElementFactory = new TitleElementFactory(text, magicWords);
         final PreprocessorAnalyzer analyzer =
             new PreprocessorAnalyzer(

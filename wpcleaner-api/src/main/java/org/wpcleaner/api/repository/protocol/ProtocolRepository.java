@@ -12,14 +12,24 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
+import org.wpcleaner.api.analysis.magiclink.MagicLinkPattern;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
 @Service
-public class ProtocolRepository implements LogoutHook {
+public final class ProtocolRepository implements LogoutHook {
 
+  private final WikiCacheRepository wikiCacheRepository;
   private final Map<WikiDefinition, List<Protocol>> protocols = new ConcurrentHashMap<>();
+  private final WikiCacheKey<MagicLinkPattern> magicLinkPatterns =
+      new WikiCacheKey<>(wiki -> MagicLinkPattern.of(getProtocols(wiki)));
+
+  public ProtocolRepository(final WikiCacheRepository wikiCacheRepository) {
+    this.wikiCacheRepository = wikiCacheRepository;
+  }
 
   public void addProtocol(final WikiDefinition wiki, final Protocol protocol) {
     protocols.merge(
@@ -33,10 +43,15 @@ public class ProtocolRepository implements LogoutHook {
                 : Stream.concat(wikiProtocols.stream(), Stream.of(protocol))
                     .sorted(Comparator.comparing(Protocol::value))
                     .toList());
+    wikiCacheRepository.clear(wiki);
   }
 
   public List<Protocol> getProtocols(final WikiDefinition wiki) {
     return protocols.getOrDefault(wiki, List.of());
+  }
+
+  public MagicLinkPattern getMagicLinkPattern(final WikiDefinition wiki) {
+    return wikiCacheRepository.getCached(wiki, magicLinkPatterns);
   }
 
   @Override

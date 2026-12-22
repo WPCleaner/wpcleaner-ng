@@ -9,6 +9,7 @@ import java.util.List;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.api.wiki.definition.WikipediaDefinitions;
 
@@ -20,7 +21,7 @@ class ProtocolRepositoryTest {
   @Test
   void addProtocol() {
     // GIVEN
-    final ProtocolRepository repository = new ProtocolRepository();
+    final ProtocolRepository repository = new ProtocolRepository(new WikiCacheRepository());
     final Protocol https = new Protocol("https://");
     final Protocol http = new Protocol("http://");
     final Protocol duplicateHttps = new Protocol("https://");
@@ -41,7 +42,7 @@ class ProtocolRepositoryTest {
   @Test
   void addProtocolForEachWiki() {
     // GIVEN
-    final ProtocolRepository repository = new ProtocolRepository();
+    final ProtocolRepository repository = new ProtocolRepository(new WikiCacheRepository());
     final Protocol https = new Protocol("https://");
 
     // WHEN

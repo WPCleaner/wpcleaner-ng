@@ -12,10 +12,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import org.wpcleaner.api.repository.configuration.ConfigurationCache;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 
-record MagicWordIndex(
+public record MagicWordIndex(
     Map<String, List<MagicWord>> variablesByLowerCaseAlias,
     Map<String, List<MagicWord>> functionHooksByLowerCaseAlias,
     List<ModifierAlias> substModifiers,
@@ -26,9 +25,8 @@ record MagicWordIndex(
   private static final Set<String> MESSAGE_MODIFIERS = Set.of("msgnw", "msg");
   private static final Set<String> RAW_MODIFIERS = Set.of("raw");
   private static final String FUNCTION_SUFFIX = ":";
-  private static final ConfigurationCache<MagicWordIndex> INDEXES = new ConfigurationCache<>();
 
-  MagicWordIndex {
+  public MagicWordIndex {
     variablesByLowerCaseAlias = Map.copyOf(variablesByLowerCaseAlias);
     functionHooksByLowerCaseAlias = Map.copyOf(functionHooksByLowerCaseAlias);
     substModifiers = List.copyOf(substModifiers);
@@ -36,11 +34,7 @@ record MagicWordIndex(
     rawModifiers = List.copyOf(rawModifiers);
   }
 
-  static MagicWordIndex of(final List<MagicWord> magicWords) {
-    return INDEXES.get(List.of(magicWords), () -> build(magicWords));
-  }
-
-  private static MagicWordIndex build(final List<MagicWord> magicWords) {
+  public static MagicWordIndex of(final List<MagicWord> magicWords) {
     return new MagicWordIndex(
         mapByLowerCaseAlias(magicWords, MagicWord::variable),
         mapByLowerCaseAlias(magicWords, MagicWord::functionHook),
@@ -100,5 +94,5 @@ record MagicWordIndex(
         .toList();
   }
 
-  record ModifierAlias(String name, String alias, boolean caseSensitive) {}
+  public record ModifierAlias(String name, String alias, boolean caseSensitive) {}
 }

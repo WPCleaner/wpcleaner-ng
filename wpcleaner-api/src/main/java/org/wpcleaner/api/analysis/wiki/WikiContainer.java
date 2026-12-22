@@ -200,7 +200,7 @@ public class WikiContainer {
                 text,
                 new CommentedText(text, preprocessor.getComments()),
                 new SquareBracketElementFactory(
-                    repositories.interwikiRepository().getInterwikis(wiki),
+                    repositories.interwikiRepository().getInterwikisByLowerCasePrefix(wiki),
                     repositories.mainPageRepository().getMainPage(wiki).orElse(null),
                     repositories.namespaceRepository().getNamespaces(wiki),
                     titleNormalizer),
@@ -252,7 +252,7 @@ public class WikiContainer {
                 text,
                 textBrowser,
                 repositories.magicLinkRepository().getMagicLinks(wiki),
-                repositories.protocolRepository().getProtocols(wiki),
+                repositories.protocolRepository().getMagicLinkPattern(wiki),
                 containers,
                 preprocessor.getCurlyBracketElements());
         magicLinkAnalyzer.analyze(

@@ -11,6 +11,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.api.query.meta.siteinfo.SiteInfo;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
 import org.wpcleaner.api.repository.interwiki.InterwikiRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -24,7 +25,7 @@ class InterwikiExtractorTest {
   @Test
   void extract() {
     // GIVEN
-    final InterwikiRepository repository = new InterwikiRepository();
+    final InterwikiRepository repository = new InterwikiRepository(new WikiCacheRepository());
     final InterwikiExtractor extractor = new InterwikiExtractor(repository);
 
     final org.wpcleaner.api.api.query.meta.siteinfo.Interwiki apiInterwiki =
