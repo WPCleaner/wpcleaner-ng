@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 
 public record ReferencesTemplates(Set<PageTitle> titles, List<Pattern> patterns) {
@@ -24,11 +25,12 @@ public record ReferencesTemplates(Set<PageTitle> titles, List<Pattern> patterns)
     patterns = List.copyOf(patterns);
   }
 
-  public static ReferencesTemplates of(final PageAnalysis analysis, final List<String> names) {
+  public static ReferencesTemplates of(
+      final List<String> names, final PageTitleNormalizer titleNormalizer) {
     final List<String> trimmedNames =
         names.stream().map(String::trim).filter(name -> !name.isEmpty()).toList();
     return new ReferencesTemplates(
-        analysis.normalizeTemplateTitles(trimmedNames),
+        titleNormalizer.normalizeTemplateTitles(trimmedNames),
         trimmedNames.stream().flatMap(name -> toPattern(name).stream()).toList());
   }
 

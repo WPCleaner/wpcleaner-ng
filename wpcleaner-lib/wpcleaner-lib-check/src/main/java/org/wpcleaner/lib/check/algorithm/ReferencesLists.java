@@ -10,9 +10,6 @@ import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.repository.configuration.ConfigurationParser;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
-import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 
 record ReferencesLists(List<Element> lists) {
 
@@ -21,17 +18,11 @@ record ReferencesLists(List<Element> lists) {
   }
 
   static ReferencesLists of(
-      final PageAnalysis analysis, final WPCleanerConfiguration wpcleanerConfiguration) {
-    final List<String> referencesTemplateNames =
-        wpcleanerConfiguration.getLines(WPCleanerParameter.REFERENCES_TEMPLATES).stream()
-            .map(line -> ConfigurationParser.splitLine(line).getFirst())
-            .toList();
+      final PageAnalysis analysis, final ReferencesTemplates referencesListTemplates) {
     return new ReferencesLists(
         Stream.<Element>concat(
                 analysis.getCompleteTags(WikiTagType.REFERENCES).stream(),
-                ReferencesTemplates.of(analysis, referencesTemplateNames)
-                    .findTemplates(analysis)
-                    .stream())
+                referencesListTemplates.findTemplates(analysis).stream())
             .toList());
   }
 
