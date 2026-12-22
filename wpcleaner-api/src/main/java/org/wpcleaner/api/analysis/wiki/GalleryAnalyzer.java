@@ -129,7 +129,7 @@ final class GalleryAnalyzer {
           cursor = textBrowser.cursor(curlyBracketEnd);
         }
       }
-      parameters.add(parameterFactory.create(text, parameterBegin, end));
+      parameters.add(parameterFactory.create(parameterBegin, end));
       return parameters;
     }
 
@@ -144,7 +144,7 @@ final class GalleryAnalyzer {
         linkDepth--;
         cursor.moveNext();
       } else if (currentChar == SquareBracketAnalyzer.PIPE && linkDepth == 0) {
-        parameters.add(parameterFactory.create(text, parameterBegin, index));
+        parameters.add(parameterFactory.create(parameterBegin, index));
         parameterBegin = index + 1;
       }
     }

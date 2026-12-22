@@ -25,6 +25,9 @@ final class ImageAnalyzer {
 
   private static final char NAMESPACE_SEPARATOR = ':';
   private static final int TWO = 2;
+  private static final char TABLE_BRACE_OPEN = '{';
+  private static final char TABLE_BRACE_CLOSE = '}';
+  private static final char NEW_LINE = '\n';
 
   private final String text;
   private final TextBrowser textBrowser;
@@ -84,6 +87,7 @@ final class ImageAnalyzer {
     private TextBrowser.Cursor cursor;
     private int parameterBegin;
     private int linkDepth;
+    private int tableDepth;
 
     private ParameterScan(final int separatorIndex) {
       this.separatorIndex = separatorIndex;
@@ -91,6 +95,7 @@ final class ImageAnalyzer {
       this.cursor = textBrowser.cursor(separatorIndex);
       this.parameterBegin = separatorIndex + 1;
       this.linkDepth = 0;
+      this.tableDepth = 0;
     }
 
     private Optional<ImageElement> scan(
@@ -114,7 +119,10 @@ final class ImageAnalyzer {
     private OptionalInt analyzeCharacter(final int index) {
       final char currentChar = text.charAt(index);
       cursor.moveNext();
-      final boolean doubled = isRepeated(currentChar);
+      final boolean doubled = isFollowedBy(currentChar);
+      if (moveOverTableBoundary(index, currentChar)) {
+        return OptionalInt.empty();
+      }
       if (currentChar == SquareBracketAnalyzer.OPEN && doubled) {
         linkDepth++;
         cursor.moveNext();
@@ -126,7 +134,7 @@ final class ImageAnalyzer {
         }
         linkDepth--;
         cursor.moveNext();
-      } else if (currentChar == SquareBracketAnalyzer.PIPE && linkDepth == 0) {
+      } else if (isOptionSeparator(currentChar)) {
         addParameter(index);
         parameterBegin = index + 1;
       }
@@ -135,7 +143,7 @@ final class ImageAnalyzer {
 
     private void addParameter(final int parameterEnd) {
       if (parameterEnd > separatorIndex) {
-        parameters.add(parameterFactory.create(text, parameterBegin, parameterEnd));
+        parameters.add(parameterFactory.create(parameterBegin, parameterEnd));
       }
     }
 
@@ -148,10 +156,51 @@ final class ImageAnalyzer {
       return thirdClosingBracket && openingBracket ? closingIndex + 1 : closingIndex;
     }
 
-    private boolean isRepeated(final char currentChar) {
+    private boolean isFollowedBy(final char nextChar) {
       return cursor.samePart()
           && cursor.getIndex() < text.length()
-          && text.charAt(cursor.getIndex()) == currentChar;
+          && text.charAt(cursor.getIndex()) == nextChar;
+    }
+
+    private boolean isOptionSeparator(final char currentChar) {
+      return currentChar == SquareBracketAnalyzer.PIPE && linkDepth == 0 && tableDepth == 0;
+    }
+
+    private boolean moveOverTableBoundary(final int index, final char currentChar) {
+      if (isTableStart(index, currentChar)) {
+        tableDepth++;
+      } else if (isTableEnd(index, currentChar)) {
+        tableDepth--;
+      } else {
+        return false;
+      }
+      cursor.moveNext();
+      return true;
+    }
+
+    private boolean isTableStart(final int index, final char currentChar) {
+      return currentChar == TABLE_BRACE_OPEN
+          && isFollowedBy(SquareBracketAnalyzer.PIPE)
+          && isAtLineStart(index);
+    }
+
+    private boolean isTableEnd(final int index, final char currentChar) {
+      return tableDepth > 0
+          && currentChar == SquareBracketAnalyzer.PIPE
+          && isFollowedBy(TABLE_BRACE_CLOSE)
+          && isAtLineStart(index);
+    }
+
+    private boolean isAtLineStart(final int index) {
+      int previous = index - 1;
+      while (previous > separatorIndex && isLineSpace(text.charAt(previous))) {
+        previous--;
+      }
+      return previous > separatorIndex && text.charAt(previous) == NEW_LINE;
+    }
+
+    private static boolean isLineSpace(final char character) {
+      return character == ' ' || character == '\t';
     }
   }
 }

@@ -230,6 +230,70 @@ class PageAnalysisImageTest {
         .containsExactly(new ImageParameter(13, 25, "a<!-- | -->b", null, null));
   }
 
+  @DisplayName("should recognize an option containing a comment")
+  @Test
+  void analyzeImageOptionWithComment() {
+    // GIVEN
+    final String text = "[[File:X.jpg|thumb <!-- | left -->|600px<!--max-->|b]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getImages().getFirst().parameters())
+        .containsExactly(
+            new ImageParameter(13, 34, "thumb <!-- | left -->", ImageParameter.THUMBNAIL, null),
+            new ImageParameter(35, 50, "600px<!--max-->", ImageParameter.WIDTH, "600"),
+            new ImageParameter(51, 52, "b", null, null));
+  }
+
+  @DisplayName("should recognize the video options")
+  @Test
+  void analyzeImageVideoOptions() {
+    // GIVEN
+    final String text = "[[File:X.webm|thumbtime=2|start=3|b]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getImages().getFirst().parameters())
+        .containsExactly(
+            new ImageParameter(14, 25, "thumbtime=2", "timedmedia_thumbtime", "2"),
+            new ImageParameter(26, 33, "start=3", "timedmedia_starttime", "3"),
+            new ImageParameter(34, 35, "b", null, null));
+  }
+
+  @DisplayName("should not split the options on the pipes of a table")
+  @Test
+  void analyzeImageWithTableInCaption() {
+    // GIVEN
+    final String text = "[[File:X.jpg|thumb|a\n{| class=\"t\"\n|-\n| b || c\n|}\n]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getImages().getFirst().parameters())
+        .extracting(ImageParameter::value)
+        .containsExactly("thumb", "a\n{| class=\"t\"\n|-\n| b || c\n|}\n");
+  }
+
+  @DisplayName("should split the options on a pipe after a table")
+  @Test
+  void analyzeImageWithOptionAfterTable() {
+    // GIVEN
+    final String text = "[[File:X.jpg|a\n{|\n| b\n|}|thumb]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getImages().getFirst().parameters())
+        .extracting(ImageParameter::value)
+        .containsExactly("a\n{|\n| b\n|}", "thumb");
+  }
+
   @DisplayName("should analyze image inside a template parameter")
   @Test
   void analyzeImageInsideTemplate() {

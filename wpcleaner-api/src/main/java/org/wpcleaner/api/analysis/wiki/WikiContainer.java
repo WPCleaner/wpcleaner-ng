@@ -188,19 +188,20 @@ public class WikiContainer {
                 tags.getExclusions(), GalleryCaptions.find(preprocessor.getCompleteTags())));
         redirectArea.ifPresent(
             area -> textBrowser.addExclusions(List.of(new Area(0, area.contentBegin()))));
+        final CommentedText commentedText = new CommentedText(text, preprocessor.getComments());
         final ImageAnalyzer imageAnalyzer =
             new ImageAnalyzer(
                 text,
                 textBrowser,
                 repositories.namespaceRepository().getNamespaces(wiki),
                 titleNormalizer,
-                new ImageParameterFactory(magicWords),
+                new ImageParameterFactory(magicWords, commentedText),
                 preprocessor.getCurlyBracketElements());
         final TextContainers containers = new TextContainers(text, preprocessor);
         final SquareBracketAnalyzer squareBracketAnalyzer =
             new SquareBracketAnalyzer(
                 text,
-                new CommentedText(text, preprocessor.getComments()),
+                commentedText,
                 new SquareBracketElementFactory(
                     repositories.interwikiRepository().getInterwikisByLowerCasePrefix(wiki),
                     repositories.mainPageRepository().getMainPage(wiki).orElse(null),
@@ -245,7 +246,7 @@ public class WikiContainer {
                     text,
                     textBrowser,
                     titleDecoder,
-                    ImageParameterFactory.forGallery(magicWords),
+                    ImageParameterFactory.forGallery(magicWords, commentedText),
                     preprocessor.getCurlyBracketElements(),
                     preprocessor.getComments())
                 .analyze(preprocessor.getCompleteTags()));

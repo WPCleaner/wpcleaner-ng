@@ -12,12 +12,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
+import org.wpcleaner.api.analysis.comment.CommentedText;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 
 final class ImageParameterFactory {
 
-  private static final String MAGIC_WORD_PREFIX = "img_";
+  private static final List<String> MAGIC_WORD_PREFIXES = List.of("img_", "timedmedia_");
   private static final String ARGUMENT_PLACEHOLDER = "$1";
   private static final Set<String> GALLERY_MAGIC_WORDS =
       Set.of(
@@ -37,26 +38,33 @@ final class ImageParameterFactory {
           ImageParameter.UPRIGHT, NUMERIC);
 
   private final List<MagicWord> imageMagicWords;
+  private final CommentedText text;
 
-  ImageParameterFactory(final List<MagicWord> magicWords) {
+  ImageParameterFactory(final List<MagicWord> magicWords, final CommentedText text) {
     this.imageMagicWords =
-        magicWords.stream()
-            .filter(magicWord -> magicWord.name().startsWith(MAGIC_WORD_PREFIX))
-            .toList();
+        magicWords.stream().filter(ImageParameterFactory::isImageMagicWord).toList();
+    this.text = text;
   }
 
-  private ImageParameterFactory(final List<MagicWord> magicWords, final Set<String> names) {
+  private ImageParameterFactory(
+      final List<MagicWord> magicWords, final Set<String> names, final CommentedText text) {
     this.imageMagicWords =
         magicWords.stream().filter(magicWord -> names.contains(magicWord.name())).toList();
+    this.text = text;
   }
 
-  static ImageParameterFactory forGallery(final List<MagicWord> magicWords) {
-    return new ImageParameterFactory(magicWords, GALLERY_MAGIC_WORDS);
+  static ImageParameterFactory forGallery(
+      final List<MagicWord> magicWords, final CommentedText text) {
+    return new ImageParameterFactory(magicWords, GALLERY_MAGIC_WORDS, text);
   }
 
-  ImageParameter create(final String text, final int begin, final int end) {
-    final String value = text.substring(begin, end);
-    final String trimmedValue = value.trim();
+  private static boolean isImageMagicWord(final MagicWord magicWord) {
+    return MAGIC_WORD_PREFIXES.stream().anyMatch(magicWord.name()::startsWith);
+  }
+
+  ImageParameter create(final int begin, final int end) {
+    final String value = text.text().substring(begin, end);
+    final String trimmedValue = text.withoutComments(begin, end).trim();
     for (final MagicWord magicWord : imageMagicWords) {
       for (final String alias : magicWord.aliases()) {
         final Optional<ImageParameter> parameter =
