@@ -24,10 +24,17 @@ record ContentDifferences(List<DefinedReference> references) {
     if (hasDifferentContents()) {
       return references.stream().skip(1).map(this::createDifferentContentError).toList();
     }
+    if (hasSameRawContents()) {
+      return List.of();
+    }
     return references.stream()
         .filter(DefinedReference::hasSurroundingSpaces)
         .map(ContentDifferences::createSurroundingSpacesError)
         .toList();
+  }
+
+  private boolean hasSameRawContents() {
+    return references.stream().map(DefinedReference::rawContent).distinct().count() == 1;
   }
 
   private boolean hasDifferentContents() {
