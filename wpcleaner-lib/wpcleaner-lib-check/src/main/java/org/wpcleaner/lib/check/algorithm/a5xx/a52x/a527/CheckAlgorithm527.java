@@ -12,10 +12,9 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
-import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.reference.ConfiguredReferencesTemplates;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceCollector;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceName;
 import org.wpcleaner.lib.check.algorithm.reference.ReferencesTemplateDefinitions;
@@ -25,10 +24,10 @@ public class CheckAlgorithm527 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 527;
 
-  private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final ConfiguredReferencesTemplates configuredReferencesTemplates;
 
-  public CheckAlgorithm527(final WPCleanerConfigurationRepository wpcleanerRepository) {
-    this.wpcleanerRepository = wpcleanerRepository;
+  public CheckAlgorithm527(final ConfiguredReferencesTemplates configuredReferencesTemplates) {
+    this.configuredReferencesTemplates = configuredReferencesTemplates;
   }
 
   @Override
@@ -42,11 +41,7 @@ public class CheckAlgorithm527 implements CheckAlgorithm {
       return List.of();
     }
     final ReferencesTemplateDefinitions referencesTemplates =
-        ReferencesTemplateDefinitions.of(
-            analysis,
-            wpcleanerRepository
-                .getConfiguration(analysis.getWiki())
-                .getLines(WPCleanerParameter.REFERENCES_TEMPLATES));
+        configuredReferencesTemplates.of(analysis.getWiki());
     final Map<ReferenceName, List<DefinedReference>> referencesByName =
         new ReferenceCollector(analysis, referencesTemplates)
             .findReferences().stream()

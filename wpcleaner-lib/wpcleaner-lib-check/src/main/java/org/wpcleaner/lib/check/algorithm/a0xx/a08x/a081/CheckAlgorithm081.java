@@ -18,9 +18,7 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
-import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
-import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -28,6 +26,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.reference.ConfiguredReferencesTemplates;
 import org.wpcleaner.lib.check.algorithm.reference.Reference;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceCollector;
 import org.wpcleaner.lib.check.algorithm.reference.ReferencesElement;
@@ -46,12 +45,15 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
+  private final ConfiguredReferencesTemplates configuredReferencesTemplates;
 
   public CheckAlgorithm081(
       final CheckWikiConfigurationRepository checkWikiRepository,
-      final WPCleanerConfigurationRepository wpcleanerRepository) {
+      final WPCleanerConfigurationRepository wpcleanerRepository,
+      final ConfiguredReferencesTemplates configuredReferencesTemplates) {
     this.checkWikiRepository = checkWikiRepository;
     this.wpcleanerRepository = wpcleanerRepository;
+    this.configuredReferencesTemplates = configuredReferencesTemplates;
   }
 
   @Override
@@ -65,11 +67,8 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
         || !ReferenceCollector.hasSeveralCompleteRefs(analysis)) {
       return List.of();
     }
-    final WPCleanerConfiguration wpcleanerConfiguration =
-        wpcleanerRepository.getConfiguration(analysis.getWiki());
     final ReferencesTemplateDefinitions referencesTemplates =
-        ReferencesTemplateDefinitions.of(
-            analysis, wpcleanerConfiguration.getLines(WPCleanerParameter.REFERENCES_TEMPLATES));
+        configuredReferencesTemplates.of(analysis.getWiki());
     final ReferenceCollector collector = new ReferenceCollector(analysis, referencesTemplates);
     final List<Reference> references = collector.findReferences();
     final List<ReferencesElement> referencesElements = collector.findReferencesElements();
@@ -98,7 +97,8 @@ public class CheckAlgorithm081 implements CheckAlgorithm {
             analysis,
             references,
             configuration.getTemplateParameterLists(
-                PARAMETER_TEMPLATE_PARAMS, TemplateGroups.of(wpcleanerConfiguration)),
+                PARAMETER_TEMPLATE_PARAMS,
+                TemplateGroups.of(wpcleanerRepository.getConfiguration(analysis.getWiki()))),
             configuration.getString(PARAMETER_NAME_PREFIX).orElse(""),
             automaticAllowed && configuration.getBoolean(PARAMETER_AUTOMATIC_TITLE));
     return Stream.concat(

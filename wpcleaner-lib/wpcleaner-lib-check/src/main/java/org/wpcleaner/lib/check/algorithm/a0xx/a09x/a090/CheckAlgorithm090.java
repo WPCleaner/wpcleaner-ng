@@ -27,26 +27,19 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.link.ArticleLink;
 import org.wpcleaner.lib.check.algorithm.link.ArticleUrl;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
-import org.wpcleaner.lib.check.configuration.TemplateDefinition;
 
 @Component
 public class CheckAlgorithm090 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 90;
-  private static final String PARAMETER_HISTORY_TEMPLATES = "history_templates";
-  private static final String PARAMETER_LINK_TEMPLATES = "link_templates";
-  private static final String PARAMETER_OLDID_TEMPLATES = "oldid_templates";
-  private static final String PARAMETER_PREFIX_INDEX_TEMPLATES = "prefix_index_templates";
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final ConfiguredLinkTemplates configuredLinkTemplates;
   private final SpecialPageRepository specialPageRepository;
 
   public CheckAlgorithm090(
-      final CheckWikiConfigurationRepository checkWikiRepository,
+      final ConfiguredLinkTemplates configuredLinkTemplates,
       final SpecialPageRepository specialPageRepository) {
-    this.checkWikiRepository = checkWikiRepository;
+    this.configuredLinkTemplates = configuredLinkTemplates;
     this.specialPageRepository = specialPageRepository;
   }
 
@@ -61,19 +54,7 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
     if (namespace % 2 != 0) {
       return List.of();
     }
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    final ArticleLinkTemplates templates =
-        new ArticleLinkTemplates(
-            configuration.getTemplateDefinitions(
-                PARAMETER_HISTORY_TEMPLATES, ArticleLinkTemplates.HISTORY_FIELDS),
-            configuration.getTemplateDefinitions(
-                PARAMETER_OLDID_TEMPLATES, ArticleLinkTemplates.OLDID_FIELDS),
-            configuration.getTemplateDefinitions(
-                PARAMETER_PREFIX_INDEX_TEMPLATES, ArticleLinkTemplates.PREFIX_INDEX_FIELDS));
-    final List<TemplateDefinition> linkTemplates =
-        configuration.getTemplateDefinitions(
-            PARAMETER_LINK_TEMPLATES, List.of(ArticleLink.URL_FIELD, ArticleLink.TEXT_FIELD));
+    final LinkTemplates linkTemplates = configuredLinkTemplates.of(analysis.getWiki());
     final List<CompleteTagElement> codeTags = findTags(analysis, HtmlTagType.CODE);
     final List<CheckError> errors = new ArrayList<>();
     analysis
@@ -94,7 +75,11 @@ public class CheckAlgorithm090 implements CheckAlgorithm {
             link ->
                 errors.add(new CheckError(ALGORITHM_NUMBER, link.begin(), link.end(), List.of())));
     final ExternalLinkAnalyzer externalLinkAnalyzer =
-        new ExternalLinkAnalyzer(analysis, templates, linkTemplates, specialPageRepository);
+        new ExternalLinkAnalyzer(
+            analysis,
+            linkTemplates.articleLinkTemplates(),
+            linkTemplates.linkTemplates(),
+            specialPageRepository);
     analysis.getExternalLinks().stream()
         .filter(link -> !link.isInsideOne(codeTags))
         .forEach(link -> externalLinkAnalyzer.analyze(link).ifPresent(errors::add));
