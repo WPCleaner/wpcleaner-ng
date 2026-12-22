@@ -137,6 +137,19 @@ class CheckAlgorithm527Test {
     Assertions.assertThat(errors).isEmpty();
   }
 
+  @DisplayName("should not trim references with the same surrounding spaces")
+  @Test
+  void ignoreSameSurroundingSpaces() {
+    // GIVEN
+    final String text = "<ref name=\"a\"> Livre</ref> et <ref name=\"a\"> Livre</ref>";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
+  }
+
   @DisplayName("should ignore usages, empty references and unnamed references")
   @Test
   void ignoreReferencesWithoutContentOrName() {
