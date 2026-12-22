@@ -5,21 +5,16 @@ package org.wpcleaner.api.analysis.wiki;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.redirect.RedirectElement;
-import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 
 final class RedirectAnalyzer {
 
-  private static final String REDIRECT_MAGIC_WORD = "redirect";
   private static final String LEADING_WHITESPACE = " \t\n\r\0\u000B";
   private static final Pattern LINK =
       Pattern.compile("\\s*:?\\s*(\\[{2})(.*?)(?:\\|(.*?))?(\\]{2})\\s*", Pattern.UNIX_LINES);
@@ -30,13 +25,15 @@ final class RedirectAnalyzer {
   private static final String LEADING_COLONS = "^:+";
 
   private final String text;
-  private final List<MagicWord> magicWords;
+  private final Optional<Pattern> magicWordPattern;
   private final TitleDecoder titleDecoder;
 
   RedirectAnalyzer(
-      final String text, final List<MagicWord> magicWords, final TitleDecoder titleDecoder) {
+      final String text,
+      final Optional<Pattern> magicWordPattern,
+      final TitleDecoder titleDecoder) {
     this.text = text;
-    this.magicWords = magicWords;
+    this.magicWordPattern = magicWordPattern;
     this.titleDecoder = titleDecoder;
   }
 
@@ -45,7 +42,6 @@ final class RedirectAnalyzer {
     while (begin < text.length() && LEADING_WHITESPACE.indexOf(text.charAt(begin)) >= 0) {
       begin++;
     }
-    final Optional<Pattern> magicWordPattern = createMagicWordPattern();
     if (magicWordPattern.isEmpty()) {
       return Optional.empty();
     }
@@ -67,23 +63,6 @@ final class RedirectAnalyzer {
             magicWordMatcher.group(),
             linkMatcher.group(TARGET_GROUP),
             linkMatcher.group(TEXT_GROUP)));
-  }
-
-  private Optional<Pattern> createMagicWordPattern() {
-    return magicWords.stream()
-        .filter(magicWord -> REDIRECT_MAGIC_WORD.equals(magicWord.name()))
-        .findFirst()
-        .filter(magicWord -> !magicWord.aliases().isEmpty())
-        .map(
-            magicWord ->
-                Pattern.compile(
-                    magicWord.aliases().stream()
-                        .sorted(Comparator.comparingInt(String::length).reversed())
-                        .map(Pattern::quote)
-                        .collect(Collectors.joining("|")),
-                    magicWord.caseSensitive()
-                        ? 0
-                        : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
   }
 
   private boolean isValidTarget(final String target) {

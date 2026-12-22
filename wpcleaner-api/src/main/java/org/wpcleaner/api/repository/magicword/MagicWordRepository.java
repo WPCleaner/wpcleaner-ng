@@ -9,10 +9,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.wpcleaner.api.analysis.preprocessor.MagicWordIndex;
+import org.wpcleaner.api.analysis.wiki.RedirectMagicWordPattern;
 import org.wpcleaner.api.api.ConnectedUser;
 import org.wpcleaner.api.api.LogoutHook;
 import org.wpcleaner.api.repository.cache.WikiCacheKey;
@@ -26,6 +29,8 @@ public final class MagicWordRepository implements LogoutHook {
   private final Map<WikiDefinition, List<MagicWord>> magicWords = new ConcurrentHashMap<>();
   private final WikiCacheKey<MagicWordIndex> magicWordIndexes =
       new WikiCacheKey<>(wiki -> MagicWordIndex.of(getMagicWords(wiki)));
+  private final WikiCacheKey<Optional<Pattern>> redirectPatterns =
+      new WikiCacheKey<>(wiki -> RedirectMagicWordPattern.of(getMagicWordIndex(wiki)));
 
   public MagicWordRepository(final WikiCacheRepository wikiCacheRepository) {
     this.wikiCacheRepository = wikiCacheRepository;
@@ -52,6 +57,10 @@ public final class MagicWordRepository implements LogoutHook {
 
   public MagicWordIndex getMagicWordIndex(final WikiDefinition wiki) {
     return wikiCacheRepository.getCached(wiki, magicWordIndexes);
+  }
+
+  public Optional<Pattern> getRedirectPattern(final WikiDefinition wiki) {
+    return wikiCacheRepository.getCached(wiki, redirectPatterns);
   }
 
   @Override
