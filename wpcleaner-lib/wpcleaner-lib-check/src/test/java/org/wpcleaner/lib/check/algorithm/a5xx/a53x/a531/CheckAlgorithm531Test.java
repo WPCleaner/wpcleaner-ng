@@ -26,6 +26,8 @@ class CheckAlgorithm531Test {
 
   private static final int ALGORITHM = 531;
   private static final String TEMPLATES = "error_531_templates_frwiki";
+  private static final String TEMPLATES_WITH_PARAMETER =
+      "error_531_templates_with_parameter_frwiki";
   private static final String GENERAL_TEMPLATE_GROUPS = "general_template_groups";
 
   @Autowired private CheckAlgorithm531 algorithm;
@@ -210,6 +212,70 @@ class CheckAlgorithm531Test {
     Assertions.assertThat(errors)
         .extracting(CheckError::begin)
         .containsExactly(text.indexOf("{{Rfc"));
+  }
+
+  @DisplayName("should report a template without parameter when it does not require one")
+  @Test
+  void reportProhibitedTemplateWithoutParameter() {
+    // GIVEN
+    givenLegacyConfiguration(
+        Map.of(TEMPLATES, "RFC\nAutre", TEMPLATES_WITH_PARAMETER, "Autre"), Map.of());
+    final String text = "<ref>{{RFC}}</ref>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::begin)
+        .containsExactly(text.indexOf("{{RFC"));
+  }
+
+  @DisplayName("should report a template requiring a parameter only when it has one")
+  @Test
+  void reportTemplateWithParameterOnlyWithParameter() {
+    // GIVEN
+    givenLegacyConfiguration(Map.of(TEMPLATES, "RFC", TEMPLATES_WITH_PARAMETER, "RFC"), Map.of());
+    final String text = "<ref>{{RFC}} {{RFC|1}}</ref>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::begin)
+        .containsExactly(text.indexOf("{{RFC|1"));
+  }
+
+  @DisplayName("should read the templates requiring a parameter from YAML")
+  @Test
+  void readTemplatesWithParameterFromYaml() {
+    // GIVEN
+    givenYamlConfiguration(
+        "groups:\n  - Divers\ntemplates_with_parameter:\n  - Truc",
+        Map.of(GENERAL_TEMPLATE_GROUPS, "Divers|Autre|Truc"));
+    final String text = "<ref>{{Truc}} {{Autre}} {{Truc|a}}</ref>";
+
+    // WHEN
+    final List<CheckError> errors = analyze(text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .extracting(CheckError::begin)
+        .containsExactly(text.indexOf("{{Autre"), text.indexOf("{{Truc|a"));
+  }
+
+  @DisplayName("should not report a template requiring a parameter when it is not prohibited")
+  @Test
+  void ignoreTemplateWithParameterNotProhibited() {
+    // GIVEN
+    givenYamlConfiguration("templates:\n  - RFC\ntemplates_with_parameter:\n  - Autre", Map.of());
+
+    // WHEN
+    final List<CheckError> errors = analyze("<ref>{{Autre|1}}</ref>");
+
+    // THEN
+    Assertions.assertThat(errors).isEmpty();
   }
 
   @DisplayName("should report nothing about templates without configuration")
