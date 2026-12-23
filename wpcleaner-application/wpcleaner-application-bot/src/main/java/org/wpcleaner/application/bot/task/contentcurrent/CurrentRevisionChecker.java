@@ -23,6 +23,7 @@ import org.wpcleaner.api.api.query.prop.revisions.Page;
 import org.wpcleaner.api.api.query.prop.revisions.Revision;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
 import org.wpcleaner.application.bot.content.ContentPage;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 
 public final class CurrentRevisionChecker implements Callable<Void> {
 
@@ -30,8 +31,7 @@ public final class CurrentRevisionChecker implements Callable<Void> {
 
   private final CurrentPagesRetriever retriever;
   private final PageErrorsDetector detector;
-  private final PageErrorsWriter writer;
-  private final PageErrorsWriter falsePositivesWriter;
+  private final PageErrorsWriters writers;
   private final int maxPageIds;
   private final BlockingQueue<CandidatePage> candidates = new LinkedBlockingQueue<>();
   private final List<Integer> changedPageIds = new ArrayList<>();
@@ -44,13 +44,11 @@ public final class CurrentRevisionChecker implements Callable<Void> {
   public CurrentRevisionChecker(
       final CurrentPagesRetriever retriever,
       final PageErrorsDetector detector,
-      final PageErrorsWriter writer,
-      final PageErrorsWriter falsePositivesWriter,
+      final PageErrorsWriters writers,
       final int maxPageIds) {
     this.retriever = retriever;
     this.detector = detector;
-    this.writer = writer;
-    this.falsePositivesWriter = falsePositivesWriter;
+    this.writers = writers;
     this.maxPageIds = maxPageIds;
   }
 
@@ -190,14 +188,14 @@ public final class CurrentRevisionChecker implements Callable<Void> {
   }
 
   private void writeErrors(final PageErrors errors) throws IOException {
-    final PageErrors realErrors = errors.filter(error -> !error.falsePositive());
-    if (!realErrors.errors().isEmpty()) {
-      writer.write(realErrors);
-      withErrors.incrementAndGet();
-    }
-    final PageErrors falsePositives = errors.filter(ReportedError::falsePositive);
-    if (!falsePositives.errors().isEmpty()) {
-      falsePositivesWriter.write(falsePositives);
+    for (final CheckErrorStatus status : CheckErrorStatus.values()) {
+      final PageErrors errorsWithStatus = errors.filter(error -> error.status() == status);
+      if (!errorsWithStatus.errors().isEmpty()) {
+        writers.forStatus(status).write(errorsWithStatus);
+        if (status == CheckErrorStatus.ERROR) {
+          withErrors.incrementAndGet();
+        }
+      }
     }
   }
 }

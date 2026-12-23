@@ -16,6 +16,7 @@ import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.CheckSpringBootTest;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
@@ -119,17 +120,17 @@ class CheckAlgorithm525Test {
                 "<span class=\"cx-segment\" data-segmentid=\"1\">a</span>",
                 removal("a", true)),
             error(text, "<span contenteditable=\"false\">b</span>", removal("b", true)),
-            error(text, "<span class=\"cx-segment other\">c</span>", removal("c", false)),
-            error(
+            warning(text, "<span class=\"cx-segment other\">c</span>", removal("c", false)),
+            warning(
                 text,
                 "<span class=\"cx-segment\" id=\"x\">d</span>",
                 USE_ANCHOR_TEMPLATE,
                 removal("d", false)));
   }
 
-  @DisplayName("should report spans with a class only, without automatic removal")
+  @DisplayName("should report spans with a class only as warnings, without automatic removal")
   @Test
-  void reportSpanWithClass() {
+  void reportSpanWithClassAsWarning() {
     // GIVEN
     final String text = "<span class=\"x\">a</span>";
 
@@ -137,7 +138,7 @@ class CheckAlgorithm525Test {
     final List<CheckError> errors = analyze("Paris", text);
 
     // THEN
-    Assertions.assertThat(errors).containsExactly(error(text, text, removal("a", false)));
+    Assertions.assertThat(errors).containsExactly(warning(text, text, removal("a", false)));
   }
 
   @DisplayName("should only report the outermost useless span")
@@ -174,7 +175,8 @@ class CheckAlgorithm525Test {
             error(text, "<span> e </span>", removal(" e ", true)));
   }
 
-  @DisplayName("should suggest to use an anchor template for a span with an identifier")
+  @DisplayName(
+      "should report a span with an identifier as a warning, suggesting an anchor template")
   @Test
   void suggestAnchorTemplateWithoutConfiguration() {
     // GIVEN
@@ -186,8 +188,8 @@ class CheckAlgorithm525Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(text, "<span id=\"a\">b</span>", USE_ANCHOR_TEMPLATE, removal("b", false)),
-            error(
+            warning(text, "<span id=\"a\">b</span>", USE_ANCHOR_TEMPLATE, removal("b", false)),
+            warning(
                 text,
                 "<span id=\"c\" class=\"d\">e</span>",
                 USE_ANCHOR_TEMPLATE,
@@ -210,28 +212,28 @@ class CheckAlgorithm525Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(
+            warning(
                 text,
                 "<span id=\"a\">b</span>",
                 new Replacement("{{Ancre|nom=a}}b", true),
                 new Replacement("{{Anchor|a}}b", false),
                 new Replacement("{{Other|a}}b", false),
                 removal("b", false)),
-            error(
+            warning(
                 text,
                 "<span id=\"mw-c\">d</span>",
                 new Replacement("{{Ancre|nom=mw-c}}d", false),
                 new Replacement("{{Anchor|mw-c}}d", false),
                 new Replacement("{{Other|mw-c}}d", false),
                 removal("d", false)),
-            error(
+            warning(
                 text,
                 "<span id=\"cite_e\">f</span>",
                 new Replacement("{{Ancre|nom=cite_e}}f", false),
                 new Replacement("{{Anchor|cite_e}}f", false),
                 new Replacement("{{Other|cite_e}}f", false),
                 removal("f", false)),
-            error(
+            warning(
                 text,
                 "<span id=\"g\" class=\"h\">i</span>",
                 new Replacement("{{Ancre|nom=g}}i", false),
@@ -254,7 +256,7 @@ class CheckAlgorithm525Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(text, text, new Replacement("{{Anchor|name=a}}b", true), removal("b", false)));
+            warning(text, text, new Replacement("{{Anchor|name=a}}b", true), removal("b", false)));
   }
 
   @DisplayName("should prefer the anchor templates of the algorithm, from YAML")
@@ -283,7 +285,7 @@ class CheckAlgorithm525Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(
-            error(
+            warning(
                 text,
                 text,
                 new Replacement("{{Anchor|name=a}}b", true),
@@ -313,5 +315,17 @@ class CheckAlgorithm525Test {
       final String text, final String found, final Suggestion... suggestions) {
     final int begin = text.indexOf(found);
     return new CheckError(ALGORITHM, begin, begin + found.length(), List.of(suggestions));
+  }
+
+  private static CheckError warning(
+      final String text, final String found, final Suggestion... suggestions) {
+    final int begin = text.indexOf(found);
+    return new CheckError(
+        ALGORITHM,
+        begin,
+        begin + found.length(),
+        CheckErrorStatus.WARNING,
+        List.of(suggestions),
+        List.of());
   }
 }

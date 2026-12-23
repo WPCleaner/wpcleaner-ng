@@ -5,19 +5,21 @@ package org.wpcleaner.application.bot.task.contentcurrent;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 
 public record ReportedError(
     @JsonProperty("algorithm") int algorithm,
     @JsonProperty("text") String text,
     @JsonInclude(JsonInclude.Include.NON_EMPTY) @JsonProperty("relatedAreas")
         List<ReportedRelatedArea> relatedAreas,
-    @JsonInclude(JsonInclude.Include.NON_DEFAULT) @JsonProperty("falsePositive")
-        boolean falsePositive) {
+    @JsonIgnore CheckErrorStatus status) {
 
   public ReportedError {
     relatedAreas = relatedAreas == null ? List.of() : List.copyOf(relatedAreas);
+    status = status == null ? CheckErrorStatus.ERROR : status;
   }
 }

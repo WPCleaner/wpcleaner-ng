@@ -22,6 +22,7 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
@@ -103,7 +104,13 @@ public class CheckAlgorithm525 implements CheckAlgorithm {
     } else {
       suggestions.add(new Replacement("", false));
     }
-    return new CheckError(ALGORITHM_NUMBER, span.begin(), span.end(), suggestions);
+    return new CheckError(
+        ALGORITHM_NUMBER,
+        span.begin(),
+        span.end(),
+        assessment.anchorOrStyleClass() ? CheckErrorStatus.WARNING : CheckErrorStatus.ERROR,
+        suggestions,
+        List.of());
   }
 
   private static boolean isBeforeReferenceEnd(

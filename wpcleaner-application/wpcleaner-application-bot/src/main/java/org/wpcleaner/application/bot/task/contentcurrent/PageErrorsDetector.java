@@ -74,7 +74,7 @@ public final class PageErrorsDetector {
                                 error.relatedAreas().stream()
                                     .map(area -> reportRelatedArea(analysis, area))
                                     .toList(),
-                                !error.isError())))
+                                error.status())))
         .toList();
   }
 

@@ -25,6 +25,7 @@ public class ProcessContentCurrentExecutor {
 
   public static final String ERRORS_FILE_SUFFIX = "-errors.jsonl";
   private static final String FALSE_POSITIVES_FILE_SUFFIX = "-false-positives.jsonl";
+  private static final String WARNINGS_FILE_SUFFIX = "-warnings.jsonl";
   private static final Logger LOGGER =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -56,14 +57,17 @@ public class ProcessContentCurrentExecutor {
     final Path errorsFile = context.outputFolder().resolve(files.name() + ERRORS_FILE_SUFFIX);
     final Path falsePositivesFile =
         context.outputFolder().resolve(files.name() + FALSE_POSITIVES_FILE_SUFFIX);
+    final Path warningsFile = context.outputFolder().resolve(files.name() + WARNINGS_FILE_SUFFIX);
     errorsCollector.collect(
         context.wiki(),
         files,
         new PageErrorsDetector(context.wiki(), analysisFactory, algorithmRegistry, algorithms),
         errorsFile,
-        falsePositivesFile);
+        falsePositivesFile,
+        warningsFile);
     LOGGER.info("Errors still present written in {}", errorsFile);
     LOGGER.info("False positives written in {}", falsePositivesFile);
+    LOGGER.info("Warnings written in {}", warningsFile);
     reportWriter.write(errorsFile, files, algorithms, context.outputFolder());
   }
 

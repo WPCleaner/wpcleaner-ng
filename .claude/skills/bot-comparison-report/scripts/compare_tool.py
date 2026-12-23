@@ -150,21 +150,27 @@ def fetch(work):
         time.sleep(1)
 
 
+def ng_titles_by_algorithm(config, kind):
+    titles = collections.defaultdict(set)
+    path = pathlib.Path(f"{config['ng_dir']}/{config['wiki']}-{config['date']}-{kind}.jsonl")
+    if path.exists():
+        for line in open(path, encoding="utf-8"):
+            record = json.loads(line)
+            for error in record["errors"]:
+                titles[f"{error['algorithm']:03d}"].add(record["title"])
+    return titles
+
+
 def compare(work):
     config = load(work, "config.json")
     namespaces = {}
     for line in open(f"{config['ng_dir']}/{config['wiki']}-{config['date']}-errors.jsonl", encoding="utf-8"):
         record = json.loads(line)
         namespaces[record["title"]] = record["namespace"]
-    false_positives = collections.defaultdict(set)
-    false_positives_file = pathlib.Path(f"{config['ng_dir']}/{config['wiki']}-{config['date']}-false-positives.jsonl")
-    if false_positives_file.exists():
-        for line in open(false_positives_file, encoding="utf-8"):
-            record = json.loads(line)
-            for error in record["errors"]:
-                false_positives[f"{error['algorithm']:03d}"].add(record["title"])
+    false_positives = ng_titles_by_algorithm(config, "false-positives")
+    warnings = ng_titles_by_algorithm(config, "warnings")
     data = {}
-    print("| Algo | NG | Legacy | Both | NG only | Legacy only | Legacy first | Check Wiki | CW ∩ NG | CW only | NG FP | CW only ∩ FP |")
+    print("| Algo | NG | Legacy | Both | NG only | Legacy only | Legacy first | Check Wiki | CW ∩ NG | CW only | NG FP | NG W | CW only ∩ FP/W |")
     print("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for algo in config["algos"]:
         ng = parse_list(pathlib.Path(f"{config['ng_dir']}/{config['wiki']}-{config['date']}-error-{algo}.txt")
@@ -182,10 +188,12 @@ def compare(work):
             row += [len(legacy), len(ng.keys() & legacy.keys()), len(ng.keys() - legacy.keys()),
                     len(legacy.keys() - ng.keys()), len(first)]
         fp = false_positives[algo]
+        warned = warnings[algo]
         if cw_titles is None:
-            row += ["–"] * 3 + [len(fp), "–"]
+            row += ["–"] * 3 + [len(fp), len(warned), "–"]
         else:
-            row += [len(cw), len(cw & ng.keys()), len(cw - ng.keys()), len(fp), len((cw - ng.keys()) & fp)]
+            row += [len(cw), len(cw & ng.keys()), len(cw - ng.keys()), len(fp), len(warned),
+                    len((cw - ng.keys()) & (fp | warned))]
         print("| " + " | ".join(str(v) for v in row) + " |")
     save(work, "compare.json", data)
     save(work, "namespaces.json", namespaces)
@@ -383,8 +391,8 @@ def harness_results(work):
             results[index[parts[0]]]["EXCEPTION"].append(parts[2])
         elif parts[2] == "WHITELISTED":
             results[index[parts[0]]][parts[1].zfill(3)].append("<<WHITELISTED>>")
-        elif len(parts) > 5 and parts[5] == "FALSE_POSITIVE":
-            results[index[parts[0]]][parts[1].zfill(3)].append("<<FALSE_POSITIVE>>")
+        elif len(parts) > 5 and parts[5] in ("FALSE_POSITIVE", "WARNING"):
+            results[index[parts[0]]][parts[1].zfill(3)].append(f"<<{parts[5]}>>")
         else:
             results[index[parts[0]]][parts[1].zfill(3)].append(parts[4] if len(parts) > 4 else "")
     return results, {key for key in index.values()}
@@ -407,9 +415,10 @@ def classify(work, algos=None, examples=3, text_filter=None):
             if page.get("missing") or "text" not in page:
                 return found[f"{label} only: page deleted or moved"].append((title, reported))
             detections = [t for t in results[("current", title)][algo]
-                          if t not in ("<<WHITELISTED>>", "<<FALSE_POSITIVE>>")]
+                          if t not in ("<<WHITELISTED>>", "<<FALSE_POSITIVE>>", "<<WARNING>>")]
             whitelisted = "<<WHITELISTED>>" in results[("current", title)][algo]
             false_positive = "<<FALSE_POSITIVE>>" in results[("current", title)][algo]
+            warning = "<<WARNING>>" in results[("current", title)][algo]
             in_dump = ("dump", title) in analysed
             any_in_dump = any(a in selected and v and a != "EXCEPTION" for a, v in results[("dump", title)].items())
             if detections:
@@ -426,6 +435,8 @@ def classify(work, algos=None, examples=3, text_filter=None):
                 cause = "page whitelisted for NG"
             elif false_positive:
                 cause = "NG FALSE POSITIVE on current text"
+            elif warning:
+                cause = "NG WARNING on current text"
             elif reported and all(unescape(x) in page["text"] for x in reported):
                 cause = "reported text still in current page => NG DOES NOT DETECT"
             elif reported:

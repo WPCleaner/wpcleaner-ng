@@ -242,9 +242,9 @@ class PageSyntaxColorizerTest {
     Assertions.assertThat(spans.getStyleSpan(2).getStyle()).isEmpty();
   }
 
-  @DisplayName("highlight distinguishes errors, false positives and related areas")
+  @DisplayName("highlight distinguishes errors, false positives, warnings and related areas")
   @Test
-  void highlightFalsePositives() {
+  void highlightErrorStatuses() {
     final StylePropertiesRegistry stylePropertiesRegistry =
         new StylePropertiesRegistry(List.of(new PageAnalysisStylePropertiesInitializer()));
     final JavaFxStylePropertiesRegistry javaFxStyleRegistry =
@@ -262,7 +262,7 @@ class PageSyntaxColorizerTest {
                 new NamespaceRepository(new WikiCacheRepository()),
                 new ProtocolRepository(new WikiCacheRepository())));
     final StyleSpans<String> syntaxSpans =
-        colorizer.computeStyleSpans(factory.analysis(WIKI, "Title", "abcdef"));
+        colorizer.computeStyleSpans(factory.analysis(WIKI, "Title", "abcdefgh"));
 
     final StyleSpans<String> spans =
         colorizer.highlight(
@@ -275,9 +275,10 @@ class PageSyntaxColorizerTest {
                     CheckErrorStatus.ERROR,
                     List.of(),
                     List.of(new RelatedArea(4, 6, "Related"))),
-                new CheckError(1, 2, 4, CheckErrorStatus.FALSE_POSITIVE, List.of(), List.of())));
+                new CheckError(1, 2, 4, CheckErrorStatus.FALSE_POSITIVE, List.of(), List.of()),
+                new CheckError(1, 6, 8, CheckErrorStatus.WARNING, List.of(), List.of())));
 
-    Assertions.assertThat(spans.getSpanCount()).isEqualTo(3);
+    Assertions.assertThat(spans.getSpanCount()).isEqualTo(4);
     Assertions.assertThat(spans.getStyleSpan(0).getStyle())
         .isEqualTo(
             javaFxStyleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_ERROR));
@@ -289,5 +290,8 @@ class PageSyntaxColorizerTest {
         .isEqualTo(
             javaFxStyleRegistry.getStyle(
                 PageAnalysisStylePropertiesInitializer.CHECK_RELATED_AREA));
+    Assertions.assertThat(spans.getStyleSpan(3).getStyle())
+        .isEqualTo(
+            javaFxStyleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_WARNING));
   }
 }

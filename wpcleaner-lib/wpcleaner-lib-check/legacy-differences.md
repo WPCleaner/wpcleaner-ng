@@ -643,7 +643,7 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 
 ## 525 – useless span tag
 
-- Legacy reported spans with an `id` or a `class` as warnings; they are plain errors here, without levels.
+- Spans with an `id` or a `class` (other than the `cx-segment` class) are reported as warnings, as legacy did: ignored by the fixes and the error count, and listed by the bot in its warnings file instead of the list of pages.
 - Attribute names are compared case-insensitively, and the `cx-segment` class is compared trimmed. Legacy compared them as written.
 - Unclosed `<span>` tags are not reported. Legacy tested for them, but only looked at complete tags, so it never reported them.
 - `anchor_templates` is shared with error 2 (`AnchorTemplate`): legacy lines `template|parameter|automatic`, or YAML entries with `template`, `parameter` and `automatic`, replaced by the general anchor templates when the algorithm has none.
