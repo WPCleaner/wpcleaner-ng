@@ -12,7 +12,9 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.tag.ClosedTagElement;
+import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.cache.WikiCacheKey;
 import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfigurationRepository;
@@ -30,12 +32,13 @@ public class CheckAlgorithm531 implements CheckAlgorithm {
   private static final int ALGORITHM_NUMBER = 531;
   private static final String PARAMETER_TEMPLATES = "templates";
   private static final String PARAMETER_GROUPS = "groups";
+  private static final String PARAMETER_TEMPLATES_WITH_PARAMETER = "templates_with_parameter";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
   private final WPCleanerConfigurationRepository wpcleanerRepository;
   private final NamespaceRepository namespaceRepository;
   private final WikiCacheRepository wikiCacheRepository;
-  private final WikiCacheKey<Set<PageTitle>> cachedProhibitedTemplates =
+  private final WikiCacheKey<ProhibitedTemplates> cachedProhibitedTemplates =
       new WikiCacheKey<>(this::findProhibitedTemplates);
 
   public CheckAlgorithm531(
@@ -80,29 +83,41 @@ public class CheckAlgorithm531 implements CheckAlgorithm {
 
   private List<CheckError> findProhibitedTemplates(
       final PageAnalysis analysis, final List<ClosedTagElement> references) {
-    final Set<PageTitle> prohibitedTemplates =
+    final ProhibitedTemplates prohibitedTemplates =
         wikiCacheRepository.getCached(analysis.getWiki(), cachedProhibitedTemplates);
-    if (prohibitedTemplates.isEmpty()) {
+    if (prohibitedTemplates.templates().isEmpty()) {
       return List.of();
     }
     return analysis.getTemplates().stream()
-        .filter(template -> prohibitedTemplates.contains(template.title()))
+        .filter(prohibitedTemplates::isProhibited)
         .filter(template -> template.isInsideOne(references))
         .map(CheckAlgorithm531::createError)
         .toList();
   }
 
-  private Set<PageTitle> findProhibitedTemplates(final WikiDefinition wiki) {
+  private ProhibitedTemplates findProhibitedTemplates(final WikiDefinition wiki) {
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER);
     final TemplateGroups groups = TemplateGroups.of(wpcleanerRepository.getConfiguration(wiki));
-    return namespaceRepository
-        .getTitleNormalizer(wiki)
-        .normalizeTemplateTitles(
-            configuration.getTemplateNames(PARAMETER_TEMPLATES, PARAMETER_GROUPS, groups));
+    final PageTitleNormalizer titleNormalizer = namespaceRepository.getTitleNormalizer(wiki);
+    return new ProhibitedTemplates(
+        titleNormalizer.normalizeTemplateTitles(
+            configuration.getTemplateNames(PARAMETER_TEMPLATES, PARAMETER_GROUPS, groups)),
+        titleNormalizer.normalizeTemplateTitles(
+            configuration.getStrings(PARAMETER_TEMPLATES_WITH_PARAMETER)));
   }
 
   private static CheckError createError(final Element element) {
     return new CheckError(ALGORITHM_NUMBER, element.begin(), element.end(), List.of());
+  }
+
+  private record ProhibitedTemplates(
+      Set<PageTitle> templates, Set<PageTitle> templatesWithParameter) {
+
+    private boolean isProhibited(final TemplateElement template) {
+      return templates.contains(template.title())
+          && (!template.parameters().isEmpty()
+              || !templatesWithParameter.contains(template.title()));
+    }
   }
 }
