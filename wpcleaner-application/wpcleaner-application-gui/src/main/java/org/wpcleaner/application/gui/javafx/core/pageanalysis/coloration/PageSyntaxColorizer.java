@@ -94,22 +94,25 @@ public class PageSyntaxColorizer {
   }
 
   private List<StyledRange> collectHighlightedRanges(final List<CheckError> errors) {
-    final String errorStyle =
-        styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_ERROR);
-    final String falsePositiveStyle =
-        styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_FALSE_POSITIVE);
     final String relatedAreaStyle =
         styleRegistry.getStyle(PageAnalysisStylePropertiesInitializer.CHECK_RELATED_AREA);
     final List<StyledRange> ranges = new ArrayList<>();
     for (final CheckError error : errors) {
       ranges.add(
-          new StyledRange(
-              error.begin(), error.end(), error.isError() ? errorStyle : falsePositiveStyle));
+          new StyledRange(error.begin(), error.end(), styleRegistry.getStyle(styleName(error))));
       error.relatedAreas().stream()
           .map(area -> new StyledRange(area.begin(), area.end(), relatedAreaStyle))
           .forEach(ranges::add);
     }
     return ranges;
+  }
+
+  private static String styleName(final CheckError error) {
+    return switch (error.status()) {
+      case ERROR -> PageAnalysisStylePropertiesInitializer.CHECK_ERROR;
+      case FALSE_POSITIVE -> PageAnalysisStylePropertiesInitializer.CHECK_FALSE_POSITIVE;
+      case WARNING -> PageAnalysisStylePropertiesInitializer.CHECK_WARNING;
+    };
   }
 
   private List<StyledRange> collectRanges(final PageAnalysis pageAnalysis, final int length) {

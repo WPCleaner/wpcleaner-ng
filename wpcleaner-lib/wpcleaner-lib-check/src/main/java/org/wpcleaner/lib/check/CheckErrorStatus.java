@@ -7,5 +7,6 @@ package org.wpcleaner.lib.check;
 
 public enum CheckErrorStatus {
   ERROR,
-  FALSE_POSITIVE
+  FALSE_POSITIVE,
+  WARNING
 }

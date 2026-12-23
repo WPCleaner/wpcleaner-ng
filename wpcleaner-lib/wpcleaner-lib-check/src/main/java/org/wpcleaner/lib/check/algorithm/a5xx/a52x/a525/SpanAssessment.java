@@ -12,7 +12,11 @@ import org.wpcleaner.api.analysis.tag.TagAttribute;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 
-record SpanAssessment(boolean useless, boolean onlyGarbageAttributes, Optional<String> id) {
+record SpanAssessment(
+    boolean useless,
+    boolean onlyGarbageAttributes,
+    boolean anchorOrStyleClass,
+    Optional<String> id) {
 
   private static final String LANG = "lang";
   private static final String DIR = "dir";
@@ -34,16 +38,18 @@ record SpanAssessment(boolean useless, boolean onlyGarbageAttributes, Optional<S
   static SpanAssessment of(final TagElement tag, final WikiDefinition wiki) {
     boolean useless = true;
     boolean onlyGarbageAttributes = true;
+    boolean anchorOrStyleClass = false;
     Optional<String> id = Optional.empty();
     for (final TagAttribute attribute : tag.attributes()) {
       final AttributeKind kind = classify(attribute, wiki);
       useless &= kind != AttributeKind.USEFUL;
       onlyGarbageAttributes &= kind == AttributeKind.TRANSLATION_TOOL_GARBAGE;
+      anchorOrStyleClass |= kind == AttributeKind.ANCHOR || kind == AttributeKind.STYLE_CLASS;
       if (kind == AttributeKind.ANCHOR) {
         id = Optional.of(trimmedValue(attribute));
       }
     }
-    return new SpanAssessment(useless, onlyGarbageAttributes, id);
+    return new SpanAssessment(useless, onlyGarbageAttributes, anchorOrStyleClass, id);
   }
 
   boolean hasOnlyAnchor(final TagElement tag) {

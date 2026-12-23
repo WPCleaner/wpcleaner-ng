@@ -52,19 +52,20 @@ public class CurrentErrorsCollector {
       final ContentFiles files,
       final PageErrorsDetector detector,
       final Path errorsFile,
-      final Path falsePositivesFile)
+      final Path falsePositivesFile,
+      final Path warningsFile)
       throws IOException, InterruptedException {
     final RequestLimits limits = limitsProvider.getLimits();
     try (PageErrorsWriter writer = new PageErrorsWriter(errorsFile);
-        PageErrorsWriter falsePositivesWriter = new PageErrorsWriter(falsePositivesFile)) {
+        PageErrorsWriter falsePositivesWriter = new PageErrorsWriter(falsePositivesFile);
+        PageErrorsWriter warningsWriter = new PageErrorsWriter(warningsFile)) {
       collect(
           files,
           detector,
           new CurrentRevisionChecker(
               new CurrentPagesRetriever(wiki, apiRevisions, limits),
               detector,
-              writer,
-              falsePositivesWriter,
+              new PageErrorsWriters(writer, falsePositivesWriter, warningsWriter),
               limits.maxPageIds()));
     }
   }

@@ -74,6 +74,9 @@ Results are written in the output folder, `frwiki-2026-11-01` being the wiki and
 
 - `frwiki-2026-11-01-errors.jsonl`: one line per page with errors still present, with the page
   id, its current title and the errors.
+- `frwiki-2026-11-01-false-positives.jsonl` and `frwiki-2026-11-01-warnings.jsonl`: same format,
+  for the detections considered as false positives or reported as warnings, which are not in the
+  lists of pages.
 - `frwiki-2026-11-01-error-017.txt`: for each algorithm, the list of pages in wikitext, sorted by
   namespace and title, ready to be copied between the `BOT` comments of the Check Wiki pages.
 

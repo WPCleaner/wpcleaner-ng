@@ -22,8 +22,8 @@ Never edit the wiki. The only repository change is the temporary harness test, r
   (namespaces of the pages). The algorithms compared are the files present.
   An error may be followed by its related areas, `(<label>: <nowiki>text</nowiki>)` (e.g. the kept category
   for error 017): context for explaining a difference, ignored by `compare_tool.py` when comparing lists.
-  `<wiki>-<date>-false-positives.jsonl` (optional) lists the detections NG considers false positives:
-  not reported, but they explain pages listed by Check Wiki or legacy only.
+  `<wiki>-<date>-false-positives.jsonl` and `<wiki>-<date>-warnings.jsonl` (optional) list the detections
+  NG considers false positives or warnings: not reported, but they explain pages listed by Check Wiki or legacy only.
 - Content files: `/home/nvervelle/Perso/dev/mediawiki_content_files/mediawiki_content_current/<wiki>/<date>/*.xml.bz2`
   (ask if missing).
 - `$ARGUMENTS` may restrict the wiki, date or algorithms; otherwise use the most recent output files.
@@ -49,8 +49,8 @@ with `<work>` = `<scratchpad>/cmp-<wiki>-<date>`. Read the docstring (`compare_t
 The scripts do the heavy lifting and print compact summaries: do not dump raw lists or page texts in the conversation.
 
 1. `init <work> wpcleaner-bot-output <wiki> <date>`, then `fetch <work>` and `compare <work>`
-   → overview table (keep it for the report; `NG FP`: pages with NG false positives, `CW only ∩ FP`: Check Wiki
-   only pages explained by them), namespaces per algorithm, `compare.json`.
+   → overview table (keep it for the report; `NG FP`, `NG W`: pages with NG false positives, warnings,
+   `CW only ∩ FP/W`: Check Wiki only pages explained by them), namespaces per algorithm, `compare.json`.
 2. Start `extract-dump <work> <content_dir>` (≈7 min for frwiki, run in background) and
    `fetch-current <work>` (current texts of every differing page + a sample per namespace for algorithms
    without legacy page) in parallel. Both take the same pages (same optional `[sample]`, fixed seed):
@@ -65,6 +65,7 @@ The scripts do the heavy lifting and print compact summaries: do not dump raw li
    - `NG DOES NOT DETECT`: text listed by legacy still in the current page and NG silent → NG miss or legacy false positive;
    - `LEGACY DOES NOT DETECT`: NG detects in the content file and legacy never listed it → NG improvement or false positive;
    - `whitelisted for NG`, `NG FALSE POSITIVE` (NG detects it but considers it correct: explained, say why),
+     `NG WARNING` (NG detects it but doesn't report it, e.g. a span with an `id` for 525),
      `different reported text`, `NG only (no legacy, sample)`, `UNEXPLAINED`.
 5. Match each class against [references/known-differences.md](references/known-differences.md) and the
    intended differences of the algorithm in `wpcleaner-lib/wpcleaner-lib-check/legacy-differences.md` first.
