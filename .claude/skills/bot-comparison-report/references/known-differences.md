@@ -20,7 +20,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 
 ## Change needed (NG defects)
 
-None.
+- 513 – empty file link `[[Fichier:]]` in an external link text (`titre=…[[Fichier:]]`, *Pièces en euro de l'Estonie*), rendered as text → NG false positive (inferred), 1 page. frwiki 2026-12 (18th run).
 
 ## Decision needed (to ask the maintainer, not to fix)
 
@@ -95,9 +95,19 @@ None.
 - 010/046 – FIXED (a `{{` in a link target that starts no template, function or parameter makes the link invalid, `SquareBracketElements.hasUnknownTemplateStartInTarget`): `{{` that is not a template in a link target `[[Festival du film de Sarajevo{{|32e| festival}} du film de Sarajevo]]` (empty template name, MediaWiki renders the brackets as text): `PageTitleNormalizer.hasInvalidCharacters` accepts any title containing `{{` and leaves templates to `SquareBracketElements.hasCurlyBracketElementInTarget` (#238), but `{{|…}}` is not a template element, so the link keeps the valid title `Festival du film de Sarajevo{{` → NG miss vs legacy, 1 page (*Everytime (film)*, still reported under 032 for its pipes), reproduced with a temporary test. frwiki 2026-12 (16th run). Confirmed in the 17th run.
 - 064 – IMPLEMENTED (interwiki links whose text is the link as written are reported, `LinkTextMatch.find` for an `InterwikiLinkElement`; the prefix compared ignoring the case, the title exactly; replacement `[[<text>]]`, keeping the leading colon of a language prefix): Check Wiki checks interwiki links (`[[S:|S:]]`, `[[q:Soul Bossa Nostra|''Q:Soul Bossa Nostra'']]`; `action=parse`: `[[S:]]` and `''[[Q:Soul Bossa Nostra]]''` render the same), NG only internal links → Check Wiki only, 2 pages (checkarticle 2/2, *Amy Winehouse*). frwiki 2026-12 (16th run). Confirmed in the 17th run with the next entry: +32 NG pages (24 ns0, 5 ns6), Check Wiki only "NG does not detect" 8 → 3.
 - 064 – IMPLEMENTED (a dot alone before the text is reported, except before a file extension of up to 4 letters or digits or a number, `LinkTextMatch.isIgnoredPadding`; a dot after the text was already reported, `[[Doi:…|Doi:….]]` is an interwiki link, reported since the interwiki change): stray dot `[[Annette Wieviorka|.Annette Wieviorka]]`, `[[OCLC 53496566|.OCLC 53496566]]` (`action=parse`: `.[[Annette Wieviorka]]` renders the same) → Check Wiki only, 3 pages (checkarticle 3/3, *Annie Kriegel*, *Souris mdx*). frwiki 2026-12 (16th run). Confirmed in the 17th run.
+- 525 – DECIDED and IMPLEMENTED (#475, new WARNING status, written to `<wiki>-<date>-warnings.jsonl` and not reported, `NG W` column of `compare`): spans with only `id` or `class` (942 of 1,106 pages): legacy reported them as warnings, NG has no levels. frwiki 2026-12 (18th run). To confirm in the next run.
+- 527 – FIXED (#473, surrounding spaces ignored when comparing the contents): references with identical contents, surrounding spaces included (`<ref name="Isnard"> Isnard,…</ref>` twice), reported for trimming; no cite error in MediaWiki (≈48–59 of 231 pages). frwiki 2026-12 (18th run). To confirm in the next run.
+- 528/529/530 – DECIDED and IMPLEMENTED (#474, magic links ignored only in configured parameters, new WPCleaner parameter `general_magic_links_ignore_parameters` with `Template|parameter` lines; the frwiki value must be published in `Utilisateur:NicoV/WikiCleanerConfiguration` before the next run; `action=parse` on frwiki: no magic link in `id` of `{{Ouvrage}}`, `{{Article}}`, `{{Écrit}}`…, `titre` of `{{Lien web}}` and `{{RFC}}`, but a magic link in `titre` of `{{Article}}` without `url`, `site` of `{{Lien web}}`, `passage` of `{{Ouvrage}}`, so these remain reported; the proposed list clears 528 8/9 pages, 529 240/341, 530 42/64): magic link inside a template parameter not rendered as wikitext (`{{Ouvrage|id=ISBN …}}` HTML anchor, `{{Lien web|titre=RFC …}}`, `numéro=RFC 4255`, `{{nowiki|ISBN …}}`): no magic link nor tracking category for MediaWiki → NG false positives (529 ≈263 of 367, 530 ≈62 of 64, 528 8 of 9, checked against the tracking categories). Legacy 529 skips them by a quirk (`PageElementISBN.checkPlainText` leaves `spaceFound` false at the start of a parameter value). frwiki 2026-12 (18th run). To confirm in the next run.
+- 531 – DECIDED and IMPLEMENTED (#476, new parameter `templates_with_parameter`, `RFC` listed in `Wikipédia:WPCleanerNG/Configuration/531` on frwiki): `{{RFC}}` without number inside a `<ref>` (32 of 66 sampled pages): only `{{RFC|N}}` creates a reference on frwiki; legacy reports it too. frwiki 2026-12 (18th run). To confirm in the next run.
+- 534 – FIXED (#472, options read as MediaWiki does, `timedmedia_*` magic words included): TimedMediaHandler options `thumbtime=`, `start=`, `end=` on video files (`.webm`, `.ogv`) read as a description, so the real caption is reported (1,088 pages with `thumbtime`); legacy knows the `timedmedia_*` magic words → NG false positives. frwiki 2026-12 (18th run). To confirm in the next run.
+- 534 – FIXED (#472): table inside a caption (`…caption⏎{|⏎|-⏎| style=…⏎|}⏎]]`, also via `{{Légende/Début}}`): MediaWiki renders the whole table in the caption, NG splits on its pipes (≈204 pages) → NG false positives. frwiki 2026-12 (18th run). To confirm in the next run.
+- 534 – FIXED (#472): `upright=2.`, `redresse=1.`, `upright=+1.5` (34 pages): valid for MediaWiki (same size as `upright=2`) → NG false positives. frwiki 2026-12 (18th run). To confirm in the next run.
+- 534 – FIXED (#472): comment inside an option (`| thumb <!-- | left --> `, `|600px<!--taille maxi-->`, 16 pages): comments are removed before the options are read → NG false positives. frwiki 2026-12 (18th run). To confirm in the next run.
 
 ## Decided (intended differences)
 
+- 532 – `<td>` without end tag (optional in HTML) reported, same tag list as legacy. frwiki 2026-12 (18th run).
+- 061 – disabled in `check.yaml` on frwiki: not compared. frwiki 2026-12 (18th run).
 - 010/046 – FALSE POSITIVE (`templates` parameter of 010 and 046, frwiki: `Wikidata`; a link whose target contains only configured templates is reported as a false positive, the templates as related areas, #328; confirmed in the 9th run: the 4 pages are in `NG FP` for 010 and 046, not reported): template producing plain text in an interwiki link target `[[commons:Category:{{Wikidata|1=P373}}]]` (side effect of #325): the template expands to a title, the link is valid (`action=parse` with the page title: `commons:Category:600 mm track gauge`); `SquareBracketElements.of` treats every template in the target as breaking the link → NG false positive, 4 pages (*Catégorie:Écartement 600/610/800/1668 mm*). Same heuristic as #238 for internal links; scope question (list of text-only templates, or false positive). frwiki 2026-11 (8th run).
 - 069 – DECIDED (NG reporting it is OK: the URL is broken, the ISBN is in the text): `isbn=…` in a URL that is not parsed as an external link (broken protocol `url=htthttps://…?isbn=978-4-…`, `archive-url=https://web.archive.org/web/…/http://…?isbn=4091378390`) → NG only, 1 page (*Oshi no Ko*, `htthttps://`). The 2 `archive-url=` pages (*Secret Sweetheart*, *The Promised Neverland (film)*) are explained by the `MagicLinkAnalyzer` defect below (12th run), so they are not part of this decision. frwiki 2026-11 (10th run).
 - 030 – deactivated on frwiki (priority 0 in `Projet:Correction syntaxique/Traduction`): no legacy page, Check Wiki 0, NG 135,000 pages (icons, flags, logos); NG also checked categories, legacy articles only (FIXED (#239): main namespace only). DECIDED: 030 removed from `check.yaml`. Other priority 0 algorithms may raise the same question. frwiki 2026-11 (2nd run).
@@ -119,6 +129,8 @@ None.
 
 ## NG right, legacy wrong
 
+- 529 – NBSP or `&nbsp;` between `ISBN` and the number (*Barnett Newman*, *Africo*): valid magic link → NG only. ISBN inside an internal link text (`[[ISBN|ISBN …]]`, `[[Spécial:Ouvrages de référence/…|ISBN …]]`), U+2011 hyphens, dot separators, incomplete number: no magic link → legacy only (16 pages). frwiki 2026-12 (18th run).
+- 513 – internal link in a nested `<ref>{{lien web|auteur=[[X]]}}` inside `titre=` (*Histoire d'Israël*), legacy reading past `]` (*Roni Horn*) → legacy only. frwiki 2026-12 (18th run).
 - 002 – tag inside `<nowiki>` reported by legacy only.
 - 005 – `<!--->`, `<!-->` do not close the comment (MediaWiki searches `-->` after `<!--`) → NG only.
 - 014 – broken attribute quote `<syntaxhighlight lang="cpp>`…`</syntaxhighlight>` renders as paired tags; legacy reports the closing tag → legacy only. frwiki 2026-11 (2nd run).
@@ -205,6 +217,8 @@ None.
 
 ## Reporting format (same page, different text)
 
+- 513 – NG reports the parameter value or the whole link, legacy includes `|titre=` (45 common pages). frwiki 2026-12 (18th run).
+- 529 – `id=ISBN a, ISBN b`: NG reports both ISBNs, legacy only the second (4 pages). frwiki 2026-12 (18th run).
 - 010 – `[[Catégorie:X|Y]`: NG reports the broken link, legacy the next one; NG reports the whole image when its caption has an unpaired bracket.
 - 017 – NG reports only the duplicate occurrence, legacy every occurrence.
 - 028 – legacy lists every `{|`, `|}` and closing template of the page, NG only the unclosed `{|`.
