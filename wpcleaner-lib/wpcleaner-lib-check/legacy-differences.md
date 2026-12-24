@@ -809,3 +809,13 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The separation with the next or previous reference is removed only when it holds no punctuation and at most one line break (legacy removed the punctuation before the next reference, and paragraph breaks).
 - An empty reference following other references is removed alone or with the separation before it: legacy removed everything since the end of the first reference of the group, including the references in between.
 - These differences may appear in the bot comparison.
+
+## 543 – Pipe in external link
+
+- Only bracketed links are checked (legacy also checked free links).
+- A pipe in the URL is reported whatever follows it: legacy missed the most common form, `[URL|Title]`.
+- A pipe starting the link text (`[URL |Title]`) is reported too.
+- Pipes inside templates, parser functions, parameters and comments placed in the link are ignored.
+- The pipe is replaced automatically only when it is clearly a separator (followed by a space, by the end of the URL or by the end of the link), and only in the main namespace. Otherwise, replacing the pipe and encoding it as `%7C` are both suggested.
+- Several pipes following each other are replaced together.
+- These differences may appear in the bot comparison.
