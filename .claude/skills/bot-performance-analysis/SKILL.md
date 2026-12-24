@@ -14,8 +14,10 @@ A run on the current content files has two phases:
 - **Content files**: one reader thread and one `bzip2 -dc` process per dump file (`ContentFileReader`,
   `ExternalBzip2`), a pool of detector threads analysing each page (`PageErrorsDetector.detect`).
   It is limited either by the decompression (bzip2 near 100%) or by the detectors (all near 100%).
-- **Live re-check**: one thread (`CurrentRevisionChecker`) fetching the current text of the pages
-  with errors and analysing it again, throttled by `RequestThrottle`.
+- **Live re-check**: one thread (`CurrentRevisionChecker`) sending the requests for the current
+  revisions and texts of the pages with errors, throttled by `RequestThrottle`, and one thread
+  (`current-revision-analysis`) analysing a batch of texts and writing the errors while the next
+  batch is requested. Since 2026-12-24 (before, one thread did both, one after the other).
 
 ## Steps
 
@@ -40,7 +42,9 @@ All commands: `python3 -I .claude/skills/bot-performance-analysis/scripts/perf_t
    The first algorithm to ask for a shared analysis (e.g. 009 for `getCategories`) appears high in the
    inclusive list: that time belongs to the shared analysis, not to the algorithm.
 5. Re-check phase: `recheck <file.jfr>`: share of network reads, throttle sleeps and the rest (CPU),
-   and what the CPU does.
+   and what the CPU does, for each of the two threads. The request thread waiting for the analysis
+   (`BackgroundAnalysis.awaitCompletion`) means the analysis is the limit; the analysis thread
+   mostly idle means the network is.
 6. Compare with [references/profile-history.md](references/profile-history.md): what is new, what
    moved, what disappeared after a change. Read the code of a new hot spot before naming a cause.
 7. Add the profile to the history (date, run, machine state, phases, top categories), in the same

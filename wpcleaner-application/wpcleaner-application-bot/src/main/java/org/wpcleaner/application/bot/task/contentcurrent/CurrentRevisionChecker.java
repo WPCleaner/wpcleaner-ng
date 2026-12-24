@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Callable;
@@ -21,7 +20,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.wpcleaner.api.api.query.prop.revisions.Page;
 import org.wpcleaner.api.api.query.prop.revisions.Revision;
-import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
 import org.wpcleaner.application.bot.content.ContentPage;
 import org.wpcleaner.lib.check.CheckErrorStatus;
 
@@ -79,17 +77,20 @@ public final class CurrentRevisionChecker implements Callable<Void> {
 
   @Override
   public Void call() throws IOException, InterruptedException {
-    final List<CandidatePage> batch = new ArrayList<>(maxPageIds);
-    while (!isCompleted(batch)) {
-      collect(batch);
-      if (isReady(batch)) {
-        checkRevisions(List.copyOf(batch));
-        batch.clear();
+    try (BackgroundAnalysis analysis = new BackgroundAnalysis()) {
+      final List<CandidatePage> batch = new ArrayList<>(maxPageIds);
+      while (!isCompleted(batch)) {
+        collect(batch);
+        if (isReady(batch)) {
+          checkRevisions(List.copyOf(batch), analysis);
+          batch.clear();
+        }
       }
-    }
-    if (!changedPageIds.isEmpty()) {
-      checkContents(List.copyOf(changedPageIds));
-      changedPageIds.clear();
+      if (!changedPageIds.isEmpty()) {
+        checkContents(List.copyOf(changedPageIds), analysis);
+        changedPageIds.clear();
+      }
+      analysis.awaitCompletion();
     }
     return null;
   }
@@ -111,7 +112,7 @@ public final class CurrentRevisionChecker implements Callable<Void> {
     }
   }
 
-  private void checkRevisions(final List<CandidatePage> batch)
+  private void checkRevisions(final List<CandidatePage> batch, final BackgroundAnalysis analysis)
       throws IOException, InterruptedException {
     final Map<Integer, Page> currentPages =
         retriever
@@ -120,6 +121,7 @@ public final class CurrentRevisionChecker implements Callable<Void> {
             .filter(page -> page.pageId() != null)
             .collect(
                 Collectors.toUnmodifiableMap(Page::pageId, Function.identity(), (page, _) -> page));
+    final List<CandidatePage> unchangedCandidates = new ArrayList<>();
     for (final CandidatePage candidate : batch) {
       final Optional<Integer> currentRevisionId =
           Optional.ofNullable(currentPages.get(candidate.pageId()))
@@ -129,55 +131,45 @@ public final class CurrentRevisionChecker implements Callable<Void> {
       if (currentRevisionId.isEmpty()) {
         markChecked(1);
       } else if (currentRevisionId.get() == candidate.revisionId()) {
-        writeErrors(candidate.errors());
-        unchanged.incrementAndGet();
-        markChecked(1);
+        unchangedCandidates.add(candidate);
       } else {
         changedPageIds.add(candidate.pageId());
       }
     }
+    analysis.submit(() -> writeUnchanged(unchangedCandidates));
     while (changedPageIds.size() >= maxPageIds) {
       final List<Integer> changedBatch = changedPageIds.subList(0, maxPageIds);
-      checkContents(List.copyOf(changedBatch));
+      checkContents(List.copyOf(changedBatch), analysis);
       changedBatch.clear();
     }
   }
 
-  private void checkContents(final List<Integer> batch) throws IOException, InterruptedException {
-    final List<Page> pages = retriever.retrieveCurrentContents(batch);
-    for (final Page page : pages) {
-      final Optional<ContentPage> current = toContentPage(page);
-      if (current.isPresent()) {
-        checkPage(current.get());
-      }
+  private void writeUnchanged(final List<CandidatePage> unchangedCandidates) throws IOException {
+    for (final CandidatePage candidate : unchangedCandidates) {
+      writeErrors(candidate.errors());
+      unchanged.incrementAndGet();
       markChecked(1);
     }
-    markChecked(Math.max(0, batch.size() - pages.size()));
+  }
+
+  private void checkContents(final List<Integer> batch, final BackgroundAnalysis analysis)
+      throws IOException, InterruptedException {
+    final List<ContentPage> pages = retriever.retrieveCurrentContents(batch);
+    analysis.awaitCompletion();
+    analysis.submit(() -> checkPages(pages, batch.size()));
+  }
+
+  private void checkPages(final List<ContentPage> pages, final int requestedPages)
+      throws IOException {
+    for (final ContentPage page : pages) {
+      checkPage(page);
+    }
+    markChecked(requestedPages);
   }
 
   private void markChecked(final int count) {
     checked.addAndGet(count);
     pending.addAndGet(-count);
-  }
-
-  private static Optional<ContentPage> toContentPage(final Page page) {
-    final Integer pageId = page.pageId();
-    final Integer namespace = page.ns();
-    final String title = page.title();
-    if (page.missing() || pageId == null || namespace == null || title == null) {
-      return Optional.empty();
-    }
-    final Optional<Revision> revision = page.revisions().stream().findFirst();
-    final Optional<RevisionSlot> slot = revision.flatMap(Revision::mainSlot);
-    final String content = slot.map(RevisionSlot::content).orElse(null);
-    if (content == null) {
-      return Optional.empty();
-    }
-    final String model =
-        Objects.requireNonNullElse(
-            slot.map(RevisionSlot::contentModel).orElse(null), ContentPage.WIKITEXT_MODEL);
-    final int revisionId = revision.map(Revision::revId).orElse(0);
-    return Optional.of(new ContentPage(pageId, namespace, title, revisionId, model, content));
   }
 
   private void checkPage(final ContentPage page) throws IOException {
