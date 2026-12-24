@@ -768,3 +768,14 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The end of a heading is found as MediaWiki finds it: a heading followed by a behavior switch (`== A == __NOTOC__ `) or a comment spanning several lines is also checked, and legacy didn't recognize as headings lines such as `== A == __NOTOC__`.
 - Lines looking like headings in `nowiki` and other non-wiki areas are not considered.
 - These differences may appear in the bot comparison.
+
+## 539 – Misnested tags
+
+- Tags crossing each other are detected for all HTML tags (legacy only checked `big`, `center`, `div`, `font`, `s`, `small`, `span`, `sub`, `sup` and `u`). The tags are swapped automatically in the same cases as legacy.
+- Tags crossing a link are detected in both directions and in image captions. The closing tag is moved into the text of the link automatically only when the tag starts inside the link and closes right after it.
+- `font`, `s`, `small`, `span`, `sub`, `sup` and `u` are reported when they end after the list item or paragraph where they start, or when a list starts inside them. The closing tag is moved automatically only when nothing but line breaks separates it from the end of the text of the block.
+- Bold and italic are read as MediaWiki reads them: any formatting crossing a tag or a link is reported, without suggestions when the quotes can't be moved safely (legacy only handled quotes at the beginning or the end of the tag or link). Moving quotes is automatic only when the moved part has no other apostrophe and the lines have no other bold or italic.
+- Quotes are not moved outside `blockquote`, `center`, `div` and `p`, as they can't contain a block.
+- Paragraphs are not analyzed in tables, template parameters and block tags: an inline tag spanning blank lines or line breaks there is not reported (a list inside the tag is).
+- Not ported: the list of pages of the Linter category `misnested-tag`.
+- These differences may appear in the bot comparison.
