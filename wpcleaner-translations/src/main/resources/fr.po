@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-24 18:27+0100\n"
+"POT-Creation-Date: 2026-12-24 18:58+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1640,6 +1640,10 @@ msgstr "Utiliser un modèle d'ancre ?"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a523/CheckAlgorithm523.java:120
 msgid "First image"
 msgstr "Première image"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a540/CheckAlgorithm540.java:28
+msgid "Fix bold and italic"
+msgstr "Corriger le gras et l'italique"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a51x/a513/ExternalLinkAnalyzer.java:168
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a56x/a566/CheckAlgorithm566.java:98
