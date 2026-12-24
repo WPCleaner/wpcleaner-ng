@@ -826,3 +826,14 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - A template that both opens and closes a pair closes the previous one (legacy: it closed itself).
 - Template names are compared as titles, so a namespace prefix (`{{Modèle:Début colonnes}}`) is recognized too.
 - In the YAML configuration, `pair_templates` is a list of `template` and `closing_templates`; the first closing template is the one suggested, like legacy.
+
+## 545 – Template with deprecated parameter
+
+- A parameter followed by other unnamed parameters is reported without any replacement when it is unnamed itself: renaming, deleting or commenting it would shift the numbering of the following ones (legacy offered them as manual replacements).
+- A parameter is not renamed automatically when another parameter of the template has the new name or would also be renamed to it (legacy could rename `accessdate` and `access-date` to the same name, creating a duplicate argument).
+- An empty parameter defined twice is not deleted automatically.
+- A parameter whose name is split by a comment is not renamed.
+- An empty parameter is not offered to be commented out.
+- The list of pages of the `categories` parameter is not ported.
+- In the YAML configuration, `templates`, `replace_parameters` and `replace_values` are lists of mappings with `template` or `group` and `parameters`, plus `explanation`, `new_name`, or `value`, `new_name` and `new_value`; parameter names can't contain commas.
+- These differences may appear in the bot comparison.
