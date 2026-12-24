@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-24 18:58+0100\n"
+"POT-Creation-Date: 2026-12-24 19:12+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1581,6 +1581,8 @@ msgstr "Modèle produisant un titre"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/tag/SmallCaption.java:84
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a52x/a525/CheckAlgorithm525.java:102
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/FontSuggestions.java:46
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/CenterSuggestions.java:70
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a06x/a063/CheckAlgorithm063.java:196
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a05x/a055/NestedSmallTags.java:141
 #, java-printf-format
@@ -1644,6 +1646,34 @@ msgstr "Première image"
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a540/CheckAlgorithm540.java:28
 msgid "Fix bold and italic"
 msgstr "Corriger le gras et l'italique"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/ObsoleteTagErrors.java:40
+msgid "for marking an edit"
+msgstr "pour signaler une modification"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/ObsoleteTagErrors.java:41
+msgid "for anything else"
+msgstr "pour tout le reste"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/ObsoleteTagErrors.java:50
+msgid "preferred for source code"
+msgstr "à préférer pour du code source"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/ObsoleteTagErrors.java:51
+msgid "preferred for user input"
+msgstr "à préférer pour une saisie de l'utilisateur"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/ObsoleteTagErrors.java:52
+msgid "preferred for variables"
+msgstr "à préférer pour des variables"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/ObsoleteTagErrors.java:56
+msgid "preferred for output, function and tag names, etc."
+msgstr "à préférer pour des sorties, des noms de fonctions ou de balises, etc."
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a541/ObsoleteTagErrors.java:65
+msgid "preferred for everything else"
+msgstr "à préférer pour tout le reste"
 
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a51x/a513/ExternalLinkAnalyzer.java:168
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a56x/a566/CheckAlgorithm566.java:98

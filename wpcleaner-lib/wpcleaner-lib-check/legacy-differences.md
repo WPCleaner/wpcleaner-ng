@@ -790,3 +790,15 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Not ported: the replacement of the text inside references by a space, the special handling of redirects and the list of pages of the Linter category `missing-end-tag`.
 - Headings with unclosed quotes are also reported by error 537.
 - These differences may appear in the bot comparison.
+
+## 541 – Obsolete tag
+
+- `size` is converted to the matching CSS keyword (`size="3"` → `font-size: medium`) instead of an invalid CSS value; `color="ff0000"` gets its `#`.
+- Attributes of `<font>` that can not be converted are kept on the `<span>`, and the converted declarations are added before the existing `style`, which is kept whole. Such replacements are not automatic, except when only `style` is kept.
+- A `<font>` is not converted automatically when its content has several lines, is in a table cell (a manual suggestion is offered, legacy WPCleaner offers none) or has a value that can not be checked; a `<font>` without any attribute is removed.
+- The attributes of `<center>`, `<strike>` and `<tt>` are kept on the tags replacing them.
+- A table cell is centered only when it has no `align` attribute and no `text-align` style.
+- Self-closing and unpaired tags are reported without suggestion.
+- A configured `center_templates` template is used automatically only if the tag has no attribute and its content no pipe outside links and templates.
+- `<big>` is not reported, like legacy WPCleaner, although the Linter category `obsolete-tag` includes it; the pages of this category are not listed.
+- These differences may appear in the bot comparison.
