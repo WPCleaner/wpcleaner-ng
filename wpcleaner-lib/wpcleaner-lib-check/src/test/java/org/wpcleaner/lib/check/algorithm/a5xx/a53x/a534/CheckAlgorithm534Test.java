@@ -209,6 +209,23 @@ class CheckAlgorithm534Test {
         .isEmpty();
   }
 
+  @DisplayName("should not report a correct upright value followed by a comment")
+  @Test
+  void ignoreUprightWithComment() {
+    Assertions.assertThat(analyze("[[File:A.png|upright=1.7<!-- max -->|desc]]")).isEmpty();
+  }
+
+  @DisplayName("should not correct automatically an upright value containing a comment")
+  @Test
+  void keepUprightCorrectionManualWithComment() {
+    final List<CheckError> errors = analyze("[[File:A.png|upright=1,5<!-- max -->|desc]]");
+
+    Assertions.assertThat(errors)
+        .extracting(CheckError::replacements)
+        .containsExactly(
+            List.of(new Replacement("|upright=1.5", false), new Replacement("", false)));
+  }
+
   @DisplayName("should not report video options as descriptions")
   @Test
   void ignoreVideoOptions() {

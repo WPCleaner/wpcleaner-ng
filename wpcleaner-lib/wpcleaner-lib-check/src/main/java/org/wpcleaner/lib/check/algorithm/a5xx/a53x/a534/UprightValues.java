@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.analysis.comment.CommentedText;
 import org.wpcleaner.api.analysis.image.ImageElement;
 import org.wpcleaner.api.analysis.image.ImageParameter;
 import org.wpcleaner.lib.check.CheckError;
@@ -34,12 +35,14 @@ final class UprightValues {
 
   private final List<String> uprightPrefixes;
   private final ElementContainment containment;
+  private final CommentedText commentedText;
   private final int algorithm;
 
   UprightValues(
       final PageAnalysis analysis, final List<String> uprightPrefixes, final int algorithm) {
     this.uprightPrefixes = uprightPrefixes;
     this.containment = new ElementContainment(analysis);
+    this.commentedText = new CommentedText(analysis.getText(), analysis.getComments());
     this.algorithm = algorithm;
   }
 
@@ -50,39 +53,46 @@ final class UprightValues {
   }
 
   private Optional<CheckError> errors(final ImageParameter parameter) {
-    final String text = parameter.value().strip();
+    final String withoutComments =
+        commentedText.withoutComments(parameter.begin(), parameter.end());
+    final String text = withoutComments.strip();
+    final boolean commented = !withoutComments.equals(parameter.value());
     return uprightPrefixes.stream()
         .filter(text::startsWith)
         .findFirst()
-        .flatMap(prefix -> error(parameter, prefix, text.substring(prefix.length())));
+        .flatMap(prefix -> error(parameter, prefix, text.substring(prefix.length()), commented));
   }
 
   private Optional<CheckError> error(
-      final ImageParameter parameter, final String prefix, final String value) {
+      final ImageParameter parameter,
+      final String prefix,
+      final String value,
+      final boolean commented) {
     if (VALID_UPRIGHT.matcher(value.strip()).matches()) {
       return Optional.empty();
     }
-    final boolean outsideFunction = !containment.isInFunctionOrParameter(parameter.begin());
+    final boolean automaticAllowed =
+        !commented && !containment.isInFunctionOrParameter(parameter.begin());
     final String normalized = normalize(value);
     final List<Replacement> replacements =
         Stream.of(
-                replacementWithValue(prefix, normalized, outsideFunction),
+                replacementWithValue(prefix, normalized, automaticAllowed),
                 replacementWithoutPixels(prefix, normalized),
-                Optional.of(deletion(value, normalized, outsideFunction)))
+                Optional.of(deletion(value, normalized, automaticAllowed)))
             .flatMap(Optional::stream)
             .toList();
     return Optional.of(ImageParameterRanges.error(algorithm, parameter, replacements));
   }
 
   private static Optional<Replacement> replacementWithValue(
-      final String prefix, final String normalized, final boolean outsideFunction) {
+      final String prefix, final String normalized, final boolean automaticAllowed) {
     if (!UPRIGHT_PATTERN.matcher(normalized).matches()) {
       return Optional.empty();
     }
     final boolean sure =
         UPRIGHT_SURE.matcher(normalized).matches() && !ZERO.matcher(normalized).matches();
     return Optional.of(
-        ImageParameterRanges.replacementOption(prefix + normalized, sure && outsideFunction));
+        ImageParameterRanges.replacementOption(prefix + normalized, sure && automaticAllowed));
   }
 
   private static Optional<Replacement> replacementWithoutPixels(
@@ -98,9 +108,9 @@ final class UprightValues {
   }
 
   private static Replacement deletion(
-      final String value, final String normalized, final boolean outsideFunction) {
+      final String value, final String normalized, final boolean automaticAllowed) {
     final boolean automatic =
-        outsideFunction
+        automaticAllowed
             && (normalized.isEmpty()
                 || ZERO.matcher(normalized).matches()
                 || DELETABLE.stream()
