@@ -743,3 +743,11 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - An external link without text (a numbered link such as `[https://example.org]`) is reported without replacement, as moving the font tags into the link would change its display.
 - Not ported: the list of pages of the Linter category `tidy-font-bug`.
 - These differences may appear in the bot comparison.
+
+## 536 – Tidy whitespace bug
+
+- As in legacy, a `span` whose content ends with spaces is reported when it is immediately followed by a `span` or `a` tag (opening or closing), and the replacement, never automatic, moves the spaces after the closing tag.
+- Spans and tags come from the page analysis: those in comments, `<nowiki>` and other non-wiki areas are not considered.
+- MediaWiki no longer uses Tidy (the `tidy-whitespace-bug` Linter category has been removed): the error is only useful for wikis still having it in their Check Wiki configuration.
+- Not ported: the list of pages of the Linter category `tidy-whitespace-bug`.
+- These differences may appear in the bot comparison.
