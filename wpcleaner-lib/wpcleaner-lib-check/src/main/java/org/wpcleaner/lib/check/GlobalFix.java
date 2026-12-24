@@ -17,6 +17,25 @@ public record GlobalFix(String label, Function<PageAnalysis, String> fixedText) 
         label, analysis -> applyFirstReplacements(analysis, errors.apply(analysis)));
   }
 
+  public static GlobalFix automaticReplacements(
+      final String label, final Function<PageAnalysis, List<CheckError>> errors) {
+    return new GlobalFix(
+        label, analysis -> applyAutomaticReplacements(analysis, errors.apply(analysis)));
+  }
+
+  private static String applyAutomaticReplacements(
+      final PageAnalysis analysis, final List<CheckError> errors) {
+    return ErrorReplacement.applyAll(
+        analysis.getText(),
+        errors.stream()
+            .filter(CheckError::isError)
+            .flatMap(
+                error ->
+                    error.automaticReplacement().stream()
+                        .map(replacement -> new ErrorReplacement(error, replacement.text())))
+            .toList());
+  }
+
   private static String applyFirstReplacements(
       final PageAnalysis analysis, final List<CheckError> errors) {
     return ErrorReplacement.applyAll(

@@ -779,3 +779,14 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Paragraphs are not analyzed in tables, template parameters and block tags: an inline tag spanning blank lines or line breaks there is not reported (a list inside the tag is).
 - Not ported: the list of pages of the Linter category `misnested-tag`.
 - These differences may appear in the bot comparison.
+
+## 540 – Missing end bold/italic
+
+- Bold and italic are read as MediaWiki reads them, line by line: only quotes left open at the end of their line are reported. Bold or italic crossing a link or a tag is reported by error 539.
+- Quotes followed by nothing are removed, automatically except after a digit, in unnamed template parameters, in link texts, references or other tags left empty, or when the area holds other quotes or apostrophes.
+- The quotes are closed with the markup of their type (`''a` → `''a''`). Closing is automatic in headings, table cells and captions, link texts, image captions and named template parameters, and in list items and tags only for plain text; never in other lines and unnamed template parameters, where a manual suggestion is offered.
+- Quotes followed by a link or a template are closed after it, automatically only for a link that ends the area (punctuation aside) or is between parentheses.
+- Quotes in the options of table cells and in areas not read as wiki text are not detected.
+- Not ported: the replacement of the text inside references by a space, the special handling of redirects and the list of pages of the Linter category `missing-end-tag`.
+- Headings with unclosed quotes are also reported by error 537.
+- These differences may appear in the bot comparison.
