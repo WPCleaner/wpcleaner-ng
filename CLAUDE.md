@@ -120,3 +120,4 @@ If Gradle reports "ambiguous matches", the error lists the valid module names.
 - `manage-images` – fetch SVGs from Wikimedia Commons, render PNGs, update `ImageCollection`
 - `wiki-documentation` – check the user documentation on `Wikipedia:WPCleanerNG` against the code and draft wikitext
 - `bot-comparison-report` – compare the bot output with legacy WPCleaner and Check Wiki, explain the differences
+- `bot-performance-analysis` – profile a running bot with JFR, compare with the previous profiles

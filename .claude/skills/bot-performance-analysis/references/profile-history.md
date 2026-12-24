@@ -1,0 +1,58 @@
+# Bot profile history
+
+Machine: i9-13900H laptop, 20 CPUs (CPUs 0–11 = 6 P-cores with hyperthreads, 12–19 = 8 E-cores).
+Runs on frwiki content files (4 files), 20 detector threads, unless stated otherwise.
+Percentages of detector CPU come from JFR execution samples of the detector threads.
+
+## 2026-12-05 – before external bzip2
+
+- Throughput from <200k to 650k pages/min after the first algorithm optimizations.
+- At 650k: reader-bound. The 4 readers spend ~89% in Commons Compress bzip2, ~12 of 20 detectors idle.
+
+## 2026-12-13 – external bzip2
+
+- The reader uses `bzip2 -dc` from the PATH when present: ×1.5 on a reader-only benchmark (596 s
+  instead of 883 s for 4.2M pages), ~17% less total CPU.
+- Full run: detectors all busy (~65% each, machine saturated), bzip2 ~70%, readers ~22%.
+- Detector CPU: shared analysis ~40% (WikiContainer 26%, getCached ISBN/ISSN 7%, Preprocessor 6%).
+- Quadratic hot spots: `SquareBracketElements.of` ~10% (010 and 046), `TextExclusions.contains` in 060.
+- A run at 546k pages/min had the same profile: throttling at 95 °C (P-cores ~3.8 GHz instead of 5.4),
+  readers ~35% of the time on E-cores.
+
+## 2026-12-14 – hot spots
+
+- CPU on a 150k-page frwiki sample pinned on 2 P-cores: 798 s → 552 s (×1.45), same detections.
+- Left (~1% each): configuration parsed per page, `ReferencesTemplates.of`, `CommentedText.commentsBetween`,
+  `TextBrowser.Cursor.computeAfter`.
+
+## 2026-12-16 – on battery
+
+- ~400k pages/min with the same thread profile (detectors ~60–65%, bzip2 ~77%), cores at 1.5–2.2 GHz,
+  58 °C, AC offline. Check AC and frequencies first when throughput drops.
+
+## 2026-12-21 – after errors 513–535
+
+- Shared analysis ~39% (WikiContainer 21%, getCached 11.6% with ISBN 5.1% and ISSN 2.4%, Preprocessor 6.4%).
+- New: 534 `AliasMatcher.match` ~5.6% (`PageAnalysis.getMagicWord`, linear scan); configuration parsed
+  per page in recent algorithms ~3.5%.
+
+## 2026-12-22 – after the caches (#469, #470)
+
+- 534 `getMagicWord` 4.4% → 0.02%; parsing in 513/524/514/531/090 gone.
+- Shared analysis ~44% (WikiContainer 23%, getCached 13.7%, Preprocessor 7.4%).
+- Per-page parsing left ~4% (`ConfigurationParser.splitLine`, `ReferencesTemplates.of`, `getTemplateDefinitions`…),
+  then cached by #471. 067 6.3% (top algorithm).
+
+## 2026-12-24 – 19th run, after #471
+
+- On AC, ~2.8 GHz, max 82 °C. Run ~35 min: content files ~16.5 min (≈1M pages/min, inferred from the
+  file sizes), live re-check ~18 min.
+- Content files: detectors ~55% each, 4 bzip2 ~90% each → close to decompression-bound.
+- Detector CPU (`detectors`, 90 s): shared analysis 45.0% (WikiContainer 24.8%, getCached 11.8%,
+  Preprocessor 8.4%); getCached: `IsbnTextScanner` 3.6%, `SquareBracketElements` 2.6%, `TextBrowser$Cursor` 1.2%.
+  Top algorithms: 067 5.4% (`ReferenceGrouper.findGroupingTag`), 010 2.8%, 003 2.2%, 060 2.1%,
+  046 and 016 1.8%, 056 1.6% (`findArrow`). Per-page parsing gone except 067 `CheckAlgorithmParameters.toStrings` 0.4%.
+  `java.util.stream` frames on top of 25.6% of the samples.
+- Re-check (`recheck`, 60 s): network reads 66.6%, throttle sleeps 12.9%, the rest 20.5% (97% of it page
+  analysis). Requests take ~3 s, so the 10 requests/min limit barely applies. Possible gain: prefetch the
+  next batch while analysing (≤20%).
