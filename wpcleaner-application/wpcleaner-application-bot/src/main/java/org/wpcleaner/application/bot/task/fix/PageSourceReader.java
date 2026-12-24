@@ -5,13 +5,8 @@ package org.wpcleaner.application.bot.task.fix;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +19,7 @@ import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
+import org.wpcleaner.application.bot.script.AbuseFilterSource;
 import org.wpcleaner.application.bot.script.CategoryMembersSource;
 import org.wpcleaner.application.bot.script.CheckWikiSource;
 import org.wpcleaner.application.bot.script.LintSource;
@@ -36,7 +32,6 @@ public final class PageSourceReader {
 
   private static final Logger LOGGER =
       LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-  private static final Path CURRENT_FOLDER = Path.of("");
 
   private final WikiDefinition wiki;
   private final SourcePageTitles sourcePageTitles;
@@ -44,6 +39,7 @@ public final class PageSourceReader {
   private final CheckWikiServer checkWikiServer;
   private final WikiReader wikiReader;
   private final CategoryMembersReader categoryMembersReader;
+  private final LocalFilesReader localFilesReader;
 
   public PageSourceReader(
       final WikiDefinition wiki,
@@ -57,48 +53,18 @@ public final class PageSourceReader {
     this.checkWikiServer = checkWikiServer;
     this.wikiReader = wikiReader;
     this.categoryMembersReader = new CategoryMembersReader(sourcePageTitles, wikiReader);
+    this.localFilesReader = new LocalFilesReader(wiki, sourcePageTitles, linksExtractor);
   }
 
   public List<SourcePage> read(final PageSource source) throws IOException, InterruptedException {
     return switch (source) {
-      case LocalFilesSource localFiles -> readLocalFiles(localFiles);
+      case LocalFilesSource localFiles -> localFilesReader.read(localFiles);
       case CheckWikiSource checkWiki -> readCheckWiki(checkWiki);
       case WikiPagesSource wikiPages -> readWikiPages(wikiPages);
       case CategoryMembersSource categoryMembers -> categoryMembersReader.read(categoryMembers);
       case LintSource lint -> readLint(lint);
+      case AbuseFilterSource abuseFilter -> readAbuseFilter(abuseFilter);
     };
-  }
-
-  private List<SourcePage> readLocalFiles(final LocalFilesSource source) throws IOException {
-    final List<SourcePage> pages = new ArrayList<>();
-    for (final String pattern : source.files()) {
-      for (final Path file : locateFiles(pattern)) {
-        LOGGER.info("Extracting internal links from file {}", file);
-        pages.addAll(
-            sourcePageTitles.toSourcePages(
-                linksExtractor.extract(
-                    wiki,
-                    file.getFileName().toString(),
-                    Files.readString(file, StandardCharsets.UTF_8))));
-      }
-    }
-    return List.copyOf(pages);
-  }
-
-  private static List<Path> locateFiles(final String pattern) throws IOException {
-    final int folderEnd =
-        Math.max(pattern.lastIndexOf('/'), pattern.lastIndexOf(File.separatorChar));
-    final Path folder =
-        folderEnd < 0 ? CURRENT_FOLDER : Path.of(pattern.substring(0, folderEnd + 1));
-    final String fileNamePattern = pattern.substring(folderEnd + 1);
-    final List<Path> files = new ArrayList<>();
-    try (DirectoryStream<Path> stream = Files.newDirectoryStream(folder, fileNamePattern)) {
-      stream.forEach(files::add);
-    }
-    if (files.isEmpty()) {
-      LOGGER.warn("No file matching {}", pattern);
-    }
-    return files.stream().filter(Files::isRegularFile).sorted().toList();
   }
 
   private List<SourcePage> readCheckWiki(final CheckWikiSource source) {
@@ -149,6 +115,15 @@ public final class PageSourceReader {
             .distinct()
             .toList();
     LOGGER.info("Linter lists {} pages for category {}", pages.size(), source.category());
+    return pages;
+  }
+
+  private List<SourcePage> readAbuseFilter(final AbuseFilterSource source)
+      throws InterruptedException {
+    final List<SourcePage> pages =
+        AbuseLogs.reportedPages(
+            wikiReader.retrieveAbuseLog(source.abuseFilter(), source.maxEntries()));
+    LOGGER.info("Abuse filter {} reported {} pages", source.abuseFilter(), pages.size());
     return pages;
   }
 }

@@ -101,6 +101,9 @@ tasks:
       - type: lint                   # pages with lint errors of a category
         category: missing-end-tag
         maxErrors: 10000             # optional, follows the continuation up to this number of errors, a single request by default
+      - type: abuseFilter            # pages of the last entries of the log of an abuse filter
+        abuseFilter: 241             # number of the filter
+        maxEntries: 500              # optional, number of log entries read, 500 by default
     changes:
       algorithms: [17, 48]           # main algorithms
       additionalAlgorithms: [64]     # optional, applied only when main algorithms fixed something
@@ -111,6 +114,13 @@ tasks:
 
 File paths are relative to the current folder, and their last part may contain `*` patterns.
 Links are read from the wikitext itself, without the links added by templates.
+
+The log of an abuse filter is read from the most recent entry, and each page is processed once.
+`maxEntries` counts the entries before the pages are deduplicated and restricted to the `namespaces`
+of the task, so fewer pages may be processed.
+The account needs the right to see the details of the abuse log (`abusefilter-log-detail`, given to
+autoconfirmed accounts on French Wikipedia), and more rights for private filters: otherwise
+the source lists no pages and the reason is logged.
 
 A page is saved only when the main algorithms fixed something, after up to 3 passes of fixes,
 with the comment followed by the fixed algorithms in the edit summary.

@@ -50,6 +50,7 @@ module org.wpcleaner.api {
   exports org.wpcleaner.api.api.login;
   exports org.wpcleaner.api.api.move;
   exports org.wpcleaner.api.api.parse;
+  exports org.wpcleaner.api.api.query.list.abuselog;
   exports org.wpcleaner.api.api.query.list.categorymembers;
   exports org.wpcleaner.api.api.query.list.embeddedin;
   exports org.wpcleaner.api.api.query.list.linterrors;
@@ -122,6 +123,7 @@ module org.wpcleaner.api {
   opens org.wpcleaner.api.api.login;
   opens org.wpcleaner.api.api.move;
   opens org.wpcleaner.api.api.parse;
+  opens org.wpcleaner.api.api.query.list.abuselog;
   opens org.wpcleaner.api.api.query.list.categorymembers;
   opens org.wpcleaner.api.api.query.list.embeddedin;
   opens org.wpcleaner.api.api.query.list.linterrors;
