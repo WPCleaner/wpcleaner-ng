@@ -761,3 +761,10 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Bold or italic not closed in a template parameter or a reference inside a heading is reported without suggestions.
 - The quotes are closed with the markup of their type (`''a` → `''a''`), no suggestion with `...` in place of the text.
 - Not ported: the list of pages of the Linter category `unclosed-quotes-in-heading`.
+
+## 538 – Whitespace characters after heading
+
+- As in legacy, the spaces and tabs at the end of the line of a heading are reported and removed automatically, including after a comment (`== A == <!-- a --> `); spaces between the heading and a comment are not reported.
+- The end of a heading is found as MediaWiki finds it: a heading followed by a behavior switch (`== A == __NOTOC__ `) or a comment spanning several lines is also checked, and legacy didn't recognize as headings lines such as `== A == __NOTOC__`.
+- Lines looking like headings in `nowiki` and other non-wiki areas are not considered.
+- These differences may appear in the bot comparison.
