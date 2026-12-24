@@ -7,6 +7,8 @@ package org.wpcleaner.application.bot.task.contentcurrent;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,9 +17,12 @@ import org.wpcleaner.api.api.ApiException;
 import org.wpcleaner.api.api.query.Slot;
 import org.wpcleaner.api.api.query.prop.revisions.ApiRevisions;
 import org.wpcleaner.api.api.query.prop.revisions.Page;
+import org.wpcleaner.api.api.query.prop.revisions.Revision;
+import org.wpcleaner.api.api.query.prop.revisions.RevisionSlot;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionsParameters;
 import org.wpcleaner.api.api.query.prop.revisions.RevisionsQuery;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
+import org.wpcleaner.application.bot.content.ContentPage;
 import org.wpcleaner.application.bot.request.RequestLimits;
 import org.wpcleaner.application.bot.request.RequestThrottle;
 
@@ -55,9 +60,12 @@ public final class CurrentPagesRetriever {
     return retrieveCurrentPages(pageIds, CURRENT_REVISION_QUERY);
   }
 
-  public List<Page> retrieveCurrentContents(final List<Integer> pageIds)
+  public List<ContentPage> retrieveCurrentContents(final List<Integer> pageIds)
       throws InterruptedException {
-    return retrieveCurrentPages(pageIds, CURRENT_CONTENT_QUERY);
+    return retrieveCurrentPages(pageIds, CURRENT_CONTENT_QUERY).stream()
+        .map(CurrentPagesRetriever::toContentPage)
+        .flatMap(Optional::stream)
+        .toList();
   }
 
   private List<Page> retrieveCurrentPages(final List<Integer> pageIds, final RevisionsQuery query)
@@ -76,5 +84,25 @@ public final class CurrentPagesRetriever {
     }
     LOGGER.error("Unable to retrieve the current revisions of pages {}", pageIds);
     return List.of();
+  }
+
+  private static Optional<ContentPage> toContentPage(final Page page) {
+    final Integer pageId = page.pageId();
+    final Integer namespace = page.ns();
+    final String title = page.title();
+    if (page.missing() || pageId == null || namespace == null || title == null) {
+      return Optional.empty();
+    }
+    final Optional<Revision> revision = page.revisions().stream().findFirst();
+    final Optional<RevisionSlot> slot = revision.flatMap(Revision::mainSlot);
+    final String content = slot.map(RevisionSlot::content).orElse(null);
+    if (content == null) {
+      return Optional.empty();
+    }
+    final String model =
+        Objects.requireNonNullElse(
+            slot.map(RevisionSlot::contentModel).orElse(null), ContentPage.WIKITEXT_MODEL);
+    final int revisionId = revision.map(Revision::revId).orElse(0);
+    return Optional.of(new ContentPage(pageId, namespace, title, revisionId, model, content));
   }
 }

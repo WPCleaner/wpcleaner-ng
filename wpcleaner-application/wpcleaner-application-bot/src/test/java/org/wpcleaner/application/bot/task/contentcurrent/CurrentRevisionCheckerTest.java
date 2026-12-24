@@ -225,6 +225,25 @@ class CurrentRevisionCheckerTest {
         .doesNotContain("\"pageId\":1", "\"pageId\":3");
   }
 
+  @DisplayName("should fail when the errors cannot be written")
+  @Test
+  void failWhenWritingFails() throws IOException {
+    // GIVEN
+    mockApiRevisions
+        .givenRetrieveRevisionsByPageId(
+            WIKI, List.of(1), CurrentPagesRetriever.CURRENT_REVISION_QUERY)
+        .willReturn(List.of(createPage(1, 100, null)));
+    final PageErrorsWriter closedWriter = new PageErrorsWriter(folder.resolve(ERRORS_FILE));
+    closedWriter.close();
+    final CurrentRevisionChecker checker =
+        createChecker(50, new PageErrorsWriters(closedWriter, closedWriter, closedWriter));
+    checker.add(createCandidate(1, 100));
+    checker.finish();
+
+    // WHEN / THEN
+    Assertions.assertThatThrownBy(checker::call).isInstanceOf(IOException.class);
+  }
+
   private CurrentRevisionChecker check(final int maxPageIds, final List<CandidatePage> candidates)
       throws IOException, InterruptedException {
     try (PageErrorsWriter writer = new PageErrorsWriter(folder.resolve(ERRORS_FILE));
@@ -232,16 +251,22 @@ class CurrentRevisionCheckerTest {
             new PageErrorsWriter(folder.resolve(FALSE_POSITIVES_FILE));
         PageErrorsWriter warningsWriter = new PageErrorsWriter(folder.resolve(WARNINGS_FILE))) {
       final CurrentRevisionChecker checker =
-          new CurrentRevisionChecker(
-              new CurrentPagesRetriever(WIKI, apiRevisions, new RequestLimits(maxPageIds, 60_000)),
-              new PageErrorsDetector(WIKI, analysisFactory, algorithmRegistry, List.of()),
-              new PageErrorsWriters(writer, falsePositivesWriter, warningsWriter),
-              maxPageIds);
+          createChecker(
+              maxPageIds, new PageErrorsWriters(writer, falsePositivesWriter, warningsWriter));
       candidates.forEach(checker::add);
       checker.finish();
       checker.call();
       return checker;
     }
+  }
+
+  private CurrentRevisionChecker createChecker(
+      final int maxPageIds, final PageErrorsWriters writers) {
+    return new CurrentRevisionChecker(
+        new CurrentPagesRetriever(WIKI, apiRevisions, new RequestLimits(maxPageIds, 60_000)),
+        new PageErrorsDetector(WIKI, analysisFactory, algorithmRegistry, List.of()),
+        writers,
+        maxPageIds);
   }
 
   private static CandidatePage createCandidate(final int pageId, final int revisionId) {
