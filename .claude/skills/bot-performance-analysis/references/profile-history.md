@@ -56,3 +56,18 @@ Percentages of detector CPU come from JFR execution samples of the detector thre
 - Re-check (`recheck`, 60 s): network reads 66.6%, throttle sleeps 12.9%, the rest 20.5% (97% of it page
   analysis). Requests take ~3 s, so the 10 requests/min limit barely applies. Possible gain: prefetch the
   next batch while analysing (≤20%).
+
+## 2026-12-24 – 20th run, after the re-check prefetch (#481)
+
+- On AC, 2.8–3.0 GHz, but up to 100 °C during the content files (throttling, 1.5 GHz seen once).
+  Run ~20 min (17:21:20–17:41:36), down from ~35 min: content files ~16.5 min, same as the 19th run,
+  live re-check alone ~3.5 min (was ~18 min): most of the re-check now runs during the content files.
+- Content files: detectors ~56% each, 4 bzip2 ~89% each, readers ~17% each → close to decompression-bound.
+- Detector CPU (`detectors`, 90 s): shared analysis 45.9% (WikiContainer 26.1%, getCached 12.3%,
+  Preprocessor 7.5%); getCached: `IsbnTextScanner` 3.8%, `SquareBracketElements` 1.9%, `TextBrowser$Cursor` 1.3%.
+  Top algorithms: 067 5.2%, 010 2.7%, 003 2.4%, 060 2.1%, 056, 046 and 016 1.8%. Unchanged since the 19th run.
+- Re-check during the content files (two threads now): `current-revision-analysis` busy ~90% (competing
+  with the detectors), request thread network 80.8%, throttle 13.5%, rest 5.8%.
+- Re-check alone (`recheck`, 60 s): request thread network 70.6%, throttle sleeps 24.5%, rest 4.8%
+  (no wait for the analysis); analysis thread 27% CPU → network- and throttle-bound. The time saved
+  on analysis partly turned into throttle sleeps.
