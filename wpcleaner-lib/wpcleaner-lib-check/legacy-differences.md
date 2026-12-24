@@ -751,3 +751,13 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - MediaWiki no longer uses Tidy (the `tidy-whitespace-bug` Linter category has been removed): the error is only useful for wikis still having it in their Check Wiki configuration.
 - Not ported: the list of pages of the Linter category `tidy-whitespace-bug`.
 - These differences may appear in the bot comparison.
+
+## 537 – Unclosed quotes in heading
+
+- Quotes are read as MediaWiki reads them: a heading is reported when a bold or italic is not closed at the end of
+  its line. Legacy counted the groups of quotes, so it reported headings like `== l'''a'' ==` (an apostrophe then an
+  italic), quotes in comments or `nowiki`, and didn't report unclosed bold and italic (`'''''a`).
+- Legacy reported twice a heading with a single group of quotes, once without suggestions. It is reported once.
+- Bold or italic not closed in a template parameter or a reference inside a heading is reported without suggestions.
+- The quotes are closed with the markup of their type (`''a` → `''a''`), no suggestion with `...` in place of the text.
+- Not ported: the list of pages of the Linter category `unclosed-quotes-in-heading`.
