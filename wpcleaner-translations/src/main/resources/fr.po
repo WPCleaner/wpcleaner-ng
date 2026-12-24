@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://phabricator.wikimedia.org/project/board/4842/\n"
-"POT-Creation-Date: 2026-12-24 19:12+0100\n"
+"POT-Creation-Date: 2026-12-24 19:33+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1675,6 +1675,12 @@ msgstr "à préférer pour des sorties, des noms de fonctions ou de balises, etc
 msgid "preferred for everything else"
 msgstr "à préférer pour tout le reste"
 
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a544/CheckAlgorithm544.java:97
+#, java-printf-format
+msgid "Add %s before %s"
+msgstr "Ajouter %s avant %s"
+
+#: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a54x/a544/CheckAlgorithm544.java:109
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a51x/a513/ExternalLinkAnalyzer.java:168
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a5xx/a56x/a566/CheckAlgorithm566.java:98
 #: wpcleaner-lib/wpcleaner-lib-check/src/main/java/org/wpcleaner/lib/check/algorithm/a0xx/a09x/a091/CheckAlgorithm091.java:137

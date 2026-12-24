@@ -186,6 +186,11 @@ public record CheckAlgorithmConfiguration(
 
   public Map<String, List<String>> getTemplateParameterLists(
       final String name, final TemplateGroups groups) {
+    return getTemplateLists(name, PARAMETERS_FIELD, groups);
+  }
+
+  public Map<String, List<String>> getTemplateLists(
+      final String name, final String listField, final TemplateGroups groups) {
     final Map<String, List<String>> parameterLists = new LinkedHashMap<>();
     if (parameters != null) {
       parameters
@@ -199,7 +204,7 @@ public record CheckAlgorithmConfiguration(
                       .forEach(
                           template ->
                               addParameters(
-                                  parameterLists, template, object.getStrings(PARAMETERS_FIELD))));
+                                  parameterLists, template, object.getStrings(listField))));
     } else {
       getLines(name).stream()
           .map(ConfigurationParser::splitLine)
