@@ -58,6 +58,21 @@ class PageAnalysisTableTest {
                                 "b"))))));
   }
 
+  @DisplayName("should give the cells of all rows of a table")
+  @Test
+  void analyzeTableCells() {
+    // GIVEN
+    final String text = "{|\n! A !! B\n|-\n| a || b\n|}";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTables().getFirst().cells())
+        .extracting(TableCell::content)
+        .containsExactly("A", "B", "a", "b");
+  }
+
   @DisplayName("should analyze attributes of table, caption, rows and cells")
   @Test
   void analyzeTableAttributes() {

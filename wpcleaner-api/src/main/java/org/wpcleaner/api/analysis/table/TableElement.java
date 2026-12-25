@@ -22,4 +22,8 @@ public record TableElement(
     attributes = List.copyOf(attributes);
     rows = List.copyOf(rows);
   }
+
+  public List<TableCell> cells() {
+    return rows.stream().flatMap(row -> row.cells().stream()).toList();
+  }
 }

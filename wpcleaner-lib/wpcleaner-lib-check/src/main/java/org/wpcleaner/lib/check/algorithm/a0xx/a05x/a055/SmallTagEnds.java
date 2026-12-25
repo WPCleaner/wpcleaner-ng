@@ -61,8 +61,7 @@ final class SmallTagEnds {
 
   private Optional<Integer> findEndInTable(final TagElement tag) {
     return analysis.getTables().stream()
-        .flatMap(table -> table.rows().stream())
-        .flatMap(row -> row.cells().stream())
+        .flatMap(table -> table.cells().stream())
         .filter(cell -> cell.contentBegin() <= tag.begin() && tag.end() <= cell.end())
         .max(Comparator.comparingInt(TableCell::begin))
         .map(cell -> findLineEnd(tag.end(), cell.end()));

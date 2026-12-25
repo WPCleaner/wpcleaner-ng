@@ -32,7 +32,7 @@ final class AreaOverlap {
         .forEach(
             table -> {
               elements.add(table);
-              table.rows().forEach(row -> elements.addAll(row.cells()));
+              elements.addAll(table.cells());
             });
     return new AreaOverlap(elements);
   }

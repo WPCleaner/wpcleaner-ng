@@ -81,8 +81,7 @@ record Scopes(String text, List<Scope> scopes) {
   }
 
   private static Stream<Scope> toCellScopes(final TableElement table) {
-    return table.rows().stream()
-        .flatMap(row -> row.cells().stream())
+    return table.cells().stream()
         .map(cell -> new Scope(cell.contentBegin(), cell.end(), ScopeKind.TABLE_CELL));
   }
 

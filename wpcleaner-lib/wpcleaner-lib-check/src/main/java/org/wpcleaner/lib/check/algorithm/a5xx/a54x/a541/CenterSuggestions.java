@@ -101,8 +101,7 @@ final class CenterSuggestions {
 
   private Optional<TableCell> findCell(final Element element) {
     return analysis.getTables().stream()
-        .flatMap(table -> table.rows().stream())
-        .flatMap(row -> row.cells().stream())
+        .flatMap(table -> table.cells().stream())
         .filter(cell -> cell.contentBegin() <= element.begin() && element.end() <= cell.end())
         .max(Comparator.comparingInt(TableCell::begin));
   }
