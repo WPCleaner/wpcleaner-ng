@@ -30,6 +30,7 @@ public enum QueryParameters {
   }
 
   public enum List {
+    ABUSE_LOG("abuselog"),
     CATEGORY_MEMBERS("categorymembers"),
     EMBEDDED_IN("embeddedin"),
     LINT_ERRORS("linterrors"),

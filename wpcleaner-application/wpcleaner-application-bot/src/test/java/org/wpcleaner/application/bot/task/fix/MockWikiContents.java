@@ -12,6 +12,8 @@ import java.util.Set;
 import org.springframework.boot.test.context.TestComponent;
 import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.api.query.Slot;
+import org.wpcleaner.api.api.query.list.abuselog.AbuseLogEntry;
+import org.wpcleaner.api.api.query.list.abuselog.MockApiAbuseLog;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMember;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersParameters;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersQuery;
@@ -30,14 +32,17 @@ public final class MockWikiContents {
 
   public static final Instant TIMESTAMP = Instant.parse("2026-11-01T10:00:00Z");
 
+  private final MockApiAbuseLog mockApiAbuseLog;
   private final MockApiCategoryMembers mockApiCategoryMembers;
   private final MockApiLintErrors mockApiLintErrors;
   private final MockApiRevisions mockApiRevisions;
 
   public MockWikiContents(
+      final MockApiAbuseLog mockApiAbuseLog,
       final MockApiCategoryMembers mockApiCategoryMembers,
       final MockApiLintErrors mockApiLintErrors,
       final MockApiRevisions mockApiRevisions) {
+    this.mockApiAbuseLog = mockApiAbuseLog;
     this.mockApiCategoryMembers = mockApiCategoryMembers;
     this.mockApiLintErrors = mockApiLintErrors;
     this.mockApiRevisions = mockApiRevisions;
@@ -61,6 +66,17 @@ public final class MockWikiContents {
   public static PageLintError createLintError(
       final String category, final long lintId, final int namespace, final String title) {
     return new PageLintError(category, lintId, List.of(), namespace, lintId, Map.of(), null, title);
+  }
+
+  public void givenAbuseLog(final int abuseFilter, final List<AbuseLogEntry> entries) {
+    mockApiAbuseLog
+        .givenRetrieveAbuseLog(BotCredentialsReader.WIKI, AbuseLogs.filterQuery(abuseFilter))
+        .willReturn(entries);
+  }
+
+  public static AbuseLogEntry createAbuseLogEntry(final int namespace, final String title) {
+    return new AbuseLogEntry(
+        null, Map.of(), null, null, null, null, namespace, null, null, null, title, null);
   }
 
   public void givenContents(final List<String> titles, final List<Page> pages) {

@@ -18,6 +18,8 @@ import org.springframework.web.client.RestClientException;
 import org.wpcleaner.api.api.ApiException;
 import org.wpcleaner.api.api.Limit;
 import org.wpcleaner.api.api.query.Slot;
+import org.wpcleaner.api.api.query.list.abuselog.AbuseLogEntry;
+import org.wpcleaner.api.api.query.list.abuselog.ApiAbuseLog;
 import org.wpcleaner.api.api.query.list.categorymembers.ApiCategoryMembers;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMember;
 import org.wpcleaner.api.api.query.list.categorymembers.CategoryMembersParameters;
@@ -53,6 +55,7 @@ public final class WikiReader {
   private static final String ENCODED_TITLES_SEPARATOR = "%7C";
 
   private final WikiDefinition wiki;
+  private final ApiAbuseLog apiAbuseLog;
   private final ApiRevisions apiRevisions;
   private final ApiCategoryMembers apiCategoryMembers;
   private final ApiLintErrors apiLintErrors;
@@ -61,11 +64,13 @@ public final class WikiReader {
 
   public WikiReader(
       final WikiDefinition wiki,
+      final ApiAbuseLog apiAbuseLog,
       final ApiRevisions apiRevisions,
       final ApiCategoryMembers apiCategoryMembers,
       final ApiLintErrors apiLintErrors,
       final RequestLimits limits) {
     this.wiki = wiki;
+    this.apiAbuseLog = apiAbuseLog;
     this.apiRevisions = apiRevisions;
     this.apiCategoryMembers = apiCategoryMembers;
     this.apiLintErrors = apiLintErrors;
@@ -135,6 +140,13 @@ public final class WikiReader {
     return retrieve(
         "the lint errors of %s".formatted(category),
         () -> apiLintErrors.retrieveLintErrors(wiki, lintErrorsQuery(category), maxErrors));
+  }
+
+  public List<AbuseLogEntry> retrieveAbuseLog(final int abuseFilter, final int maxEntries)
+      throws InterruptedException {
+    return retrieve(
+        "the log of abuse filter %d".formatted(abuseFilter),
+        () -> apiAbuseLog.retrieveAbuseLog(wiki, AbuseLogs.filterQuery(abuseFilter), maxEntries));
   }
 
   private <T> List<T> retrieve(final String description, final Retrieval<T> retrieval)

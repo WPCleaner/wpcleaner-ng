@@ -15,6 +15,7 @@ import org.wpcleaner.api.api.expandtemplates.MockApiExpandTemplates;
 import org.wpcleaner.api.api.login.MockApiLogin;
 import org.wpcleaner.api.api.move.MockApiMove;
 import org.wpcleaner.api.api.parse.MockApiParse;
+import org.wpcleaner.api.api.query.list.abuselog.MockApiAbuseLog;
 import org.wpcleaner.api.api.query.list.categorymembers.MockApiCategoryMembers;
 import org.wpcleaner.api.api.query.list.embeddedin.MockApiEmbeddedIn;
 import org.wpcleaner.api.api.query.list.linterrors.MockApiLintErrors;
@@ -85,6 +86,11 @@ public class MediaWikiServerConfiguration {
   @Bean
   public MockApiEmbeddedIn mockApiEmbeddedIn(final MockRestServiceServer mediaWikiServer) {
     return new MockApiEmbeddedIn(mediaWikiServer);
+  }
+
+  @Bean
+  public MockApiAbuseLog mockApiAbuseLog(final MockRestServiceServer mediaWikiServer) {
+    return new MockApiAbuseLog(mediaWikiServer);
   }
 
   @Bean

@@ -381,6 +381,51 @@ class FixTaskTest {
         .isEqualTo("* [[Lyon]] (%s): %s\n".formatted(PageProcessor.SIMULATED, ALGORITHM_NAME));
   }
 
+  @DisplayName("should fix once each page reported by the abuse filter")
+  @Test
+  void simulateFixesOfAbuseFilter() throws IOException {
+    // GIVEN
+    final Path script =
+        givenScript(
+            """
+            tasks:
+              - type: fix
+                comment: %s
+                simulate: true
+                namespaces: [0]
+                sources:
+                  - type: abuseFilter
+                    abuseFilter: 241
+                changes:
+                  algorithms: [48]
+            """
+                .formatted(COMMENT));
+    givenLogin();
+    mockWikiContents.givenAbuseLog(
+        241,
+        List.of(
+            MockWikiContents.createAbuseLogEntry(CommonNamespaces.MAIN.id, "Paris"),
+            MockWikiContents.createAbuseLogEntry(CommonNamespaces.USER.id, "Utilisateur:Bot"),
+            MockWikiContents.createAbuseLogEntry(CommonNamespaces.MAIN.id, "Paris"),
+            MockWikiContents.createAbuseLogEntry(CommonNamespaces.MAIN.id, "Lyon")));
+    mockWikiContents.givenContents(
+        List.of("Paris", "Lyon"),
+        List.of(
+            MockWikiContents.createPage(0, "Paris", "Paris est une ville."),
+            MockWikiContents.createPage(0, "Lyon", "'''[[Lyon]]''' est une ville.")));
+    final Path output = folder.resolve("output");
+
+    // WHEN
+    final int exitCode = runBot(script, output);
+
+    // THEN
+    mediaWikiServer.verify();
+    Assertions.assertThat(exitCode).isEqualTo(BotRunner.SUCCESS);
+    Assertions.assertThat(reportFile(output))
+        .content(StandardCharsets.UTF_8)
+        .isEqualTo("* [[Lyon]] (%s): %s\n".formatted(PageProcessor.SIMULATED, ALGORITHM_NAME));
+  }
+
   @DisplayName("should follow the lint errors continuation up to the maximum number of errors")
   @Test
   void simulateFixesOfLintErrorsUpToMaximum() throws IOException {
