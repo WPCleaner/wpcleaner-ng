@@ -14,19 +14,19 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.ConfiguredTitleTemplates;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 import org.wpcleaner.lib.check.algorithm.TitleTemplateLinks;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
 public class CheckAlgorithm010 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 10;
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final ConfiguredTitleTemplates configuredTitleTemplates;
 
-  public CheckAlgorithm010(final CheckWikiConfigurationRepository checkWikiRepository) {
-    this.checkWikiRepository = checkWikiRepository;
+  public CheckAlgorithm010(final ConfiguredTitleTemplates configuredTitleTemplates) {
+    this.configuredTitleTemplates = configuredTitleTemplates;
   }
 
   @Override
@@ -50,8 +50,7 @@ public class CheckAlgorithm010 implements CheckAlgorithm {
 
   private TitleTemplateLinks findTitleTemplateLinks(final PageAnalysis analysis) {
     return TitleTemplateLinks.of(
-        analysis,
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER));
+        analysis, configuredTitleTemplates.of(analysis.getWiki(), ALGORITHM_NUMBER));
   }
 
   private static List<CheckError> analyzeExternalLinks(final PageAnalysis analysis) {

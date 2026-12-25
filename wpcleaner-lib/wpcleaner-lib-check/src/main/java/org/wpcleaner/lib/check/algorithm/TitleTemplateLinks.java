@@ -23,11 +23,9 @@ import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.RelatedArea;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 
 public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> byEnd) {
 
-  private static final String PARAMETER_TEMPLATES = "templates";
   private static final String LINK_START = "[[";
   private static final String LINK_END = "]]";
   private static final char PIPE = '|';
@@ -38,9 +36,9 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
   }
 
   public static TitleTemplateLinks of(
-      final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
-    final Set<PageTitle> titleTemplates = findTitleTemplates(analysis, configuration);
-    if (titleTemplates.isEmpty()) {
+      final PageAnalysis analysis, final Set<PageTitle> titleTemplates) {
+    if (analysis.getTemplates().stream()
+        .noneMatch(template -> titleTemplates.contains(template.title()))) {
       return new TitleTemplateLinks(Map.of(), Map.of());
     }
     final Map<Integer, Element> curlyBracketElements =
@@ -63,11 +61,6 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
     return new TitleTemplateLinks(
         links.stream().collect(Collectors.toMap(link -> link.link().begin(), Function.identity())),
         links.stream().collect(Collectors.toMap(link -> link.link().end(), Function.identity())));
-  }
-
-  private static Set<PageTitle> findTitleTemplates(
-      final PageAnalysis analysis, final CheckAlgorithmConfiguration configuration) {
-    return analysis.normalizeTemplateTitles(configuration.getStrings(PARAMETER_TEMPLATES));
   }
 
   private static Optional<Link> findLink(
