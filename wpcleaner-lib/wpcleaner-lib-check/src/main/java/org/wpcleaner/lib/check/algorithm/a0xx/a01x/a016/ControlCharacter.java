@@ -109,6 +109,10 @@ enum ControlCharacter {
     this.descriptionSupplier = descriptionSupplier;
   }
 
+  static boolean mayStartControl(final char character) {
+    return character >= FIRST_CODE_POINT;
+  }
+
   static Optional<ControlCharacter> of(final int codePoint) {
     if (codePoint < FIRST_CODE_POINT) {
       return Optional.empty();

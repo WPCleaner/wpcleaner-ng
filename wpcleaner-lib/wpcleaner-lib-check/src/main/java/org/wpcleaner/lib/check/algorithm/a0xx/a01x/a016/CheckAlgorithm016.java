@@ -14,7 +14,10 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.utils.GT;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Information;
@@ -35,9 +38,15 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
   private static final int LINK_START_LENGTH = 2;
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final WikiCacheKey<EnabledControlCharacters> cachedEnabledControlCharacters =
+      new WikiCacheKey<>(this::createEnabledControlCharacters);
 
-  public CheckAlgorithm016(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm016(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WikiCacheRepository wikiCacheRepository) {
     this.checkWikiRepository = checkWikiRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
   }
 
   @Override
@@ -49,12 +58,18 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    final EnabledControlCharacters enabled = new EnabledControlCharacters(configuration);
+    final EnabledControlCharacters enabled =
+        wikiCacheRepository.getCached(analysis.getWiki(), cachedEnabledControlCharacters);
     final List<Element> areas =
         configuration.getBoolean(PARAMETER_ONLY_TEMPLATES)
             ? Outermost.of(analysis.getTemplates())
             : List.of(new Area(0, analysis.getText().length()));
     return areas.stream().flatMap(area -> analyzeArea(analysis, enabled, area).stream()).toList();
+  }
+
+  private EnabledControlCharacters createEnabledControlCharacters(final WikiDefinition wiki) {
+    return new EnabledControlCharacters(
+        checkWikiRepository.getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER));
   }
 
   private static List<CheckError> analyzeArea(
@@ -63,6 +78,10 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
     final List<CheckError> errors = new ArrayList<>();
     int index = area.begin();
     while (index < area.end()) {
+      if (!ControlCharacter.mayStartControl(text.charAt(index))) {
+        index++;
+        continue;
+      }
       final int codePoint = text.codePointAt(index);
       if (enabled.find(codePoint).isPresent()) {
         final int begin = index > area.begin() ? text.offsetByCodePoints(index, -1) : index;
