@@ -11,10 +11,9 @@ import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 final class TagsCrossingLinks {
-
-  private static final String WHITESPACE = " \n";
 
   private final Page page;
 
@@ -34,7 +33,8 @@ final class TagsCrossingLinks {
 
   private CheckError createError(final CompleteTagElement tag, final Link link) {
     final int closingBegin = tag.endTag().begin();
-    if (closingBegin < link.end() || !page.containsOnly(link.end(), closingBegin, WHITESPACE)) {
+    if (closingBegin < link.end()
+        || !page.containsOnly(link.end(), closingBegin, SkippedCharacters.SPACES_AND_NEW_LINES)) {
       return new CheckError(
           CheckAlgorithm539.ERROR_NUMBER, tag.begin(), tag.startTag().end(), List.of());
     }

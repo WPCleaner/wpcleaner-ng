@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 final class Situation {
 
@@ -81,11 +82,7 @@ final class Situation {
   }
 
   private Optional<Element> findFollowingElement() {
-    int index = quotes.end();
-    while (Character.isWhitespace(text.charAt(index))) {
-      index++;
-    }
-    final int elementBegin = index;
+    final int elementBegin = SkippedCharacters.WHITESPACE.forward(text, quotes.end());
     return Stream.of(
             analysis.getInternalLinks().stream(),
             analysis.getExternalLinks().stream(),

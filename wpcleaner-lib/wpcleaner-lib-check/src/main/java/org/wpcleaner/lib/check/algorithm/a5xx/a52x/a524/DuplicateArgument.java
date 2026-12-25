@@ -17,6 +17,7 @@ import org.wpcleaner.lib.check.Information;
 import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 
 record DuplicateArgument(
@@ -132,10 +133,7 @@ record DuplicateArgument(
   }
 
   private Replacement createCommentReplacement(final int begin, final int end) {
-    int commentEnd = end;
-    while (commentEnd > begin && Character.isWhitespace(text.charAt(commentEnd - 1))) {
-      commentEnd--;
-    }
+    final int commentEnd = SkippedCharacters.WHITESPACE.backward(text, begin, end);
     return new Replacement(
         CommentBuilder.from(text.substring(begin, commentEnd)).build()
             + text.substring(commentEnd, end),

@@ -11,6 +11,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 record Page(PageAnalysis analysis, String text, List<CompleteTagElement> tags, List<Link> links) {
 
@@ -33,12 +34,7 @@ record Page(PageAnalysis analysis, String text, List<CompleteTagElement> tags, L
         .toList();
   }
 
-  boolean containsOnly(final int from, final int to, final String characters) {
-    for (int index = from; index < to; index++) {
-      if (characters.indexOf(text.charAt(index)) < 0) {
-        return false;
-      }
-    }
-    return true;
+  boolean containsOnly(final int from, final int to, final SkippedCharacters characters) {
+    return characters.forward(text, from, to) >= to;
   }
 }
