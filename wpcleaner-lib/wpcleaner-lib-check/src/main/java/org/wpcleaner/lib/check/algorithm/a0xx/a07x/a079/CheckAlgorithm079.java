@@ -119,7 +119,7 @@ public class CheckAlgorithm079 implements CheckAlgorithm {
               CLOSE + REF_CLOSE,
               UNAUTHORIZED_CHARACTERS));
     }
-    suggestions.add(new ExternalView(GT._T("External Viewer"), url));
+    suggestions.add(ExternalView.externalViewer(url));
     return suggestions;
   }
 }

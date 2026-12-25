@@ -84,9 +84,7 @@ final class ExternalLinkAnalyzer {
             CheckAlgorithm090.ALGORITHM_NUMBER,
             link.begin(),
             link.end(),
-            List.of(
-                new ExternalView(
-                    GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target())))));
+            List.of(ExternalView.externalViewer(ArticleUrl.toViewedUrl(link.target())))));
   }
 
   private CheckError analyzeLink(final ExternalLinkElement link, final ArticleLink initialLink) {
