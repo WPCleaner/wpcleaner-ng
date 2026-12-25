@@ -15,8 +15,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 
 record TemplatePairs(Map<PageTitle, ClosingTemplates> closingTemplates) {
@@ -26,11 +26,12 @@ record TemplatePairs(Map<PageTitle, ClosingTemplates> closingTemplates) {
   }
 
   static TemplatePairs of(
-      final PageAnalysis analysis, final Map<String, List<String>> closingNamesByOpeningName) {
+      final PageTitleNormalizer titleNormalizer,
+      final Map<String, List<String>> closingNamesByOpeningName) {
     final Map<PageTitle, ClosingTemplates> closingTemplates = new HashMap<>();
     closingNamesByOpeningName.forEach(
         (openingName, closingNames) ->
-            analysis
+            titleNormalizer
                 .normalizeTemplateTitle(openingName)
                 .ifPresent(
                     opening ->
@@ -38,7 +39,7 @@ record TemplatePairs(Map<PageTitle, ClosingTemplates> closingTemplates) {
                             opening,
                             new ClosingTemplates(
                                 closingNames.getFirst(),
-                                analysis.normalizeTemplateTitles(closingNames)),
+                                titleNormalizer.normalizeTemplateTitles(closingNames)),
                             ClosingTemplates::merge)));
     return new TemplatePairs(closingTemplates);
   }
