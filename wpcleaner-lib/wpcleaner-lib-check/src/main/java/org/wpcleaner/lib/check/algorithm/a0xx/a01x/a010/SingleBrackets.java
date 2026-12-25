@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -57,6 +56,20 @@ record SingleBrackets(String text, TextExclusions exclusions, Map<Integer, Integ
   }
 
   String removeUnpaired(final int begin, final int end) {
+    final Set<Integer> unpaired = findUnpaired(begin, end);
+    if (unpaired.isEmpty()) {
+      return text.substring(begin, end);
+    }
+    final StringBuilder cleanText = new StringBuilder(end - begin);
+    for (int position = begin; position < end; position++) {
+      if (!unpaired.contains(position)) {
+        cleanText.append(text.charAt(position));
+      }
+    }
+    return cleanText.toString();
+  }
+
+  private Set<Integer> findUnpaired(final int begin, final int end) {
     final Deque<Integer> opened = new ArrayDeque<>();
     final Set<Integer> unpaired = new HashSet<>();
     int index = begin;
@@ -74,10 +87,7 @@ record SingleBrackets(String text, TextExclusions exclusions, Map<Integer, Integ
       index = tokenEnd;
     }
     unpaired.addAll(opened);
-    return IntStream.range(begin, end)
-        .filter(position -> !unpaired.contains(position))
-        .mapToObj(position -> String.valueOf(text.charAt(position)))
-        .collect(Collectors.joining());
+    return unpaired;
   }
 
   private boolean isBracket(final int index) {
