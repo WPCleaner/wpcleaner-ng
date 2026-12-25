@@ -108,12 +108,14 @@ public final class SquareBracketElements {
       final PageAnalysis analysis, final Element link, final ElementsByBegin curlyBracketElements) {
     final String text = analysis.getText();
     final int targetBegin = link.begin() + LINK_START.length();
-    return curlyBracketElements
-        .firstBeginningBetween(targetBegin, link.end())
-        .filter(first -> text.indexOf(PIPE, targetBegin, first.begin()) < 0)
-        .filter(
-            first -> first.begin() != targetBegin || first.end() != link.end() - LINK_END.length())
-        .isPresent();
+    return hasTemplateStartBeforePipe(text, targetBegin, link.end() - LINK_END.length())
+        && curlyBracketElements
+            .firstBeginningBetween(targetBegin, link.end())
+            .filter(first -> text.indexOf(PIPE, targetBegin, first.begin()) < 0)
+            .filter(
+                first ->
+                    first.begin() != targetBegin || first.end() != link.end() - LINK_END.length())
+            .isPresent();
   }
 
   private static boolean hasUnknownTemplateStartInTarget(
