@@ -10,7 +10,6 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -40,7 +39,7 @@ record FontSuggestions(PageAnalysis analysis) {
 
   private Replacement replacement(final CompleteTagElement tag) {
     final TagRewriting rewriting = new TagRewriting(analysis.getText(), tag);
-    final boolean mainNamespace = analysis.getPageTitle().namespace() == CommonNamespaces.MAIN.id;
+    final boolean mainNamespace = analysis.getPageTitle().isInMainNamespace();
     if (tag.startTag().attributes().isEmpty()) {
       return new Replacement(
           rewriting.content(), GT._T("Remove %s tags", tag.startTag().name()), mainNamespace);
