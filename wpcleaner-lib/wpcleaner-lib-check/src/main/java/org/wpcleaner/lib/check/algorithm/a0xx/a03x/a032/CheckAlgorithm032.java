@@ -26,7 +26,6 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 32;
   private static final char PIPE = '|';
-  private static final String LINK_END = "]]";
 
   @Override
   public int number() {
@@ -63,9 +62,9 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
       return Optional.empty();
     }
     final String text = analysis.getText();
-    final int textBegin = link.end() - LINK_END.length() - linkText.length();
+    final int textBegin = link.textBegin().orElseThrow();
     final List<Integer> pipes =
-        findPipes(text, textBegin, link.end() - LINK_END.length(), exclusions, nestedElements);
+        findPipes(text, textBegin, link.textEnd(), exclusions, nestedElements);
     if (pipes.isEmpty()) {
       return Optional.empty();
     }
@@ -113,7 +112,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
       parts.add(text.substring(partBegin, pipe));
       partBegin = pipe + 1;
     }
-    parts.add(text.substring(partBegin, link.end() - LINK_END.length()));
+    parts.add(text.substring(partBegin, link.textEnd()));
     return parts;
   }
 
@@ -141,10 +140,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
     links.forEach(replacement -> replacements.add(new Replacement(replacement, automatic)));
     replacements.add(
         new Replacement(
-            "{{"
-                + analysis.getText().substring(link.begin() + 2, link.end() - LINK_END.length())
-                + "}}",
-            false));
+            "{{" + analysis.getText().substring(link.begin() + 2, link.textEnd()) + "}}", false));
     return List.copyOf(replacements);
   }
 }

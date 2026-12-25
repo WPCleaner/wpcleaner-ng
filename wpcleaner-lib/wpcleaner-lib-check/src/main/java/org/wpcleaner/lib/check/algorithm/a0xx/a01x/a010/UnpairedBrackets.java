@@ -19,9 +19,6 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.TextExclusions.Area;
 
 record UnpairedBrackets(PageAnalysis analysis, SingleBrackets singleBrackets) {
-
-  private static final int LINK_END_LENGTH = 2;
-
   List<CheckError> analyze(final int algorithm) {
     return Stream.concat(
             analysis.getInternalLinks().stream().flatMap(link -> analyzeLink(link).stream()),
@@ -41,8 +38,8 @@ record UnpairedBrackets(PageAnalysis analysis, SingleBrackets singleBrackets) {
     if (linkText == null) {
       return Optional.empty();
     }
-    final int textEnd = link.end() - LINK_END_LENGTH;
-    final String cleanText = singleBrackets.removeUnpaired(textEnd - linkText.length(), textEnd);
+    final String cleanText =
+        singleBrackets.removeUnpaired(link.textBegin().orElseThrow(), link.textEnd());
     if (cleanText.equals(linkText)) {
       return Optional.empty();
     }

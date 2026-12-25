@@ -27,7 +27,6 @@ public class CheckAlgorithm103 implements CheckAlgorithm {
   static final int ALGORITHM_NUMBER = 103;
   private static final String PIPE_MAGIC_WORD = "!";
   private static final String PIPE = "|";
-  private static final int LINK_END_LENGTH = "]]".length();
 
   @Override
   public int number() {
@@ -69,7 +68,7 @@ public class CheckAlgorithm103 implements CheckAlgorithm {
         || hasPipeMagicWordBefore(analysis, link, pipe)) {
       return new CheckError(ALGORITHM_NUMBER, pipe.begin(), pipe.end(), List.of());
     }
-    final boolean textFollows = !text.substring(pipe.end(), link.end() - LINK_END_LENGTH).isBlank();
+    final boolean textFollows = !text.substring(pipe.end(), link.textEnd()).isBlank();
     return new CheckError(
         ALGORITHM_NUMBER, pipe.begin(), pipe.end(), List.of(new Replacement(PIPE, textFollows)));
   }

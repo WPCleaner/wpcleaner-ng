@@ -50,19 +50,14 @@ public record IdentifierTextSeparator(
     final Optional<InternalLinkElement> internalLink =
         Innermost.findBeginningAt(analysis.getInternalLinks(), index);
     if (internalLink.isPresent()) {
-      final String linkText = internalLink.get().text();
       final int textBegin =
-          linkText == null
-              ? index + INTERNAL_LINK_BEGIN.length()
-              : internalLink.get().end() - INTERNAL_LINK_END.length() - linkText.length();
+          internalLink.get().textBegin().orElse(index + INTERNAL_LINK_BEGIN.length());
       return new IdentifierTextSeparator(textBegin, false, internalLink.get(), null);
     }
     return Innermost.findBeginningAt(analysis.getExternalLinks(), index)
         .map(
             externalLink -> {
-              final String linkText = externalLink.text();
-              final int textBegin =
-                  linkText == null ? index + 1 : externalLink.end() - 1 - linkText.length();
+              final int textBegin = externalLink.textBegin().orElse(index + 1);
               return new IdentifierTextSeparator(textBegin, false, null, externalLink);
             })
         .orElseGet(() -> new IdentifierTextSeparator(index, false, null, null));

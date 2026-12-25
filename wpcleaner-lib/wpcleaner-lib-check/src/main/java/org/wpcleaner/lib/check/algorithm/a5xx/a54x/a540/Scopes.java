@@ -8,6 +8,7 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a54x.a540;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -24,8 +25,6 @@ import org.wpcleaner.api.analysis.title.TitleElement;
 record Scopes(String text, List<Scope> scopes) {
 
   private static final char NEW_LINE = '\n';
-  private static final int INTERNAL_LINK_CLOSING_LENGTH = 2;
-  private static final int EXTERNAL_LINK_CLOSING_LENGTH = 1;
 
   static Scopes of(final PageAnalysis analysis) {
     final List<Scope> scopes =
@@ -92,17 +91,15 @@ record Scopes(String text, List<Scope> scopes) {
   }
 
   private static Stream<Scope> toLinkScopes(final InternalLinkElement link) {
-    return Stream.ofNullable(link.text())
-        .map(linkText -> toLinkScope(link.end() - INTERNAL_LINK_CLOSING_LENGTH, linkText));
+    return toLinkScope(link.textBegin(), link.textEnd());
   }
 
   private static Stream<Scope> toLinkScopes(final ExternalLinkElement link) {
-    return Stream.ofNullable(link.text())
-        .map(linkText -> toLinkScope(link.end() - EXTERNAL_LINK_CLOSING_LENGTH, linkText));
+    return toLinkScope(link.textBegin(), link.textEnd());
   }
 
-  private static Scope toLinkScope(final int textEnd, final String linkText) {
-    return new Scope(textEnd - linkText.length(), textEnd, ScopeKind.LINK_TEXT);
+  private static Stream<Scope> toLinkScope(final OptionalInt textBegin, final int textEnd) {
+    return textBegin.stream().mapToObj(begin -> new Scope(begin, textEnd, ScopeKind.LINK_TEXT));
   }
 
   private static Scope toScope(final CompleteTagElement tag) {

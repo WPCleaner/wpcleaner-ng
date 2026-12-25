@@ -14,9 +14,6 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 
 record Page(PageAnalysis analysis, String text, List<CompleteTagElement> tags, List<Link> links) {
 
-  private static final int WIKI_LINK_CLOSING_LENGTH = 2;
-  private static final int EXTERNAL_LINK_CLOSING_LENGTH = 1;
-
   static Page of(final PageAnalysis analysis) {
     final List<CompleteTagElement> tags =
         analysis.getCompleteTags().stream()
@@ -27,13 +24,11 @@ record Page(PageAnalysis analysis, String text, List<CompleteTagElement> tags, L
 
   private static List<Link> listLinks(final PageAnalysis analysis) {
     return Stream.of(
-            analysis.getInternalLinks().stream()
-                .map(link -> Link.of(link, link.text(), WIKI_LINK_CLOSING_LENGTH)),
-            analysis.getImages().stream()
-                .map(image -> Link.of(image, null, WIKI_LINK_CLOSING_LENGTH)),
+            analysis.getInternalLinks().stream().map(Link::of),
+            analysis.getImages().stream().map(Link::of),
             analysis.getExternalLinks().stream()
                 .filter(ExternalLinkElement::bracketed)
-                .map(link -> Link.of(link, link.text(), EXTERNAL_LINK_CLOSING_LENGTH)))
+                .map(Link::of))
         .flatMap(links -> links)
         .toList();
   }

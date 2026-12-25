@@ -70,11 +70,7 @@ final class IsbnSeparatorScanner {
     if (internal.isPresent()) {
       internalLink = internal.get();
       correct = false;
-      final String linkText = internal.get().text();
-      index =
-          linkText == null
-              ? index + IsbnSeparator.INTERNAL_LINK_BEGIN.length()
-              : internal.get().end() - IsbnSeparator.INTERNAL_LINK_END.length() - linkText.length();
+      index = internal.get().textBegin().orElse(index + IsbnSeparator.INTERNAL_LINK_BEGIN.length());
       return;
     }
     Innermost.findBeginningAt(analysis.getExternalLinks(), index).ifPresent(this::scanExternalLink);
@@ -83,8 +79,7 @@ final class IsbnSeparatorScanner {
   private void scanExternalLink(final ExternalLinkElement link) {
     externalLink = link;
     correct = false;
-    final String linkText = link.text();
-    index = linkText == null ? index + 1 : link.end() - 1 - linkText.length();
+    index = link.textBegin().orElse(index + 1);
   }
 
   private void scanTag() {

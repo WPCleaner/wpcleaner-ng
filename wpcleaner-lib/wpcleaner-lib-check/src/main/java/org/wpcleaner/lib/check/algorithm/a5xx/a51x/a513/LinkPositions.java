@@ -9,10 +9,9 @@ import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 
 record LinkPositions(ExternalLinkElement link, int urlEnd, int textBegin, int closeBracket) {
 
-  static LinkPositions of(
-      final String text, final ExternalLinkElement link, final String linkText) {
-    final int closeBracket = link.end() - 1;
-    final int textBegin = closeBracket - linkText.length();
+  static LinkPositions of(final String text, final ExternalLinkElement link) {
+    final int closeBracket = link.textEnd();
+    final int textBegin = link.textBegin().orElse(closeBracket);
     int urlEnd = textBegin;
     while (urlEnd > link.begin() + 1 && isSpace(text.charAt(urlEnd - 1))) {
       urlEnd--;

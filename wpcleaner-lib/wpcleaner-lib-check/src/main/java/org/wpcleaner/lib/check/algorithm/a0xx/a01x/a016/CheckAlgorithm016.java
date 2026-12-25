@@ -33,7 +33,6 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
   private static final Set<ControlCharacter> CONTROLS_KEPT_IN_TITLES =
       Set.of(ControlCharacter.SOFT_HYPHEN, ControlCharacter.ZERO_WIDTH_SPACE);
   private static final int LINK_START_LENGTH = 2;
-  private static final int LINK_END_LENGTH = 2;
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -180,7 +179,7 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
   }
 
   private static int findTargetEnd(final String text, final InternalLinkElement link) {
-    return link.text() == null ? link.end() - LINK_END_LENGTH : text.indexOf(PIPE, link.begin());
+    return link.text() == null ? link.textEnd() : text.indexOf(PIPE, link.begin());
   }
 
   private static boolean contains(final Element element, final int index) {

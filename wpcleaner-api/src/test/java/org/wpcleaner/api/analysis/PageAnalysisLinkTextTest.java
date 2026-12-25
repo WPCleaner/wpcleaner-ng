@@ -5,6 +5,7 @@ package org.wpcleaner.api.analysis;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.OptionalInt;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -113,5 +114,41 @@ class PageAnalysisLinkTextTest {
     Assertions.assertThat(analysis.getExternalLinks())
         .extracting(ExternalLinkElement::text)
         .containsExactly("<nowiki>c</nowiki>d");
+  }
+
+  @DisplayName("should give the bounds of internal link text, before the link trail")
+  @Test
+  void analyzeInternalLinkTextBounds() {
+    // GIVEN
+    final String text = "[[Paris|la ville]]s [[Lyon]] [[a|b [http://x.org c]]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getInternalLinks())
+        .extracting(InternalLinkElement::textBegin, InternalLinkElement::textEnd)
+        .containsExactly(
+            Assertions.tuple(OptionalInt.of(8), 16),
+            Assertions.tuple(OptionalInt.empty(), 26),
+            Assertions.tuple(OptionalInt.of(33), 51));
+  }
+
+  @DisplayName("should give the bounds of external link text")
+  @Test
+  void analyzeExternalLinkTextBounds() {
+    // GIVEN
+    final String text = "[http://x.org a b] [http://y.org] http://z.org";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getExternalLinks())
+        .extracting(ExternalLinkElement::textBegin, ExternalLinkElement::textEnd)
+        .containsExactly(
+            Assertions.tuple(OptionalInt.of(14), 17),
+            Assertions.tuple(OptionalInt.empty(), 32),
+            Assertions.tuple(OptionalInt.empty(), 46));
   }
 }

@@ -28,7 +28,6 @@ import org.wpcleaner.lib.check.algorithm.TextLines;
 final class TagContexts {
 
   private static final char LIST_ITEM_PREFIX = '*';
-  private static final int LINK_END_LENGTH = "]]".length();
   private static final Set<TagType> LINK_TEXT_TYPES = Set.of(HtmlTagType.FONT, HtmlTagType.SPAN);
   private static final Set<TagType> IMAGE_DESCRIPTION_TYPES =
       Set.of(
@@ -97,19 +96,16 @@ final class TagContexts {
     return innermost(analysis.getInternalLinks().stream().filter(link -> contains(link, tag)))
         .filter(link -> link.text() != null)
         .filter(link -> isAtBeginOfLinkText(link, tag))
-        .map(
-            link ->
-                TagArea.of(tag, tag.begin(), link.end() - LINK_END_LENGTH, AloneAction.NOTHING));
+        .map(link -> TagArea.of(tag, tag.begin(), link.textEnd(), AloneAction.NOTHING));
   }
 
   private boolean isAtBeginOfLinkText(final InternalLinkElement link, final TagElement tag) {
-    final String linkText = link.text();
-    if (linkText == null) {
-      return false;
-    }
-    final int textBegin = link.end() - LINK_END_LENGTH - linkText.length();
-    return tag.begin() >= textBegin
-        && SkippedCharacters.SPACES.backward(text, textBegin, tag.begin()) <= textBegin;
+    return link.textBegin().stream()
+        .anyMatch(
+            textBegin ->
+                tag.begin() >= textBegin
+                    && SkippedCharacters.SPACES.backward(text, textBegin, tag.begin())
+                        <= textBegin);
   }
 
   private Optional<TagArea> imageDescription(final TagElement tag) {

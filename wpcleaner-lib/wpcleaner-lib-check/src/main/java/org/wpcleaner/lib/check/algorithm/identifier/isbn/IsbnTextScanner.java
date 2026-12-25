@@ -126,8 +126,7 @@ final class IsbnTextScanner {
   }
 
   private static boolean isInLinkText(final ExternalLinkElement link, final int index) {
-    final String linkText = link.text();
-    return link.bracketed() && linkText != null && index >= link.end() - 1 - linkText.length();
+    return link.textBegin().stream().anyMatch(textBegin -> index >= textBegin);
   }
 
   private int scanNumber(final IsbnCandidate candidate) {

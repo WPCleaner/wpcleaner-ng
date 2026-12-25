@@ -86,12 +86,11 @@ final class LinkedPrefixFinder {
   }
 
   private static int textBegin(final InternalLinkElement link) {
-    return link.end() - 2 - link.displayedText().length();
+    return link.textBegin().orElse(link.textEnd() - link.displayedText().length());
   }
 
   private static int textBegin(final ExternalLinkElement link) {
-    final String linkText = link.text();
-    return linkText == null ? link.begin() + 1 : link.end() - 1 - linkText.length();
+    return link.textBegin().orElse(link.begin() + 1);
   }
 
   private static String displayedText(final ExternalLinkElement link) {
