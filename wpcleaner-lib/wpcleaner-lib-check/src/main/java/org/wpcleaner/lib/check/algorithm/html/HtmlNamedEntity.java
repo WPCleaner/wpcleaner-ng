@@ -109,10 +109,7 @@ public record HtmlNamedEntity(int begin, int end, HtmlCharacter character) {
   }
 
   private static TextExclusions.Area urlArea(final ExternalLinkElement link) {
-    final String linkText = link.text();
-    return new TextExclusions.Area(
-        link.begin(),
-        link.bracketed() && linkText != null ? link.end() - 1 - linkText.length() : link.end());
+    return new TextExclusions.Area(link.begin(), link.textBegin().orElse(link.end()));
   }
 
   @FunctionalInterface

@@ -24,8 +24,7 @@ record PipedLink(
 
   static Optional<PipedLink> find(
       final String text, final ExternalLinkElement link, final List<Element> pipeHolders) {
-    final String linkText = link.text();
-    final int textBegin = link.end() - 1 - (linkText == null ? 0 : linkText.length());
+    final int textBegin = link.textBegin().orElse(link.textEnd());
     return IntStream.range(link.begin() + 1, textBegin)
         .filter(index -> isPipeOutside(text, index, pipeHolders))
         .boxed()

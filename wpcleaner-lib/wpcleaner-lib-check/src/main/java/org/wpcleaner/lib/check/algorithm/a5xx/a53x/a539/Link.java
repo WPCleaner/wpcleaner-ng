@@ -5,15 +5,27 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a53x.a539;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
+import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
+import org.wpcleaner.api.analysis.image.ImageElement;
+import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
 
 record Link(int begin, int end, int textBegin, int textEnd) implements Element {
 
-  static Link of(final Element link, final @Nullable String text, final int closingLength) {
-    final int textEnd = link.end() - closingLength;
-    final int textBegin = text == null ? link.begin() : textEnd - text.length();
-    return new Link(link.begin(), link.end(), textBegin, textEnd);
+  private static final int IMAGE_CLOSING_LENGTH = 2;
+
+  static Link of(final InternalLinkElement link) {
+    return new Link(
+        link.begin(), link.end(), link.textBegin().orElse(link.begin()), link.textEnd());
+  }
+
+  static Link of(final ExternalLinkElement link) {
+    return new Link(
+        link.begin(), link.end(), link.textBegin().orElse(link.begin()), link.textEnd());
+  }
+
+  static Link of(final ImageElement image) {
+    return new Link(image.begin(), image.end(), image.begin(), image.end() - IMAGE_CLOSING_LENGTH);
   }
 
   boolean isCrossedBy(final Element element) {

@@ -45,7 +45,7 @@ final class ExternalLinkAnalyzer {
     if (linkText == null) {
       return Optional.empty();
     }
-    final LinkPositions positions = LinkPositions.of(text, link, linkText);
+    final LinkPositions positions = LinkPositions.of(text, link);
     if (linkText.contains(INTERNAL_LINK_START)) {
       final Optional<CheckError> error =
           analysis.getInternalLinks().stream()
