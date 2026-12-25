@@ -89,7 +89,7 @@ final class TitleLowerCase {
   }
 
   private int titleBegin(final TitleElement title) {
-    return text.indexOf(title.title(), title.begin() + title.level());
+    return text.indexOf(title.title(), title.contentBegin());
   }
 
   private static List<Element> overlapping(

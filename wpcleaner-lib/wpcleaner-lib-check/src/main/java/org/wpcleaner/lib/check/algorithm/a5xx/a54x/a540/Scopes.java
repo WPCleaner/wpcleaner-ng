@@ -73,7 +73,7 @@ record Scopes(String text, List<Scope> scopes) {
   }
 
   private static Scope toScope(final TitleElement title) {
-    return new Scope(title.begin() + title.level(), title.end() - title.level(), ScopeKind.TITLE);
+    return new Scope(title.contentBegin(), title.contentEnd(), ScopeKind.TITLE);
   }
 
   private static Scope toScope(final ListItemElement item) {
