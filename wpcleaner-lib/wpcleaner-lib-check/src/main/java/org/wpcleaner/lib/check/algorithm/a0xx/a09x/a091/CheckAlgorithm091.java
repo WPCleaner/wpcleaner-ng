@@ -19,7 +19,6 @@ import org.wpcleaner.api.analysis.timeline.TimelineLinkElement;
 import org.wpcleaner.api.analysis.timeline.TimelineLinkType;
 import org.wpcleaner.api.repository.linktrail.LinkTrail;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
-import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
@@ -133,8 +132,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         parameter.end(),
         Stream.<Suggestion>concat(
                 createImageReplacement(analysis, image, parameter, argument, found).stream(),
-                Stream.of(
-                    new ExternalView(GT._T("External Viewer"), ArticleUrl.toViewedUrl(argument))))
+                Stream.of(ExternalView.externalViewer(ArticleUrl.toViewedUrl(argument))))
             .toList());
   }
 
@@ -187,9 +185,7 @@ public class CheckAlgorithm091 implements CheckAlgorithm {
         link.end(),
         Stream.concat(
                 replacements,
-                Stream.of(
-                    new ExternalView(
-                        GT._T("External Viewer"), ArticleUrl.toViewedUrl(link.target()))))
+                Stream.of(ExternalView.externalViewer(ArticleUrl.toViewedUrl(link.target()))))
             .toList());
   }
 }

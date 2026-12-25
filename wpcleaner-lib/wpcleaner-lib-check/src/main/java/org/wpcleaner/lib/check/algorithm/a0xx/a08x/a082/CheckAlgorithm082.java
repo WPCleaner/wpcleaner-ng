@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.api.repository.interwiki.Interwiki;
-import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
@@ -57,7 +56,7 @@ public class CheckAlgorithm082 implements CheckAlgorithm {
                 Stream.of(replacement)
                     .filter(value -> !value.isBlank())
                     .map(value -> new Replacement(value, false)),
-                Stream.of(new ExternalView(GT._T("External Viewer"), url)))
+                Stream.of(ExternalView.externalViewer(url)))
             .toList();
     return new CheckError(ALGORITHM_NUMBER, link.begin(), link.end(), suggestions);
   }

@@ -91,8 +91,7 @@ final class UnnamedReferenceSuggestions {
             NAME_END + text.substring(contentBegin - 1, reference.end()),
             UNAUTHORIZED_CHARACTERS,
             Stream.concat(templateNames.stream(), findLinkNames(links)).findFirst().orElse("")));
-    links.forEach(
-        link -> suggestions.add(new ExternalView(GT._T("External Viewer"), link.target())));
+    links.forEach(link -> suggestions.add(ExternalView.externalViewer(link.target())));
     return List.copyOf(suggestions);
   }
 

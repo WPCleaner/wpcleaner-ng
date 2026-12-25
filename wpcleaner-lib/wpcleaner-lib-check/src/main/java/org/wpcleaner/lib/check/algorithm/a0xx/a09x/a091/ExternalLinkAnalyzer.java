@@ -14,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.repository.linktrail.LinkTrail;
-import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
@@ -135,9 +134,7 @@ final class ExternalLinkAnalyzer {
                         template ->
                             template.toTextInput(
                                 found.interwiki(), found.url().title(), displayedText)),
-                Stream.of(
-                    new ExternalView(
-                        GT._T("External Viewer"), ArticleUrl.toViewedUrl(location.target()))))
+                Stream.of(ExternalView.externalViewer(ArticleUrl.toViewedUrl(location.target()))))
             .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(

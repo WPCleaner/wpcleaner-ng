@@ -105,7 +105,6 @@ public class CheckAlgorithm544 implements CheckAlgorithm {
             .map(Namespace::canonical)
             .map(namespace -> namespace + ":")
             .orElse("");
-    return new ExternalView(
-        GT._T("External Viewer"), analysis.getWiki().pageUrl(prefix + title.text()));
+    return ExternalView.externalViewer(analysis.getWiki().pageUrl(prefix + title.text()));
   }
 }

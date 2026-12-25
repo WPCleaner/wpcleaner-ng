@@ -11,7 +11,6 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.template.TemplateElement;
-import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
@@ -165,7 +164,7 @@ final class ExternalLinkAnalyzer {
                   + replacementEnd,
               false));
     }
-    suggestions.add(new ExternalView(GT._T("External Viewer"), link.target()));
+    suggestions.add(ExternalView.externalViewer(link.target()));
     return createError(link, suggestions);
   }
 

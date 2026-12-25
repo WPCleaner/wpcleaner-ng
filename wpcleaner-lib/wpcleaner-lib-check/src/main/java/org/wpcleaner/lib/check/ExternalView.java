@@ -5,4 +5,11 @@ package org.wpcleaner.lib.check;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-public record ExternalView(String label, String url) implements Suggestion {}
+import org.wpcleaner.api.utils.GT;
+
+public record ExternalView(String label, String url) implements Suggestion {
+
+  public static ExternalView externalViewer(final String url) {
+    return new ExternalView(GT._T("External Viewer"), url);
+  }
+}

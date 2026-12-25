@@ -107,7 +107,7 @@ public class CheckAlgorithm068 implements CheckAlgorithm {
         Stream.of(
                 LanguageLinkTemplate.toLanguageLinkCheck(interwiki, target, text).stream(),
                 templates.stream().map(template -> template.toTextInput(interwiki, target, text)),
-                Stream.of(new ExternalView(GT._T("External Viewer"), url)))
+                Stream.of(ExternalView.externalViewer(url)))
             .<Suggestion>flatMap(Function.identity())
             .toList();
     return new CheckError(ALGORITHM_NUMBER, link.begin(), link.end(), suggestions);
