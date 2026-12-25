@@ -819,3 +819,10 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The pipe is replaced automatically only when it is clearly a separator (followed by a space, by the end of the URL or by the end of the link), and only in the main namespace. Otherwise, replacing the pipe and encoding it as `%7C` are both suggested.
 - Several pipes following each other are replaced together.
 - These differences may appear in the bot comparison.
+
+## 544 – Missing end template in a pair
+
+- An opening template starting a `<center>` tag is reported once, from the template to the end of the tag, with the closing template suggested before `</center>` (legacy reported the template without suggestion, and `</center>` as a second error).
+- A template that both opens and closes a pair closes the previous one (legacy: it closed itself).
+- Template names are compared as titles, so a namespace prefix (`{{Modèle:Début colonnes}}`) is recognized too.
+- In the YAML configuration, `pair_templates` is a list of `template` and `closing_templates`; the first closing template is the one suggested, like legacy.
