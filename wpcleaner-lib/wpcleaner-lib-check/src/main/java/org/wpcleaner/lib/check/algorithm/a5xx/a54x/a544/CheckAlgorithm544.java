@@ -15,8 +15,12 @@ import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
 import org.wpcleaner.api.repository.namespace.Namespace;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.utils.GT;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
@@ -34,9 +38,18 @@ public class CheckAlgorithm544 implements CheckAlgorithm {
   private static final char NEW_LINE = '\n';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheKey<TemplatePairs> cachedPairs =
+      new WikiCacheKey<>(this::createTemplatePairs);
 
-  public CheckAlgorithm544(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm544(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WikiCacheRepository wikiCacheRepository,
+      final NamespaceRepository namespaceRepository) {
     this.checkWikiRepository = checkWikiRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
+    this.namespaceRepository = namespaceRepository;
   }
 
   @Override
@@ -46,18 +59,22 @@ public class CheckAlgorithm544 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final TemplatePairs pairs =
-        TemplatePairs.of(
-            analysis,
-            checkWikiRepository
-                .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
-                .getTemplateLists(
-                    PARAMETER_PAIR_TEMPLATES,
-                    FIELD_CLOSING_TEMPLATES,
-                    TemplateGroups.of(List.of())));
+    if (analysis.getTemplates().isEmpty()) {
+      return List.of();
+    }
+    final TemplatePairs pairs = wikiCacheRepository.getCached(analysis.getWiki(), cachedPairs);
     return pairs.findUnclosed(analysis.getTemplates()).stream()
         .map(unclosed -> createError(analysis, unclosed))
         .toList();
+  }
+
+  private TemplatePairs createTemplatePairs(final WikiDefinition wiki) {
+    return TemplatePairs.of(
+        namespaceRepository.getTitleNormalizer(wiki),
+        checkWikiRepository
+            .getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER)
+            .getTemplateLists(
+                PARAMETER_PAIR_TEMPLATES, FIELD_CLOSING_TEMPLATES, TemplateGroups.of(List.of())));
   }
 
   private static CheckError createError(

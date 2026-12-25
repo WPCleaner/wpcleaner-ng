@@ -23,6 +23,7 @@ final class CrossingFormattings {
 
   private final Page page;
   private final List<Area> areas;
+  private final int[] greatestEndUpTo;
 
   CrossingFormattings(final Page page) {
     this.page = page;
@@ -34,6 +35,7 @@ final class CrossingFormattings {
                 Comparator.comparingInt(Area::begin)
                     .thenComparing(Comparator.comparingInt(Area::end).reversed()))
             .toList();
+    this.greatestEndUpTo = computeGreatestEndUpTo(areas);
   }
 
   Optional<CheckError> analyze(final FormattingElement formatting) {
@@ -42,7 +44,8 @@ final class CrossingFormattings {
       return Optional.empty();
     }
     final FormattingMarkup opening = formatting.opening();
-    return areas.stream()
+    return areas.subList(firstAreaEndingAtOrAfter(opening.end()), areas.size()).stream()
+        .takeWhile(area -> area.begin() <= closing.begin())
         .filter(area -> area.contains(opening) != area.contains(closing))
         .findFirst()
         .map(
@@ -51,6 +54,30 @@ final class CrossingFormattings {
                     ? new Crossing(area, opening, closing)
                     : new Crossing(area, closing, opening))
         .map(crossing -> createError(formatting, crossing));
+  }
+
+  private int firstAreaEndingAtOrAfter(final int position) {
+    int low = 0;
+    int high = greatestEndUpTo.length;
+    while (low < high) {
+      final int middle = (low + high) >>> 1;
+      if (greatestEndUpTo[middle] < position) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    return low;
+  }
+
+  private static int[] computeGreatestEndUpTo(final List<Area> areas) {
+    final int[] greatestEnds = new int[areas.size()];
+    int greatestEnd = Integer.MIN_VALUE;
+    for (int index = 0; index < greatestEnds.length; index++) {
+      greatestEnd = Math.max(greatestEnd, areas.get(index).end());
+      greatestEnds[index] = greatestEnd;
+    }
+    return greatestEnds;
   }
 
   private CheckError createError(final FormattingElement formatting, final Crossing crossing) {

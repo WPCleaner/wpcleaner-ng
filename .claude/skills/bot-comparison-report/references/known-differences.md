@@ -37,6 +37,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - Whitelists – legacy does not apply whitelist entries to titles with a namespace (category pages listed by legacy, whitelisted for NG: "page whitelisted for NG").
 - 104 – what counts as broken: special characters in an unquoted name (valid but probably unintended). frwiki 2026-12 (16th run).
 - 112 – generated `mw`/`cx` ids on other tags (`<i id="mwAi8">`): report on any tag, or keep the legacy scope (center, div, small)? frwiki 2026-12 (16th run).
+- 539/540 – the reported text is often only the quotes (`''` or `'''`: 130 of 256 sampled 539 texts, 1,347 540 texts): the user can't locate the error in the list; report the formatted text up to the end of the line or area, or add a related area? frwiki 2026-12 (21st run).
 
 ## To investigate
 
@@ -109,6 +110,8 @@ None.
 ## Decided (intended differences)
 
 - 532 – `<td>` without end tag (optional in HTML) reported, same tag list as legacy. frwiki 2026-12 (18th run).
+- 543 – `[URL|Title]` (pipe between the URL and the title, the most common form) reported by NG, missed by legacy (`legacy-differences.md`) → 2,314 LEGACY DOES NOT DETECT pages (chan.archivesnationales, retronews, lachambre.be…). frwiki 2026-12 (21st run).
+- 536–541 – no legacy page and no Check Wiki list on frwiki; samples correct (536 punctuation-only `reference-accessdate` and `cx-segment` spans, 537 italic crossing `{{langue}}`, 538 trailing spaces after headings, 539 crossing formattings, 540 unclosed quotes, 541 `<center>`/`<font>`). frwiki 2026-12 (21st run).
 - 061 – disabled in `check.yaml` on frwiki: not compared. frwiki 2026-12 (18th run).
 - 010/046 – FALSE POSITIVE (`templates` parameter of 010 and 046, frwiki: `Wikidata`; a link whose target contains only configured templates is reported as a false positive, the templates as related areas, #328; confirmed in the 9th run: the 4 pages are in `NG FP` for 010 and 046, not reported): template producing plain text in an interwiki link target `[[commons:Category:{{Wikidata|1=P373}}]]` (side effect of #325): the template expands to a title, the link is valid (`action=parse` with the page title: `commons:Category:600 mm track gauge`); `SquareBracketElements.of` treats every template in the target as breaking the link → NG false positive, 4 pages (*Catégorie:Écartement 600/610/800/1668 mm*). Same heuristic as #238 for internal links; scope question (list of text-only templates, or false positive). frwiki 2026-11 (8th run).
 - 069 – DECIDED (NG reporting it is OK: the URL is broken, the ISBN is in the text): `isbn=…` in a URL that is not parsed as an external link (broken protocol `url=htthttps://…?isbn=978-4-…`, `archive-url=https://web.archive.org/web/…/http://…?isbn=4091378390`) → NG only, 1 page (*Oshi no Ko*, `htthttps://`). The 2 `archive-url=` pages (*Secret Sweetheart*, *The Promised Neverland (film)*) are explained by the `MagicLinkAnalyzer` defect below (12th run), so they are not part of this decision. frwiki 2026-11 (10th run).
@@ -133,6 +136,8 @@ None.
 
 - 529 – NBSP or `&nbsp;` between `ISBN` and the number (*Barnett Newman*, *Africo*): valid magic link → NG only. ISBN inside an internal link text (`[[ISBN|ISBN …]]`, `[[Spécial:Ouvrages de référence/…|ISBN …]]`), U+2011 hyphens, dot separators, incomplete number: no magic link → legacy only (16 pages). frwiki 2026-12 (18th run).
 - 513 – internal link in a nested `<ref>{{lien web|auteur=[[X]]}}` inside `titre=` (*Histoire d'Israël*), legacy reading past `]` (*Roni Horn*) → legacy only. frwiki 2026-12 (18th run).
+- 545 – comment inside or before a deprecated parameter name (`|author <!-- not right -->= …` *Manchester*, `|<!--last=…-->last1=Powers` *Node-RED*): MediaWiki ignores the comment → NG only (LEGACY DOES NOT DETECT), 2 pages. frwiki 2026-12 (21st run).
+- 542 – `<ref ":0"/>` (name without `name=`, *Relations entre le Bangladesh et le Nigeria*) → NG only, 1 page. frwiki 2026-12 (21st run).
 - 002 – tag inside `<nowiki>` reported by legacy only.
 - 005 – `<!--->`, `<!-->` do not close the comment (MediaWiki searches `-->` after `<!--`) → NG only.
 - 014 – broken attribute quote `<syntaxhighlight lang="cpp>`…`</syntaxhighlight>` renders as paired tags; legacy reports the closing tag → legacy only. frwiki 2026-11 (2nd run).
@@ -217,10 +222,12 @@ None.
 - 091 – wiki cleanup on 2026-12-14 between the content file and the NG live re-check: NG 2,126 → 2,040, 88 new Check Wiki-only "NG does not detect" pages, all with a current revision of 2026-12-14. frwiki 2026-12 (17th run).
 - 046 *Cuniculture*, *Déjeuner* (fixed 2026-12-14 before the NG run) and 081 *Irak* (edited after the NG run): legacy-only, timing. frwiki 2026-12 (17th run).
 - all – #407 (performance: cached square bracket elements and text exclusions, merged overlapping exclusions) appears behaviour-neutral: no unexplained list change between the 16th and 17th runs, except 3 unedited 060 pages no longer reported without the #404 pattern (*LS-DYNA*, *Discographie d'Ange*, *Système d'approvisionnement en eau de Tallinn*, reported text a lone `]`; #404 or #407, not isolated). frwiki 2026-12 (17th run).
+- all – re-check scope: NG re-checks live every page with any error in the content file and reports every error of the live text, so enabling algorithms with large lists (538–541: 35,000–86,000 pages) adds "error introduced after the dump" pages to unrelated algorithms (025 0 → 4, 504 9 → 15, 526 19 → 24, 566 NG only 9 → 18, small increases elsewhere) without any code change or edit since the previous run → timing. frwiki 2026-12 (21st run).
 
 ## Reporting format (same page, different text)
 
 - 513 – NG reports the parameter value or the whole link, legacy includes `|titre=` (45 common pages). frwiki 2026-12 (18th run).
+- 544 – NG reports one area from the template to `</center>`, legacy `{{col-début}}` and `</center>` separately (*Équipe d'Allemagne … Euro 2024*, 1 page). frwiki 2026-12 (21st run).
 - 529 – `id=ISBN a, ISBN b`: NG reports both ISBNs, legacy only the second (4 pages). frwiki 2026-12 (18th run).
 - 010 – `[[Catégorie:X|Y]`: NG reports the broken link, legacy the next one; NG reports the whole image when its caption has an unpaired bracket.
 - 017 – NG reports only the duplicate occurrence, legacy every occurrence.

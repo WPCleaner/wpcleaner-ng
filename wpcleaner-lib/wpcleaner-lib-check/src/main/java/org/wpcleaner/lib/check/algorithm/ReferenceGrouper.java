@@ -6,6 +6,7 @@ package org.wpcleaner.lib.check.algorithm;
  */
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -25,6 +26,9 @@ public record ReferenceGrouper(
   private static final String NON_BREAKING_SPACE = "&nbsp;";
   private static final String SHORT_REFERENCE = "<ref>...</ref>";
   private static final String ELLIPSIS = "...";
+  private static final Comparator<Element> OUTERMOST_FIRST =
+      Comparator.comparingInt(Element::begin)
+          .thenComparing(Comparator.comparingInt(Element::end).reversed());
 
   public static String shortenReferences(final int count, final String separator) {
     return switch (count) {
@@ -38,10 +42,12 @@ public record ReferenceGrouper(
       final PageAnalysis analysis,
       final Set<PageTitle> referenceTemplates,
       final ReferencesTemplates referencesListTemplates) {
+    final List<Element> references = findReferences(analysis, referenceTemplates);
+    if (references.isEmpty()) {
+      return references;
+    }
     final ReferencesLists referencesLists = ReferencesLists.of(analysis, referencesListTemplates);
-    return findReferences(analysis, referenceTemplates).stream()
-        .filter(reference -> !referencesLists.contains(reference))
-        .toList();
+    return references.stream().filter(reference -> !referencesLists.contains(reference)).toList();
   }
 
   public static List<Element> findReferences(
@@ -52,14 +58,17 @@ public record ReferenceGrouper(
                 analysis.getTemplates().stream()
                     .filter(template -> referenceTemplates.contains(template.title())))
             .<Element>flatMap(stream -> stream)
-            .sorted(Element.COMPARATOR)
+            .sorted(OUTERMOST_FIRST)
             .toList();
-    return references.stream()
-        .filter(
-            reference ->
-                references.stream()
-                    .noneMatch(other -> !other.equals(reference) && reference.isInside(other)))
-        .toList();
+    final List<Element> outermostReferences = new ArrayList<>();
+    int greatestEnd = -1;
+    for (final Element reference : references) {
+      if (reference.end() > greatestEnd) {
+        outermostReferences.add(reference);
+        greatestEnd = reference.end();
+      }
+    }
+    return List.copyOf(outermostReferences);
   }
 
   public List<List<Element>> group(final PageAnalysis analysis, final List<Element> references) {
@@ -109,6 +118,9 @@ public record ReferenceGrouper(
   }
 
   private Optional<Element> findGroupingTag(final PageAnalysis analysis, final int index) {
+    if (analysis.getText().charAt(index) != TagElement.TOKEN_START) {
+      return Optional.empty();
+    }
     return Stream.<Element>concat(
             analysis.getCompleteTags().stream()
                 .filter(tag -> tag.begin() == index && isGroupingTag(tag.startTag()))
