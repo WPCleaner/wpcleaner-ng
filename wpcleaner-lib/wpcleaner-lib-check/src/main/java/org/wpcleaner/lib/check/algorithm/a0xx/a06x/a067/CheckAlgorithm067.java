@@ -7,7 +7,6 @@ package org.wpcleaner.lib.check.algorithm.a0xx.a06x.a067;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,18 +25,12 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.ReferenceGrouper;
 import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.reference.ConfiguredReferencesTemplates;
-import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
 public class CheckAlgorithm067 implements CheckAlgorithm {
 
-  private static final int ALGORITHM_NUMBER = 67;
-  private static final String PARAMETER_ABBREVIATIONS = "abbreviations";
-  private static final String PARAMETER_SAFE_TEMPLATES = "safe_templates";
-  private static final String PARAMETER_SEPARATOR = "separator";
+  static final int ALGORITHM_NUMBER = 67;
   private static final String PUNCTUATION = ".,;:!?";
-  private static final String GROUPING_PUNCTUATION = ",;.'";
   private static final String PERIOD = ".";
   private static final String ELLIPSIS = "...";
   private static final String COMMA = ",";
@@ -49,15 +42,15 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
   private static final Pattern ENTITY =
       Pattern.compile("&(?:[A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+)$");
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final PunctuationConfigurations punctuationConfigurations;
   private final ConfiguredReferencesTemplates configuredReferencesTemplates;
   private final GeneralAbbreviations generalAbbreviations;
 
   public CheckAlgorithm067(
-      final CheckWikiConfigurationRepository checkWikiRepository,
+      final PunctuationConfigurations punctuationConfigurations,
       final ConfiguredReferencesTemplates configuredReferencesTemplates,
       final GeneralAbbreviations generalAbbreviations) {
-    this.checkWikiRepository = checkWikiRepository;
+    this.punctuationConfigurations = punctuationConfigurations;
     this.configuredReferencesTemplates = configuredReferencesTemplates;
     this.generalAbbreviations = generalAbbreviations;
   }
@@ -77,33 +70,17 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
     if (references.isEmpty()) {
       return List.of();
     }
-    final CheckAlgorithmConfiguration configuration =
-        checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
-    final String separator = configuration.getString(PARAMETER_SEPARATOR).orElse("");
-    final Map<PageTitle, Set<String>> safeTemplates = new HashMap<>();
-    configuration
-        .getTemplateParameters(PARAMETER_SAFE_TEMPLATES, PARAMETER_SAFE_TEMPLATES)
-        .parameters()
-        .forEach(
-            (name, parameters) ->
-                analysis
-                    .normalizeTemplateTitle(name)
-                    .ifPresent(title -> safeTemplates.put(title, parameters)));
+    final PunctuationConfiguration configuration = punctuationConfigurations.of(analysis.getWiki());
     final int namespace = analysis.getPageTitle().namespace();
     final Context context =
         new Context(
             analysis,
-            separator,
-            configuration.getStrings(PARAMETER_ABBREVIATIONS).stream()
-                .map(String::trim)
-                .filter(abbreviation -> !abbreviation.isEmpty())
-                .toList(),
+            configuration.separator(),
+            configuration.abbreviations(),
             generalAbbreviations.of(analysis.getWiki()),
-            Map.copyOf(safeTemplates),
+            configuration.safeTemplates(),
             namespace % 2 == 0 && namespace != CommonNamespaces.USER.id);
-    final ReferenceGrouper grouper =
-        new ReferenceGrouper(GROUPING_PUNCTUATION, separator, true, Set.of());
-    return grouper.group(analysis, references).stream()
+    return configuration.grouper().group(analysis, references).stream()
         .flatMap(group -> analyzeGroup(context, group).stream())
         .toList();
   }
