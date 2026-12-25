@@ -8,9 +8,11 @@ package org.wpcleaner.lib.check.algorithm.identifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import org.wpcleaner.api.analysis.template.TemplateElement;
+import org.wpcleaner.api.analysis.template.TemplateParameter;
 
 public final class IdentifierTemplateScanner<E> {
 
@@ -36,11 +38,24 @@ public final class IdentifierTemplateScanner<E> {
   }
 
   List<E> scanIdentifierParameters(final TemplateElement template) {
+    if (!hasIdentifierParameter(template)) {
+      return List.of();
+    }
     return scan(
         template, this::isIdentifierParameterName, IdentifierTemplateKind.IDENTIFIER_PARAMETER);
   }
 
+  private boolean hasIdentifierParameter(final TemplateElement template) {
+    return template.parameters().stream()
+        .map(TemplateParameter::name)
+        .filter(Objects::nonNull)
+        .anyMatch(this::isIdentifierParameterName);
+  }
+
   private boolean isIdentifierParameterName(final String name) {
+    if (!name.regionMatches(true, 0, parameterName, 0, parameterName.length())) {
+      return false;
+    }
     final String lowerCaseName = name.toLowerCase(Locale.ROOT);
     return lowerCaseName.startsWith(parameterName)
         && lowerCaseName.substring(parameterName.length()).chars().allMatch(Character::isDigit);

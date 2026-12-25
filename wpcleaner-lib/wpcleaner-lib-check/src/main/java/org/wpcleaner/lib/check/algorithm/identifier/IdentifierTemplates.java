@@ -7,8 +7,10 @@ package org.wpcleaner.lib.check.algorithm.identifier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.template.TemplateElement;
@@ -34,9 +36,15 @@ public final class IdentifierTemplates {
       final PageAnalysis analysis,
       final List<IdentifierTemplate> identifierTemplates,
       final BiFunction<TemplateElement, String, List<E>> templateScanner) {
+    if (identifierTemplates.isEmpty()) {
+      return List.of();
+    }
+    final Map<PageTitle, List<TemplateElement>> templatesByTitle =
+        analysis.getTemplates().stream().collect(Collectors.groupingBy(TemplateElement::title));
     final List<E> identifiers = new ArrayList<>();
     for (final IdentifierTemplate identifierTemplate : identifierTemplates) {
-      for (final TemplateElement template : findTemplates(analysis, identifierTemplate.title())) {
+      for (final TemplateElement template :
+          templatesByTitle.getOrDefault(identifierTemplate.title(), List.of())) {
         identifierTemplate
             .parameters()
             .forEach(parameter -> identifiers.addAll(templateScanner.apply(template, parameter)));
@@ -58,12 +66,5 @@ public final class IdentifierTemplates {
           .forEach(identifiers::add);
     }
     return identifiers;
-  }
-
-  private static List<TemplateElement> findTemplates(
-      final PageAnalysis analysis, final PageTitle title) {
-    return analysis.getTemplates().stream()
-        .filter(template -> title.equals(template.title()))
-        .toList();
   }
 }
