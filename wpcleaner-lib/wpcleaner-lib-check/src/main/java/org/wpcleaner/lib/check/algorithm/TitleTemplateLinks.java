@@ -29,6 +29,7 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
   private static final String LINK_START = "[[";
   private static final String LINK_END = "]]";
   private static final char PIPE = '|';
+  private static final char CURLY_BRACKET = '{';
 
   public TitleTemplateLinks {
     byBegin = Map.copyOf(byBegin);
@@ -68,8 +69,11 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
       final Element link,
       final Map<Integer, Element> curlyBracketElements,
       final Set<PageTitle> titleTemplates) {
-    final List<Element> elementsInTarget = new ArrayList<>();
     final int targetEnd = link.end() - LINK_END.length();
+    if (!hasCurlyBracketBeforePipe(text, link.begin() + LINK_START.length(), targetEnd)) {
+      return Optional.empty();
+    }
+    final List<Element> elementsInTarget = new ArrayList<>();
     int index = link.begin() + LINK_START.length();
     while (index < targetEnd && text.charAt(index) != PIPE) {
       final Element element = curlyBracketElements.get(index);
@@ -90,6 +94,12 @@ public record TitleTemplateLinks(Map<Integer, Link> byBegin, Map<Integer, Link> 
       return Optional.empty();
     }
     return Optional.of(new Link(link, templates));
+  }
+
+  private static boolean hasCurlyBracketBeforePipe(
+      final String text, final int targetBegin, final int targetEnd) {
+    final int curlyBracket = text.indexOf(CURLY_BRACKET, targetBegin, targetEnd);
+    return curlyBracket >= 0 && text.indexOf(PIPE, targetBegin, curlyBracket) < 0;
   }
 
   public record Link(Element link, List<TemplateElement> templates) {
