@@ -128,8 +128,7 @@ final class TagContexts {
   }
 
   private static Optional<TableCell> findCell(final TableElement table, final TagElement tag) {
-    return table.rows().stream()
-        .flatMap(row -> row.cells().stream())
+    return table.cells().stream()
         .filter(tag::isInside)
         .min(Comparator.comparingInt(cell -> cell.end() - cell.begin()));
   }

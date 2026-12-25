@@ -63,8 +63,7 @@ record FontSuggestions(PageAnalysis analysis) {
 
   private boolean isInTableCell(final CompleteTagElement tag) {
     return analysis.getTables().stream()
-        .flatMap(table -> table.rows().stream())
-        .flatMap(row -> row.cells().stream())
+        .flatMap(table -> table.cells().stream())
         .anyMatch(cell -> cell.begin() <= tag.begin() && tag.end() <= cell.end());
   }
 

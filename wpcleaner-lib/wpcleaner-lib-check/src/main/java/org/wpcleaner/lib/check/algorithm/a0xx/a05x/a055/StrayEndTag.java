@@ -27,10 +27,7 @@ record StrayEndTag(PageAnalysis analysis, TagElement tag) {
 
   private Optional<TableCell> findTableCell() {
     final List<TableCell> cells =
-        analysis.getTables().stream()
-            .flatMap(table -> table.rows().stream())
-            .flatMap(row -> row.cells().stream())
-            .toList();
+        analysis.getTables().stream().flatMap(table -> table.cells().stream()).toList();
     return Innermost.find(cells, tag.begin());
   }
 

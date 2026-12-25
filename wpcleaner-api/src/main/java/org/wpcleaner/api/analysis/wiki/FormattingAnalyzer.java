@@ -87,10 +87,7 @@ final class FormattingAnalyzer {
         .<Element>flatMap(List::stream)
         .forEach(element -> addArea(opaqueAreas, element));
     this.lineBreaks = new HashSet<>();
-    tables.stream()
-        .flatMap(table -> table.rows().stream())
-        .flatMap(row -> row.cells().stream())
-        .forEach(this::addCell);
+    tables.stream().flatMap(table -> table.cells().stream()).forEach(this::addCell);
     tables.stream().map(TableElement::caption).filter(Objects::nonNull).forEach(this::addCaption);
     this.areaOrLineBreakBegins = new BitSet(text.length());
     Stream.of(transparentAreas.keySet(), opaqueAreas.keySet(), lineBreaks)
