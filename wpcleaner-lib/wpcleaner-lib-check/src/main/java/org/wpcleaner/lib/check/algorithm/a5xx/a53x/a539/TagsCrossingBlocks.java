@@ -14,10 +14,10 @@ import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 final class TagsCrossingBlocks {
 
-  private static final char NEW_LINE = '\n';
   private static final String NESTING_CHARACTERS = "{<";
   private static final Set<HtmlTagType> TAGS_LIMITED_TO_A_BLOCK =
       Set.of(
@@ -77,13 +77,10 @@ final class TagsCrossingBlocks {
       final CompleteTagElement tag, final Element block) {
     final String text = page.text();
     final int closingBegin = tag.endTag().begin();
-    int blockTextEnd = block.end();
-    while (text.charAt(blockTextEnd - 1) == NEW_LINE) {
-      blockTextEnd--;
-    }
+    final int blockTextEnd = SkippedCharacters.NEW_LINES.backward(text, block.end());
     if (blockTextEnd < tag.startTag().end()
         || blockTextEnd >= closingBegin
-        || !page.containsOnly(blockTextEnd, closingBegin, String.valueOf(NEW_LINE))) {
+        || !page.containsOnly(blockTextEnd, closingBegin, SkippedCharacters.NEW_LINES)) {
       return List.of();
     }
     final String replacement =

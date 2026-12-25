@@ -16,12 +16,12 @@ import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 @Component
 public class CheckAlgorithm536 implements CheckAlgorithm {
 
   static final int ALGORITHM_NUMBER = 536;
-  private static final char SPACE = ' ';
 
   @Override
   public int number() {
@@ -50,11 +50,9 @@ public class CheckAlgorithm536 implements CheckAlgorithm {
   }
 
   private static int trimmedContentEnd(final String text, final CompleteTagElement span) {
-    int end = span.endTag().begin();
-    while (end > span.startTag().end() && text.charAt(end - 1) == SPACE) {
-      end--;
-    }
-    return end;
+    final int contentBegin = span.startTag().end();
+    final int contentEnd = span.endTag().begin();
+    return SkippedCharacters.SPACES.backward(text, contentBegin, contentEnd);
   }
 
   private static CheckError toError(final String text, final CompleteTagElement span) {

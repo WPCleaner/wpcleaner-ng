@@ -12,6 +12,7 @@ import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 @Component
 public class CheckAlgorithm537 implements CheckAlgorithm {
@@ -44,10 +45,8 @@ public class CheckAlgorithm537 implements CheckAlgorithm {
       final TitleElement title,
       final List<FormattingElement> unclosedFormattings) {
     final int contentBegin = title.contentBegin();
-    int contentEnd = title.contentEnd();
-    while (contentEnd > contentBegin && Character.isWhitespace(text.charAt(contentEnd - 1))) {
-      contentEnd--;
-    }
+    final int contentEnd =
+        SkippedCharacters.WHITESPACE.backward(text, contentBegin, title.contentEnd());
     return new Heading(
         text,
         contentBegin,

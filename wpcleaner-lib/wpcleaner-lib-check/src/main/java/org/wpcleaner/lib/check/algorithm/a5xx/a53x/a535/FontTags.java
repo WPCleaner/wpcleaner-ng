@@ -7,11 +7,11 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a53x.a535;
 
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 final class FontTags {
 
   private static final String COLOR_ATTRIBUTE = "color";
-  private static final String TRIMMED_CHARACTERS = "\n ";
 
   private FontTags() {}
 
@@ -25,19 +25,12 @@ final class FontTags {
   }
 
   static Element trimmedContent(final String text, final CompleteTagElement fontTag) {
-    int begin = fontTag.startTag().end();
-    int end = fontTag.endTag().begin();
-    while (begin < end && isTrimmed(text.charAt(begin))) {
-      begin++;
-    }
-    while (begin < end && isTrimmed(text.charAt(end - 1))) {
-      end--;
-    }
+    final int contentBegin = fontTag.startTag().end();
+    final int contentEnd = fontTag.endTag().begin();
+    final int begin =
+        SkippedCharacters.SPACES_AND_NEW_LINES.forward(text, contentBegin, contentEnd);
+    final int end = SkippedCharacters.SPACES_AND_NEW_LINES.backward(text, begin, contentEnd);
     return new TrimmedContent(begin, end);
-  }
-
-  private static boolean isTrimmed(final char character) {
-    return TRIMMED_CHARACTERS.indexOf(character) >= 0;
   }
 
   private record TrimmedContent(int begin, int end) implements Element {}

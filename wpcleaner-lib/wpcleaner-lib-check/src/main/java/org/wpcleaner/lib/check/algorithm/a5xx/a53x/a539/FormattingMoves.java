@@ -9,10 +9,10 @@ import java.util.Optional;
 import org.wpcleaner.api.analysis.formatting.FormattingElement;
 import org.wpcleaner.api.analysis.formatting.FormattingMarkup;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 final class FormattingMoves {
 
-  private static final String SPACE = " ";
   private static final char APOSTROPHE = '\'';
   private static final char NEW_LINE = '\n';
 
@@ -31,13 +31,15 @@ final class FormattingMoves {
   }
 
   Optional<FormattingMove> suggest() {
-    final boolean atBeginning = page.containsOnly(area.contentBegin(), inside.begin(), SPACE);
-    final boolean atEnd = page.containsOnly(inside.end(), area.contentEnd(), SPACE);
+    final boolean atBeginning =
+        page.containsOnly(area.contentBegin(), inside.begin(), SkippedCharacters.SPACES);
+    final boolean atEnd =
+        page.containsOnly(inside.end(), area.contentEnd(), SkippedCharacters.SPACES);
     final boolean outsideAfter = outside.begin() >= area.end();
     final boolean outsideClose =
         outsideAfter
-            ? page.containsOnly(area.end(), outside.begin(), SPACE)
-            : page.containsOnly(outside.end(), area.begin(), SPACE);
+            ? page.containsOnly(area.end(), outside.begin(), SkippedCharacters.SPACES)
+            : page.containsOnly(outside.end(), area.begin(), SkippedCharacters.SPACES);
     Optional<FormattingMove> move = Optional.empty();
     if (atBeginning) {
       move = suggestAtBeginning(outsideAfter, outsideClose);

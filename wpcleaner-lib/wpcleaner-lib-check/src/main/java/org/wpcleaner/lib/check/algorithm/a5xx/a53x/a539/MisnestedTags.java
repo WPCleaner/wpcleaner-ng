@@ -13,10 +13,10 @@ import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.api.analysis.tag.TagElement;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 final class MisnestedTags {
 
-  private static final String WHITESPACE = " \n";
   private static final String ELLIPSIS = "...";
   private static final Set<HtmlTagType> BLOCK_TAGS = Set.of(HtmlTagType.CENTER, HtmlTagType.DIV);
   private static final Set<HtmlTagType> INLINE_TAGS =
@@ -56,7 +56,8 @@ final class MisnestedTags {
   private Optional<CheckError> closeInOrder(
       final CompleteTagElement first, final CompleteTagElement second) {
     if (!canContain(first, second)
-        || !page.containsOnly(first.end(), second.endTag().begin(), WHITESPACE)) {
+        || !page.containsOnly(
+            first.end(), second.endTag().begin(), SkippedCharacters.SPACES_AND_NEW_LINES)) {
       return Optional.empty();
     }
     final String replacement =
@@ -71,7 +72,8 @@ final class MisnestedTags {
   private Optional<CheckError> openInOrder(
       final CompleteTagElement first, final CompleteTagElement second) {
     if (!canContain(second, first)
-        || !page.containsOnly(first.startTag().end(), second.begin(), WHITESPACE)) {
+        || !page.containsOnly(
+            first.startTag().end(), second.begin(), SkippedCharacters.SPACES_AND_NEW_LINES)) {
       return Optional.empty();
     }
     final String replacement =
