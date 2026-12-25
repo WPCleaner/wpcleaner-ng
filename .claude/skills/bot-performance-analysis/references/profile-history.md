@@ -104,3 +104,6 @@ Percentages of detector CPU come from JFR execution samples of the detector thre
   078 0.40%), plus 111 0.47% with its configuration parsed per page (`getFieldValues` 0.43%),
   then cached per wiki.
 - `java.util.stream` frames on top of 24.4% of the samples.
+- Run ~32 min: content files ~16.7 min, re-check ~15 min after them (run 21: ~35 min, re-check ~17 min).
+- Re-check (`recheck`, 60 s): request thread network 91.1%, throttle sleeps 7.2% → network-bound;
+  analysis thread 99.5% of its CPU in the page analysis.
