@@ -69,6 +69,14 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
+    final List<Element> references =
+        ReferenceGrouper.findReferencesOutsideReferencesLists(
+            analysis,
+            Set.of(),
+            configuredReferencesTemplates.referencesListTemplates(analysis.getWiki()));
+    if (references.isEmpty()) {
+      return List.of();
+    }
     final CheckAlgorithmConfiguration configuration =
         checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER);
     final String separator = configuration.getString(PARAMETER_SEPARATOR).orElse("");
@@ -95,11 +103,6 @@ public class CheckAlgorithm067 implements CheckAlgorithm {
             namespace % 2 == 0 && namespace != CommonNamespaces.USER.id);
     final ReferenceGrouper grouper =
         new ReferenceGrouper(GROUPING_PUNCTUATION, separator, true, Set.of());
-    final List<Element> references =
-        ReferenceGrouper.findReferencesOutsideReferencesLists(
-            analysis,
-            Set.of(),
-            configuredReferencesTemplates.referencesListTemplates(analysis.getWiki()));
     return grouper.group(analysis, references).stream()
         .flatMap(group -> analyzeGroup(context, group).stream())
         .toList();
