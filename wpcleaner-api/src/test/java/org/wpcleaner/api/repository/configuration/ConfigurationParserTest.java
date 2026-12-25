@@ -144,4 +144,17 @@ class ConfigurationParserTest {
     Assertions.assertThat(elements)
         .containsExactly("etc.", "et cetera", "{{abréviation|etc.|x|et cetera}}");
   }
+
+  @DisplayName("should split names on commas, trimmed and without empty names")
+  @Test
+  void splitNames() {
+    // GIVEN
+    final String names = " Lien web, ,Ouvrage ,,Article,";
+
+    // WHEN
+    final List<String> elements = ConfigurationParser.splitNames(names);
+
+    // THEN
+    Assertions.assertThat(elements).containsExactly("Lien web", "Ouvrage", "Article");
+  }
 }

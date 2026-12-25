@@ -12,7 +12,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.wpcleaner.api.repository.configuration.ConfigurationParser;
@@ -22,7 +21,6 @@ import org.wpcleaner.api.repository.configuration.WPCleanerParameter;
 public record TemplateGroups(Map<String, Set<String>> groups) {
 
   private static final String GROUP_PREFIX = "+";
-  private static final Pattern NAMES_SEPARATOR = Pattern.compile(",");
 
   public TemplateGroups {
     groups =
@@ -79,8 +77,8 @@ public record TemplateGroups(Map<String, Set<String>> groups) {
   public Set<String> getTemplateNames(final String names) {
     final Set<String> templateNames = new HashSet<>();
     final Set<String> addedGroups = new HashSet<>();
-    for (final String name : NAMES_SEPARATOR.split(names, -1)) {
-      addTemplateName(templateNames, name.trim(), addedGroups);
+    for (final String name : ConfigurationParser.splitNames(names)) {
+      addTemplateName(templateNames, name, addedGroups);
     }
     return Set.copyOf(templateNames);
   }

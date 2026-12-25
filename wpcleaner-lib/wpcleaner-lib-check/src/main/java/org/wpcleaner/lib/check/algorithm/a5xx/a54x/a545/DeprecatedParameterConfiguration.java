@@ -8,10 +8,10 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
+import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
@@ -30,7 +30,6 @@ record DeprecatedParameterConfiguration(
   private static final String FIELD_VALUE = "value";
   private static final String FIELD_NEW_NAME = "new_name";
   private static final String FIELD_NEW_VALUE = "new_value";
-  private static final Pattern PARAMETER_NAMES_SEPARATOR = Pattern.compile(",");
 
   static DeprecatedParameterConfiguration of(
       final CheckAlgorithmConfiguration configuration,
@@ -119,9 +118,7 @@ record DeprecatedParameterConfiguration(
       final PageTitleNormalizer titleNormalizer, final Map<String, List<String>> row) {
     final List<String> parameterNames =
         row.getOrDefault(FIELD_PARAMETERS, List.of()).stream()
-            .flatMap(PARAMETER_NAMES_SEPARATOR::splitAsStream)
-            .map(String::trim)
-            .filter(name -> !name.isEmpty())
+            .flatMap(names -> ConfigurationParser.splitNames(names).stream())
             .toList();
     return Stream.concat(
             row.getOrDefault(FIELD_TEMPLATE, List.of()).stream()

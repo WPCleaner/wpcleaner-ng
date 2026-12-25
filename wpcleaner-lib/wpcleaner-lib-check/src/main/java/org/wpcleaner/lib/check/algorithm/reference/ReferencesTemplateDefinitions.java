@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.reference;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
@@ -17,7 +16,6 @@ import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 
 public record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupArguments) {
 
-  private static final Pattern ARGUMENTS_SEPARATOR = Pattern.compile(",");
   private static final String QUOTE = "\"";
 
   public ReferencesTemplateDefinitions {
@@ -38,17 +36,9 @@ public record ReferencesTemplateDefinitions(Map<PageTitle, List<String>> groupAr
                             groupArguments.putIfAbsent(
                                 title,
                                 elements.size() > 1
-                                    ? splitArguments(elements.get(1))
+                                    ? ConfigurationParser.splitNames(elements.get(1))
                                     : List.of())));
     return new ReferencesTemplateDefinitions(groupArguments);
-  }
-
-  private static List<String> splitArguments(final String arguments) {
-    return ARGUMENTS_SEPARATOR
-        .splitAsStream(arguments)
-        .map(String::trim)
-        .filter(argument -> !argument.isEmpty())
-        .toList();
   }
 
   public boolean isEmpty() {
