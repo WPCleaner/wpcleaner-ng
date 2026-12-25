@@ -802,3 +802,10 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - A configured `center_templates` template is used automatically only if the tag has no attribute and its content no pipe outside links and templates.
 - `<big>` is not reported, like legacy WPCleaner, although the Linter category `obsolete-tag` includes it; the pages of this category are not listed.
 - These differences may appear in the bot comparison.
+
+## 542 – Empty ref tag
+
+- References containing only line breaks or tabs are empty too (legacy: only spaces).
+- The separation with the next or previous reference is removed only when it holds no punctuation and at most one line break (legacy removed the punctuation before the next reference, and paragraph breaks).
+- An empty reference following other references is removed alone or with the separation before it: legacy removed everything since the end of the first reference of the group, including the references in between.
+- These differences may appear in the bot comparison.
