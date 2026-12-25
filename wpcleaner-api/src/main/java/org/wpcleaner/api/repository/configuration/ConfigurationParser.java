@@ -21,6 +21,7 @@ public final class ConfigurationParser {
   private static final String SEPARATOR = "|";
   private static final String ESCAPED_SEPARATOR = "\\|";
   private static final Pattern LINE_SEPARATOR = Pattern.compile("(?<!\\\\)\\|");
+  private static final Pattern NAMES_SEPARATOR = Pattern.compile(",");
 
   private ConfigurationParser() {}
 
@@ -62,6 +63,14 @@ public final class ConfigurationParser {
   public static List<String> splitLine(final String line, final int limit) {
     return Arrays.stream(LINE_SEPARATOR.split(line, limit))
         .map(element -> element.replace(ESCAPED_SEPARATOR, SEPARATOR))
+        .toList();
+  }
+
+  public static List<String> splitNames(final String names) {
+    return NAMES_SEPARATOR
+        .splitAsStream(names)
+        .map(String::trim)
+        .filter(name -> !name.isEmpty())
         .toList();
   }
 

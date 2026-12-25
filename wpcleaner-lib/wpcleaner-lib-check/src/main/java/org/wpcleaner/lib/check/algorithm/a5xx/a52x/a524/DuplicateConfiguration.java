@@ -5,12 +5,11 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a52x.a524;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
+import org.wpcleaner.api.repository.configuration.ConfigurationParser;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
@@ -22,7 +21,6 @@ record DuplicateConfiguration(
   private static final String PARAMETER_IDENTICAL = "identical";
   private static final String PARAMETER_IGNORE = "ignore";
   private static final String FIELD_VALUES = "values";
-  private static final Pattern PARAMETER_NAMES_SEPARATOR = Pattern.compile(",");
 
   DuplicateConfiguration {
     identical = List.copyOf(identical);
@@ -49,9 +47,7 @@ record DuplicateConfiguration(
 
   private static Stream<TemplateParameterValues> splitParameterNames(
       final TemplateParameterValues values) {
-    return Arrays.stream(PARAMETER_NAMES_SEPARATOR.split(values.parameter()))
-        .map(String::trim)
-        .filter(parameter -> !parameter.isEmpty())
+    return ConfigurationParser.splitNames(values.parameter()).stream()
         .map(
             parameter ->
                 new TemplateParameterValues(values.template(), parameter, values.values()));
