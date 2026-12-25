@@ -6,8 +6,10 @@ package org.wpcleaner.lib.check.algorithm.identifier;
  */
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -66,12 +68,14 @@ public final class IdentifierTemplates {
       final List<E> templateIdentifiers,
       final Function<TemplateElement, List<E>> parameterScanner) {
     final List<E> identifiers = new ArrayList<>(templateIdentifiers);
+    final Set<Integer> identifierBegins = new HashSet<>();
+    templateIdentifiers.forEach(identifier -> identifierBegins.add(identifier.begin()));
     for (final TemplateElement template : analysis.getTemplates()) {
-      parameterScanner.apply(template).stream()
-          .filter(
-              identifier ->
-                  identifiers.stream().noneMatch(found -> found.begin() == identifier.begin()))
-          .forEach(identifiers::add);
+      for (final E identifier : parameterScanner.apply(template)) {
+        if (identifierBegins.add(identifier.begin())) {
+          identifiers.add(identifier);
+        }
+      }
     }
     return identifiers;
   }

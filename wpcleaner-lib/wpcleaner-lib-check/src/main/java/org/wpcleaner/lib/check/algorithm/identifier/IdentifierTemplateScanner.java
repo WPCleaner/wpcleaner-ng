@@ -8,7 +8,6 @@ package org.wpcleaner.lib.check.algorithm.identifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import org.wpcleaner.api.analysis.template.TemplateElement;
@@ -46,10 +45,13 @@ public final class IdentifierTemplateScanner<E> {
   }
 
   private boolean hasIdentifierParameter(final TemplateElement template) {
-    return template.parameters().stream()
-        .map(TemplateParameter::name)
-        .filter(Objects::nonNull)
-        .anyMatch(this::isIdentifierParameterName);
+    for (final TemplateParameter parameter : template.parameters()) {
+      final String name = parameter.name();
+      if (name != null && isIdentifierParameterName(name)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private boolean isIdentifierParameterName(final String name) {
