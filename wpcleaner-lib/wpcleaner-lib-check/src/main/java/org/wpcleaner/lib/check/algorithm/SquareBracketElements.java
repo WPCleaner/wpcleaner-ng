@@ -121,9 +121,12 @@ public final class SquareBracketElements {
       final Element link,
       final ElementsByBegin allKnownCurlyBracketElements) {
     final String text = analysis.getText();
+    final int targetEnd = link.end() - LINK_END.length();
+    if (!hasTemplateStartBeforePipe(text, link.begin() + LINK_START.length(), targetEnd)) {
+      return false;
+    }
     final List<Element> knownCurlyBracketElements =
         allKnownCurlyBracketElements.beginningBetween(link.begin() + 1, link.end());
-    final int targetEnd = link.end() - LINK_END.length();
     int index = link.begin() + LINK_START.length();
     while (index < targetEnd && text.charAt(index) != PIPE) {
       final int current = index;
@@ -140,6 +143,12 @@ public final class SquareBracketElements {
       }
     }
     return false;
+  }
+
+  private static boolean hasTemplateStartBeforePipe(
+      final String text, final int targetBegin, final int targetEnd) {
+    final int templateStart = text.indexOf(TEMPLATE_START, targetBegin, targetEnd);
+    return templateStart >= 0 && text.indexOf(PIPE, targetBegin, templateStart) < 0;
   }
 
   private record ElementsByBegin(List<Element> elements, List<Integer> indexesByBegin) {
