@@ -43,8 +43,8 @@ public class CheckAlgorithm537 implements CheckAlgorithm {
       final String text,
       final TitleElement title,
       final List<FormattingElement> unclosedFormattings) {
-    final int contentBegin = title.begin() + title.level();
-    int contentEnd = title.end() - title.level();
+    final int contentBegin = title.contentBegin();
+    int contentEnd = title.contentEnd();
     while (contentEnd > contentBegin && Character.isWhitespace(text.charAt(contentEnd - 1))) {
       contentEnd--;
     }

@@ -54,8 +54,8 @@ public class CheckAlgorithm522 implements CheckAlgorithm {
 
   private static boolean isEmpty(
       final String text, final TitleElement title, final List<Element> invisibleElements) {
-    final int contentEnd = title.end() - title.level();
-    int index = title.begin() + title.level();
+    final int contentEnd = title.contentEnd();
+    int index = title.contentBegin();
     while (index < contentEnd) {
       final Optional<Element> invisibleElement = findElementAt(invisibleElements, index);
       if (invisibleElement.isPresent()) {

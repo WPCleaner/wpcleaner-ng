@@ -112,9 +112,8 @@ public class CheckAlgorithm044 implements CheckAlgorithm {
       final TitleElement title,
       final FormattingElement bold,
       final List<CompleteTagElement> extensionTags) {
-    final int contentBegin =
-        SkippedCharacters.WHITESPACE.forward(text, title.begin() + title.level());
-    int contentEnd = SkippedCharacters.WHITESPACE.backward(text, title.end() - title.level());
+    final int contentBegin = SkippedCharacters.WHITESPACE.forward(text, title.contentBegin());
+    int contentEnd = SkippedCharacters.WHITESPACE.backward(text, title.contentEnd());
     boolean tagFound = true;
     while (tagFound) {
       final int currentEnd = contentEnd;

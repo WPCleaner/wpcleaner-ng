@@ -7,4 +7,13 @@ package org.wpcleaner.api.analysis.title;
 
 import org.wpcleaner.api.analysis.Element;
 
-public record TitleElement(int begin, int end, int level, String title) implements Element {}
+public record TitleElement(int begin, int end, int level, String title) implements Element {
+
+  public int contentBegin() {
+    return begin + level;
+  }
+
+  public int contentEnd() {
+    return end - level;
+  }
+}

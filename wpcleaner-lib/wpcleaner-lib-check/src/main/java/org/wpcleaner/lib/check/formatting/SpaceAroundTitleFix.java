@@ -46,10 +46,9 @@ public class SpaceAroundTitleFix implements FormattingFix {
   }
 
   private static boolean isSimpleTitle(final String text, final TitleElement title) {
-    final int level = title.level();
-    return title.begin() + 2 * level < title.end()
-        && text.charAt(title.begin() + level) != EQUAL
-        && text.charAt(title.end() - level - 1) != EQUAL
+    return title.contentBegin() < title.contentEnd()
+        && text.charAt(title.contentBegin()) != EQUAL
+        && text.charAt(title.contentEnd() - 1) != EQUAL
         && isNothingAfter(text, title.end());
   }
 
@@ -64,7 +63,7 @@ public class SpaceAroundTitleFix implements FormattingFix {
   private static Optional<TextChange> fix(
       final String text, final TitleElement title, final CountOption option) {
     final int level = title.level();
-    final String value = text.substring(title.begin() + level, title.end() - level);
+    final String value = text.substring(title.contentBegin(), title.contentEnd());
     final int spacesBefore = countSpacesBefore(value);
     if (spacesBefore == value.length()) {
       return Optional.empty();

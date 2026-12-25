@@ -224,4 +224,19 @@ class PageAnalysisTitleTest {
                 List.of(new TemplateParameter(4, 9, "", "a=\n")),
                 List.of()));
   }
+
+  @DisplayName("should give the bounds of the title content, between the equal signs of its level")
+  @Test
+  void analyzeTitleContentBounds() {
+    // GIVEN
+    final String text = "=== Title ==\n== Other == <!-- c -->";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTitles())
+        .extracting(TitleElement::contentBegin, TitleElement::contentEnd)
+        .containsExactly(Assertions.tuple(2, 10), Assertions.tuple(15, 22));
+  }
 }
