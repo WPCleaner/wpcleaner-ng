@@ -70,6 +70,20 @@ around it: fixing the analysis is usually a separate step.
   Name parameters like the legacy ones; in YAML, template names and group names are separate
   parameters (e.g. `ignore_templates` and `ignore_groups`), without the legacy `+` prefix.
 - General WPCleaner parameters come from `WPCleanerConfigurationRepository` (`WPCleanerParameter`).
+- Performance: `analyze` runs on every page of a dump (millions of pages), so keep the work per page small:
+  - build what depends only on the wiki (parsed parameters, normalized template titles, compiled patterns,
+    helper objects) once per wiki with a `WikiCacheKey` and `WikiCacheRepository.getCached`
+    (e.g. `CheckAlgorithm544`, `GeneralAbbreviations`); normalize titles with
+    `NamespaceRepository.getTitleNormalizer(wiki)`, not with the page analysis;
+  - compute what several algorithms need from the same text once with a `PageAnalysisCacheKey` and
+    `PageAnalysis.getCached`, in a shared helper (e.g. `SquareBracketElements`, `TextExclusions`);
+    `PageAnalysisCacheKey.keptForOtherTexts` is only for information about the page that doesn't depend
+    on its text, e.g. fetched from the wiki (`MissingTemplates` for 508, `RedirectsToPage` for 515);
+  - return early when the page has none of the elements the algorithm needs (no templates, no references),
+    before reading the configuration;
+  - avoid scanning all the elements of the page for each candidate: use the sorted order of elements
+    (binary search, one pass with a running maximum) or check a cheap condition first (the character at the
+    position) before a stream over all tags.
 - Follow `CLAUDE.md`: no `var`, `final`, records, no comments, private by default.
 
 ## 5. Test
@@ -92,6 +106,8 @@ test class. Every change must make a test fail.
   entries in `wpcleaner-translations/src/main/resources/fr.po` (fuzzy guesses are often wrong).
 - `./gradlew -q spotlessApply`, then `./gradlew -q build --continue :wpcleaner-api:pmdApiTest`.
 - PMD must pass without suppressions: when coupling exceeds 20, extract a component.
+- When a bot performance profile (`bot-performance-analysis` skill) shows the algorithm among the top
+  ones, check it against the performance points of step 4 first.
 - Add the error number to the Check Wiki errors line of the next release notes (see `CLAUDE.md`).
 - Add a section for the error to `wpcleaner-lib/wpcleaner-lib-check/legacy-differences.md` listing the intended differences
   with legacy WPCleaner and Check Wiki (design choices, legacy bugs not reproduced, features not ported);
