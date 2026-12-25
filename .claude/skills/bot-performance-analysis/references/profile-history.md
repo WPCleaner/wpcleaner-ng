@@ -86,3 +86,24 @@ Percentages of detector CPU come from JFR execution samples of the detector thre
   `toStrings` 0.4%, `hasInvalidCharacters` 0.3%), 003 2.2%, 060 1.7%.
 - Re-check alone (`recheck`, 60 s): request thread network 79.8%, throttle sleeps 16.2%, rest 4.1%;
   analysis thread 99% page analysis when busy → network-bound.
+
+## 2026-12-25 – 22nd run, after #500, without 541
+
+- On AC, ~2.8 GHz, but up to 100 °C during the content files. Content files ~16 min (38% read after 6 min).
+- Content files: detectors ~56% each, 4 bzip2 ~90% each, readers ~16% each, re-check analysis 52%
+  → decompression-bound.
+- Detector CPU (`detectors`, 90 s): shared analysis 46.8% (WikiContainer 26.2%, getCached 12.4%,
+  Preprocessor 8.2%); getCached: `IsbnTextScanner` 3.8%, `SquareBracketElements` 2.1%, `TextBrowser$Cursor` 1.1%.
+  #500 confirmed: 067 4.9% → 1.3%, 539 3.5% → 1.3%, 544 2.2% → 0.2%, `ReferenceGrouper` 4.7% → 1.3%
+  (`findGroupingTag` 1.2% → 0.04%, the rest mostly `ReferencesLists.of` 0.7%). Same shared work for a
+  larger share → detector CPU per page ~9% lower (inferred: 42.7 / 46.8).
+- Top algorithms: 010 2.7% (`TitleTemplateLinks.findLink`, `SingleBrackets.removeUnpaired`), 060 2.0%
+  (`ParameterScanner.findUnmatchedClosingBracket`), 016 2.0% (`analyzeArea`), 046 1.9%, 056 1.8% (`findArrow`),
+  102 1.6%, 063 1.5%, 064 1.4%, 520 1.4%.
+- `ReferencesTemplates.findTemplates` 2.1% (regular expressions on every template; 067 0.65%, 003 0.57%,
+  078 0.40%), plus 111 0.47% with its configuration parsed per page (`getFieldValues` 0.43%),
+  then cached per wiki.
+- `java.util.stream` frames on top of 24.4% of the samples.
+- Run ~32 min: content files ~16.7 min, re-check ~15 min after them (run 21: ~35 min, re-check ~17 min).
+- Re-check (`recheck`, 60 s): request thread network 91.1%, throttle sleeps 7.2% → network-bound;
+  analysis thread 99.5% of its CPU in the page analysis.

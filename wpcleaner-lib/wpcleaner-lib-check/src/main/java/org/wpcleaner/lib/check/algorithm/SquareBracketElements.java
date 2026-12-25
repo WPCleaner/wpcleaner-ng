@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisCacheKey;
@@ -108,12 +109,14 @@ public final class SquareBracketElements {
       final PageAnalysis analysis, final Element link, final ElementsByBegin curlyBracketElements) {
     final String text = analysis.getText();
     final int targetBegin = link.begin() + LINK_START.length();
-    return curlyBracketElements
-        .firstBeginningBetween(targetBegin, link.end())
-        .filter(first -> text.indexOf(PIPE, targetBegin, first.begin()) < 0)
-        .filter(
-            first -> first.begin() != targetBegin || first.end() != link.end() - LINK_END.length())
-        .isPresent();
+    return hasTemplateStartBeforePipe(text, targetBegin, link.end() - LINK_END.length())
+        && curlyBracketElements
+            .firstBeginningBetween(targetBegin, link.end())
+            .filter(first -> text.indexOf(PIPE, targetBegin, first.begin()) < 0)
+            .filter(
+                first ->
+                    first.begin() != targetBegin || first.end() != link.end() - LINK_END.length())
+            .isPresent();
   }
 
   private static boolean hasUnknownTemplateStartInTarget(
@@ -121,9 +124,12 @@ public final class SquareBracketElements {
       final Element link,
       final ElementsByBegin allKnownCurlyBracketElements) {
     final String text = analysis.getText();
+    final int targetEnd = link.end() - LINK_END.length();
+    if (!hasTemplateStartBeforePipe(text, link.begin() + LINK_START.length(), targetEnd)) {
+      return false;
+    }
     final List<Element> knownCurlyBracketElements =
         allKnownCurlyBracketElements.beginningBetween(link.begin() + 1, link.end());
-    final int targetEnd = link.end() - LINK_END.length();
     int index = link.begin() + LINK_START.length();
     while (index < targetEnd && text.charAt(index) != PIPE) {
       final int current = index;
@@ -142,41 +148,62 @@ public final class SquareBracketElements {
     return false;
   }
 
-  private record ElementsByBegin(List<Element> elements, List<Integer> indexesByBegin) {
+  private static boolean hasTemplateStartBeforePipe(
+      final String text, final int targetBegin, final int targetEnd) {
+    final int templateStart = text.indexOf(TEMPLATE_START, targetBegin, targetEnd);
+    return templateStart >= 0 && text.indexOf(PIPE, targetBegin, templateStart) < 0;
+  }
+
+  private static final class ElementsByBegin {
+
+    private final List<Element> elements;
+    private @Nullable List<Integer> cachedIndexesByBegin;
+
+    private ElementsByBegin(final List<Element> elements) {
+      this.elements = elements;
+    }
 
     static ElementsByBegin of(final List<Element> elements) {
-      return new ElementsByBegin(
-          elements,
-          IntStream.range(0, elements.size())
-              .boxed()
-              .sorted(Comparator.comparing(elements::get, Element.COMPARATOR))
-              .toList());
+      return new ElementsByBegin(elements);
+    }
+
+    private List<Integer> indexesByBegin() {
+      List<Integer> indexesByBegin = cachedIndexesByBegin;
+      if (indexesByBegin == null) {
+        indexesByBegin =
+            IntStream.range(0, elements.size())
+                .boxed()
+                .sorted(Comparator.comparing(elements::get, Element.COMPARATOR))
+                .toList();
+        cachedIndexesByBegin = indexesByBegin;
+      }
+      return indexesByBegin;
     }
 
     Optional<Element> firstBeginningBetween(final int begin, final int end) {
       final int position = firstPositionBeginningAtOrAfter(begin);
       return Optional.of(position)
-          .filter(found -> found < indexesByBegin.size())
+          .filter(found -> found < indexesByBegin().size())
           .map(this::elementAt)
           .filter(element -> element.begin() < end);
     }
 
     List<Element> beginningBetween(final int begin, final int end) {
-      return IntStream.range(firstPositionBeginningAtOrAfter(begin), indexesByBegin.size())
+      return IntStream.range(firstPositionBeginningAtOrAfter(begin), indexesByBegin().size())
           .takeWhile(position -> elementAt(position).begin() < end)
-          .map(indexesByBegin::get)
+          .map(indexesByBegin()::get)
           .sorted()
           .mapToObj(elements::get)
           .toList();
     }
 
     private Element elementAt(final int position) {
-      return elements.get(indexesByBegin.get(position));
+      return elements.get(indexesByBegin().get(position));
     }
 
     private int firstPositionBeginningAtOrAfter(final int begin) {
       int low = 0;
-      int high = indexesByBegin.size();
+      int high = indexesByBegin().size();
       while (low < high) {
         final int middle = (low + high) >>> 1;
         if (elementAt(middle).begin() < begin) {

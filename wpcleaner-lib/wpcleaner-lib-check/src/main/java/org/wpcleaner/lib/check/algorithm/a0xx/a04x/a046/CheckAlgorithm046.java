@@ -14,10 +14,10 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.ConfiguredTitleTemplates;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 import org.wpcleaner.lib.check.algorithm.TitleTemplateLinks;
-import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 
 @Component
 public class CheckAlgorithm046 implements CheckAlgorithm {
@@ -26,10 +26,10 @@ public class CheckAlgorithm046 implements CheckAlgorithm {
   static final String LINK_START = "[[";
   static final String LINK_END = "]]";
 
-  private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final ConfiguredTitleTemplates configuredTitleTemplates;
 
-  public CheckAlgorithm046(final CheckWikiConfigurationRepository checkWikiRepository) {
-    this.checkWikiRepository = checkWikiRepository;
+  public CheckAlgorithm046(final ConfiguredTitleTemplates configuredTitleTemplates) {
+    this.configuredTitleTemplates = configuredTitleTemplates;
   }
 
   @Override
@@ -44,8 +44,7 @@ public class CheckAlgorithm046 implements CheckAlgorithm {
         ClosingBrackets.of(analysis, findIgnoredAreas(analysis));
     final TitleTemplateLinks titleTemplateLinks =
         TitleTemplateLinks.of(
-            analysis,
-            checkWikiRepository.getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER));
+            analysis, configuredTitleTemplates.of(analysis.getWiki(), ALGORITHM_NUMBER));
     final List<CheckError> errors = new ArrayList<>();
     int index = text.indexOf(LINK_END);
     while (index >= 0) {

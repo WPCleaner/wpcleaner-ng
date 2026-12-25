@@ -16,8 +16,13 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
+import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.analysis.template.TemplateParameter;
+import org.wpcleaner.api.repository.cache.WikiCacheKey;
+import org.wpcleaner.api.repository.cache.WikiCacheRepository;
+import org.wpcleaner.api.repository.namespace.NamespaceRepository;
+import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -35,9 +40,18 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
   private static final char CLOSING_BRACKET = ']';
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
+  private final WikiCacheRepository wikiCacheRepository;
+  private final NamespaceRepository namespaceRepository;
+  private final WikiCacheKey<IgnoredParameters> cachedIgnoredParameters =
+      new WikiCacheKey<>(this::createIgnoredParameters);
 
-  public CheckAlgorithm060(final CheckWikiConfigurationRepository checkWikiRepository) {
+  public CheckAlgorithm060(
+      final CheckWikiConfigurationRepository checkWikiRepository,
+      final WikiCacheRepository wikiCacheRepository,
+      final NamespaceRepository namespaceRepository) {
     this.checkWikiRepository = checkWikiRepository;
+    this.wikiCacheRepository = wikiCacheRepository;
+    this.namespaceRepository = namespaceRepository;
   }
 
   @Override
@@ -47,19 +61,8 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
-    final TemplateParameters ignored =
-        checkWikiRepository
-            .getAlgorithmConfiguration(analysis.getWiki(), ALGORITHM_NUMBER)
-            .getTemplateParameters(PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_PARAMETERS);
-    final Set<PageTitle> ignoredTemplates = analysis.normalizeTemplateTitles(ignored.templates());
-    final Map<PageTitle, Set<String>> ignoredParameters = new HashMap<>();
-    ignored
-        .parameters()
-        .forEach(
-            (name, names) ->
-                analysis
-                    .normalizeTemplateTitle(name)
-                    .ifPresent(title -> ignoredParameters.put(title, names)));
+    final IgnoredParameters ignored =
+        wikiCacheRepository.getCached(analysis.getWiki(), cachedIgnoredParameters);
     final ParameterScanner scanner =
         new ParameterScanner(
             analysis.getText(),
@@ -70,15 +73,33 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
                         TemplateElement::begin, TemplateElement::end, Math::max)));
     final List<CheckError> errors = new ArrayList<>();
     analysis.getTemplates().stream()
-        .filter(template -> !ignoredTemplates.contains(template.title()))
+        .filter(template -> !ignored.templates().contains(template.title()))
         .forEach(
             template ->
                 errors.addAll(
                     analyzeTemplate(
                         template,
-                        ignoredParameters.getOrDefault(template.title(), Set.of()),
+                        ignored.parameters().getOrDefault(template.title(), Set.of()),
                         scanner)));
     return errors.stream().sorted(Comparator.comparingInt(CheckError::begin)).toList();
+  }
+
+  private IgnoredParameters createIgnoredParameters(final WikiDefinition wiki) {
+    final TemplateParameters ignored =
+        checkWikiRepository
+            .getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER)
+            .getTemplateParameters(PARAMETER_IGNORE_TEMPLATES, PARAMETER_IGNORE_PARAMETERS);
+    final PageTitleNormalizer titleNormalizer = namespaceRepository.getTitleNormalizer(wiki);
+    final Map<PageTitle, Set<String>> ignoredParameters = new HashMap<>();
+    ignored
+        .parameters()
+        .forEach(
+            (name, names) ->
+                titleNormalizer
+                    .normalizeTemplateTitle(name)
+                    .ifPresent(title -> ignoredParameters.put(title, names)));
+    return new IgnoredParameters(
+        titleNormalizer.normalizeTemplateTitles(ignored.templates()), ignoredParameters);
   }
 
   private static List<CheckError> analyzeTemplate(
@@ -93,11 +114,24 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
         position++;
       }
       final String name = parameterName == null ? Integer.toString(position) : parameterName;
-      if (!ignoredParameters.contains(name)) {
+      if (!ignoredParameters.contains(name) && containsClosingBracket(parameter)) {
         scanner.findUnmatchedClosingBracket(parameter).ifPresent(errors::add);
       }
     }
     return errors;
+  }
+
+  private static boolean containsClosingBracket(final TemplateParameter parameter) {
+    return parameter.value().indexOf(CLOSING_BRACKET) >= 0;
+  }
+
+  private record IgnoredParameters(
+      Set<PageTitle> templates, Map<PageTitle, Set<String>> parameters) {
+
+    IgnoredParameters {
+      templates = Set.copyOf(templates);
+      parameters = Map.copyOf(parameters);
+    }
   }
 
   private record ParameterScanner(

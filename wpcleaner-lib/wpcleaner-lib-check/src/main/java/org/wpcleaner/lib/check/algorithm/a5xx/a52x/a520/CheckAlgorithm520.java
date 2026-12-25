@@ -5,20 +5,20 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a52x.a520;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.NextCharacterFinder;
 
 @Component
 public class CheckAlgorithm520 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 520;
-  private static final Set<Character> WEIRD_CHARACTERS = Set.of('☃', '♙');
+  private static final String WEIRD_CHARACTERS = "☃♙";
 
   @Override
   public int number() {
@@ -31,10 +31,14 @@ public class CheckAlgorithm520 implements CheckAlgorithm {
       return List.of();
     }
     final String text = analysis.getText();
-    return IntStream.range(0, text.length())
-        .filter(index -> WEIRD_CHARACTERS.contains(text.charAt(index)))
-        .mapToObj(CheckAlgorithm520::createError)
-        .toList();
+    final NextCharacterFinder weirdCharacters = new NextCharacterFinder(text, WEIRD_CHARACTERS);
+    final List<CheckError> errors = new ArrayList<>();
+    for (int index = weirdCharacters.next(0);
+        index < text.length();
+        index = weirdCharacters.next(index + 1)) {
+      errors.add(createError(index));
+    }
+    return errors;
   }
 
   private static CheckError createError(final int index) {

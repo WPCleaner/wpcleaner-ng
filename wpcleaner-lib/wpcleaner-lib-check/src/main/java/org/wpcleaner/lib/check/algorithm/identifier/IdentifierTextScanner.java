@@ -21,7 +21,7 @@ public final class IdentifierTextScanner<E extends IdentifierElement> {
   private final PageAnalysis analysis;
   private final String text;
   private final IdentifierTextSyntax syntax;
-  private final IdentifierTextAreas areas;
+  private @Nullable IdentifierTextAreas cachedAreas;
   private final List<IgnoredIdentifierTemplate> ignoredIncorrectTemplates;
   private final Function<IdentifierTextMatch, E> elementFactory;
   private final List<E> identifiers;
@@ -35,33 +35,50 @@ public final class IdentifierTextScanner<E extends IdentifierElement> {
     this.analysis = analysis;
     this.text = analysis.getText();
     this.syntax = syntax;
-    this.areas = new IdentifierTextAreas(analysis);
     this.ignoredIncorrectTemplates = List.copyOf(ignoredIncorrectTemplates);
     this.elementFactory = elementFactory;
     this.identifiers = new ArrayList<>(templateIdentifiers);
   }
 
   public List<E> scan() {
-    final NextCharacterFinder candidates =
-        new NextCharacterFinder(
-            text,
-            IdentifierTextAreas.SKIPPED_AREA_FIRST_CHARACTERS + syntax.prefixFirstCharacters());
-    int index = candidates.next(0);
-    while (index < text.length() - 1) {
-      index = candidates.next(scanAt(index));
+    final NextCharacterFinder skippedAreaCandidates =
+        new NextCharacterFinder(text, IdentifierTextAreas.SKIPPED_AREA_FIRST_CHARACTERS);
+    final NextCharacterFinder prefixCandidates =
+        new NextCharacterFinder(text, syntax.prefixFirstCharacters());
+    int index = 0;
+    int prefixBegin = findNextPrefixBegin(prefixCandidates, index);
+    while (prefixBegin < text.length() - 1) {
+      final int skippedAreaBegin = skippedAreaCandidates.next(index);
+      index =
+          skippedAreaBegin < prefixBegin
+              ? areas().findSkippedEnd(skippedAreaBegin).orElse(skippedAreaBegin + 1)
+              : scanAt(prefixBegin);
+      if (prefixBegin < index) {
+        prefixBegin = findNextPrefixBegin(prefixCandidates, index);
+      }
     }
     return List.copyOf(identifiers);
   }
 
+  private int findNextPrefixBegin(final NextCharacterFinder prefixCandidates, final int from) {
+    int candidate = prefixCandidates.next(from);
+    while (candidate < text.length() && findPrefix(candidate).isEmpty()) {
+      candidate = prefixCandidates.next(candidate + 1);
+    }
+    return candidate;
+  }
+
   private int scanAt(final int index) {
-    final Optional<Integer> skippedEnd = areas.findSkippedEnd(index);
-    if (skippedEnd.isPresent()) {
-      return skippedEnd.get();
-    }
-    if (!syntax.isPrefixFirstCharacter(text.charAt(index))) {
-      return index + 1;
-    }
     return findPrefix(index).map(prefix -> scanPrefix(index, prefix)).orElse(index + 1);
+  }
+
+  private IdentifierTextAreas areas() {
+    IdentifierTextAreas areas = cachedAreas;
+    if (areas == null) {
+      areas = new IdentifierTextAreas(analysis);
+      cachedAreas = areas;
+    }
+    return areas;
   }
 
   private Optional<Prefix> findPrefix(final int index) {
@@ -82,7 +99,7 @@ public final class IdentifierTextScanner<E extends IdentifierElement> {
             identifier -> identifier.begin() <= prefixBegin && prefixBegin < identifier.end())) {
       return prefixBegin + 1;
     }
-    final Optional<Integer> nameEnd = areas.findSkippedNameEnd(prefixBegin);
+    final Optional<Integer> nameEnd = areas().findSkippedNameEnd(prefixBegin);
     if (nameEnd.isPresent()) {
       return nameEnd.get();
     }
