@@ -107,3 +107,28 @@ Percentages of detector CPU come from JFR execution samples of the detector thre
 - Run ~32 min: content files ~16.7 min, re-check ~15 min after them (run 21: ~35 min, re-check ~17 min).
 - Re-check (`recheck`, 60 s): request thread network 91.1%, throttle sleeps 7.2% → network-bound;
   analysis thread 99.5% of its CPU in the page analysis.
+
+## 2026-12-25 – 23rd run, after #501
+
+- On AC, ~2.9–3.1 GHz, 86 °C at the start then up to 99 °C during the content files. Content files ~15 min
+  (33% read after 5 min).
+- Run ~24 min: content files ~15 min, re-check ~8–9 min (541 no longer enabled: fewer pages to re-check
+  than the 21st run, ~17 min).
+- Content files: detectors ~53% each, 4 bzip2 ~90% each, readers ~16% each, re-check analysis 59%
+  → decompression-bound.
+- Detector CPU (`detectors`, 90 s): shared analysis 49.3% (WikiContainer 29.2%, getCached 11.0%,
+  Preprocessor 9.1%); getCached: `IsbnTextScanner` 4.0%, `TextBrowser$Cursor` 1.4%,
+  `IdentifierTemplateScanner` 0.9%, `SquareBracketElements` 0.5%. Detector CPU per page ~5% lower
+  (inferred: 46.8 / 49.3).
+- #501 confirmed (inclusive): 010 5.7% → 1.95%, 016 2.0% → 0.5%, 046 1.9% → 1.15%, 056 1.8% → 0.9%,
+  060 2.0% → 0.9%, 111 1.2% → 0.55%, 520 1.4% → 0.03%, `SquareBracketElements.findElements` 2.9% → 0.5%,
+  `TitleTemplateLinks.of` 1.85% → 0.3%, `ReferencesTemplates.findTemplates` 1.7% → 1.3%,
+  `IdentifierTextScanner.scan` 1.9% → 1.3% (left: `findNextPrefixBegin` 1.1%, one stop per p/i letter;
+  benchmarks of other searches on real texts were not faster).
+- Regression: `IdentifierTemplates.scan` 1.9% → 2.5%: `groupingBy` by title rebuilt on each call (0.6%),
+  `hasIdentifierParameter` streams over every template (1.3%) → branch `improve-identifier-performance`.
+- Top algorithms: 064 1.6%, 090 1.5%, 539 1.5%, 063 1.4%, 010 1.4%, 069 1.3%, 058 1.3%,
+  036 1.3% (`findAliases` 1.0%), 102 1.3%, 067 1.3%, 059 1.3%.
+- `java.util.stream` frames on top of 27.3% of the samples.
+- Re-check (`recheck`, 60 s): request thread network 67.0%, throttle sleeps 28.0% → network-bound;
+  analysis thread ~50% busy, 99.3% of its CPU in the page analysis.
