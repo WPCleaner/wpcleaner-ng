@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.internallink.InternalLinkElement;
+import org.wpcleaner.api.analysis.title.TitleElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -25,10 +26,26 @@ public class CheckAlgorithm503 implements CheckAlgorithm {
 
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
+    final List<TitleElement> titles = analysis.getTitles();
     return analysis.getInternalLinks().stream()
-        .filter(link -> link.isInsideOne(analysis.getTitles()))
+        .filter(link -> isInsideTitle(link, titles))
         .map(CheckAlgorithm503::createError)
         .toList();
+  }
+
+  private static boolean isInsideTitle(
+      final InternalLinkElement link, final List<TitleElement> titles) {
+    int low = 0;
+    int high = titles.size();
+    while (low < high) {
+      final int middle = (low + high) >>> 1;
+      if (titles.get(middle).begin() <= link.begin()) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    return low > 0 && link.isInside(titles.get(low - 1));
   }
 
   private static CheckError createError(final InternalLinkElement link) {
