@@ -117,6 +117,13 @@
     <exclude name="AssignmentInOperand"/>
     <!-- Excluded for re-definition -->
     <exclude name="AvoidFieldNameMatchingMethodName"/>
+    <exclude name="OverrideBothEqualsAndHashcode"/>
+  </rule>
+  <rule ref="category/java/errorprone.xml/OverrideBothEqualsAndHashcode">
+    <properties>
+      <!-- Records generate equals() consistently with a hashCode() based on some of their components -->
+      <property name="violationSuppressXPath" value="self::MethodDeclaration[@Name = 'hashCode'][parent::RecordBody]"/>
+    </properties>
   </rule>
   <rule ref="category/java/errorprone.xml/AvoidFieldNameMatchingMethodName">
     <properties>
