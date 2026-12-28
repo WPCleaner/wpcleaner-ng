@@ -13,7 +13,6 @@ import org.wpcleaner.lib.check.Replacement;
 
 record LabelledLink(int begin, int end, String label, int labelEnd, Kind kind, String target) {
 
-  private static final int EXTERNAL_LINK_CLOSING_LENGTH = 1;
   private static final int WIKI_LINK_CLOSING_LENGTH = 2;
 
   enum Kind {
@@ -36,12 +35,7 @@ record LabelledLink(int begin, int end, String label, int labelEnd, Kind kind, S
         .map(
             label ->
                 new LabelledLink(
-                    link.begin(),
-                    link.end(),
-                    label,
-                    link.end() - EXTERNAL_LINK_CLOSING_LENGTH,
-                    Kind.EXTERNAL,
-                    link.target()));
+                    link.begin(), link.end(), label, link.textEnd(), Kind.EXTERNAL, link.target()));
   }
 
   static Optional<LabelledLink> of(final InterwikiLinkElement link) {

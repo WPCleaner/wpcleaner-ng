@@ -28,7 +28,6 @@ final class NowikiSuggestions {
   private static final String PUNCTUATION = ",.;:!?()\"-\u2013\u2014";
   private static final String SAFE_FOLLOWERS = SPACES + PUNCTUATION + "'\n|<";
   private static final String EXTRACTABLE_LAST_CHARACTERS = SPACES + "-\u2013\u2014,:!?(";
-  private static final int LINK_END_LENGTH = 2;
 
   private final PageAnalysis analysis;
   private final SeparationRules rules;
@@ -106,7 +105,7 @@ final class NowikiSuggestions {
     final char lastCharacter = lastCharacterInLink();
     if (SPACES.indexOf(lastCharacter) >= 0) {
       final String source = linkSource();
-      final int lastIndex = source.length() - LINK_END_LENGTH - 1;
+      final int lastIndex = link.textEnd() - link.begin() - 1;
       add(source.substring(0, lastIndex) + source.substring(lastIndex + 1) + SPACE + suffix, true);
     } else {
       add(linkSource() + SPACE + suffix, isSeparateWord(lastCharacter));

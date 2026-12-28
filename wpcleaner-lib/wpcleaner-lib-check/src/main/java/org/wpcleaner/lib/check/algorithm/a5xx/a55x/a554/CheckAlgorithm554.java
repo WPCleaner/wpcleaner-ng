@@ -34,13 +34,9 @@ public class CheckAlgorithm554 implements CheckAlgorithm {
       return List.of();
     }
     return analysis.getClosedTags(WikiTagType.NOWIKI).stream()
-        .filter(nowiki -> galleries.stream().anyMatch(gallery -> contains(gallery, nowiki)))
+        .filter(nowiki -> nowiki.isInsideOne(galleries))
         .map(nowiki -> createError(analysis, nowiki))
         .toList();
-  }
-
-  private static boolean contains(final GalleryElement gallery, final ClosedTagElement nowiki) {
-    return nowiki.begin() >= gallery.begin() && nowiki.end() <= gallery.end();
   }
 
   private static CheckError createError(

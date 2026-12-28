@@ -7,17 +7,13 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a55x.a552;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.pagetitle.PageTitle;
-import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.repository.cache.WikiCacheKey;
 import org.wpcleaner.api.repository.cache.WikiCacheRepository;
-import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.lib.check.CheckAlgorithm;
@@ -101,14 +97,12 @@ public class CheckAlgorithm552 implements CheckAlgorithm {
   }
 
   private Set<PageTitle> createIgnoredTemplates(final WikiDefinition wiki) {
-    final PageTitleNormalizer normalizer = namespaceRepository.getTitleNormalizer(wiki);
-    return checkWikiRepository
-        .getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER)
-        .getStrings(PARAMETER_IGNORE_TEMPLATES)
-        .stream()
-        .map(name -> normalizer.normalize(name, CommonNamespaces.TEMPLATE.id))
-        .flatMap(Optional::stream)
-        .collect(Collectors.toUnmodifiableSet());
+    return namespaceRepository
+        .getTitleNormalizer(wiki)
+        .normalizeTemplateTitles(
+            checkWikiRepository
+                .getAlgorithmConfiguration(wiki, ALGORITHM_NUMBER)
+                .getStrings(PARAMETER_IGNORE_TEMPLATES));
   }
 
   private static CheckError createError(final String text, final Transclusion transclusion) {

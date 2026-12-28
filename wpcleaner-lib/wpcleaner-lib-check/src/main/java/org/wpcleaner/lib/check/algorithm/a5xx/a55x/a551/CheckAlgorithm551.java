@@ -14,6 +14,7 @@ import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
+import org.wpcleaner.lib.check.algorithm.tag.ApostropheFormatting;
 import org.wpcleaner.lib.check.algorithm.tag.NowikiTags;
 
 @Component
@@ -21,7 +22,8 @@ public class CheckAlgorithm551 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 551;
   private static final Pattern FORMATTING_ONLY_LINE =
-      Pattern.compile("(?md)^ *+(?:(?:" + NowikiTags.REGEX + "|" + Apostrophes.REGEX + ") *+)++$");
+      Pattern.compile(
+          "(?md)^ *+(?:(?:" + NowikiTags.REGEX + "|" + ApostropheFormatting.REGEX + ") *+)++$");
 
   @Override
   public int number() {
