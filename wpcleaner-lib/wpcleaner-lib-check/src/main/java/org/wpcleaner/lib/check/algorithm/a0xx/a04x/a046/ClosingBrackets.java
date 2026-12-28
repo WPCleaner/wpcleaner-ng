@@ -25,7 +25,6 @@ record ClosingBrackets(
     IgnoredAreas ignoredAreas,
     List<Element> squareBracketElements,
     Set<Integer> squareBracketEnds,
-    Set<Integer> squareBracketBegins,
     List<CompleteTagElement> galleries,
     List<CompleteTagElement> references) {
 
@@ -40,7 +39,6 @@ record ClosingBrackets(
   ClosingBrackets {
     squareBracketElements = List.copyOf(squareBracketElements);
     squareBracketEnds = Set.copyOf(squareBracketEnds);
-    squareBracketBegins = Set.copyOf(squareBracketBegins);
     galleries = List.copyOf(galleries);
     references = List.copyOf(references);
   }
@@ -52,7 +50,6 @@ record ClosingBrackets(
         ignoredAreas,
         squareBracketElements,
         squareBracketElements.stream().map(Element::end).collect(Collectors.toSet()),
-        squareBracketElements.stream().map(Element::begin).collect(Collectors.toSet()),
         findCompleteTags(analysis, WikiTagType.GALLERY),
         findCompleteTags(analysis, WikiTagType.REF));
   }
@@ -211,6 +208,8 @@ record ClosingBrackets(
 
   private boolean hasUnmatchedOpeningBracketsBefore(final int limit) {
     final String text = analysis.getText();
+    final Set<Integer> squareBracketBegins =
+        squareBracketElements.stream().map(Element::begin).collect(Collectors.toSet());
     int index = text.indexOf(CheckAlgorithm046.LINK_START);
     while (index >= 0 && index < limit) {
       if (!squareBracketBegins.contains(index) && !ignoredAreas.contains(index)) {
