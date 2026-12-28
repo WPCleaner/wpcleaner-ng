@@ -17,7 +17,6 @@ import org.wpcleaner.api.analysis.template.TemplateBuilder;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.api.repository.cache.WikiCacheKey;
 import org.wpcleaner.api.repository.cache.WikiCacheRepository;
-import org.wpcleaner.api.repository.namespace.Namespace;
 import org.wpcleaner.api.repository.namespace.NamespaceRepository;
 import org.wpcleaner.api.utils.GT;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
@@ -26,6 +25,7 @@ import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.ExternalView;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.Suggestion;
+import org.wpcleaner.lib.check.algorithm.link.TitleViews;
 import org.wpcleaner.lib.check.configuration.CheckWikiConfigurationRepository;
 import org.wpcleaner.lib.check.configuration.TemplateGroups;
 
@@ -116,12 +116,6 @@ public class CheckAlgorithm544 implements CheckAlgorithm {
   }
 
   private static ExternalView viewTemplate(final PageAnalysis analysis, final PageTitle title) {
-    final String prefix =
-        analysis
-            .getNamespace(title.namespace())
-            .map(Namespace::canonical)
-            .map(namespace -> namespace + ":")
-            .orElse("");
-    return ExternalView.externalViewer(analysis.getWiki().pageUrl(prefix + title.text()));
+    return ExternalView.externalViewer(TitleViews.url(analysis, title));
   }
 }
