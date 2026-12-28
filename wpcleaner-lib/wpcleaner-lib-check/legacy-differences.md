@@ -891,3 +891,13 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - `{{!}}}` is not reported as a table end even when spaces precede it on its line.
 - No automatic fix, as in legacy.
 - These differences may appear in the bot comparison.
+
+## 553 – nowiki tag after internal link
+
+- An empty `<nowiki></nowiki>` pair is reported like `<nowiki/>`, legacy only reported the self-closing tag.
+- The error ends with the letters following the tag, legacy also took the next character, and its suggestions separating or shortening the link then removed it.
+- Accents are ignored by removing diacritics when comparing a link text with its target, legacy used a per-wiki list of characters.
+- Redirects aren't followed when deciding if the new text can be linked automatically.
+- A link inside an external link without closing bracket gets no special treatment for automatic fixes.
+- Suggestions giving the same text are offered once.
+- These differences may appear in the bot comparison.
