@@ -846,3 +846,10 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Template names are compared as titles, so a namespace prefix (`{{Modèle:Homonymie}}`) is recognized too.
 - In the YAML configuration, `templates` is a list of `template`, `parameters` and `values`: the template categorizes the page when one of the parameters is present with one of the values (`parameters` alone: present; `values` needed with `*`).
 - These differences may appear in the bot comparison.
+
+## 547 – Empty list item
+
+- An item of a parser function is not removed automatically, like an item of a template or an image.
+- Template names are compared as titles, so a namespace prefix (`{{Modèle:Vers}}`) is recognized too.
+- In the YAML configuration, `templates` is a list of `template` and optional `parameters`: without `parameters`, the whole template is ignored.
+- These differences may appear in the bot comparison.
