@@ -117,7 +117,7 @@ public class CheckAlgorithm518 implements CheckAlgorithm {
       final PageAnalysis analysis,
       final CompleteTagElement tag,
       final SpecialCharacterTemplates templates) {
-    final String content = analysis.getText().substring(tag.startTag().end(), tag.endTag().begin());
+    final String content = analysis.getText().substring(tag.contentBegin(), tag.contentEnd());
     final List<Replacement> replacements = new ArrayList<>();
     final String withTemplates = templates.replaceCharacters(content);
     if (!withTemplates.equals(content)) {

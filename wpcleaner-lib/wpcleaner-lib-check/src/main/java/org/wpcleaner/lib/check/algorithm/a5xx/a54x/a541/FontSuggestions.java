@@ -30,10 +30,10 @@ record FontSuggestions(PageAnalysis analysis) {
     return analysis.getCompleteTags(HtmlTagType.SPAN).stream()
         .filter(
             span ->
-                span.startTag().end() <= font.begin()
-                    && font.end() <= span.endTag().begin()
-                    && text.substring(span.startTag().end(), font.begin()).isBlank()
-                    && text.substring(font.end(), span.endTag().begin()).isBlank())
+                span.contentBegin() <= font.begin()
+                    && font.end() <= span.contentEnd()
+                    && text.substring(span.contentBegin(), font.begin()).isBlank()
+                    && text.substring(font.end(), span.contentEnd()).isBlank())
         .findFirst();
   }
 

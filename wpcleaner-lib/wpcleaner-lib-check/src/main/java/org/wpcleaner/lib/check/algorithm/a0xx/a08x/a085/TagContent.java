@@ -23,9 +23,9 @@ enum TagContent {
 
   static TagContent find(final PageAnalysis analysis, final CompleteTagElement tag) {
     final String text = analysis.getText();
-    final int contentEnd = tag.endTag().begin();
+    final int contentEnd = tag.contentEnd();
     TagContent content = BLANK;
-    int index = tag.startTag().end();
+    int index = tag.contentBegin();
     while (index < contentEnd) {
       final char character = text.charAt(index);
       if (Character.isWhitespace(character)) {

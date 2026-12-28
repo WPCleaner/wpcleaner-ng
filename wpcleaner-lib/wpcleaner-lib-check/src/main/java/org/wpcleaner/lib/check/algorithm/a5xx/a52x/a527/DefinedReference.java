@@ -24,7 +24,7 @@ record DefinedReference(
       return Optional.empty();
     }
     final String rawContent =
-        analysis.getText().substring(element.startTag().end(), element.endTag().begin());
+        analysis.getText().substring(element.contentBegin(), element.contentEnd());
     if (rawContent.isBlank()) {
       return Optional.empty();
     }
@@ -34,11 +34,11 @@ record DefinedReference(
   }
 
   int contentBegin() {
-    return element.startTag().end();
+    return element.contentBegin();
   }
 
   int contentEnd() {
-    return element.endTag().begin();
+    return element.contentEnd();
   }
 
   String content() {
@@ -50,8 +50,8 @@ record DefinedReference(
   }
 
   String withTrimmedContent() {
-    return text.substring(element.begin(), element.startTag().end())
+    return text.substring(element.begin(), element.contentBegin())
         + content()
-        + text.substring(element.endTag().begin(), element.end());
+        + text.substring(element.contentEnd(), element.end());
   }
 }

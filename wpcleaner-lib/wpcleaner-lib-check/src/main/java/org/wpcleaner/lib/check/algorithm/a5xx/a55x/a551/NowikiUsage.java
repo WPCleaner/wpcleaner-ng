@@ -32,7 +32,7 @@ final class NowikiUsage {
       final String text, final CompleteTagElement tag, final Line line) {
     return tag.begin() >= line.begin()
         && tag.end() <= line.end()
-        && text.substring(tag.startTag().end(), tag.endTag().begin()).isBlank();
+        && text.substring(tag.contentBegin(), tag.contentEnd()).isBlank();
   }
 
   private static boolean isPaired(final PageAnalysis analysis, final TagElement tag) {

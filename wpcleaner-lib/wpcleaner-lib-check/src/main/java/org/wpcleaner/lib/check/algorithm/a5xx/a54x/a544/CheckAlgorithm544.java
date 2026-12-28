@@ -94,16 +94,15 @@ public class CheckAlgorithm544 implements CheckAlgorithm {
   private static Optional<CompleteTagElement> findCenterOpenedBefore(
       final PageAnalysis analysis, final TemplateElement template) {
     return analysis.getCompleteTags(HtmlTagType.CENTER).stream()
-        .filter(tag -> tag.startTag().end() <= template.begin())
-        .filter(
-            tag -> analysis.getText().substring(tag.startTag().end(), template.begin()).isBlank())
-        .filter(tag -> template.end() <= tag.endTag().begin())
+        .filter(tag -> tag.contentBegin() <= template.begin())
+        .filter(tag -> analysis.getText().substring(tag.contentBegin(), template.begin()).isBlank())
+        .filter(tag -> template.end() <= tag.contentEnd())
         .findFirst();
   }
 
   private static Replacement closeBeforeEndTag(
       final String text, final UnclosedTemplate unclosed, final CompleteTagElement center) {
-    final int endTagBegin = center.endTag().begin();
+    final int endTagBegin = center.contentEnd();
     final String content = text.substring(unclosed.template().begin(), endTagBegin);
     final String endTag = text.substring(endTagBegin, center.end());
     final String closingTemplate = TemplateBuilder.from(unclosed.closingTemplate()).build();

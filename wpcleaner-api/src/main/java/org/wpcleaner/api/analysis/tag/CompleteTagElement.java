@@ -19,6 +19,14 @@ public record CompleteTagElement(TagElement startTag, TagElement endTag) impleme
     return endTag.end();
   }
 
+  public int contentBegin() {
+    return startTag.end();
+  }
+
+  public int contentEnd() {
+    return endTag.begin();
+  }
+
   public boolean is(final TagType type) {
     return startTag.is(type);
   }

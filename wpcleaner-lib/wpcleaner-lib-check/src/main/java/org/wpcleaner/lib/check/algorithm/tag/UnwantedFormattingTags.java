@@ -34,8 +34,7 @@ public record UnwantedFormattingTags(int algorithm, HtmlTagType type, String wik
     if (!(tag instanceof final CompleteTagElement completeTag)) {
       return DELETION;
     }
-    final String contents =
-        text.substring(completeTag.startTag().end(), completeTag.endTag().begin());
+    final String contents = text.substring(completeTag.contentBegin(), completeTag.contentEnd());
     if (contents.isBlank()) {
       return DELETION;
     }

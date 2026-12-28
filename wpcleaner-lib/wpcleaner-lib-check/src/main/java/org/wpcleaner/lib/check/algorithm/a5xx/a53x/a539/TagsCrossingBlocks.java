@@ -54,9 +54,9 @@ final class TagsCrossingBlocks {
   }
 
   private Optional<? extends Element> findListStartedInside(final CompleteTagElement tag) {
-    final int contentBegin = tag.startTag().end();
+    final int contentBegin = tag.contentBegin();
     return listItems.stream()
-        .filter(item -> item.begin() >= contentBegin && item.begin() < tag.endTag().begin())
+        .filter(item -> item.begin() >= contentBegin && item.begin() < tag.contentEnd())
         .findFirst()
         .filter(item -> !containsNesting(contentBegin, item.begin()));
   }
@@ -76,9 +76,9 @@ final class TagsCrossingBlocks {
   private List<Replacement> suggestClosingInBlock(
       final CompleteTagElement tag, final Element block) {
     final String text = page.text();
-    final int closingBegin = tag.endTag().begin();
+    final int closingBegin = tag.contentEnd();
     final int blockTextEnd = SkippedCharacters.NEW_LINES.backward(text, block.end());
-    if (blockTextEnd < tag.startTag().end()
+    if (blockTextEnd < tag.contentBegin()
         || blockTextEnd >= closingBegin
         || !page.containsOnly(blockTextEnd, closingBegin, SkippedCharacters.NEW_LINES)) {
       return List.of();

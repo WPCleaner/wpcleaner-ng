@@ -87,7 +87,7 @@ public class CheckAlgorithmParametersReader {
             .filter(tag -> YAML_TAG.equals(tag.startTag().normalizedName()))
             .filter(CheckAlgorithmParametersReader::isYaml)
             .findFirst()
-            .map(tag -> content.substring(tag.startTag().end(), tag.endTag().begin()));
+            .map(tag -> content.substring(tag.contentBegin(), tag.contentEnd()));
     if (yaml.isEmpty()) {
       warnings.accept(new LoginWarning(title, GT._T("No YAML configuration found")));
       return Optional.empty();

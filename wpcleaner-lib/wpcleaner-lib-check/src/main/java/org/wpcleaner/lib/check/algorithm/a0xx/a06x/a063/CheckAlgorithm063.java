@@ -146,8 +146,8 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       final List<String> separators) {
     final List<Element> contained =
         references.stream()
-            .filter(reference -> surrounding.startTag().end() <= reference.begin())
-            .filter(reference -> reference.end() <= surrounding.endTag().begin())
+            .filter(reference -> surrounding.contentBegin() <= reference.begin())
+            .filter(reference -> reference.end() <= surrounding.contentEnd())
             .toList();
     final List<Element> group =
         contained.stream()
@@ -157,16 +157,16 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
       return Optional.empty();
     }
     final String text = analysis.getText();
-    int previousEnd = surrounding.startTag().end();
+    int previousEnd = surrounding.contentBegin();
     for (final Element reference : group) {
       final String gap = text.substring(previousEnd, reference.begin()).strip();
-      final boolean first = previousEnd == surrounding.startTag().end();
+      final boolean first = previousEnd == surrounding.contentBegin();
       if (!gap.isEmpty() && (first || !separators.contains(gap))) {
         return Optional.empty();
       }
       previousEnd = reference.end();
     }
-    if (!text.substring(previousEnd, surrounding.endTag().begin()).isBlank()) {
+    if (!text.substring(previousEnd, surrounding.contentEnd()).isBlank()) {
       return Optional.empty();
     }
     return Optional.of(
@@ -184,8 +184,8 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
   private static Optional<CheckError> analyzeOverlappingReference(
       final List<CompleteTagElement> surroundings, final Element reference) {
     return findSurrounding(surroundings, reference.begin(), REFERENCE_SURROUNDINGS)
-        .filter(surrounding -> surrounding.startTag().end() == reference.begin())
-        .filter(surrounding -> surrounding.endTag().begin() < reference.end())
+        .filter(surrounding -> surrounding.contentBegin() == reference.begin())
+        .filter(surrounding -> surrounding.contentEnd() < reference.end())
         .map(surrounding -> createError(surrounding, List.of()));
   }
 
@@ -207,8 +207,8 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
   private static Optional<CompleteTagElement> findSurrounding(
       final List<CompleteTagElement> completeTags, final int index, final Set<TagType> types) {
     return completeTags.stream()
-        .filter(completeTag -> completeTag.startTag().end() <= index)
-        .filter(completeTag -> index < completeTag.endTag().begin())
+        .filter(completeTag -> completeTag.contentBegin() <= index)
+        .filter(completeTag -> index < completeTag.contentEnd())
         .filter(completeTag -> completeTag.startTag().type().filter(types::contains).isPresent())
         .max(Comparator.comparingInt(CompleteTagElement::begin));
   }

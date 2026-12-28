@@ -82,8 +82,8 @@ final class AreaReducer {
   }
 
   private static Range contentOf(final CompleteTagElement tag) {
-    final int contentBegin = tag.startTag().end();
-    final int contentEnd = tag.endTag().begin();
+    final int contentBegin = tag.contentBegin();
+    final int contentEnd = tag.contentEnd();
     return new Range(contentBegin, contentEnd);
   }
 

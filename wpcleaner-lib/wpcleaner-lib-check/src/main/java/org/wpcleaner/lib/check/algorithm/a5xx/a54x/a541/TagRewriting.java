@@ -20,7 +20,7 @@ record TagRewriting(String text, CompleteTagElement tag) {
   private static final char SINGLE_QUOTE = '\'';
 
   String content() {
-    return text.substring(tag.startTag().end(), tag.endTag().begin());
+    return text.substring(tag.contentBegin(), tag.contentEnd());
   }
 
   String renamed(final String name) {

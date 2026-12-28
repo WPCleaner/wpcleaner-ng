@@ -54,7 +54,7 @@ public class CheckAlgorithm553 implements CheckAlgorithm {
 
   private static boolean isEmpty(final ClosedTagElement nowiki) {
     return !(nowiki.element() instanceof CompleteTagElement complete)
-        || complete.startTag().end() == complete.endTag().begin();
+        || complete.contentBegin() == complete.contentEnd();
   }
 
   private static Optional<NowikiAfterLink> findNowikiAfterLink(

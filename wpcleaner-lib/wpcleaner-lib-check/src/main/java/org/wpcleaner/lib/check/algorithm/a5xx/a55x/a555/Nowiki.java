@@ -17,7 +17,7 @@ record Nowiki(ClosedTagElement tag, String content) {
   static Nowiki of(final String text, final ClosedTagElement tag) {
     final String content =
         tag.element() instanceof CompleteTagElement pair
-            ? text.substring(pair.startTag().end(), pair.endTag().begin())
+            ? text.substring(pair.contentBegin(), pair.contentEnd())
             : "";
     return new Nowiki(tag, content);
   }

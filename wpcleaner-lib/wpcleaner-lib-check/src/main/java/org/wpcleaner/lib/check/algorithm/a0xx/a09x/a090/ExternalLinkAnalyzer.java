@@ -157,8 +157,8 @@ final class ExternalLinkAnalyzer {
 
   private boolean isFullContent(
       final String text, final CompleteTagElement tag, final ArticleLink link) {
-    return SkippedCharacters.SPACES.backward(text, link.begin()) <= tag.startTag().end()
-        && SkippedCharacters.SPACES.forward(text, link.end()) >= tag.endTag().begin();
+    return SkippedCharacters.SPACES.backward(text, link.begin()) <= tag.contentBegin()
+        && SkippedCharacters.SPACES.forward(text, link.end()) >= tag.contentEnd();
   }
 
   private Optional<CheckError> analyzeRef(final CompleteTagElement ref, final ArticleLink link) {

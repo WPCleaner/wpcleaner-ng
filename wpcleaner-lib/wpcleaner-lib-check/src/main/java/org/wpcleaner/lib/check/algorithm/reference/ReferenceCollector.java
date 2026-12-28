@@ -67,7 +67,7 @@ public final class ReferenceCollector {
         createReference(
             completeTag,
             tag,
-            analysis.getText().substring(tag.end(), completeTag.endTag().begin()).trim()));
+            analysis.getText().substring(tag.end(), completeTag.contentEnd()).trim()));
   }
 
   private Reference createReference(

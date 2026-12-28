@@ -45,14 +45,14 @@ public class CheckAlgorithm535 implements CheckAlgorithm {
         .findLinkCovering(content)
         .map(
             link -> {
-              final String prefix = text.substring(fontTag.startTag().end(), content.begin());
-              final String suffix = text.substring(content.end(), fontTag.endTag().begin());
+              final String prefix = text.substring(fontTag.contentBegin(), content.begin());
+              final String suffix = text.substring(content.end(), fontTag.contentEnd());
               final List<Replacement> replacements =
                   wrappedLinks
                       .linkWithFontInside(
                           link,
-                          text.substring(fontTag.startTag().begin(), fontTag.startTag().end()),
-                          text.substring(fontTag.endTag().begin(), fontTag.endTag().end()))
+                          text.substring(fontTag.startTag().begin(), fontTag.contentBegin()),
+                          text.substring(fontTag.contentEnd(), fontTag.endTag().end()))
                       .map(
                           wrapped ->
                               new Replacement(

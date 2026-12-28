@@ -45,8 +45,8 @@ final class NowikiIsbnFinder {
 
   private List<CheckError> find(final CompleteTagElement nowiki, final int algorithm) {
     final List<CheckError> errors = new ArrayList<>();
-    final int contentBegin = nowiki.startTag().end();
-    final int contentEnd = nowiki.endTag().begin();
+    final int contentBegin = nowiki.contentBegin();
+    final int contentEnd = nowiki.contentEnd();
     int index = contentBegin;
     while (index < contentEnd) {
       if (text.startsWith(IsbnValues.PREFIX, index)) {

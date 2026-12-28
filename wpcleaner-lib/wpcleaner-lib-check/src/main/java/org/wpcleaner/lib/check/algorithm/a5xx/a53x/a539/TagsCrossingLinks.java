@@ -32,11 +32,11 @@ final class TagsCrossingLinks {
   }
 
   private CheckError createError(final CompleteTagElement tag, final Link link) {
-    final int closingBegin = tag.endTag().begin();
+    final int closingBegin = tag.contentEnd();
     if (closingBegin < link.end()
         || !page.containsOnly(link.end(), closingBegin, SkippedCharacters.SPACES_AND_NEW_LINES)) {
       return new CheckError(
-          CheckAlgorithm539.ERROR_NUMBER, tag.begin(), tag.startTag().end(), List.of());
+          CheckAlgorithm539.ERROR_NUMBER, tag.begin(), tag.contentBegin(), List.of());
     }
     final String text = page.text();
     final String replacement =

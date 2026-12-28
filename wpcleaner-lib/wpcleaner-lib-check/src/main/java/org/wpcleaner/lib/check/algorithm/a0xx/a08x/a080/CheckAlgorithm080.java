@@ -70,7 +70,7 @@ public class CheckAlgorithm080 implements CheckAlgorithm {
     return refs.stream()
         .filter(link::isInside)
         .findFirst()
-        .map(ref -> ref.endTag().begin())
+        .map(CompleteTagElement::contentEnd)
         .orElse(text.length());
   }
 

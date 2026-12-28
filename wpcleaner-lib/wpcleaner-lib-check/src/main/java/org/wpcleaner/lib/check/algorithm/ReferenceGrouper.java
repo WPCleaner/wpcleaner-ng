@@ -124,7 +124,7 @@ public record ReferenceGrouper(
     return Stream.<Element>concat(
             analysis.getCompleteTags().stream()
                 .filter(tag -> tag.begin() == index && isGroupingTag(tag.startTag()))
-                .filter(tag -> canGroup(analysis, tag.startTag().end(), tag.endTag().begin())),
+                .filter(tag -> canGroup(analysis, tag.contentBegin(), tag.contentEnd())),
             analysis.getTags().stream()
                 .filter(tag -> tag.begin() == index && tag.kind() == TagKind.SELF_CLOSING)
                 .filter(this::isGroupingTag))

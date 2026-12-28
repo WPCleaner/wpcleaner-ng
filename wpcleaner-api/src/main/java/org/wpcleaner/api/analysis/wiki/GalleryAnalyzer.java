@@ -58,9 +58,9 @@ final class GalleryAnalyzer {
   }
 
   private GalleryElement analyzeGallery(final CompleteTagElement tag) {
-    final int contentEnd = tag.endTag().begin();
+    final int contentEnd = tag.contentEnd();
     final List<GalleryImage> images = new ArrayList<>();
-    int lineBegin = tag.startTag().end();
+    int lineBegin = tag.contentBegin();
     while (lineBegin <= contentEnd) {
       final int newLine = text.indexOf(NEW_LINE, lineBegin);
       final int lineEnd = newLine < 0 || newLine > contentEnd ? contentEnd : newLine;

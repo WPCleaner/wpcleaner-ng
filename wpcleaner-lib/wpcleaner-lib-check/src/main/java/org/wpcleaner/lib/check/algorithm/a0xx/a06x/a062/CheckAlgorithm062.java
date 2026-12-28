@@ -39,7 +39,7 @@ public class CheckAlgorithm062 implements CheckAlgorithm {
     final List<Integer> parameterValueBegins = findParameterValueBegins(analysis);
     return analysis.getCompleteTags().stream()
         .filter(CheckAlgorithm062::isReference)
-        .flatMapToInt(ref -> findPrefixes(text, ref.startTag().end(), ref.endTag().begin()))
+        .flatMapToInt(ref -> findPrefixes(text, ref.contentBegin(), ref.contentEnd()))
         .filter(index -> !exclusions.contains(index))
         .filter(index -> !isInExternalLink(analysis.getExternalLinks(), index))
         .filter(index -> !parameterValueBegins.contains(index))

@@ -47,8 +47,8 @@ final class MisnestedTags {
 
   private Optional<CompleteTagElement> findCrossingTag(final CompleteTagElement first) {
     return page.tags().stream()
-        .dropWhile(second -> second.begin() < first.startTag().end())
-        .takeWhile(second -> second.begin() < first.endTag().begin())
+        .dropWhile(second -> second.begin() < first.contentBegin())
+        .takeWhile(second -> second.begin() < first.contentEnd())
         .filter(second -> second.end() > first.end())
         .findFirst();
   }
@@ -57,11 +57,11 @@ final class MisnestedTags {
       final CompleteTagElement first, final CompleteTagElement second) {
     if (!canContain(first, second)
         || !page.containsOnly(
-            first.end(), second.endTag().begin(), SkippedCharacters.SPACES_AND_NEW_LINES)) {
+            first.end(), second.contentEnd(), SkippedCharacters.SPACES_AND_NEW_LINES)) {
       return Optional.empty();
     }
     final String replacement =
-        textBetween(second.begin(), first.endTag().begin())
+        textBetween(second.begin(), first.contentEnd())
             + textBetween(first.end(), second.end())
             + textOf(first.endTag());
     final String label =
@@ -73,13 +73,13 @@ final class MisnestedTags {
       final CompleteTagElement first, final CompleteTagElement second) {
     if (!canContain(second, first)
         || !page.containsOnly(
-            first.startTag().end(), second.begin(), SkippedCharacters.SPACES_AND_NEW_LINES)) {
+            first.contentBegin(), second.begin(), SkippedCharacters.SPACES_AND_NEW_LINES)) {
       return Optional.empty();
     }
     final String replacement =
         textOf(second.startTag())
             + textBetween(first.begin(), second.begin())
-            + textBetween(second.startTag().end(), first.end());
+            + textBetween(second.contentBegin(), first.end());
     final String label =
         textOf(second.startTag()) + textOf(first.startTag()) + ELLIPSIS + textOf(first.endTag());
     return Optional.of(createError(first.begin(), first.end(), replacement, label));
@@ -108,7 +108,7 @@ final class MisnestedTags {
 
   private CheckError reportOnly(final CompleteTagElement tag) {
     return new CheckError(
-        CheckAlgorithm539.ERROR_NUMBER, tag.begin(), tag.startTag().end(), List.of());
+        CheckAlgorithm539.ERROR_NUMBER, tag.begin(), tag.contentBegin(), List.of());
   }
 
   private String textOf(final TagElement tag) {

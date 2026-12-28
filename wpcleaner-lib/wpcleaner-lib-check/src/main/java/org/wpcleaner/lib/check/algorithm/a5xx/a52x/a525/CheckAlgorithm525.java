@@ -84,7 +84,7 @@ public class CheckAlgorithm525 implements CheckAlgorithm {
     final List<Suggestion> suggestions = new ArrayList<>();
     if (span.element() instanceof final CompleteTagElement complete) {
       final String content =
-          analysis.getText().substring(complete.startTag().end(), complete.endTag().begin());
+          analysis.getText().substring(complete.contentBegin(), complete.contentEnd());
       assessment
           .id()
           .ifPresent(

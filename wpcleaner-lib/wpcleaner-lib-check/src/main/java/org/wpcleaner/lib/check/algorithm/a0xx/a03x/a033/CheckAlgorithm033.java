@@ -71,8 +71,7 @@ public class CheckAlgorithm033 implements CheckAlgorithm {
     if (!(tag instanceof final CompleteTagElement completeTag)) {
       return List.of();
     }
-    final String contents =
-        text.substring(completeTag.startTag().end(), completeTag.endTag().begin());
+    final String contents = text.substring(completeTag.contentBegin(), completeTag.contentEnd());
     if (contents.isBlank()) {
       return DELETION;
     }

@@ -189,6 +189,21 @@ class PageAnalysisTagTest {
             new CompleteTagElement(tags.get(2), tags.get(3)));
   }
 
+  @DisplayName("should give the content bounds of complete tags")
+  @Test
+  void analyzeCompleteTagContentBounds() {
+    // GIVEN
+    final String text = "A<b>Bold</b><i></i>";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getCompleteTags())
+        .extracting(CompleteTagElement::contentBegin, CompleteTagElement::contentEnd)
+        .containsExactly(Assertions.tuple(4, 8), Assertions.tuple(15, 15));
+  }
+
   @DisplayName("should not match unclosed tags")
   @Test
   void analyzeUnclosedTags() {

@@ -50,7 +50,7 @@ final class CenterSuggestions {
       final CompleteTagElement tag, final TagRewriting rewriting) {
     final String content = rewriting.content();
     final String stripped = content.strip();
-    final int strippedBegin = tag.startTag().end() + content.indexOf(stripped);
+    final int strippedBegin = tag.contentBegin() + content.indexOf(stripped);
     final boolean onlyGallery =
         tag.startTag().attributes().isEmpty()
             && analysis.getGalleries().stream()
@@ -160,7 +160,7 @@ final class CenterSuggestions {
     final List<Element> containers = new ArrayList<>(analysis.getInternalLinks());
     containers.addAll(analysis.getImages());
     containers.addAll(analysis.getTemplates());
-    final int contentBegin = tag.startTag().end();
+    final int contentBegin = tag.contentBegin();
     return IntStream.range(0, content.length())
         .filter(index -> content.charAt(index) == PIPE)
         .map(index -> contentBegin + index)

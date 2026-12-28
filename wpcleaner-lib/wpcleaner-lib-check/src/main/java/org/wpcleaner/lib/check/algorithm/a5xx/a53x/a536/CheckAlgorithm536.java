@@ -44,14 +44,14 @@ public class CheckAlgorithm536 implements CheckAlgorithm {
   }
 
   private static boolean hasTrailingSpaces(final String text, final CompleteTagElement span) {
-    final int contentEnd = span.endTag().begin();
+    final int contentEnd = span.contentEnd();
     final int trimmedEnd = trimmedContentEnd(text, span);
-    return trimmedEnd < contentEnd && trimmedEnd > span.startTag().end();
+    return trimmedEnd < contentEnd && trimmedEnd > span.contentBegin();
   }
 
   private static int trimmedContentEnd(final String text, final CompleteTagElement span) {
-    final int contentBegin = span.startTag().end();
-    final int contentEnd = span.endTag().begin();
+    final int contentBegin = span.contentBegin();
+    final int contentEnd = span.contentEnd();
     return SkippedCharacters.SPACES.backward(text, contentBegin, contentEnd);
   }
 
@@ -59,8 +59,8 @@ public class CheckAlgorithm536 implements CheckAlgorithm {
     final int trimmedEnd = trimmedContentEnd(text, span);
     final String spacesMovedAfterSpan =
         text.substring(span.begin(), trimmedEnd)
-            + text.substring(span.endTag().begin(), span.end())
-            + text.substring(trimmedEnd, span.endTag().begin());
+            + text.substring(span.contentEnd(), span.end())
+            + text.substring(trimmedEnd, span.contentEnd());
     return new CheckError(
         ALGORITHM_NUMBER,
         span.begin(),

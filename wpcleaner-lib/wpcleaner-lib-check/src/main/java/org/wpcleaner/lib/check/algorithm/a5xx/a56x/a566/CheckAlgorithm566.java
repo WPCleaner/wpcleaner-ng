@@ -106,8 +106,7 @@ public class CheckAlgorithm566 implements CheckAlgorithm {
       final String prefix,
       final String suffix) {
     final Matcher contents =
-        SURROUNDING_SPACES.matcher(
-            context.text().substring(tag.startTag().end(), tag.endTag().begin()));
+        SURROUNDING_SPACES.matcher(context.text().substring(tag.contentBegin(), tag.contentEnd()));
     if (!contents.matches()) {
       return List.of();
     }
