@@ -839,3 +839,10 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The list of pages of the `categories` parameter is not ported.
 - In the YAML configuration, `templates`, `replace_parameters` and `replace_values` are lists of mappings with `template` or `group` and `parameters`, plus `explanation`, `new_name`, or `value`, `new_name` and `new_value`; parameter names can't contain commas.
 - These differences may appear in the bot comparison.
+
+## 546 – Article without categories
+
+- The error is located on the last non-blank line of the page (legacy reported it without location).
+- Template names are compared as titles, so a namespace prefix (`{{Modèle:Homonymie}}`) is recognized too.
+- In the YAML configuration, `templates` is a list of `template`, `parameters` and `values`: the template categorizes the page when one of the parameters is present with one of the values (`parameters` alone: present; `values` needed with `*`).
+- These differences may appear in the bot comparison.
