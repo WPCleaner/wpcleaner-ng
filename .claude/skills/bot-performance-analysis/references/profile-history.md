@@ -132,3 +132,23 @@ Percentages of detector CPU come from JFR execution samples of the detector thre
 - `java.util.stream` frames on top of 27.3% of the samples.
 - Re-check (`recheck`, 60 s): request thread network 67.0%, throttle sleeps 28.0% → network-bound;
   analysis thread ~50% busy, 99.3% of its CPU in the page analysis.
+
+## 2026-12-28 – 24th run, after #502 and #504
+
+- On AC, ~3.0–3.3 GHz, 80 °C at the start then up to 93 °C during the content files. Content files ~14 min.
+- Content files: detectors ~47% each, 4 bzip2 ~95% each, readers ~17% each, re-check analysis 53%
+  → decompression-bound.
+- Detector CPU (`detectors`, 90 s): shared analysis 46.6% (WikiContainer 28.0%, Preprocessor 9.5%,
+  getCached 9.1%); getCached: `NextCharacterFinder` 1.9%, `TextBrowser$Cursor` 1.6%, `IsbnTextScanner` 1.2%,
+  `TagAnalyzer` 0.9%.
+- #502 confirmed (inclusive): `IdentifierTemplates.scan` 2.5% → 1.0%, `hasIdentifierParameter` 1.3% → 0.4%.
+- #504 confirmed (inclusive): `IsbnTextScanner.scan` 4.0% → 2.85%, 036 1.3% → 0.5%, 058 1.3% → 0.12%,
+  503 0.1%, `BehaviorSwitchAnalyzer` 0.01%, `CommentedText` 0.4%, `isProtocolAfter` 0.7%.
+- New: `CheckAlgorithmRegistry.isWhitelisted` 2.2%, called for each page and algorithm by `PageErrorsDetector`:
+  the record `hashCode()` of `WikiDefinition`, key of the configuration map, iterates the set of hosts
+  on each lookup → branch `improve-wiki-definition-hash` (hash code from the wiki code only).
+- Top algorithms: 090 1.8%, 539 1.7%, 064 1.7%, 063 1.5%, 069 1.5%, 010 1.5%, 059 1.4%, 067 1.4%,
+  each spread over small costs.
+- `java.util.stream` frames on top of 24.2% of the samples.
+- Re-check (`recheck`, 60 s): request thread network 79.2%, throttle sleeps 15.8% → network-bound;
+  analysis thread ~29% busy, 99.7% of its CPU in the page analysis.
