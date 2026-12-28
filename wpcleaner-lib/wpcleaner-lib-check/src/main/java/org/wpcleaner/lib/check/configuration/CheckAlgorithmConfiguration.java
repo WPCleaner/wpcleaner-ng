@@ -184,6 +184,24 @@ public record CheckAlgorithmConfiguration(
             .toList());
   }
 
+  public TemplateParameters getTemplateParameters(final String name) {
+    if (parameters == null) {
+      return getTemplateParameters(name, name);
+    }
+    final List<CheckAlgorithmParameters> objects = parameters.getObjects(name);
+    return TemplateParameters.of(
+        objects.stream()
+            .filter(object -> object.getStrings(PARAMETERS_FIELD).isEmpty())
+            .flatMap(object -> object.getStrings(TEMPLATE_FIELD).stream())
+            .toList(),
+        objects.stream()
+            .flatMap(
+                object ->
+                    object.getStrings(TEMPLATE_FIELD).stream()
+                        .map(template -> Map.entry(template, object.getStrings(PARAMETERS_FIELD))))
+            .toList());
+  }
+
   public Map<String, List<String>> getTemplateParameterLists(
       final String name, final TemplateGroups groups) {
     return getTemplateLists(name, PARAMETERS_FIELD, groups);
