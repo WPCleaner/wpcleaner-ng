@@ -26,6 +26,7 @@ import org.wpcleaner.api.analysis.redirect.RedirectElement;
 import org.wpcleaner.api.repository.magicword.MagicWord;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
+import org.wpcleaner.lib.check.algorithm.NextCharacterFinder;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
 @Component
@@ -115,14 +116,14 @@ public class CheckAlgorithm036 implements CheckAlgorithm {
             .useTransparentBounds(true)
             .useAnchoringBounds(false);
     final List<MatchResult> aliases = new ArrayList<>();
-    int index = 0;
+    final NextCharacterFinder aliasBegins = new NextCharacterFinder(text, firstCharacters);
+    int index = aliasBegins.next(0);
     while (index < text.length()) {
-      if (firstCharacters.indexOf(text.charAt(index)) >= 0
-          && matcher.region(index, text.length()).lookingAt()) {
+      if (matcher.region(index, text.length()).lookingAt()) {
         aliases.add(matcher.toMatchResult());
-        index = Math.max(matcher.end(), index + 1);
+        index = aliasBegins.next(Math.max(matcher.end(), index + 1));
       } else {
-        index++;
+        index = aliasBegins.next(index + 1);
       }
     }
     return aliases.stream();
