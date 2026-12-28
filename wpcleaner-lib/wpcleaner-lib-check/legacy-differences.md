@@ -876,3 +876,8 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Automatic fixes are limited to the main namespace, errors are reported in all namespaces.
 - A space is not suggested twice when a typographic space is already suggested, automatically.
 - These differences may appear in the bot comparison.
+
+## 551 – Empty line
+
+- A `nowiki` pair with a visible content (`<nowiki>''</nowiki>`, displayed as two apostrophes) is not reported.
+- These differences may appear in the bot comparison.
