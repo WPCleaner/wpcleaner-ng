@@ -5,18 +5,24 @@ package org.wpcleaner.api.analysis.comment;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayList;
 import java.util.List;
+import org.wpcleaner.api.analysis.Element;
 
 public record CommentedText(String text, List<CommentElement> comments) {
 
   public CommentedText {
-    comments = List.copyOf(comments);
+    comments = isSorted(comments) ? List.copyOf(comments) : sorted(comments);
   }
 
   public String withoutComments(final int begin, final int end) {
+    final List<CommentElement> removedComments = commentsBetween(begin, end);
+    if (removedComments.isEmpty()) {
+      return text.substring(begin, end);
+    }
     final StringBuilder result = new StringBuilder();
     int index = begin;
-    for (final CommentElement comment : commentsBetween(begin, end)) {
+    for (final CommentElement comment : removedComments) {
       result.append(text, index, comment.begin());
       index = comment.end();
     }
@@ -45,8 +51,11 @@ public record CommentedText(String text, List<CommentElement> comments) {
       while (index < end && Character.isWhitespace(text.charAt(index))) {
         index++;
       }
-      for (final CommentElement comment : comments) {
-        if (comment.begin() == index && comment.end() <= end) {
+      for (int position = firstCommentFrom(index);
+          position < comments.size() && comments.get(position).begin() == index;
+          position++) {
+        final CommentElement comment = comments.get(position);
+        if (comment.end() <= end) {
           index = comment.end();
           skipped = true;
         }
@@ -56,8 +65,42 @@ public record CommentedText(String text, List<CommentElement> comments) {
   }
 
   private List<CommentElement> commentsBetween(final int begin, final int end) {
-    return comments.stream()
-        .filter(comment -> comment.begin() >= begin && comment.end() <= end)
-        .toList();
+    final List<CommentElement> result = new ArrayList<>();
+    for (int position = firstCommentFrom(begin);
+        position < comments.size() && comments.get(position).begin() < end;
+        position++) {
+      final CommentElement comment = comments.get(position);
+      if (comment.end() <= end) {
+        result.add(comment);
+      }
+    }
+    return result;
+  }
+
+  private int firstCommentFrom(final int index) {
+    int low = 0;
+    int high = comments.size();
+    while (low < high) {
+      final int middle = (low + high) >>> 1;
+      if (comments.get(middle).begin() < index) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    return low;
+  }
+
+  private static boolean isSorted(final List<CommentElement> comments) {
+    for (int position = 1; position < comments.size(); position++) {
+      if (Element.COMPARATOR.compare(comments.get(position - 1), comments.get(position)) > 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static List<CommentElement> sorted(final List<CommentElement> comments) {
+    return comments.stream().sorted(Element.COMPARATOR).toList();
   }
 }
