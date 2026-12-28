@@ -26,7 +26,6 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
   private static final Set<String> UNEXPANDED_PIPE_TRICK_TAGS =
       Set.of(WikiTagType.GALLERY.getNormalizedName(), WikiTagType.REF.getNormalizedName());
   private static final char NAMESPACE_SEPARATOR = ':';
-  private static final char ANCHOR_SEPARATOR = '#';
   private static final char SUBPAGE_SEPARATOR = '/';
   private static final char COMMA = ',';
   private static final char PARENTHESIS_BEGIN = '(';
@@ -112,8 +111,7 @@ public class CheckAlgorithm510 implements CheckAlgorithm {
   }
 
   private static String expandPipeTrick(final InternalLinkElement link) {
-    final String fullTarget =
-        link.anchor() == null ? link.target() : link.target() + ANCHOR_SEPARATOR + link.anchor();
+    final String fullTarget = link.fullTarget();
     final int begin = findNamespaceEnd(fullTarget);
     final int end = findSuffixBegin(fullTarget);
     return (begin < end ? fullTarget.substring(begin, end) : fullTarget).trim();

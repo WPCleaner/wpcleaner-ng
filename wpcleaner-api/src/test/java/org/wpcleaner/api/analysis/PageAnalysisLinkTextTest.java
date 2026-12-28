@@ -97,6 +97,21 @@ class PageAnalysisLinkTextTest {
         .containsExactly(" la ville ", "Paris", "Paris#Histoire");
   }
 
+  @DisplayName("should give the full target of a link, with its anchor")
+  @Test
+  void analyzeFullTarget() {
+    // GIVEN
+    final String text = "[[Paris]] [[Paris#Histoire|histoire]] [[Paris#]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getInternalLinks())
+        .map(InternalLinkElement::fullTarget)
+        .containsExactly("Paris", "Paris#Histoire", "Paris#");
+  }
+
   @DisplayName("should keep tags excluded from analysis at the beginning of link text")
   @Test
   void analyzeLinkTextBeginningWithNowiki() {
@@ -132,6 +147,22 @@ class PageAnalysisLinkTextTest {
             Assertions.tuple(OptionalInt.of(8), 16),
             Assertions.tuple(OptionalInt.empty(), 26),
             Assertions.tuple(OptionalInt.of(33), 51));
+  }
+
+  @DisplayName("should give the bounds of interwiki link text")
+  @Test
+  void analyzeInterwikiLinkTextBounds() {
+    // GIVEN
+    final String text = "[[wikt:mot|un mot]]s [[wikt:mot]]";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getInterwikiLinks())
+        .extracting(InterwikiLinkElement::textBegin, InterwikiLinkElement::textEnd)
+        .containsExactly(
+            Assertions.tuple(OptionalInt.of(11), 17), Assertions.tuple(OptionalInt.empty(), 31));
   }
 
   @DisplayName("should give the bounds of external link text")

@@ -17,7 +17,6 @@ final class SplitLinkReplacements {
 
   private static final String ITALIC = "''";
   private static final char APOSTROPHE = '\'';
-  private static final char ANCHOR = '#';
 
   private final PageAnalysis analysis;
   private final SplitLink splitLink;
@@ -74,7 +73,7 @@ final class SplitLinkReplacements {
     final String lastText = last.displayedText();
     add(
         upToLastLink() + lastText,
-        LinkText.of(lastText).isOnlyPunctuation() && !fullTarget(last).endsWith(lastText.strip()));
+        LinkText.of(lastText).isOnlyPunctuation() && !last.fullTarget().endsWith(lastText.strip()));
   }
 
   private void addSingleLinkAlternatives() {
@@ -89,10 +88,6 @@ final class SplitLinkReplacements {
 
   private String fromEndOfFirstLink() {
     return analysis.getText().substring(splitLink.first().end(), splitLink.end());
-  }
-
-  private static String fullTarget(final InternalLinkElement link) {
-    return link.anchor() == null ? link.target() : link.target() + ANCHOR + link.anchor();
   }
 
   private void add(final String text, final boolean automatic) {

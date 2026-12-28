@@ -24,9 +24,10 @@ public record InternalLinkElement(
   private static final String LINK_END = "]]";
 
   public String displayedText() {
-    if (text != null) {
-      return text;
-    }
+    return text != null ? text : fullTarget();
+  }
+
+  public String fullTarget() {
     return anchor == null ? target : target + ANCHOR + anchor;
   }
 
