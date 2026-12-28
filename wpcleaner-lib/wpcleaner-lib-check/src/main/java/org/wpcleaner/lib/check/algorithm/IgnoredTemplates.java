@@ -52,7 +52,7 @@ public final class IgnoredTemplates {
       if (parameterName == null) {
         position++;
       }
-      if (parameter.begin() <= element.begin() && element.end() <= parameter.end()) {
+      if (element.isInside(parameter)) {
         return name.equals(
             parameterName == null ? Integer.toString(position) : parameterName.trim());
       }

@@ -50,6 +50,6 @@ public record IdentifierMagicLinks(
   }
 
   private static boolean isInValue(final TemplateParameter parameter, final int index) {
-    return parameter.end() - parameter.value().length() <= index && index < parameter.end();
+    return parameter.valueBegin() <= index && index < parameter.end();
   }
 }

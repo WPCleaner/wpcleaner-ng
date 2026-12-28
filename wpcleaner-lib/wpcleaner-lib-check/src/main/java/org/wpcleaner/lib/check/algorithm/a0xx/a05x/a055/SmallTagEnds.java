@@ -79,13 +79,7 @@ final class SmallTagEnds {
     return analysis.getTemplates().stream()
         .filter(template -> template.begin() < tag.begin() && tag.end() < template.end())
         .max(Comparator.comparingInt(TemplateElement::begin))
-        .flatMap(
-            template ->
-                template.parameters().stream()
-                    .filter(
-                        parameter ->
-                            parameter.begin() <= tag.begin() && tag.end() <= parameter.end())
-                    .findFirst())
+        .flatMap(template -> template.parameters().stream().filter(tag::isInside).findFirst())
         .map(TemplateParameter::end);
   }
 

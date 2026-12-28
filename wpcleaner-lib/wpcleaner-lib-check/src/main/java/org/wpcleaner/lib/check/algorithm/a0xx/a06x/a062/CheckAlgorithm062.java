@@ -12,7 +12,6 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.tag.CompleteTagElement;
 import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
@@ -66,12 +65,8 @@ public class CheckAlgorithm062 implements CheckAlgorithm {
         .flatMap(template -> template.parameters().stream())
         .map(
             parameter ->
-                SkippedCharacters.WHITESPACE.forward(text, valueBegin(parameter), parameter.end()))
+                SkippedCharacters.WHITESPACE.forward(text, parameter.valueBegin(), parameter.end()))
         .toList();
-  }
-
-  private static int valueBegin(final TemplateParameter parameter) {
-    return parameter.end() - parameter.value().length();
   }
 
   private static boolean isInExternalLink(final List<ExternalLinkElement> links, final int index) {

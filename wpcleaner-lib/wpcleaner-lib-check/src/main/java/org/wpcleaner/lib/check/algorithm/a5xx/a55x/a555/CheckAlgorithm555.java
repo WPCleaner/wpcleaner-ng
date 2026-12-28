@@ -45,9 +45,9 @@ public class CheckAlgorithm555 implements CheckAlgorithm {
 
   private static boolean startsValue(
       final String text, final TemplateParameter parameter, final ClosedTagElement nowiki) {
-    final int valueBegin = parameter.end() - parameter.value().length();
+    final int valueBegin = parameter.valueBegin();
     return valueBegin <= nowiki.begin()
-        && nowiki.end() <= parameter.end()
+        && nowiki.isInside(parameter)
         && text.substring(valueBegin, nowiki.begin()).isBlank();
   }
 
