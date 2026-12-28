@@ -78,6 +78,11 @@ public record WikiDefinition(
   }
 
   @Override
+  public int hashCode() {
+    return code.hashCode();
+  }
+
+  @Override
   public String toString() {
     return "%s - %s".formatted(code, name);
   }
