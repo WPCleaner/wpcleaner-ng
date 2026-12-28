@@ -5,6 +5,7 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a54x.a548;
  * SPDX-License-Identifier: Apache-2.0
  */
 import java.util.Optional;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 
 record TrailingPunctuation(String text) {
 
@@ -14,12 +15,12 @@ record TrailingPunctuation(String text) {
   private static final String CHARACTER_REFERENCE_STARTS = "&#";
 
   static Optional<TrailingPunctuation> find(final String label) {
-    final int position = skipWhitespaceBackward(label, label.length()) - 1;
+    final int position = SkippedCharacters.WHITESPACE.backward(label, label.length()) - 1;
     if (position < 0) {
       return Optional.empty();
     }
     final char punctuation = label.charAt(position);
-    final int contentEnd = skipWhitespaceBackward(label, position);
+    final int contentEnd = SkippedCharacters.WHITESPACE.backward(label, position);
     final boolean reported =
         REPORTED_AT_END.indexOf(punctuation) >= 0
             ? punctuation != SEMICOLON || !endsCharacterReference(label, position)
@@ -27,14 +28,6 @@ record TrailingPunctuation(String text) {
     return reported
         ? Optional.of(new TrailingPunctuation(label.substring(contentEnd)))
         : Optional.empty();
-  }
-
-  private static int skipWhitespaceBackward(final String label, final int from) {
-    int index = from;
-    while (index > 0 && Character.isWhitespace(label.charAt(index - 1))) {
-      index--;
-    }
-    return index;
   }
 
   private static boolean endsCharacterReference(final String label, final int semicolon) {

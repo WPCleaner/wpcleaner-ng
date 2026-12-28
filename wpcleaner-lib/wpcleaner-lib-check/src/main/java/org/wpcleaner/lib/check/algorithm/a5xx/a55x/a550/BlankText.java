@@ -7,14 +7,15 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a55x.a550;
 
 import java.util.List;
 import java.util.regex.Pattern;
+import org.wpcleaner.lib.check.algorithm.tag.ApostropheFormatting;
 import org.wpcleaner.lib.check.algorithm.tag.NowikiTags;
 
 final class BlankText {
 
   private static final String SPACE = "[ \\u00A0]|&nbsp;";
-  private static final String FORMATTING = "(?:'''''|'''|'')(?!')";
   private static final Pattern BLANK_TEXT =
-      Pattern.compile("(?:" + SPACE + "|" + NowikiTags.REGEX + "|" + FORMATTING + ")++");
+      Pattern.compile(
+          "(?:" + SPACE + "|" + NowikiTags.REGEX + "|" + ApostropheFormatting.REGEX + ")++");
   private static final List<String> SPACES = List.of(" ", "\u00A0", "&nbsp;");
 
   private BlankText() {}

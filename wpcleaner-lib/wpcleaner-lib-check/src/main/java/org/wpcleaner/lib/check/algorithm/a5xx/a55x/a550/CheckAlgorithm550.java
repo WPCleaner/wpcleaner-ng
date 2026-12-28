@@ -67,9 +67,8 @@ public class CheckAlgorithm550 implements CheckAlgorithm {
 
   private static boolean isInTimelineFunction(
       final PageAnalysis analysis, final InternalLinkElement link) {
-    return analysis.getFunctions().stream()
-        .filter(TimelineFunctions::isTimelineFunction)
-        .anyMatch(function -> function.begin() < link.begin() && link.end() < function.end());
+    return link.isInsideOne(
+        analysis.getFunctions().stream().filter(TimelineFunctions::isTimelineFunction).toList());
   }
 
   private static CheckError createError(

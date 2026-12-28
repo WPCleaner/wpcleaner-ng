@@ -8,12 +8,11 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a55x.a551;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import org.wpcleaner.lib.check.algorithm.tag.ApostropheFormatting;
 
 final class Apostrophes {
 
-  static final String REGEX = "(?:'''''|'''|'')(?!')";
-
-  private static final Pattern FORMATTING = Pattern.compile(REGEX);
+  private static final Pattern FORMATTING = Pattern.compile(ApostropheFormatting.REGEX);
   private static final int ITALIC_LENGTH = 2;
   private static final int BOLD_LENGTH = 3;
   private static final int BOLD_ITALIC_LENGTH = ITALIC_LENGTH + BOLD_LENGTH;
