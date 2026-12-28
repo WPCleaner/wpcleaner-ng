@@ -901,3 +901,11 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - A link inside an external link without closing bracket gets no special treatment for automatic fixes.
 - Suggestions giving the same text are offered once.
 - These differences may appear in the bot comparison.
+
+## 555 – nowiki tag in text
+
+- A tag preceded in its template or parser function parameter only by whitespace is not reported, legacy only skipped a template parameter with at most one character before the tag.
+- The error covers the tag and the letters around it, legacy also took the neighbouring characters.
+- A tag before an external link is replaced by its content followed by a space, legacy put the space before the content.
+- Automatic fixes are also refused when the text moved at the beginning of a line would start with `:` or `;`, when the tag is alone on its line, and when `//` is next to the tag (removing it could create a link).
+- These differences may appear in the bot comparison.
