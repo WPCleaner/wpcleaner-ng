@@ -881,3 +881,13 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 
 - A `nowiki` pair with a visible content (`<nowiki>''</nowiki>`, displayed as two apostrophes) is not reported.
 - These differences may appear in the bot comparison.
+
+## 552 – Template ending with }}}
+
+- Braces that may close something else are recognized only when two closing braces follow and an unclosed `{{` precedes the template, so an enclosing template whose name contains braces or a `{{{` parameter are not reported (legacy only looked at the enclosing templates and functions).
+- Comments and `nowiki` contents are ignored when looking for this unclosed `{{`.
+- Parser functions and variables get the same suggestions as templates (legacy only suggested removing the brace).
+- `ignore_templates` compares titles, so the first letter case or underscores don't matter, and also applies to variables such as `{{!}}`.
+- `{{!}}}` is not reported as a table end even when spaces precede it on its line.
+- No automatic fix, as in legacy.
+- These differences may appear in the bot comparison.
