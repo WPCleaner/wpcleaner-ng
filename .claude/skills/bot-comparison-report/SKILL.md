@@ -51,6 +51,8 @@ The scripts do the heavy lifting and print compact summaries: do not dump raw li
 1. `init <work> wpcleaner-bot-output <wiki> <date>`, then `fetch <work>` and `compare <work>`
    → overview table (keep it for the report; `NG FP`, `NG W`: pages with NG false positives, warnings,
    `CW only ∩ FP/W`: Check Wiki only pages explained by them), namespaces per algorithm, `compare.json`.
+   `init` ignores the error files left by an earlier run (older than `errors.jsonl`) and prints them:
+   an algorithm disabled since that run is not compared.
 2. Start `extract-dump <work> <content_dir>` (≈7 min for frwiki, run in background) and
    `fetch-current <work>` (current texts of every differing page + a sample per namespace for algorithms
    without legacy page) in parallel. Both take the same pages (same optional `[sample]`, fixed seed):

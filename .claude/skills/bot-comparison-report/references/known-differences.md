@@ -109,6 +109,7 @@ None.
 
 ## Decided (intended differences)
 
+- all – errors added to a page after the dump are reported only when the page has an error in the dump for an enabled algorithm (it is then re-checked live); pages without such an error are not re-checked. The maintainer considers this behaviour correct (2026-12-28): no other source (recent changes) needed. frwiki 2026-12 (23rd run).
 - 532 – `<td>` without end tag (optional in HTML) reported, same tag list as legacy. frwiki 2026-12 (18th run).
 - 543 – `[URL|Title]` (pipe between the URL and the title, the most common form) reported by NG, missed by legacy (`legacy-differences.md`) → 2,314 LEGACY DOES NOT DETECT pages (chan.archivesnationales, retronews, lachambre.be…). frwiki 2026-12 (21st run).
 - 536–541 – no legacy page and no Check Wiki list on frwiki; samples correct (536 punctuation-only `reference-accessdate` and `cx-segment` spans, 537 italic crossing `{{langue}}`, 538 trailing spaces after headings, 539 crossing formattings, 540 unclosed quotes, 541 `<center>`/`<font>`). frwiki 2026-12 (21st run).
@@ -224,7 +225,7 @@ None.
 - all – #407 (performance: cached square bracket elements and text exclusions, merged overlapping exclusions) appears behaviour-neutral: no unexplained list change between the 16th and 17th runs, except 3 unedited 060 pages no longer reported without the #404 pattern (*LS-DYNA*, *Discographie d'Ange*, *Système d'approvisionnement en eau de Tallinn*, reported text a lone `]`; #404 or #407, not isolated). frwiki 2026-12 (17th run).
 - all – re-check scope: NG re-checks live every page with any error in the content file and reports every error of the live text, so enabling algorithms with large lists (538–541: 35,000–86,000 pages) adds "error introduced after the dump" pages to unrelated algorithms (025 0 → 4, 504 9 → 15, 526 19 → 24, 566 NG only 9 → 18, small increases elsewhere) without any code change or edit since the previous run → timing. frwiki 2026-12 (21st run).
 - all – re-check scope, the other way: disabling an algorithm with a large list (541, 86,000 pages) removes from the other algorithms the pages it alone put in the re-check (120 pages with dump errors only in 541 and other disabled algorithms: *Prix Décembre* 010/046, *Gare de …* 539, mathematics pages 509) → scope, not a defect; harness output identical with the old and new code. Lists of runs with different `check.yaml` are not comparable. frwiki 2026-12 (23rd run).
-- tool – `init` takes every `<wiki>-<date>-error-*.txt` file, a stale one from an earlier run included (541 in the 23rd run): it adds the algorithm and moves `ng_run` hours earlier. Check the file dates, fix `config.json` by hand; candidate: ignore files older than `errors.jsonl`. frwiki 2026-12 (23rd run).
+- tool – `init` took every `<wiki>-<date>-error-*.txt` file, a stale one from an earlier run included (541 in the 23rd run), adding the algorithm and moving `ng_run` hours earlier → fixed: it ignores, and prints, the error files more than 10 minutes older than `errors.jsonl`. frwiki 2026-12 (23rd run).
 
 ## Reporting format (same page, different text)
 
