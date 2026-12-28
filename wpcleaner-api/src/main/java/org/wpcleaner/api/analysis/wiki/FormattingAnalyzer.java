@@ -194,8 +194,8 @@ final class FormattingAnalyzer {
   }
 
   private static Area toContentArea(final CompleteTagElement completeTag) {
-    final int contentBegin = completeTag.startTag().end();
-    final int contentEnd = completeTag.endTag().begin();
+    final int contentBegin = completeTag.contentBegin();
+    final int contentEnd = completeTag.contentEnd();
     return new Area(contentBegin, contentEnd);
   }
 

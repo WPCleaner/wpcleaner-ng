@@ -73,7 +73,7 @@ public class CheckAlgorithm079 implements CheckAlgorithm {
 
   private static int findDescriptionEnd(
       final String text, final ExternalLinkElement link, final CompleteTagElement ref) {
-    final int refEnd = ref.endTag().begin();
+    final int refEnd = ref.contentEnd();
     int end = link.end();
     while (end < refEnd && text.charAt(end) != OPEN && text.charAt(end) != CLOSE) {
       end++;

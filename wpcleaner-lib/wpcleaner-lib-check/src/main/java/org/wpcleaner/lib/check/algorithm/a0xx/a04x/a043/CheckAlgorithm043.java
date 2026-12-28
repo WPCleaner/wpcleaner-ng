@@ -77,9 +77,9 @@ public class CheckAlgorithm043 implements CheckAlgorithm {
   private static int findMaxEnd(
       final String text, final int begin, final List<CompleteTagElement> references) {
     return references.stream()
-        .filter(reference -> reference.startTag().end() <= begin)
-        .filter(reference -> begin < reference.endTag().begin())
-        .map(reference -> reference.endTag().begin())
+        .filter(reference -> reference.contentBegin() <= begin)
+        .filter(reference -> begin < reference.contentEnd())
+        .map(CompleteTagElement::contentEnd)
         .reduce(text.length(), Math::min);
   }
 

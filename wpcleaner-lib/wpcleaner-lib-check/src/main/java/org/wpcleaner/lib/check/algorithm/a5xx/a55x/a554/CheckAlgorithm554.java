@@ -51,6 +51,6 @@ public class CheckAlgorithm554 implements CheckAlgorithm {
   private static boolean isBlankParameterStart(final String text, final ClosedTagElement nowiki) {
     return nowiki.element() instanceof CompleteTagElement pair
         && text.charAt(pair.begin() - 1) == PARAMETER_SEPARATOR
-        && text.substring(pair.startTag().end(), pair.endTag().begin()).isBlank();
+        && text.substring(pair.contentBegin(), pair.contentEnd()).isBlank();
   }
 }

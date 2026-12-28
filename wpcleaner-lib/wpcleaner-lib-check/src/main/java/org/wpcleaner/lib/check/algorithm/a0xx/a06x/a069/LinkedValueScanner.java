@@ -97,7 +97,7 @@ final class LinkedValueScanner {
   private boolean isInNowiki(final int index) {
     return analysis.getCompleteTags().stream()
         .filter(tag -> tag.startTag().type().filter(WikiTagType.NOWIKI::equals).isPresent())
-        .anyMatch(tag -> tag.startTag().end() <= index && index < tag.endTag().begin());
+        .anyMatch(tag -> tag.contentBegin() <= index && index < tag.contentEnd());
   }
 
   int skipIsbnCharacters(final int begin) {

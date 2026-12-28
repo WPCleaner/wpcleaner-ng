@@ -70,7 +70,7 @@ final class RefNameContents {
 
   private Optional<String> findContent(@Nullable final CompleteTagElement completeRef) {
     return Optional.ofNullable(completeRef)
-        .map(ref -> analysis.getText().substring(ref.startTag().end(), ref.endTag().begin()).trim())
+        .map(ref -> analysis.getText().substring(ref.contentBegin(), ref.contentEnd()).trim())
         .filter(content -> !content.isEmpty());
   }
 }

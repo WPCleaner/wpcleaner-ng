@@ -104,8 +104,8 @@ final class CrossingFormattings {
     return new Area(
         tag.begin(),
         tag.end(),
-        tag.startTag().end(),
-        tag.endTag().begin(),
+        tag.contentBegin(),
+        tag.contentEnd(),
         BLOCK_TAGS.stream().anyMatch(tag::is));
   }
 

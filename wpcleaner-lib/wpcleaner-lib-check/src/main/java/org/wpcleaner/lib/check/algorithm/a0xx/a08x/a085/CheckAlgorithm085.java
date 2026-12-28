@@ -161,7 +161,7 @@ public class CheckAlgorithm085 implements CheckAlgorithm {
 
   private static CheckError createError(
       final String text, final CompleteTagElement tag, final boolean automatic) {
-    final String content = text.substring(tag.startTag().end(), tag.endTag().begin());
+    final String content = text.substring(tag.contentBegin(), tag.contentEnd());
     if (tag.end() < text.length() && text.charAt(tag.end()) != NEW_LINE) {
       return createError(tag.begin(), tag.end(), content, automatic);
     }

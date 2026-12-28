@@ -76,7 +76,7 @@ public class CheckAlgorithm004 implements CheckAlgorithm {
           ALGORITHM_NUMBER, tag.begin(), tag.end(), List.of(new Replacement("", false)));
     }
     final String internalText =
-        analysis.getText().substring(tag.end(), complete.get().endTag().begin());
+        analysis.getText().substring(tag.end(), complete.get().contentEnd());
     return new CheckError(
         ALGORITHM_NUMBER,
         complete.get().begin(),

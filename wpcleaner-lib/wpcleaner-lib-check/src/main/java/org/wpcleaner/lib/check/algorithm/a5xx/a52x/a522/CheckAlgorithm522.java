@@ -46,8 +46,7 @@ public class CheckAlgorithm522 implements CheckAlgorithm {
                 .filter(
                     tag ->
                         !(tag.element() instanceof final CompleteTagElement completeTag)
-                            || text.substring(
-                                    completeTag.startTag().end(), completeTag.endTag().begin())
+                            || text.substring(completeTag.contentBegin(), completeTag.contentEnd())
                                 .isBlank()))
         .toList();
   }

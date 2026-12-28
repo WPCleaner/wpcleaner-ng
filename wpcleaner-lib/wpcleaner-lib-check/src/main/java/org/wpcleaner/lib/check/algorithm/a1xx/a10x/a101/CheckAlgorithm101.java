@@ -56,7 +56,7 @@ public class CheckAlgorithm101 implements CheckAlgorithm {
     if (digitsBegin == supTag.begin()) {
       return Optional.empty();
     }
-    final String suffix = text.substring(supTag.startTag().end(), supTag.endTag().begin()).trim();
+    final String suffix = text.substring(supTag.contentBegin(), supTag.contentEnd()).trim();
     if (!suffixes.isSuffix(suffix)) {
       return Optional.empty();
     }

@@ -152,9 +152,9 @@ record ClosingBrackets(
 
   private int findMinBegin(final int index) {
     return references.stream()
-        .filter(reference -> reference.startTag().end() <= index)
-        .filter(reference -> index < reference.endTag().begin())
-        .map(reference -> reference.startTag().end())
+        .filter(reference -> reference.contentBegin() <= index)
+        .filter(reference -> index < reference.contentEnd())
+        .map(CompleteTagElement::contentBegin)
         .reduce(0, Math::max);
   }
 

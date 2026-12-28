@@ -25,8 +25,8 @@ final class FontTags {
   }
 
   static Element trimmedContent(final String text, final CompleteTagElement fontTag) {
-    final int contentBegin = fontTag.startTag().end();
-    final int contentEnd = fontTag.endTag().begin();
+    final int contentBegin = fontTag.contentBegin();
+    final int contentEnd = fontTag.contentEnd();
     final int begin =
         SkippedCharacters.SPACES_AND_NEW_LINES.forward(text, contentBegin, contentEnd);
     final int end = SkippedCharacters.SPACES_AND_NEW_LINES.backward(text, begin, contentEnd);

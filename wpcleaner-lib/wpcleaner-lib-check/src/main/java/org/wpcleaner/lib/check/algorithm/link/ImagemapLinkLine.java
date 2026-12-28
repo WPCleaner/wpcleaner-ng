@@ -25,9 +25,9 @@ public final class ImagemapLinkLine {
     final int lineBegin = text.lastIndexOf(LINE_END, link.begin() - 1) + 1;
     final int nextLineEnd = text.indexOf(LINE_END, link.end());
     final int lineEnd =
-        Math.min(nextLineEnd < 0 ? text.length() : nextLineEnd, imagemap.endTag().begin());
+        Math.min(nextLineEnd < 0 ? text.length() : nextLineEnd, imagemap.contentEnd());
     final boolean deletable =
-        lineBegin > imagemap.startTag().end()
+        lineBegin > imagemap.contentBegin()
             && lineEnd < text.length()
             && text.charAt(lineEnd) == LINE_END;
     return new CheckError(

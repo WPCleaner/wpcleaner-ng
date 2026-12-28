@@ -107,7 +107,7 @@ final class NestedSmallTags {
       errors.add(
           new CheckError(
               CheckAlgorithm055.ALGORITHM_NUMBER,
-              completeTag.endTag().begin(),
+              completeTag.contentEnd(),
               completeTag.endTag().end(),
               List.of()));
     }
@@ -137,7 +137,7 @@ final class NestedSmallTags {
             isDoubled(completeTag, outerTag)
                 ? List.of(
                     new Replacement(
-                        text.substring(tag.end(), completeTag.endTag().begin()),
+                        text.substring(tag.end(), completeTag.contentEnd()),
                         GT._T("Remove %s tags", SMALL_START),
                         false))
                 : List.of()));
@@ -151,7 +151,7 @@ final class NestedSmallTags {
     final CompleteTagElement outerCompleteTag = completeTags.get(outerTag);
     return outerCompleteTag != null
         && outerTag.end() == completeTag.begin()
-        && completeTag.end() == outerCompleteTag.endTag().begin();
+        && completeTag.end() == outerCompleteTag.contentEnd();
   }
 
   private CheckError createClosingError(final TagElement tag, final int end) {

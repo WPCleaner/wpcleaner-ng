@@ -102,8 +102,8 @@ record Scopes(String text, List<Scope> scopes) {
   }
 
   private static Scope toScope(final CompleteTagElement tag) {
-    final int contentBegin = tag.startTag().end();
-    final int contentEnd = tag.endTag().begin();
+    final int contentBegin = tag.contentBegin();
+    final int contentEnd = tag.contentEnd();
     return new Scope(contentBegin, contentEnd, ScopeKind.TAG);
   }
 

@@ -64,7 +64,7 @@ public class CheckAlgorithm049 implements CheckAlgorithm {
   }
 
   private static List<Replacement> replacements(final String text, final CompleteTagElement tag) {
-    final String title = text.substring(tag.startTag().end(), tag.endTag().begin());
+    final String title = text.substring(tag.contentBegin(), tag.contentEnd());
     if (!isAloneOnLine(text, tag) || title.indexOf(LINE_END) >= 0) {
       return List.of();
     }

@@ -34,7 +34,7 @@ final class TimelineAnalyzer {
     final List<TimelineLinkElement> links = new ArrayList<>();
     completeTags.stream()
         .filter(tag -> tag.is(WikiTagType.TIMELINE))
-        .forEach(tag -> new ContentScan(tag.startTag().end(), tag.endTag().begin(), links).scan());
+        .forEach(tag -> new ContentScan(tag.contentBegin(), tag.contentEnd(), links).scan());
     return links;
   }
 
