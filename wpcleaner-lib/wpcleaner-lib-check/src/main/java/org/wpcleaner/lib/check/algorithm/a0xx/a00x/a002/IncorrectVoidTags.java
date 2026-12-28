@@ -80,11 +80,7 @@ record IncorrectVoidTags(PageAnalysis analysis, TextExclusions exclusions, TagKi
     return scan.incorrect
         || (scan.text.charAt(scan.index) != TagElement.TOKEN_END
             && analysis.getTags().stream()
-                .noneMatch(
-                    tag ->
-                        tag.normalizedName().equals(name)
-                            && tag.begin() <= begin
-                            && begin < tag.end()));
+                .noneMatch(tag -> tag.normalizedName().equals(name) && tag.contains(begin)));
   }
 
   static int skipWhitespace(final String text, final int index) {

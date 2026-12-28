@@ -59,7 +59,6 @@ public class CheckAlgorithm097 implements CheckAlgorithm {
   }
 
   private static boolean isOutsideComments(final List<CommentElement> comments, final int index) {
-    return comments.stream()
-        .noneMatch(comment -> comment.begin() <= index && index < comment.end());
+    return comments.stream().noneMatch(comment -> comment.contains(index));
   }
 }

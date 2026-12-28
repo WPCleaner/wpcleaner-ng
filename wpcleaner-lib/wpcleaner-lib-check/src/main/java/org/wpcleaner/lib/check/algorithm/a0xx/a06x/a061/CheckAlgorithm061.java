@@ -202,11 +202,7 @@ public class CheckAlgorithm061 implements CheckAlgorithm {
 
   private static boolean isInDefinitionTerm(final PageAnalysis analysis, final int index) {
     return analysis.getListItems().stream()
-        .anyMatch(
-            item ->
-                item.begin() <= index
-                    && index < item.end()
-                    && item.prefix().startsWith(DEFINITION_TERM));
+        .anyMatch(item -> item.contains(index) && item.prefix().startsWith(DEFINITION_TERM));
   }
 
   private static String joinReferences(

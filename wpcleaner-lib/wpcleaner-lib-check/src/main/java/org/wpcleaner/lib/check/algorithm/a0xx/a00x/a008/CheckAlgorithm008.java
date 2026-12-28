@@ -99,7 +99,7 @@ public class CheckAlgorithm008 implements CheckAlgorithm {
   }
 
   private static boolean isInsideOne(final List<Element> areas, final int index) {
-    return areas.stream().anyMatch(area -> area.begin() <= index && index < area.end());
+    return areas.stream().anyMatch(area -> area.contains(index));
   }
 
   private static Optional<CheckError> createError(

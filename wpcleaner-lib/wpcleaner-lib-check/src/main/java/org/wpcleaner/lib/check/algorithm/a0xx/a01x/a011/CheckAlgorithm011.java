@@ -251,7 +251,6 @@ public class CheckAlgorithm011 implements CheckAlgorithm {
 
   private static boolean isInOne(
       final HtmlNamedEntity entity, final List<? extends Element> elements) {
-    return elements.stream()
-        .anyMatch(element -> element.begin() <= entity.begin() && entity.begin() < element.end());
+    return elements.stream().anyMatch(element -> element.contains(entity.begin()));
   }
 }

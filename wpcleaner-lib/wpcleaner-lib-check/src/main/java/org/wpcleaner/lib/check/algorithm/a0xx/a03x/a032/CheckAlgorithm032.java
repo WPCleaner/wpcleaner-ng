@@ -96,9 +96,7 @@ public class CheckAlgorithm032 implements CheckAlgorithm {
   private static boolean isInsideNestedElement(
       final int index, final int textBegin, final List<Element> nestedElements) {
     return nestedElements.stream()
-        .anyMatch(
-            element ->
-                element.begin() >= textBegin && element.begin() <= index && index < element.end());
+        .anyMatch(element -> element.begin() >= textBegin && element.contains(index));
   }
 
   private static List<String> splitText(

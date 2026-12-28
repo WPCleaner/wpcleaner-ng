@@ -155,15 +155,15 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
         .map(
             redirect ->
                 analysis.getCategories().stream()
-                        .anyMatch(category -> contains(category, firstControl))
-                    || (range.safeInRedirect() && contains(redirect.link(), firstControl)))
+                        .anyMatch(category -> category.contains(firstControl))
+                    || (range.safeInRedirect() && redirect.link().contains(firstControl)))
         .orElse(true);
   }
 
   private static boolean isInLinkTarget(final PageAnalysis analysis, final int firstControl) {
     final String text = analysis.getText();
     return analysis.getInternalLinks().stream()
-        .filter(link -> contains(link, firstControl))
+        .filter(link -> link.contains(firstControl))
         .findFirst()
         .filter(link -> link.anchor() != null)
         .filter(link -> firstControl < findTargetEnd(text, link) - 1)
@@ -199,10 +199,6 @@ public class CheckAlgorithm016 implements CheckAlgorithm {
 
   private static int findTargetEnd(final String text, final InternalLinkElement link) {
     return link.text() == null ? link.textEnd() : text.indexOf(PIPE, link.begin());
-  }
-
-  private static boolean contains(final Element element, final int index) {
-    return element.begin() <= index && index < element.end();
   }
 
   private record Area(int begin, int end) implements Element {}

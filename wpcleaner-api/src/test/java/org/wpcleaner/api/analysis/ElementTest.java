@@ -6,6 +6,7 @@ package org.wpcleaner.api.analysis;
  */
 
 import java.util.List;
+import java.util.stream.Stream;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,5 +49,22 @@ class ElementTest {
     // THEN
     Assertions.assertThat(insideOneReference).containsExactly(true, false);
     Assertions.assertThat(references.getFirst().isInsideOne(List.of())).isFalse();
+  }
+
+  @DisplayName("should tell whether an index is inside an element, excluding its end")
+  @Test
+  void containsIndex() {
+    // GIVEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis("a [[B]] c");
+    final InternalLinkElement link = analysis.getInternalLinks().getFirst();
+
+    // WHEN
+    final List<Boolean> contained =
+        Stream.of(link.begin() - 1, link.begin(), link.end() - 1, link.end())
+            .map(link::contains)
+            .toList();
+
+    // THEN
+    Assertions.assertThat(contained).containsExactly(false, true, true, false);
   }
 }

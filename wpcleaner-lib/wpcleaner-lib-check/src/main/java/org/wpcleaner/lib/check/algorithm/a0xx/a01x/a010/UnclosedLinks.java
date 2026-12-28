@@ -122,7 +122,7 @@ record UnclosedLinks(
   }
 
   private static boolean isInsideOne(final List<CompleteTagElement> areas, final int index) {
-    return areas.stream().anyMatch(area -> area.begin() <= index && index < area.end());
+    return areas.stream().anyMatch(area -> area.contains(index));
   }
 
   private CheckError createError(

@@ -16,6 +16,6 @@ public record IgnoredAreas(TextExclusions exclusions, List<Element> elements) {
 
   public boolean contains(final int index) {
     return exclusions.contains(index)
-        || elements.stream().anyMatch(element -> element.begin() <= index && index < element.end());
+        || elements.stream().anyMatch(element -> element.contains(index));
   }
 }

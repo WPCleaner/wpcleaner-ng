@@ -169,9 +169,7 @@ final class CenterSuggestions {
                 containers.stream()
                     .noneMatch(
                         container ->
-                            contentBegin <= container.begin()
-                                && container.begin() <= position
-                                && position < container.end()));
+                            contentBegin <= container.begin() && container.contains(position)));
   }
 
   private static CheckError error(

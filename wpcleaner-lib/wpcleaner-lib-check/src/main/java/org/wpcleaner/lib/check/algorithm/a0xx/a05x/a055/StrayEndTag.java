@@ -32,15 +32,13 @@ record StrayEndTag(PageAnalysis analysis, TagElement tag) {
   }
 
   private Optional<ListItemElement> findListItem() {
-    return analysis.getListItems().stream()
-        .filter(item -> item.begin() <= tag.begin() && tag.begin() < item.end())
-        .findFirst();
+    return analysis.getListItems().stream().filter(item -> item.contains(tag.begin())).findFirst();
   }
 
   private boolean isAlone(final int begin, final int end) {
     final String text = analysis.getText();
     for (int index = begin; index < end; index++) {
-      if ((index < tag.begin() || index >= tag.end())
+      if (!tag.contains(index)
           && (text.startsWith(HtmlTagType.SMALL.getNormalizedName(), index)
               || FORBIDDEN_CHARACTERS.indexOf(text.charAt(index)) >= 0)) {
         return false;

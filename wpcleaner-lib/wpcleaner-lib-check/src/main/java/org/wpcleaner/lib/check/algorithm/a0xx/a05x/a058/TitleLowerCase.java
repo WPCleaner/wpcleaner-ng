@@ -101,7 +101,7 @@ final class TitleLowerCase {
   }
 
   private static boolean isIn(final Collection<Element> areas, final int position) {
-    return areas.stream().anyMatch(area -> area.begin() <= position && position < area.end());
+    return areas.stream().anyMatch(area -> area.contains(position));
   }
 
   private record Area(int begin, int end) implements Element {}

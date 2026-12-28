@@ -112,7 +112,7 @@ final class IsbnTextScanner {
   }
 
   private int scanPrefix(final int prefixBegin, final IsbnPrefix prefix) {
-    if (isbns.stream().anyMatch(isbn -> isbn.begin() <= prefixBegin && prefixBegin < isbn.end())) {
+    if (isbns.stream().anyMatch(isbn -> isbn.contains(prefixBegin))) {
       return prefixBegin + 1;
     }
     final Optional<Integer> nameEnd = areas.findSkippedNameEnd(prefixBegin);

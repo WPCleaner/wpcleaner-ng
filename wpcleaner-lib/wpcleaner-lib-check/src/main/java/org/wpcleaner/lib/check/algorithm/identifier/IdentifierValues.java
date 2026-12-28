@@ -21,7 +21,7 @@ public final class IdentifierValues {
   public static Optional<TemplateParameter> findParameter(
       final TemplateElement template, final int index) {
     return template.parameters().stream()
-        .filter(parameter -> parameter.begin() <= index && index < parameter.end())
+        .filter(parameter -> parameter.contains(index))
         .findFirst();
   }
 

@@ -23,7 +23,7 @@ final class NowikiUsage {
 
   static boolean hasUnclosedTag(final PageAnalysis analysis, final Line line) {
     return analysis.getTags().stream()
-        .filter(tag -> tag.begin() >= line.begin() && tag.begin() < line.end())
+        .filter(tag -> line.contains(tag.begin()))
         .filter(tag -> tag.is(WikiTagType.NOWIKI) && tag.kind() != TagKind.SELF_CLOSING)
         .anyMatch(tag -> !isPaired(analysis, tag));
   }

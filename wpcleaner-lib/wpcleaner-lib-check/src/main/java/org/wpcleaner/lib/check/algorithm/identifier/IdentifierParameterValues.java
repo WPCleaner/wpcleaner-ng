@@ -32,7 +32,7 @@ public final class IdentifierParameterValues {
   }
 
   public boolean contains(final int index) {
-    return values.stream().anyMatch(value -> value.begin() <= index && index < value.end());
+    return values.stream().anyMatch(value -> value.contains(index));
   }
 
   private static ParameterValue toValue(

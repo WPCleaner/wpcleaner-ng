@@ -7,7 +7,6 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a54x.a547;
 
 import java.util.List;
 import java.util.stream.Stream;
-import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.listitem.ListItemElement;
 import org.wpcleaner.lib.check.CheckError;
@@ -53,17 +52,13 @@ record EmptyListItemRemoval(int begin, int end, boolean automatic) {
     final int previousLineLastIndex = listItem.begin() - 2;
     return isNewLine(analysis.getText(), listItem.begin() - 1)
         && Stream.concat(analysis.getTitles().stream(), analysis.getParagraphs().stream())
-            .anyMatch(element -> contains(element, previousLineLastIndex));
+            .anyMatch(element -> element.contains(previousLineLastIndex));
   }
 
   private static boolean isInTemplateOrImage(
       final PageAnalysis analysis, final ListItemElement listItem) {
     return Stream.of(analysis.getTemplates(), analysis.getFunctions(), analysis.getImages())
         .flatMap(List::stream)
-        .anyMatch(element -> contains(element, listItem.begin()));
-  }
-
-  private static boolean contains(final Element element, final int index) {
-    return element.begin() <= index && index < element.end();
+        .anyMatch(element -> element.contains(listItem.begin()));
   }
 }

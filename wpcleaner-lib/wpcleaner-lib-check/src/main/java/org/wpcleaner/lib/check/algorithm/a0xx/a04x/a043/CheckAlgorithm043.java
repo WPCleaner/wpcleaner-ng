@@ -137,7 +137,7 @@ public class CheckAlgorithm043 implements CheckAlgorithm {
   }
 
   private static boolean isInsideOne(final List<Element> elements, final int index) {
-    return elements.stream().anyMatch(element -> element.begin() <= index && index < element.end());
+    return elements.stream().anyMatch(element -> element.contains(index));
   }
 
   private static boolean isAt(final String text, final int index, final char character) {

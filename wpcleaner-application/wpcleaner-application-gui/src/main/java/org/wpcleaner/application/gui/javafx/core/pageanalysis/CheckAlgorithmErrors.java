@@ -47,8 +47,6 @@ public record CheckAlgorithmErrors(
         name,
         description,
         linkUrl,
-        errors.stream()
-            .filter(error -> error.begin() <= position && position < error.end())
-            .toList());
+        errors.stream().filter(error -> error.contains(position)).toList());
   }
 }
