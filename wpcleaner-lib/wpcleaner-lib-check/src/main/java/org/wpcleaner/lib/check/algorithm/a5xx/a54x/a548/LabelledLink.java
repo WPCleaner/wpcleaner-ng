@@ -12,9 +12,6 @@ import org.wpcleaner.api.analysis.interwikilink.InterwikiLinkElement;
 import org.wpcleaner.lib.check.Replacement;
 
 record LabelledLink(int begin, int end, String label, int labelEnd, Kind kind, String target) {
-
-  private static final int WIKI_LINK_CLOSING_LENGTH = 2;
-
   enum Kind {
     INTERNAL,
     EXTERNAL,
@@ -46,7 +43,7 @@ record LabelledLink(int begin, int end, String label, int labelEnd, Kind kind, S
                     link.begin(),
                     link.end(),
                     label,
-                    link.end() - WIKI_LINK_CLOSING_LENGTH,
+                    link.textEnd(),
                     Kind.INTERWIKI,
                     link.target()));
   }

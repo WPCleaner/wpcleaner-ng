@@ -22,7 +22,6 @@ import org.wpcleaner.lib.check.algorithm.link.TitleViews;
 final class NowikiSuggestions {
 
   private static final String SPACE = " ";
-  private static final char ANCHOR = '#';
   private static final char CLOSING_PARENTHESIS = ')';
   private static final String SPACES = " \u00A0";
   private static final String PUNCTUATION = ",.;:!?()\"-\u2013\u2014";
@@ -143,8 +142,7 @@ final class NowikiSuggestions {
 
   private boolean isNaturalText(final String text) {
     return LinkTextMatch.isNaturalText(link.target(), text)
-        || (link.anchor() != null
-            && LinkTextMatch.isNaturalText(link.target() + ANCHOR + link.anchor(), text));
+        || (link.anchor() != null && LinkTextMatch.isNaturalText(link.fullTarget(), text));
   }
 
   private boolean isSafelyFollowed() {

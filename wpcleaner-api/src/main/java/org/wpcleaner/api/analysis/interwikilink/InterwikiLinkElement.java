@@ -5,6 +5,7 @@ package org.wpcleaner.api.analysis.interwikilink;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
 import org.wpcleaner.api.analysis.Element;
 
@@ -16,4 +17,15 @@ public record InterwikiLinkElement(
     @Nullable String anchor,
     @Nullable String text,
     boolean leadingColon)
-    implements Element {}
+    implements Element {
+
+  private static final String LINK_END = "]]";
+
+  public int textEnd() {
+    return end - LINK_END.length();
+  }
+
+  public OptionalInt textBegin() {
+    return text == null ? OptionalInt.empty() : OptionalInt.of(textEnd() - text.length());
+  }
+}

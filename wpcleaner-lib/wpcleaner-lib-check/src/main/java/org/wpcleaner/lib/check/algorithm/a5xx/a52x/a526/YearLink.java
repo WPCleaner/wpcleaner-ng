@@ -16,15 +16,13 @@ record YearLink(
     long linkedYear) {
 
   private static final String TEXT_AFTER_YEAR_CHARACTERS = " .,:;";
-  private static final char ANCHOR = '#';
 
   static Optional<YearLink> of(final InternalLinkElement link, final YearLinkSettings settings) {
     if (link.text() == null) {
       return Optional.empty();
     }
     final String text = link.text();
-    final String fullTarget =
-        link.anchor() == null ? link.target() : link.target() + ANCHOR + link.anchor();
+    final String fullTarget = link.fullTarget();
     final int displayedLength = countDigits(text);
     final int linkedLength = countDigits(fullTarget);
     if (!isDisplayedYear(text, displayedLength, settings)
