@@ -13,6 +13,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.externallink.ExternalLinkElement;
 import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.algorithm.Innermost;
+import org.wpcleaner.lib.check.algorithm.NextCharacterFinder;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTemplateParameter;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierTextAreas;
 import org.wpcleaner.lib.check.algorithm.identifier.IdentifierValues;
@@ -23,7 +24,8 @@ final class IsbnTextScanner {
   private static final String PREFIX = "ISBN";
   private static final List<String> INCORRECT_PREFIXES = List.of("ISNB", "isbn");
   private static final List<String> EAN_PREFIXES = List.of("EAN-13", "EAN13", "EAN");
-  private static final String PREFIX_FIRST_CHARACTERS = "IiEe";
+  private static final String EAN_FIRST_CHARACTERS = "Ee";
+  private static final String PREFIX_FIRST_CHARACTERS = "Ii" + EAN_FIRST_CHARACTERS;
   private static final List<String> NUMBER_PREFIXES = List.of("10-", "13-");
   private static final String ANCHOR_LINK = "[[ISBN#";
 
@@ -51,25 +53,41 @@ final class IsbnTextScanner {
   }
 
   List<IsbnElement> scan() {
+    final NextCharacterFinder skippedAreaCandidates =
+        new NextCharacterFinder(text, IdentifierTextAreas.SKIPPED_AREA_FIRST_CHARACTERS);
+    final NextCharacterFinder prefixCandidates =
+        new NextCharacterFinder(text, PREFIX_FIRST_CHARACTERS);
     int index = 0;
-    while (index < text.length() - 1) {
-      index = scanAt(index);
+    int prefixBegin = findNextPrefixBegin(prefixCandidates, index);
+    while (prefixBegin < text.length() - 1) {
+      final int skippedAreaBegin = skippedAreaCandidates.next(index);
+      index =
+          skippedAreaBegin < prefixBegin
+              ? areas.findSkippedEnd(skippedAreaBegin).orElse(skippedAreaBegin + 1)
+              : scanAt(prefixBegin);
+      if (prefixBegin < index) {
+        prefixBegin = findNextPrefixBegin(prefixCandidates, index);
+      }
     }
     return List.copyOf(isbns);
   }
 
+  private int findNextPrefixBegin(final NextCharacterFinder prefixCandidates, final int from) {
+    int candidate = prefixCandidates.next(from);
+    while (candidate < text.length() && findPrefix(candidate).isEmpty()) {
+      candidate = prefixCandidates.next(candidate + 1);
+    }
+    return candidate;
+  }
+
   private int scanAt(final int index) {
-    final Optional<Integer> skippedEnd = areas.findSkippedEnd(index);
-    if (skippedEnd.isPresent()) {
-      return skippedEnd.get();
-    }
-    if (PREFIX_FIRST_CHARACTERS.indexOf(text.charAt(index)) < 0) {
-      return index + 1;
-    }
     return findPrefix(index).map(prefix -> scanPrefix(index, prefix)).orElse(index + 1);
   }
 
   private Optional<IsbnPrefix> findPrefix(final int index) {
+    if (EAN_FIRST_CHARACTERS.indexOf(text.charAt(index)) >= 0) {
+      return findEanPrefix(index);
+    }
     if (text.startsWith(PREFIX, index)) {
       return Optional.of(new IsbnPrefix(PREFIX, true, false));
     }
@@ -78,7 +96,7 @@ final class IsbnTextScanner {
         return Optional.of(new IsbnPrefix(prefix, false, false));
       }
     }
-    return findEanPrefix(index);
+    return Optional.empty();
   }
 
   private Optional<IsbnPrefix> findEanPrefix(final int index) {
