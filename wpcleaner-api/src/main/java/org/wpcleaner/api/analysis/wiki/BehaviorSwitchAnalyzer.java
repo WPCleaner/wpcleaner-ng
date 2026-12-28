@@ -39,16 +39,20 @@ final class BehaviorSwitchAnalyzer {
     if (behaviorSwitchMagicWords.isEmpty()) {
       return;
     }
-    TextBrowser.Cursor cursor = textBrowser.cursor();
-    while (cursor.getIndex() < text.length()) {
-      final Optional<BehaviorSwitchElement> behaviorSwitch = findBehaviorSwitch(cursor.getIndex());
-      if (behaviorSwitch.isPresent()) {
-        behaviorSwitches.add(behaviorSwitch.get());
-        cursor = textBrowser.cursor(behaviorSwitch.get().end());
-      } else {
-        cursor.moveNext();
-      }
+    int prefixBegin = text.indexOf(PREFIX);
+    while (prefixBegin >= 0) {
+      prefixBegin = text.indexOf(PREFIX, analyzePrefixAt(prefixBegin));
     }
+  }
+
+  private int analyzePrefixAt(final int prefixBegin) {
+    final int begin = textBrowser.cursor(prefixBegin).getIndex();
+    if (begin != prefixBegin) {
+      return begin;
+    }
+    final Optional<BehaviorSwitchElement> behaviorSwitch = findBehaviorSwitch(begin);
+    behaviorSwitch.ifPresent(behaviorSwitches::add);
+    return behaviorSwitch.map(BehaviorSwitchElement::end).orElse(begin + 1);
   }
 
   private Optional<BehaviorSwitchElement> findBehaviorSwitch(final int begin) {
