@@ -11,6 +11,8 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.wpcleaner.api.analysis.PageAnalysisTestFactory;
 import org.wpcleaner.api.repository.configuration.WPCleanerConfiguration;
@@ -53,7 +55,13 @@ class CheckAlgorithm527Test {
     Assertions.assertThat(errors)
         .containsExactly(
             error(text, first, second, List.of(new Information("Other content: Livre A"))),
-            error(text, first, third, List.of(new Information("Other content: Livre B"))));
+            error(
+                text,
+                first,
+                third,
+                List.of(
+                    new Replacement("<ref name=\"a\" />", false),
+                    new Information("Other content: Livre B"))));
   }
 
   @DisplayName("should list each other content once")
@@ -82,11 +90,21 @@ class CheckAlgorithm527Test {
                 first,
                 third,
                 List.of(new Information("Other content: A"), new Information("Other content: B"))),
-            error(
-                text,
-                first,
-                fourth,
-                List.of(new Information("Other content: A"), new Information("Other content: C"))));
+            new CheckError(
+                ALGORITHM,
+                text.indexOf(fourth),
+                text.indexOf(fourth) + fourth.length(),
+                CheckErrorStatus.ERROR,
+                List.of(
+                    new Replacement("<ref name=\"a\" />", false),
+                    new Information("Other content: A"),
+                    new Information("Other content: C")),
+                List.of(
+                    new RelatedArea(0, first.length(), FIRST_REFERENCE_LABEL),
+                    new RelatedArea(
+                        text.indexOf(second),
+                        text.indexOf(second) + second.length(),
+                        "Kept reference"))));
   }
 
   @DisplayName("should trim the references differing only by their surrounding spaces")
@@ -122,6 +140,152 @@ class CheckAlgorithm527Test {
     // THEN
     Assertions.assertThat(errors)
         .containsExactly(error(text, first, second, List.of(new Information("Other content: A"))));
+  }
+
+  @DisplayName(
+      "should replace references differing only by the spacing of templates with short ones")
+  @Test
+  void shortenTemplateSpacingDifferences() {
+    // GIVEN
+    final String first =
+        "<ref name=\":0\">{{Lien web|langue=fr|titre=Blabla|url=http://a.fr}}</ref>";
+    final String second =
+        "<ref name=\":0\">{{Lien web |langue=fr |titre=Blabla |url=http://a.fr }}</ref>";
+    final String text = "Texte" + first + " suite" + second + ".";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(shortReferenceError(text, second, first, "<ref name=\":0\" />", true));
+  }
+
+  @DisplayName("should replace references differing by the order of parameters and template name")
+  @Test
+  void shortenTemplateOrderDifferences() {
+    // GIVEN
+    final String first = "<ref name=\"m\">{{article|nom=Montesano |prénom=Anthony}}</ref>";
+    final String second = "<ref name=\"m\">{{Article|prénom=Anthony|nom=Montesano}}</ref>";
+    final String third =
+        "<ref name=\"m\">{{Article\n| prénom = Anthony\n| nom = Montesano\n}}</ref>";
+    final String text = first + " suite" + second + " fin" + third;
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            shortReferenceError(text, second, first, "<ref name=\"m\" />", true),
+            shortReferenceError(text, third, first, "<ref name=\"m\" />", true));
+  }
+
+  @DisplayName("should keep the reference of the references tag when shortening references")
+  @Test
+  void keepReferenceInReferencesTag() {
+    // GIVEN
+    final String first = "<ref name=\"a\">{{Ouvrage|titre=Livre}}</ref>";
+    final String second = "<ref name=\"a\">{{Ouvrage | titre = Livre }}</ref>";
+    final String text = "Texte" + first + "\n<references>\n" + second + "\n</references>";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(shortReferenceError(text, first, second, "<ref name=\"a\" />", true));
+  }
+
+  @DisplayName("should not shorten automatically a reference of the references tag")
+  @Test
+  void suggestShortReferenceInReferencesTag() {
+    // GIVEN
+    final String first = "<ref name=\"a\">{{Ouvrage|titre=Livre}}</ref>";
+    final String second = "<ref name=\"a\">{{Ouvrage | titre = Livre }}</ref>";
+    final String text = "<references>\n" + first + "\n" + second + "\n</references>";
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(shortReferenceError(text, second, first, "<ref name=\"a\" />", false));
+  }
+
+  @DisplayName("should not shorten automatically references in the user namespace")
+  @Test
+  void suggestShortReferenceInUserNamespace() {
+    // GIVEN
+    final String first = "<ref name=\"a\">{{Ouvrage|titre=Livre}}</ref>";
+    final String second = "<ref name=\"a\">{{Ouvrage | titre = Livre }}</ref>";
+    final String text = first + second;
+
+    // WHEN
+    final List<CheckError> errors = analyze("Utilisateur:Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(shortReferenceError(text, second, first, "<ref name=\"a\" />", false));
+  }
+
+  @DisplayName("should suggest shortening the references equivalent to another one among others")
+  @Test
+  void suggestShortReferenceForPartlyEquivalentReferences() {
+    // GIVEN
+    final String first = "<ref name=\"a\">{{Ouvrage|titre=Livre}}</ref>";
+    final String second = "<ref name=\"a\">Autre livre</ref>";
+    final String third = "<ref name=\"a\">{{Ouvrage | titre = Livre }}</ref>";
+    final String text = first + second + third;
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(
+                text,
+                first,
+                second,
+                List.of(
+                    new Information("Other content: {{Ouvrage|titre=Livre}}"),
+                    new Information("Other content: {{Ouvrage | titre = Livre }}"))),
+            error(
+                text,
+                first,
+                third,
+                List.of(
+                    new Replacement("<ref name=\"a\" />", false),
+                    new Information("Other content: {{Ouvrage|titre=Livre}}"),
+                    new Information("Other content: Autre livre"))));
+  }
+
+  @CsvSource(
+      delimiter = ';',
+      value = {
+        "{{Lang|en|text}};{{Lang|en| text}}",
+        "{{Ouvrage|titre=Livre}} p. 3;{{Ouvrage| titre=Livre}} p. 4",
+        "{{Ouvrage|titre=Livre|titre=Livre}};{{Ouvrage| titre=Livre|titre=Livre}}",
+        "{{Ouvrage|titre=Livre|page=}};{{Ouvrage| titre=Livre}}",
+        "{{Ouvrage|titre={{Lang|en|text=A}}}};{{Ouvrage| titre={{Lang|en| text=A}}}}",
+        "{{Ouvrage|titre=Livre}};{{Article|titre=Livre}}"
+      })
+  @DisplayName("should not shorten references whose templates are not equivalent")
+  @ParameterizedTest
+  void reportNonEquivalentTemplates(final String firstContent, final String secondContent) {
+    // GIVEN
+    final String first = "<ref name=\"a\">" + firstContent + "</ref>";
+    final String second = "<ref name=\"a\">" + secondContent + "</ref>";
+    final String text = first + second;
+
+    // WHEN
+    final List<CheckError> errors = analyze("Paris", text);
+
+    // THEN
+    Assertions.assertThat(errors)
+        .containsExactly(
+            error(text, first, second, List.of(new Information("Other content: " + firstContent))));
   }
 
   @DisplayName("should not report references with the same content")
@@ -261,6 +425,23 @@ class CheckAlgorithm527Test {
         CheckErrorStatus.ERROR,
         suggestions,
         List.of(new RelatedArea(firstBegin, firstBegin + first.length(), FIRST_REFERENCE_LABEL)));
+  }
+
+  private static CheckError shortReferenceError(
+      final String text,
+      final String reference,
+      final String kept,
+      final String shortReference,
+      final boolean automatic) {
+    final int begin = text.indexOf(reference);
+    final int keptBegin = text.indexOf(kept);
+    return new CheckError(
+        ALGORITHM,
+        begin,
+        begin + reference.length(),
+        CheckErrorStatus.ERROR,
+        List.of(new Replacement(shortReference, automatic)),
+        List.of(new RelatedArea(keptBegin, keptBegin + kept.length(), "Kept reference")));
   }
 
   private static CheckError trimError(

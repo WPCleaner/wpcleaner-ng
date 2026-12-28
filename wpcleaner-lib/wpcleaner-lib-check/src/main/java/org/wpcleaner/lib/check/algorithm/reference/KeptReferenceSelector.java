@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a0xx.a08x.a081;
+package org.wpcleaner.lib.check.algorithm.reference;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -9,17 +9,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import org.wpcleaner.lib.check.algorithm.reference.Reference;
-import org.wpcleaner.lib.check.algorithm.reference.ReferenceLocation;
 
-final class KeptReferenceSelector {
+public final class KeptReferenceSelector {
 
   private static final List<String> AUTOMATIC_NAME_PREFIXES = List.of(":", "ref_auto_");
   private static final String DIGITS = "0123456789";
 
   private KeptReferenceSelector() {}
 
-  static Optional<Reference> select(final List<Reference> references) {
+  public static Optional<Reference> select(final List<Reference> references) {
     final List<Reference> named =
         references.stream().filter(reference -> reference.name() != null).toList();
     if (named.isEmpty()) {
@@ -43,7 +41,7 @@ final class KeptReferenceSelector {
     return Optional.of(lowerNames.getFirst());
   }
 
-  static String selectName(final List<Reference> references, final Reference kept) {
+  public static String selectName(final List<Reference> references, final Reference kept) {
     final List<Reference> named =
         references.stream().filter(reference -> reference.name() != null).toList();
     final List<Reference> realNames =

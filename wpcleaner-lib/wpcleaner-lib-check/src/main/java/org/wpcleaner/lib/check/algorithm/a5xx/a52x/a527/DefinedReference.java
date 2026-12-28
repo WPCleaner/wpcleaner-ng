@@ -12,7 +12,11 @@ import org.wpcleaner.lib.check.algorithm.reference.Reference;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceName;
 
 record DefinedReference(
-    ReferenceName name, CompleteTagElement element, String rawContent, String text) {
+    ReferenceName name,
+    Reference reference,
+    CompleteTagElement element,
+    String rawContent,
+    String text) {
 
   static Optional<DefinedReference> of(final PageAnalysis analysis, final Reference reference) {
     if (reference.name() == null
@@ -25,7 +29,16 @@ record DefinedReference(
       return Optional.empty();
     }
     return Optional.of(
-        new DefinedReference(ReferenceName.of(reference), element, rawContent, analysis.getText()));
+        new DefinedReference(
+            ReferenceName.of(reference), reference, element, rawContent, analysis.getText()));
+  }
+
+  int contentBegin() {
+    return element.startTag().end();
+  }
+
+  int contentEnd() {
+    return element.endTag().begin();
   }
 
   String content() {

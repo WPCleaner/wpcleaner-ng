@@ -668,6 +668,8 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - A reference with a blank content (spaces only) is ignored, as an empty one; legacy ignored only empty contents.
 - The group is the one of the `<references group="...">` tag or references template surrounding the reference when it has no `group` attribute; legacy read only the `group` attribute. Names are compared trimmed.
 - The suggestions list the other contents as information, as legacy.
+- When the contents differ only by the formatting of their templates (spaces around named parameter values, order of the parameters, case of the first letter or underscores in the template name), every reference but one is replaced with a short reference (`<ref name="..." />`), automatically when references templates are configured, outside the user namespace and when no replaced reference is in a list of references; the kept reference is chosen as for error 81 (in a list of references first). Legacy had no replacement ([T300345](https://phabricator.wikimedia.org/T300345)).
+- When only some references have equivalent contents, those that can be replaced with a short reference get it as a manual replacement.
 - Not ported: the `category` parameter and the list of pages of the tracking category.
 - These differences may appear in the bot comparison.
 
