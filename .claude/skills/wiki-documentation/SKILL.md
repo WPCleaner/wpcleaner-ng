@@ -43,7 +43,12 @@ It writes one `.wiki` file per page and prints title, last revision timestamp an
    - windows falling back to the main page,
    - sub-pages not linked from the main page feature list,
    - features of a window (toolbar buttons, tabs, fields, right-click, stored configuration) missing from its page,
-   - `ImageCollection` entries missing from the `Icons` page, or with a wrong file name or usage.
+   - `ImageCollection` entries missing from the `Icons` page, or with a wrong file name or usage,
+   - Check Wiki errors with parameters (the `CheckAlgorithmNNN` classes of `wpcleaner-lib-check` reading a
+     configuration parameter) whose documentation breaks the rules of step 7 of the `check-wiki-algorithm` skill:
+     missing English page `Wikipedia:WPCleanerNG/Configuration/NNN`, rows missing or not in the 3-column format
+     in the parameter table of `Wikipedia:WPCleanerNG/Configuration`, missing French page
+     `Wikipédia:WPCleanerNG/Configuration/NNN` while frwiki has a specific configuration for the error.
 3. Base every statement on the code (read the window and its action classes); say when something is unclear
    rather than guessing.
 

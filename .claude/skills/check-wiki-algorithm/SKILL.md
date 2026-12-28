@@ -116,15 +116,25 @@ test class. Every change must make a test fail.
 
 ## 7. Draft the wiki pages
 
-In the scratchpad only (the maintainer publishes):
-- `WPCleanerNG/Configuration/NNN` for each wiki whose legacy settings have parameters, from the YAML
-  draft of step 2, laid out like `Wikipedia:WPCleanerNG/Configuration/048` (`{{WPCleaner}}`,
-  introduction, `== Parameters ==`, `== Configuration ==` with the YAML block). The draft is only a
-  starting point: check it against the parameters implemented, and remember that WPCleanerNG reads only
-  `true`/`false` as booleans (other unquoted values are strings, unlike PyYAML).
-- A row for the error in the parameter table of `Wikipedia:WPCleanerNG/Configuration`, only when the algorithm
-  has parameters (the table lists only those), in the format of the existing rows of the live page.
-- An algorithm without parameters needs no documentation draft.
+In the scratchpad only (the maintainer publishes). An algorithm without parameters needs no documentation
+draft. For an algorithm with parameters, draft all of the following:
+- `Wikipedia:WPCleanerNG/Configuration/NNN` on enwiki, in English, **always**, even when enwiki has no
+  specific configuration for the error (then the YAML block of `== Configuration ==` only holds a commented
+  example). Lay it out like `Wikipedia:WPCleanerNG/Configuration/048`
+  (`{{WPCleaner}}`, introduction, `== Parameters ==`, `== Configuration ==` with the YAML block).
+- `Wikipédia:WPCleanerNG/Configuration/NNN` on frwiki, written entirely **in French** (headings
+  `== Paramètres ==` and `== Configuration ==`), only when frwiki has a specific configuration for the error
+  (legacy settings or YAML draft of step 2 for frwiki), laid out like the other French pages.
+- The rows for the error in the parameter table of `Wikipedia:WPCleanerNG/Configuration` (enwiki, in English),
+  one row per parameter, with 3 columns:
+  1. the error number, linking to `Wikipedia:WPCleanerNG/Configuration/NNN`, with `rowspan="K"` on the first row
+     when the error has K > 1 parameters (the next rows then have only the two other columns);
+  2. the parameter name in `<code>` tags;
+  3. the description of the parameter.
+
+The YAML drafts are only a starting point: check them against the parameters implemented, and remember that
+WPCleanerNG reads only `true`/`false` as booleans (other unquoted values are strings, unlike PyYAML).
+When a parameter is added to an existing algorithm, update its pages and its rows of the table too.
 
 `<code>` doesn't stop MediaWiki from parsing wikitext: `<code>{{X|a}}</code>` calls the template and a
 `|` breaks a table cell. Wrap literal wiki syntax (`{{`, `}}`, `|`, `[[`, `]]`, `''`, `~~~`) in `<nowiki>`,
