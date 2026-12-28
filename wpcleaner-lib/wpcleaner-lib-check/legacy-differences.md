@@ -853,3 +853,11 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Template names are compared as titles, so a namespace prefix (`{{Modèle:Vers}}`) is recognized too.
 - In the YAML configuration, `templates` is a list of `template` and optional `parameters`: without `parameters`, the whole template is ignored.
 - These differences may appear in the bot comparison.
+
+## 548 – Punctuation in link
+
+- A link whose text is punctuation preceded by spaces (`[[a| ,]]`) is replaced by its whole text, legacy moved it out and left a link with a blank text.
+- Text made of punctuation with spaces is never removed automatically, legacy did it when the previous link had the same target.
+- Punctuation is not moved automatically after an internal or interwiki link followed by its link trail (`[[a|b,]]s`).
+- Ignored links are compared as titles, and an entry with a section (`Bracket#Parentheses`) ignores only the links to this section, legacy never matched it.
+- These differences may appear in the bot comparison.
