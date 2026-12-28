@@ -31,7 +31,7 @@ record ContentSafety(boolean safe, boolean safeEmpty) {
   }
 
   private static boolean isUnsafeTagIn(final TagElement tag, final ImageElement image) {
-    return image.begin() <= tag.begin() && tag.begin() < image.end() && isUnsafeTag(tag);
+    return image.contains(tag.begin()) && isUnsafeTag(tag);
   }
 
   private static boolean isUnsafeTag(final TagElement tag) {

@@ -94,9 +94,7 @@ public final class IdentifierTextScanner<E extends IdentifierElement> {
   }
 
   private int scanPrefix(final int prefixBegin, final Prefix prefix) {
-    if (identifiers.stream()
-        .anyMatch(
-            identifier -> identifier.begin() <= prefixBegin && prefixBegin < identifier.end())) {
+    if (identifiers.stream().anyMatch(identifier -> identifier.contains(prefixBegin))) {
       return prefixBegin + 1;
     }
     final Optional<Integer> nameEnd = areas().findSkippedNameEnd(prefixBegin);
@@ -120,9 +118,7 @@ public final class IdentifierTextScanner<E extends IdentifierElement> {
   private static Optional<IdentifierTemplateParameter> findParameter(
       final TemplateElement template, final int index) {
     return IdentifierTemplateParameter.of(template).stream()
-        .filter(
-            candidate ->
-                candidate.parameter().begin() <= index && index < candidate.parameter().end())
+        .filter(candidate -> candidate.parameter().contains(index))
         .findFirst();
   }
 

@@ -112,7 +112,6 @@ record PipedLink(
   private static boolean isPipeOutside(
       final String text, final int index, final List<Element> elements) {
     return text.charAt(index) == PIPE
-        && elements.stream()
-            .noneMatch(element -> element.begin() <= index && index < element.end());
+        && elements.stream().noneMatch(element -> element.contains(index));
   }
 }

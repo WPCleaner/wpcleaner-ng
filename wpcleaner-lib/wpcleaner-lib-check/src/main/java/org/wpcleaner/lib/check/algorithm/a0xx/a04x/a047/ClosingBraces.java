@@ -151,8 +151,7 @@ record ClosingBraces(
   }
 
   private boolean isInsideCurlyBracketElement(final int position) {
-    return curlyBracketElements.stream()
-        .anyMatch(element -> element.begin() <= position && position < element.end());
+    return curlyBracketElements.stream().anyMatch(element -> element.contains(position));
   }
 
   private OptionalInt findOpening(final int index) {

@@ -62,8 +62,7 @@ public final class IdentifierIgnoreRules {
         && analysis.getFunctions().stream()
             .anyMatch(
                 function ->
-                    parameter.begin() <= function.begin()
-                        && function.begin() < parameter.end()
+                    parameter.contains(function.begin())
                         && Innermost.find(analysis.getTemplates(), function.begin())
                             .filter(template::equals)
                             .isPresent());

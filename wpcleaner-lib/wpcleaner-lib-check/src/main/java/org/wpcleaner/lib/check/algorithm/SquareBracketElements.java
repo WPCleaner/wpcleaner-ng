@@ -135,7 +135,7 @@ public final class SquareBracketElements {
       final int current = index;
       final Optional<Element> knownElement =
           knownCurlyBracketElements.stream()
-              .filter(element -> element.begin() <= current && current < element.end())
+              .filter(element -> element.contains(current))
               .findFirst();
       if (knownElement.isPresent()) {
         index = knownElement.get().end();

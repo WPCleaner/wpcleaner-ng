@@ -121,8 +121,7 @@ record ClosingBrackets(
     for (int index = begin - 1; index >= 0 && text.charAt(index) != LINE_END; index--) {
       final int position = index;
       if (text.charAt(position) == SQUARE_OPEN
-          && linkElements.stream()
-              .noneMatch(element -> element.begin() <= position && position < element.end())) {
+          && linkElements.stream().noneMatch(element -> element.contains(position))) {
         return true;
       }
     }

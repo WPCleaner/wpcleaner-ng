@@ -5,4 +5,6 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a55x.a551;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-record Line(int begin, int end, String content) {}
+import org.wpcleaner.api.analysis.Element;
+
+record Line(int begin, int end, String content) implements Element {}

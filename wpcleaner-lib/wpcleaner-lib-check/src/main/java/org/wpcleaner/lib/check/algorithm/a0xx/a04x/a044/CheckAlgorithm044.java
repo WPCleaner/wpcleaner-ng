@@ -70,9 +70,7 @@ public class CheckAlgorithm044 implements CheckAlgorithm {
       final List<FormattingElement> bolds,
       final List<CompleteTagElement> extensionTags) {
     final List<FormattingElement> titleBolds =
-        bolds.stream()
-            .filter(bold -> bold.begin() >= title.begin() && bold.begin() < title.end())
-            .toList();
+        bolds.stream().filter(bold -> title.contains(bold.begin())).toList();
     if (titleBolds.isEmpty()) {
       return Optional.empty();
     }

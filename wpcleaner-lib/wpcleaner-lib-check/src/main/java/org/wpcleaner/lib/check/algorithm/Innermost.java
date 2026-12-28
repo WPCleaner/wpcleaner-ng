@@ -16,7 +16,7 @@ public final class Innermost {
 
   public static <T extends Element> Optional<T> find(final List<T> elements, final int index) {
     return elements.stream()
-        .filter(element -> element.begin() <= index && index < element.end())
+        .filter(element -> element.contains(index))
         .max(Comparator.comparingInt(Element::begin));
   }
 

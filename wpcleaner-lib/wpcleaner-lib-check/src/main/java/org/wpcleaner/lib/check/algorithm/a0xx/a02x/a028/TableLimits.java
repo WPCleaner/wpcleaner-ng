@@ -92,8 +92,7 @@ record TableLimits(List<TableLimit> starts, List<TableLimit> ends, List<TableLim
 
   private record Area(TextExclusions exclusions, List<CompleteTagElement> codeTags) {
     boolean isAnalyzed(final int index) {
-      return !exclusions.contains(index)
-          && codeTags.stream().noneMatch(tag -> tag.begin() <= index && index < tag.end());
+      return !exclusions.contains(index) && codeTags.stream().noneMatch(tag -> tag.contains(index));
     }
   }
 }

@@ -46,7 +46,7 @@ final class TagsCrossingBlocks {
       return Optional.empty();
     }
     return blocks.stream()
-        .filter(block -> block.begin() <= tag.begin() && tag.begin() < block.end())
+        .filter(block -> block.contains(tag.begin()))
         .findFirst()
         .filter(block -> block.end() < tag.end())
         .map(block -> createError(tag, suggestClosingInBlock(tag, block)))

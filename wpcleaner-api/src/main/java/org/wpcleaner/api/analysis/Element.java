@@ -17,6 +17,10 @@ public interface Element {
 
   int end();
 
+  default boolean contains(final int index) {
+    return begin() <= index && index < end();
+  }
+
   default boolean isInside(final Element element) {
     return element.begin() <= begin() && end() <= element.end();
   }

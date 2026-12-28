@@ -70,7 +70,7 @@ public class CheckAlgorithm062 implements CheckAlgorithm {
   }
 
   private static boolean isInExternalLink(final List<ExternalLinkElement> links, final int index) {
-    return links.stream().anyMatch(link -> link.begin() <= index && index < link.end());
+    return links.stream().anyMatch(link -> link.contains(index));
   }
 
   private static boolean isAfterProtocol(final String text, final int index) {
