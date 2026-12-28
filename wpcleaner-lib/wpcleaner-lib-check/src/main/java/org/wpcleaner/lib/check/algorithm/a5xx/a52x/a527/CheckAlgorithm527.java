@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
+import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.algorithm.reference.ConfiguredReferencesTemplates;
@@ -49,9 +50,15 @@ public class CheckAlgorithm527 implements CheckAlgorithm {
                 .collect(
                     Collectors.groupingBy(
                         DefinedReference::name, LinkedHashMap::new, Collectors.toList()));
+    final boolean automaticAllowed =
+        !referencesTemplates.isEmpty()
+            && analysis.getPageTitle().namespace() != CommonNamespaces.USER.id;
     return referencesByName.values().stream()
         .filter(references -> references.size() > 1)
-        .flatMap(references -> new ContentDifferences(references).createErrors().stream())
+        .flatMap(
+            references ->
+                new ContentDifferences(references, analysis.getTemplates(), automaticAllowed)
+                    .createErrors().stream())
         .sorted(Element.COMPARATOR)
         .toList();
   }

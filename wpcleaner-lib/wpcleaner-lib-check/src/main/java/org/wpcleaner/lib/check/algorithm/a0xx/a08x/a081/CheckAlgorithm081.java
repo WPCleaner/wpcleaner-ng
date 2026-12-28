@@ -27,6 +27,7 @@ import org.wpcleaner.lib.check.CheckErrorStatus;
 import org.wpcleaner.lib.check.RelatedArea;
 import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.reference.ConfiguredReferencesTemplates;
+import org.wpcleaner.lib.check.algorithm.reference.KeptReferenceSelector;
 import org.wpcleaner.lib.check.algorithm.reference.Reference;
 import org.wpcleaner.lib.check.algorithm.reference.ReferenceCollector;
 import org.wpcleaner.lib.check.algorithm.reference.ReferencesElement;
