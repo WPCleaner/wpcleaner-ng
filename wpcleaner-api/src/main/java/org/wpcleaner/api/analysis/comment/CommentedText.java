@@ -51,6 +51,9 @@ public record CommentedText(String text, List<CommentElement> comments) {
       while (index < end && Character.isWhitespace(text.charAt(index))) {
         index++;
       }
+      if (!text.startsWith(CommentElement.TOKEN_START, index)) {
+        return index;
+      }
       for (int position = firstCommentFrom(index);
           position < comments.size() && comments.get(position).begin() == index;
           position++) {
