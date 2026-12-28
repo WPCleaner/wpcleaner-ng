@@ -38,7 +38,7 @@ final class SquareBracketAnalyzer {
 
   private final String text;
   private final CommentedText commentedText;
-  private final List<Protocol> protocols;
+  private final KnownProtocols knownProtocols;
   private final ImageAnalyzer imageAnalyzer;
   private final TextContainers containers;
   private final CurlyBracketEnds curlyBracketEnds;
@@ -55,7 +55,7 @@ final class SquareBracketAnalyzer {
       final List<? extends Element> curlyBracketElements) {
     this.text = text;
     this.commentedText = commentedText;
-    this.protocols = protocols;
+    this.knownProtocols = new KnownProtocols(protocols);
     this.imageAnalyzer = imageAnalyzer;
     this.containers = containers;
     this.curlyBracketEnds = new CurlyBracketEnds(curlyBracketElements);
@@ -97,7 +97,7 @@ final class SquareBracketAnalyzer {
   private boolean isProtocolAfter(final TextBrowser.ReverseCursor reverseCursor) {
     final TextBrowser.Cursor cursor = reverseCursor.toCursor();
     cursor.moveNext();
-    return isKnownProtocol(
+    return knownProtocols.isKnownProtocol(
         text, commentedText.skipWhitespaceAndComments(cursor.getIndex(), text.length()));
   }
 
@@ -108,7 +108,7 @@ final class SquareBracketAnalyzer {
     final int targetBegin = cursor.getIndex();
     final int targetEnd = moveAfterUrl(cursor);
     final String target = commentedText.withoutComments(targetBegin, targetEnd);
-    if (!isKnownProtocol(target, 0)) {
+    if (!knownProtocols.isKnownProtocol(target, 0)) {
       return;
     }
     final int textBegin = moveAfterSpaceSeparators(cursor, targetEnd);
@@ -182,13 +182,6 @@ final class SquareBracketAnalyzer {
         && cursor.getIndex() < text.length()
         && text.charAt(cursor.getIndex()) == CLOSE);
     return closingBracketsCount;
-  }
-
-  private boolean isKnownProtocol(final String value, final int index) {
-    return protocols.stream()
-        .anyMatch(
-            protocol ->
-                value.regionMatches(true, index, protocol.value(), 0, protocol.value().length()));
   }
 
   @Nullable

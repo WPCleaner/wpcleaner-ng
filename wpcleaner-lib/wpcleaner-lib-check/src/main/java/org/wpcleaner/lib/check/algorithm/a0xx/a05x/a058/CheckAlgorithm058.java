@@ -31,8 +31,13 @@ public class CheckAlgorithm058 implements CheckAlgorithm {
     if (analysis.getPageTitle().namespace() % 2 != 0) {
       return List.of();
     }
+    final List<TitleElement> titles =
+        analysis.getTitles().stream().filter(title -> hasEnoughUpperCase(title.title())).toList();
+    if (titles.isEmpty()) {
+      return List.of();
+    }
     final TitleLowerCase titleLowerCase = new TitleLowerCase(analysis);
-    return analysis.getTitles().stream()
+    return titles.stream()
         .map(title -> analyzeTitle(titleLowerCase, title))
         .flatMap(Optional::stream)
         .toList();
@@ -41,8 +46,7 @@ public class CheckAlgorithm058 implements CheckAlgorithm {
   private static Optional<CheckError> analyzeTitle(
       final TitleLowerCase titleLowerCase, final TitleElement title) {
     final String visibleText = titleLowerCase.visibleText(title);
-    if (visibleText.chars().anyMatch(Character::isLowerCase)
-        || visibleText.chars().filter(Character::isUpperCase).count() < MIN_UPPER_CASE_COUNT) {
+    if (visibleText.chars().anyMatch(Character::isLowerCase) || !hasEnoughUpperCase(visibleText)) {
       return Optional.empty();
     }
     final String text = title.title();
@@ -56,5 +60,9 @@ public class CheckAlgorithm058 implements CheckAlgorithm {
                 ? List.of()
                 : List.of(
                     new Replacement(TitleBuilder.from(title.level(), fixedTitle).build(), false))));
+  }
+
+  private static boolean hasEnoughUpperCase(final String text) {
+    return text.chars().filter(Character::isUpperCase).count() >= MIN_UPPER_CASE_COUNT;
   }
 }

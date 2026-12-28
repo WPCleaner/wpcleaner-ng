@@ -122,7 +122,17 @@ final class FormattingAnalyzer {
   private void analyzeContainer(final Area container) {
     VisibleLine line = new VisibleLine();
     int index = container.begin();
+    int nextNewLine = NO_POSITION;
     while (index < container.end()) {
+      if (nextNewLine < index) {
+        nextNewLine = findNextNewLine(index);
+      }
+      final int plainEnd = findPlainEnd(index, Math.min(nextNewLine, container.end()));
+      if (plainEnd > index) {
+        line.appendAll(index, plainEnd);
+        index = plainEnd;
+        continue;
+      }
       if (isLineBreak(index) && !line.isEmpty()) {
         formatLine(line, index);
         line = new VisibleLine();
@@ -146,6 +156,16 @@ final class FormattingAnalyzer {
     formatLine(line, container.end());
   }
 
+  private int findNextNewLine(final int from) {
+    final int newLine = text.indexOf(NEW_LINE, from);
+    return newLine < 0 ? text.length() : newLine;
+  }
+
+  private int findPlainEnd(final int from, final int end) {
+    final int nextAreaOrLineBreak = areaOrLineBreakBegins.nextSetBit(from);
+    return nextAreaOrLineBreak < 0 ? end : Math.min(nextAreaOrLineBreak, end);
+  }
+
   private boolean isLineBreak(final int index) {
     return areaOrLineBreakBegins.get(index) && lineBreaks.contains(index);
   }
@@ -155,7 +175,7 @@ final class FormattingAnalyzer {
   }
 
   private void formatLine(final VisibleLine line, final int lineEnd) {
-    if (line.hasApostrophes()) {
+    if (line.hasApostropheRun()) {
       new LineFormatter(line, lineEnd).analyze();
     }
   }
@@ -183,19 +203,29 @@ final class FormattingAnalyzer {
 
     private int[] positions = new int[INITIAL_LINE_CAPACITY];
     private int size;
-    private boolean apostrophes;
+    private boolean apostropheRun;
 
     private boolean isEmpty() {
       return size == 0;
     }
 
-    private boolean hasApostrophes() {
-      return apostrophes;
+    private boolean hasApostropheRun() {
+      return apostropheRun;
     }
 
     private void append(final int position) {
+      apostropheRun |= isApostrophe(position) && size > 0 && isApostrophe(positions[size - 1]);
       add(position);
-      apostrophes |= text.charAt(position) == APOSTROPHE;
+    }
+
+    private void appendAll(final int begin, final int end) {
+      for (int position = begin; position < end; position++) {
+        append(position);
+      }
+    }
+
+    private boolean isApostrophe(final int position) {
+      return position != NO_POSITION && text.charAt(position) == APOSTROPHE;
     }
 
     private void appendOpaque() {
