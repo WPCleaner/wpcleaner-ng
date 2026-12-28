@@ -7,6 +7,7 @@ All commands take the work directory <work> (in the scratchpad) as first argumen
 Run them in this order:
 
   init <work> <ng_output_dir> <wiki> <date>   record the run (wiki: frwiki|enwiki, date: 2026-11-01)
+                                              error files older than errors.jsonl are ignored (earlier run)
   fetch <work>                                legacy analysis pages (all revisions since the dump) + Check Wiki lists
   compare <work>                              overview table (markdown) + compare.json
   extract-dump <work> <content_dir> [sample]  texts of the compared pages from the *.xml.bz2 content files
@@ -43,6 +44,7 @@ CHECKWIKI_LAST_ALGORITHM = 500
 CHECKARTICLE = "https://checkwiki.toolforge.org/cgi-bin/checkarticle.cgi"
 CHECKARTICLE_ERROR = re.compile(r"^\+?\s*(\d+)\s+(\d+)\s+(.*)$")
 DEFAULT_SAMPLE = 60
+STALE_OUTPUT_DELAY = 600
 WIKIS = {
     "frwiki": ("https://fr.wikipedia.org/w/api.php", "Projet:Correction syntaxique/Analyse {}", "FR"),
     "enwiki": ("https://en.wikipedia.org/w/api.php", "Wikipedia:CHECKWIKI/WPC {} dump", "EN"),
@@ -104,9 +106,16 @@ def init(work, ng_dir, wiki, date):
     folder = pathlib.Path(work)
     folder.mkdir(parents=True, exist_ok=True)
     prefix = f"{wiki}-{date}-error-"
-    files = sorted(glob.glob(f"{ng_dir}/{prefix}*.txt"))
+    errors_file = f"{ng_dir}/{wiki}-{date}-errors.jsonl"
+    run_end = os.path.getmtime(errors_file)
+    files = []
+    for path in sorted(glob.glob(f"{ng_dir}/{prefix}*.txt")):
+        if os.path.getmtime(path) < run_end - STALE_OUTPUT_DELAY:
+            print("ignored, older than", pathlib.Path(errors_file).name, "(earlier run):", pathlib.Path(path).name)
+        else:
+            files.append(path)
     algos = [pathlib.Path(f).stem[len(prefix):] for f in files]
-    run_start = min(os.path.getmtime(f) for f in files + [f"{ng_dir}/{wiki}-{date}-errors.jsonl"])
+    run_start = min(os.path.getmtime(f) for f in files + [errors_file])
     config = {
         "wiki": wiki, "date": date, "ng_dir": str(pathlib.Path(ng_dir).resolve()), "algos": algos,
         "ng_run": time.strftime("%Y-%m-%dT%H:%M", time.gmtime(run_start - 3600)),
