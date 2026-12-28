@@ -861,3 +861,11 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - Punctuation is not moved automatically after an internal or interwiki link followed by its link trail (`[[a|b,]]s`).
 - Ignored links are compared as titles, and an entry with a section (`Bracket#Parentheses`) ignores only the links to this section, legacy never matched it.
 - These differences may appear in the bot comparison.
+
+## 549 – Split link
+
+- Links are compared by the title they lead to and their section, so links differing only by the first letter case or underscores (`[[paris|a]][[Paris|b]]`) are reported too.
+- The suggestion grouping the links is not offered when they have no text left (legacy suggested `[[a|]]`).
+- The suggestions keeping only one text keep its surrounding spaces.
+- Suggestions giving the same text are offered once.
+- These differences may appear in the bot comparison.
