@@ -6,17 +6,15 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a54x.a549;
  */
 
 import java.util.List;
-import java.util.regex.Pattern;
+import org.wpcleaner.lib.check.algorithm.tag.NowikiTags;
 
 record LinkText(String text, boolean nowiki, boolean punctuation, boolean otherContent) {
 
-  private static final Pattern NOWIKI_TAG =
-      Pattern.compile("</?nowiki\\s*/?>", Pattern.CASE_INSENSITIVE);
   private static final String PUNCTUATION = ".,;:()";
   private static final List<Character> SPACES = List.of(' ', '\u00A0');
 
   static LinkText of(final String text) {
-    final String content = NOWIKI_TAG.matcher(text).replaceAll("");
+    final String content = NowikiTags.remove(text);
     return new LinkText(
         text,
         content.length() != text.length(),

@@ -1,4 +1,4 @@
-package org.wpcleaner.lib.check.algorithm.a5xx.a54x.a548;
+package org.wpcleaner.lib.check.algorithm.link;
 
 /*
  * SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
@@ -14,16 +14,16 @@ import org.wpcleaner.api.analysis.pagetitle.PageTitleNormalizer;
 import org.wpcleaner.api.repository.namespace.CommonNamespaces;
 import org.wpcleaner.lib.check.configuration.CheckAlgorithmConfiguration;
 
-record IgnoredLinks(Set<IgnoredLink> links) {
+public record IgnoredLinks(Set<IgnoredLink> links) {
 
   private static final String PARAMETER_IGNORE_LINKS = "ignore_links";
   private static final char ANCHOR = '#';
 
-  IgnoredLinks {
+  public IgnoredLinks {
     links = Set.copyOf(links);
   }
 
-  static IgnoredLinks of(
+  public static IgnoredLinks of(
       final CheckAlgorithmConfiguration configuration, final PageTitleNormalizer titleNormalizer) {
     return new IgnoredLinks(
         configuration.getStrings(PARAMETER_IGNORE_LINKS).stream()
@@ -40,7 +40,7 @@ record IgnoredLinks(Set<IgnoredLink> links) {
     return anchor < 0 ? null : name.substring(anchor + 1).strip();
   }
 
-  boolean contains(final InternalLinkElement link) {
+  public boolean contains(final InternalLinkElement link) {
     final PageTitle title = link.title();
     return title != null
         && links.stream()
@@ -51,5 +51,5 @@ record IgnoredLinks(Set<IgnoredLink> links) {
                             || Objects.equals(ignored.anchor(), link.anchor())));
   }
 
-  record IgnoredLink(PageTitle title, @Nullable String anchor) {}
+  public record IgnoredLink(PageTitle title, @Nullable String anchor) {}
 }

@@ -7,16 +7,12 @@ package org.wpcleaner.lib.check.algorithm.a1xx.a10x.a105;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.comment.CommentElement;
-import org.wpcleaner.api.analysis.function.FunctionElement;
 import org.wpcleaner.api.analysis.tag.HtmlTagType;
-import org.wpcleaner.api.analysis.tag.WikiTagType;
-import org.wpcleaner.api.analysis.template.TemplateParameter;
 import org.wpcleaner.api.analysis.title.TitleBuilder;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
@@ -24,6 +20,7 @@ import org.wpcleaner.lib.check.Replacement;
 import org.wpcleaner.lib.check.algorithm.IgnoredAreas;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 import org.wpcleaner.lib.check.algorithm.TextLines;
+import org.wpcleaner.lib.check.algorithm.tag.TimelineFunctions;
 
 @Component
 public class CheckAlgorithm105 implements CheckAlgorithm {
@@ -32,7 +29,6 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
   private static final int MIN_CLOSING_EQUALS = 2;
   private static final char EQUAL = '=';
   private static final char TABLE_CELL = '|';
-  private static final String FUNCTION_TAG = "tag";
 
   @Override
   public int number() {
@@ -88,23 +84,10 @@ public class CheckAlgorithm105 implements CheckAlgorithm {
         TextExclusions.of(analysis),
         Stream.<Stream<? extends Element>>of(
                 analysis.getCompleteTags().stream().filter(tag -> tag.is(HtmlTagType.CODE)),
-                analysis.getFunctions().stream().filter(CheckAlgorithm105::isTimelineFunction),
+                analysis.getFunctions().stream().filter(TimelineFunctions::isTimelineFunction),
                 analysis.getExternalLinks().stream())
             .<Element>flatMap(elements -> elements)
             .toList());
-  }
-
-  private static boolean isTimelineFunction(final FunctionElement function) {
-    return FUNCTION_TAG.equals(function.magicWord())
-        && function.parameters().stream()
-            .findFirst()
-            .map(TemplateParameter::value)
-            .filter(
-                tagName ->
-                    WikiTagType.TIMELINE
-                        .getNormalizedName()
-                        .equals(tagName.trim().toLowerCase(Locale.ROOT)))
-            .isPresent();
   }
 
   private static List<Replacement> createReplacements(
