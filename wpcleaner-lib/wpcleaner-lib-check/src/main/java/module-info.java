@@ -176,6 +176,7 @@ module org.wpcleaner.lib.check {
   opens org.wpcleaner.lib.check.algorithm.a5xx.a55x.a552;
   opens org.wpcleaner.lib.check.algorithm.a5xx.a55x.a553;
   opens org.wpcleaner.lib.check.algorithm.a5xx.a55x.a554;
+  opens org.wpcleaner.lib.check.algorithm.a5xx.a55x.a555;
   opens org.wpcleaner.lib.check.algorithm.a5xx.a56x.a566;
   opens org.wpcleaner.lib.check.algorithm.identifier.isbn;
   opens org.wpcleaner.lib.check.algorithm.identifier.issn;
