@@ -58,6 +58,21 @@ class PageAnalysisTemplateTest {
                 List.of()));
   }
 
+  @DisplayName("should locate the beginning of parameter values")
+  @Test
+  void locateTemplateParameterValues() {
+    // GIVEN
+    final String text = "{{Infobox | name = Paris |France}}";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getTemplates().getFirst().parameters())
+        .extracting(TemplateParameter::valueBegin)
+        .containsExactly(18, 26);
+  }
+
   @DisplayName("should split parameter name at the first equal sign only")
   @Test
   void analyzeTemplateParameterWithSeveralEqualSigns() {

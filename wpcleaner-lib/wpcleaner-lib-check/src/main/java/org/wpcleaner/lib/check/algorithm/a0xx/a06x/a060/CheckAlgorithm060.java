@@ -138,7 +138,7 @@ public class CheckAlgorithm060 implements CheckAlgorithm {
       String text, TextExclusions exclusions, Map<Integer, Integer> templateEnds) {
     Optional<CheckError> findUnmatchedClosingBracket(final TemplateParameter parameter) {
       int openingBrackets = 0;
-      int index = parameter.end() - parameter.value().length();
+      int index = parameter.valueBegin();
       while (index < parameter.end()) {
         final char current = text.charAt(index);
         if (exclusions.contains(index)) {

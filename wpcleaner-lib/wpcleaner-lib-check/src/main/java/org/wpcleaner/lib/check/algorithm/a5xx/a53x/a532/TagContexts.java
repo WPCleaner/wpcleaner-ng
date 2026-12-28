@@ -174,14 +174,12 @@ final class TagContexts {
 
   private static Optional<TemplateParameter> findParameter(
       final TemplateElement template, final TagElement tag) {
-    return template.parameters().stream()
-        .filter(parameter -> parameter.begin() <= tag.begin() && tag.end() <= parameter.end())
-        .findFirst();
+    return template.parameters().stream().filter(tag::isInside).findFirst();
   }
 
   private TagArea area(
       final TemplateElement template, final TemplateParameter parameter, final TagElement tag) {
-    final int valueBegin = parameter.end() - parameter.value().length();
+    final int valueBegin = parameter.valueBegin();
     return new TagArea(
         tag,
         valueBegin,

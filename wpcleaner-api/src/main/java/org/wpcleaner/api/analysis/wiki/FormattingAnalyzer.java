@@ -186,7 +186,7 @@ final class FormattingAnalyzer {
   }
 
   private static Area toValueArea(final TemplateParameter parameter) {
-    return new Area(parameter.end() - parameter.value().length(), parameter.end());
+    return new Area(parameter.valueBegin(), parameter.end());
   }
 
   private static boolean hasWikiContent(final CompleteTagElement completeTag) {

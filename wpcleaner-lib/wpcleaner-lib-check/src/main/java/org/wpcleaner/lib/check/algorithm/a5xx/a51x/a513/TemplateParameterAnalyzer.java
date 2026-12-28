@@ -54,7 +54,7 @@ final class TemplateParameterAnalyzer {
       final TemplateElement template,
       final TemplateParameter parameter,
       final TemplateTextParameter textParameter) {
-    final int valueBegin = parameter.end() - parameter.value().length();
+    final int valueBegin = parameter.valueBegin();
     for (int index = valueBegin; index < parameter.end(); index++) {
       if (text.charAt(index) == LINK_END) {
         return Optional.empty();

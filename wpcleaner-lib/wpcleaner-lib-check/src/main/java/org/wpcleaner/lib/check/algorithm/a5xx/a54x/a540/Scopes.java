@@ -114,7 +114,7 @@ record Scopes(String text, List<Scope> scopes) {
 
   private static Scope toScope(final TemplateParameter parameter) {
     return new Scope(
-        parameter.end() - parameter.value().length(),
+        parameter.valueBegin(),
         parameter.end(),
         parameter.name() == null ? ScopeKind.UNNAMED_PARAMETER : ScopeKind.NAMED_PARAMETER);
   }

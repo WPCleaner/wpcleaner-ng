@@ -126,7 +126,7 @@ public class CheckAlgorithm059 implements CheckAlgorithm {
     }
 
     private List<Element> findTrailingElements(final TemplateParameter parameter) {
-      final int valueBegin = parameter.end() - parameter.value().length();
+      final int valueBegin = parameter.valueBegin();
       final List<Element> elements = new ArrayList<>();
       Optional<Element> previous =
           findElementEndingAt(

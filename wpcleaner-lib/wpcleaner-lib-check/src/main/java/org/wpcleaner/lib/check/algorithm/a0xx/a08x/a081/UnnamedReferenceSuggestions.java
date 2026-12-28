@@ -150,8 +150,7 @@ final class UnnamedReferenceSuggestions {
         .map(
             parameter ->
                 commentedText.withoutComments(
-                    parameter.parameter().end() - parameter.parameter().value().length(),
-                    parameter.parameter().end()));
+                    parameter.parameter().valueBegin(), parameter.parameter().end()));
   }
 
   private static Stream<String> findLinkNames(final List<ExternalLinkElement> links) {

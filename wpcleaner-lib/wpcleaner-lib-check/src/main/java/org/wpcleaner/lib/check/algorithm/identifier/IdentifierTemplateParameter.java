@@ -36,7 +36,7 @@ public record IdentifierTemplateParameter(String name, TemplateParameter paramet
   }
 
   public int valueBegin(final String text) {
-    int index = parameter.end() - parameter.value().length();
+    int index = parameter.valueBegin();
     while (index < parameter.end() && Character.isWhitespace(text.charAt(index))) {
       index++;
     }
