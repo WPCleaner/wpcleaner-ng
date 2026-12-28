@@ -120,7 +120,7 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
         analysis.getClosedTags(WikiTagType.REF).stream()
             .<Element>map(ClosedTagElement::element)
             .toList();
-    return Stream.concat(
+    final List<CompleteTagElement> surroundings =
         completeTags.stream()
             .filter(
                 completeTag ->
@@ -129,11 +129,14 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
                         .type()
                         .filter(REFERENCE_SURROUNDINGS::contains)
                         .isPresent())
+            .toList();
+    return Stream.concat(
+        surroundings.stream()
             .flatMap(
                 surrounding ->
                     analyzeReferenceGroup(analysis, surrounding, references, separators).stream()),
         references.stream()
-            .flatMap(reference -> analyzeOverlappingReference(completeTags, reference).stream()));
+            .flatMap(reference -> analyzeOverlappingReference(surroundings, reference).stream()));
   }
 
   private static Optional<CheckError> analyzeReferenceGroup(
@@ -179,8 +182,8 @@ public class CheckAlgorithm063 implements CheckAlgorithm {
   }
 
   private static Optional<CheckError> analyzeOverlappingReference(
-      final List<CompleteTagElement> completeTags, final Element reference) {
-    return findSurrounding(completeTags, reference.begin(), REFERENCE_SURROUNDINGS)
+      final List<CompleteTagElement> surroundings, final Element reference) {
+    return findSurrounding(surroundings, reference.begin(), REFERENCE_SURROUNDINGS)
         .filter(surrounding -> surrounding.startTag().end() == reference.begin())
         .filter(surrounding -> surrounding.endTag().begin() < reference.end())
         .map(surrounding -> createError(surrounding, List.of()));
