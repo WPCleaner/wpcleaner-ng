@@ -869,3 +869,10 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 - The suggestions keeping only one text keep its surrounding spaces.
 - Suggestions giving the same text are offered once.
 - These differences may appear in the bot comparison.
+
+## 550 – Link without text
+
+- Ignored links are compared as titles, so the first letter case or underscores don't matter, and an entry with a section (`Bracket#Parentheses`) ignores only the links to this section.
+- Automatic fixes are limited to the main namespace, errors are reported in all namespaces.
+- A space is not suggested twice when a typographic space is already suggested, automatically.
+- These differences may appear in the bot comparison.
