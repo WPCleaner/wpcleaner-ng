@@ -52,7 +52,7 @@ WIKIS = {
 REPO = pathlib.Path(__file__).resolve().parents[4]
 HARNESS_JAVA = REPO / "wpcleaner-lib/wpcleaner-lib-check/src/apiTest/java/org/wpcleaner/lib/check/comparison/HarnessAnalysisTest.java"
 HARNESS_TEMPLATE = pathlib.Path(__file__).with_name("HarnessAnalysisTest.java.template")
-LINE = re.compile(r"^\* \[\[:?(.*?)\]\]: (.*)$")
+LINE = re.compile(r"^\* \[\[:?(.*?)\]\](?:: (.*))?$")
 NOWIKI = re.compile(r"<nowiki>(.*?)</nowiki>")
 RELATED_AREA = re.compile(r" \([^()<]*: <nowiki>.*?</nowiki>\)")
 TITLE = re.compile(r"<title>(.*?)</title>")
@@ -98,7 +98,7 @@ def parse_list(text):
     for line in text.splitlines():
         match = LINE.match(line)
         if match:
-            result[match.group(1).replace("_", " ")] = NOWIKI.findall(RELATED_AREA.sub("", match.group(2)))
+            result[match.group(1).replace("_", " ")] = NOWIKI.findall(RELATED_AREA.sub("", match.group(2) or ""))
     return result
 
 

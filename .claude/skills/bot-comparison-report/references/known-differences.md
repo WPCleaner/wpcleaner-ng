@@ -38,10 +38,12 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 104 – what counts as broken: special characters in an unquoted name (valid but probably unintended). frwiki 2026-12 (16th run).
 - 112 – generated `mw`/`cx` ids on other tags (`<i id="mwAi8">`): report on any tag, or keep the legacy scope (center, div, small)? frwiki 2026-12 (16th run).
 - 539/540 – the reported text is often only the quotes (`''` or `'''`: 130 of 256 sampled 539 texts, 1,347 540 texts): the user can't locate the error in the list; report the formatted text up to the end of the line or area, or add a related area? frwiki 2026-12 (21st run).
+- 547 – item holding only no-break spaces (`* [NBSP]`, *Kambojas*, *Pierre Bismuth*): legacy reports it, NG strips only ASCII whitespace; MediaWiki probably shows an empty bullet (inferred) → legacy only, 7 pages. frwiki 2026-12 (25th run).
 
 ## To investigate
 
 None.
+- 010/046 – cause not established: *Alfred de Musset* (010 and 046, reported text `[[` and `]]`, brackets balanced in the dump), *Stephen Colbert* (010, `{{Lang|en|Emmy Awards]}}]]`), *Croix monumentales, oratoires et chapelles de Raon-l'Étape* (046) → legacy only, 3 pages. frwiki 2026-12 (25th run).
 
 # Done
 
@@ -106,6 +108,7 @@ None.
 - 534 – FIXED (#472): `upright=2.`, `redresse=1.`, `upright=+1.5` (34 pages): valid for MediaWiki (same size as `upright=2`) → NG false positives. frwiki 2026-12 (18th run). Confirmed in the 19th run.
 - 534 – FIXED (#472): comment inside an option (`| thumb <!-- | left --> `, `|600px<!--taille maxi-->`, 16 pages): comments are removed before the options are read → NG false positives. frwiki 2026-12 (18th run). Confirmed in the 19th run.
 - 534 – FIXED (`UprightValues` validates the value without comments; the replacements of an invalid value with a comment are no longer automatic, as they would drop it): comment after an `upright` value (`|upright=1.7<!--size for pair of images-->|`, *Campagne des Uboote durant la Première Guerre mondiale*): #472 matches the option kind without comments, but `UprightValues.errors` validates the raw `parameter.value()` → NG false positive, 1 page, reproduced in the harness. frwiki 2026-12 (19th run). Confirmed in the 20th run (also removes *Vol Malaysia Airlines 370*, `|upright=1.3<!-- … -->`).
+- 546 – FIXED (section removed before checking the characters, `PageTitleNormalizer.removeFragment` used by `TitleDecoder`, `79b804d6`; to confirm on the 26th run): redirect to a section with characters not allowed in titles (`[[Echospace#echospace [detroit] ]]`, *$PATH*) not analyzed as a redirect → NG false positive, 4 pages. frwiki 2026-12 (25th run).
 
 ## Decided (intended differences)
 
@@ -185,6 +188,10 @@ None.
 - 010/046 – `{{` inside a comment in an image caption `[[fichier:…|…''<!-- {{lang|la| ou autre code langue ? -->Prodigiorum…'' (1557) de [[Conrad Lycosthenes]].]]`: legacy `PageElementImage.analyzeBlock` counts `{{` without skipping comments, so the image's `]]` is never matched → legacy reports `[[` (010) and `]]` (046), legacy only, 1 page (*Jumeaux siamois*; the earlier `&` in the target hypothesis was wrong, `PageElementInternalLink` has no `&` handling). Cause read in the legacy code. frwiki 2026-12 (16th run).
 - 064 – Check Wiki compares ignoring a dot and the case: a dot before a file extension (`[[Deb|.deb]]`, `[[PDF|.PDF]]`) or a number (`[[280 British|.280 British]]`), the displayed text differs from the target → Check Wiki only, 3 pages (checkarticle 3/3, *Proton AG*, *Visionneuse de fichiers*, *FN FAL/FALO*). frwiki 2026-12 (16th run).
 - 103 – `{{!}}` in a template inside a ref inside a file caption: Check Wiki reports, NG excludes nested templates (intended) → Check Wiki only, 28 pages (checkarticle 8/8). frwiki 2026-12 (16th run).
+- 547 – empty item ended by the enclosing template or tag (`\n*}}`, `\n* |classe=`, `\n*</ref>`, `\n:</poem>`, 104 pages) or placed after a comment (`-->*`, 11 pages): legacy takes the item up to the end of the line, and only just after a line break (`PageElementListItem.analyzePage`) → NG only. frwiki 2026-12 (25th run).
+- 553 – `[[2025]]<nowiki></nowiki>`: legacy handles only `<nowiki/>` (`isFullTag`) → NG only, 6 pages. frwiki 2026-12 (25th run).
+- 549 – `[[Ɉ]][[ɉ]]` (*Touvain*): legacy compares the targets as text, NG as titles → NG only, 1 page. frwiki 2026-12 (25th run).
+- 548/554 – link in a gallery caption or comment before the final punctuation (548, 3 pages), `<nowiki>` in a gallery (554, 3 pages): legacy cause not established → NG only. frwiki 2026-12 (25th run).
 
 ## Timing and stale data
 
@@ -226,6 +233,7 @@ None.
 - all – re-check scope: NG re-checks live every page with any error in the content file and reports every error of the live text, so enabling algorithms with large lists (538–541: 35,000–86,000 pages) adds "error introduced after the dump" pages to unrelated algorithms (025 0 → 4, 504 9 → 15, 526 19 → 24, 566 NG only 9 → 18, small increases elsewhere) without any code change or edit since the previous run → timing. frwiki 2026-12 (21st run).
 - all – re-check scope, the other way: disabling an algorithm with a large list (541, 86,000 pages) removes from the other algorithms the pages it alone put in the re-check (120 pages with dump errors only in 541 and other disabled algorithms: *Prix Décembre* 010/046, *Gare de …* 539, mathematics pages 509) → scope, not a defect; harness output identical with the old and new code. Lists of runs with different `check.yaml` are not comparable. frwiki 2026-12 (23rd run).
 - tool – `init` took every `<wiki>-<date>-error-*.txt` file, a stale one from an earlier run included (541 in the 23rd run), adding the algorithm and moving `ng_run` hours earlier → fixed: it ignores, and prints, the error files more than 10 minutes older than `errors.jsonl`. frwiki 2026-12 (23rd run).
+- 092/111 – like 081, a legacy-only page keeping one copy of the heading (*Grisaille*), or no reference after the list any more (*Emmanuel Gault*), is fixed since although classified NG DOES NOT DETECT. frwiki 2026-12 (25th run).
 
 ## Reporting format (same page, different text)
 
@@ -243,3 +251,4 @@ None.
 - 069 – nested areas reported once (legacy also reports a part of an NG text: 103 common pages, 125 extra legacy texts; 116 common pages in the 11th run); trailing space after a linked prefix trimmed (*Elizabeth Bowen*); `[[:en:Special:BookSources/…|[33]]]` NG area ends at `]]]`, legacy at `]]` (*Phoenix Ancient Art*). Documented in #338. frwiki 2026-11 (10th run).
 - 090 – legacy includes a trailing `.` or `)` in the URL, and the `text:` part of timeline entries.
 - 111 – NG reports every ref after the last list, legacy fewer → 116 common pages with different text (intended). frwiki 2026-12 (16th run).
+- 546 – legacy gives no text: every common page counts as a different text. frwiki 2026-12 (25th run).
