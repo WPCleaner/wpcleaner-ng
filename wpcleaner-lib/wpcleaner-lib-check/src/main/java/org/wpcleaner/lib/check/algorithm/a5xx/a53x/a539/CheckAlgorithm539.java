@@ -28,6 +28,7 @@ public class CheckAlgorithm539 implements CheckAlgorithm {
     final Page page = Page.of(analysis);
     final MisnestedTags misnestedTags = new MisnestedTags(page);
     final TagsCrossingLinks tagsCrossingLinks = new TagsCrossingLinks(page);
+    final TagsCrossingTables tagsCrossingTables = new TagsCrossingTables(page);
     final TagsCrossingBlocks tagsCrossingBlocks = new TagsCrossingBlocks(page);
     final CrossingFormattings crossingFormattings = new CrossingFormattings(page);
     final Stream<CheckError> tagErrors =
@@ -37,13 +38,16 @@ public class CheckAlgorithm539 implements CheckAlgorithm {
                     misnestedTags
                         .analyze(tag)
                         .or(() -> tagsCrossingLinks.analyze(tag))
+                        .or(() -> tagsCrossingTables.analyze(tag))
                         .or(() -> tagsCrossingBlocks.analyze(tag)))
             .flatMap(Optional::stream);
     final Stream<CheckError> formattingErrors =
         analysis.getFormattings().stream()
             .map(crossingFormattings::analyze)
             .flatMap(Optional::stream);
-    return Stream.concat(tagErrors, formattingErrors)
+    return Stream.of(
+            tagErrors, formattingErrors, new FormattingsCrossingFormattings(page).analyze())
+        .flatMap(errors -> errors)
         .sorted((first, second) -> Integer.compare(first.begin(), second.begin()))
         .toList();
   }

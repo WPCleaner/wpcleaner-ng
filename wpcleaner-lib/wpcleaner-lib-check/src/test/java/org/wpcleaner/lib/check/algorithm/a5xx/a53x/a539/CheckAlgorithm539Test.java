@@ -130,6 +130,10 @@ class CheckAlgorithm539Test {
           <center>x ''a</center>''@''
           <center>x ''</center>''@''
           <small><span>''a</span></small>''@''
+          l'''X'' et l'''Y''@'' et l'''
+          '''a ''b''' c''@''b'''
+          ''a '''b'' c'''@'''b''
+          ''a '''b'' c'' d'''@'''b''
           """)
   @DisplayName("Report without replacement")
   @ParameterizedTest
@@ -177,6 +181,17 @@ class CheckAlgorithm539Test {
         "<div>\n* a\n\nb\n</div>",
         "; a : <span>b : c</span>",
         "; <span>a : b</span>",
+        "''a '''b''' c''",
+        "''a '''b'''''",
+        "'''''a'' b'''",
+        "'''''a''' b''",
+        "'''a'''''b''",
+        "l'''X'' a",
+        "<center>\n{|\n| a\n|}\n</center>",
+        "{|\n| <center>a\n|} b</center>",
+        "{|\n| <center>a\n|-\n| b\n|}</center>",
+        "{|\n|- <center>\n| b\n|}</center>",
+        "{|\n| a\n<center>b</center>\n|}",
         "[[a|<code>]]</code>",
         "[[a|<small>b</small>]]",
         "<small>[[a|b]]</small>",
@@ -190,6 +205,66 @@ class CheckAlgorithm539Test {
       })
   void correctMarkup(final String text) {
     Assertions.assertThat(analyze(text)).isEmpty();
+  }
+
+  @DisplayName("Report each crossing of bold and italic")
+  @Test
+  void severalCrossingFormattings() {
+    final String text = "'''a ''b''' c '''d'' e'''";
+    Assertions.assertThat(analyze(text))
+        .extracting(error -> textOf(text, error))
+        .containsExactly("''b'''", "'''d''");
+  }
+
+  @CsvSource(
+      delimiter = '@',
+      quoteCharacter = '"',
+      textBlock =
+          """
+          "{|
+          | <center>a
+          |}</center>"@"{|
+          | <center>a</center>
+          |}"
+          "{|
+          | a || <div>b
+
+          |}
+
+          </div>"@"{|
+          | a || <div>b</div>
+
+          |}
+
+          "
+          "{|
+          |
+          {|
+          | <center>a
+          |}
+          </center>
+          |}"@"{|
+          |
+          {|
+          | <center>a</center>
+          |}
+
+          |}"
+          """)
+  @DisplayName("Suggest closing the tag before the end of the table")
+  @ParameterizedTest
+  void closingTagAfterTable(final String text, final String fixed) {
+    Assertions.assertThat(analyze(text))
+        .singleElement()
+        .satisfies(
+            error ->
+                Assertions.assertThat(error.replacements())
+                    .singleElement()
+                    .satisfies(
+                        replacement -> {
+                          Assertions.assertThat(replacement.automatic()).isFalse();
+                          Assertions.assertThat(apply(text, error, replacement)).isEqualTo(fixed);
+                        }));
   }
 
   @DisplayName("Sort errors by position")
