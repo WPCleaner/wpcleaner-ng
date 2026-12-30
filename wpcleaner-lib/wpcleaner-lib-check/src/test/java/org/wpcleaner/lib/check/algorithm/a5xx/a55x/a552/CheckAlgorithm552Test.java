@@ -122,6 +122,16 @@ class CheckAlgorithm552Test {
     Assertions.assertThat(analyze("<!-- {{ --> <nowiki>{{</nowiki> {{a}}}}")).hasSize(1);
   }
 
+  @DisplayName("should follow the unclosed braces from one template to the next")
+  @Test
+  void followUnclosedBracesBetweenTemplates() {
+    // WHEN
+    final List<CheckError> errors = analyze("{{Infobox {{b}}}} {{c}}}} {{Infobox {{d}}}} {{e}}}}");
+
+    // THEN
+    Assertions.assertThat(errors).extracting(CheckError::begin).containsExactly(18, 44);
+  }
+
   @DisplayName("should not report braces closing another element")
   @ParameterizedTest
   @ValueSource(

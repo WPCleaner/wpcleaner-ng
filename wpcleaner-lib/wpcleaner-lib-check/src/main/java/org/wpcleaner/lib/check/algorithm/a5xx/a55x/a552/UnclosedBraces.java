@@ -5,45 +5,56 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a55x.a552;
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import java.util.List;
-import java.util.regex.MatchResult;
-import java.util.regex.Pattern;
 import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
 
-record UnclosedBraces(String text, List<MatchResult> doubleBraces) {
+final class UnclosedBraces {
 
-  private static final Pattern DOUBLE_BRACE = Pattern.compile("\\{\\{|}}");
   private static final String OPENING = "{{";
   private static final String CLOSING = "}}";
 
-  UnclosedBraces {
-    doubleBraces = List.copyOf(doubleBraces);
+  private final String text;
+  private final TextExclusions exclusions;
+  private int nextOpening;
+  private int nextClosing;
+  private int depth;
+
+  UnclosedBraces(final PageAnalysis analysis) {
+    this.text = analysis.getText();
+    this.exclusions = TextExclusions.of(analysis);
+    this.nextOpening = find(OPENING, 0);
+    this.nextClosing = find(CLOSING, 0);
   }
 
-  static UnclosedBraces of(final PageAnalysis analysis) {
-    final TextExclusions exclusions = TextExclusions.of(analysis);
-    return new UnclosedBraces(
-        analysis.getText(),
-        DOUBLE_BRACE
-            .matcher(analysis.getText())
-            .results()
-            .filter(match -> !exclusions.contains(match.start()))
-            .toList());
-  }
-
-  boolean areClosedAfter(final Transclusion transclusion) {
-    return text.startsWith(CLOSING, transclusion.end()) && isUnclosedBefore(transclusion.begin());
-  }
-
-  private boolean isUnclosedBefore(final int index) {
-    int depth = 0;
-    for (final MatchResult braces : doubleBraces) {
-      if (braces.start() >= index) {
-        break;
-      }
-      depth = OPENING.equals(braces.group()) ? depth + 1 : Math.max(0, depth - 1);
+  boolean areClosedAfterNext(final Transclusion transclusion) {
+    if (!text.startsWith(CLOSING, transclusion.end())) {
+      return false;
     }
+    advanceTo(transclusion.begin());
     return depth > 0;
+  }
+
+  private void advanceTo(final int index) {
+    int current = Math.min(nextOpening, nextClosing);
+    while (current < index) {
+      if (!exclusions.contains(current)) {
+        depth = current == nextOpening ? depth + 1 : Math.max(0, depth - 1);
+      }
+      moveAfter(current);
+      current = Math.min(nextOpening, nextClosing);
+    }
+  }
+
+  private void moveAfter(final int braces) {
+    if (braces == nextOpening) {
+      nextOpening = find(OPENING, braces + OPENING.length());
+    } else {
+      nextClosing = find(CLOSING, braces + CLOSING.length());
+    }
+  }
+
+  private int find(final String braces, final int from) {
+    final int index = text.indexOf(braces, from);
+    return index < 0 ? text.length() : index;
   }
 }
