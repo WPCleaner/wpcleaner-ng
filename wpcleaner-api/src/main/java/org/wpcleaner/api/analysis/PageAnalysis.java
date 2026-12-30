@@ -7,10 +7,8 @@ package org.wpcleaner.api.analysis;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import org.wpcleaner.api.analysis.behaviorswitch.BehaviorSwitchElement;
@@ -77,7 +75,7 @@ public final class PageAnalysis {
   private final MagicWordIndex magicWordIndex;
   private final List<Protocol> protocols;
   private final Function<String, PageAnalysis> otherTextAnalyzer;
-  private final Map<PageAnalysisCacheKey<?>, Object> cache = new ConcurrentHashMap<>();
+  private final PageAnalysisCache cache = new PageAnalysisCache();
 
   public PageAnalysis(
       final WikiDefinition wiki,
@@ -113,28 +111,16 @@ public final class PageAnalysis {
 
   public PageAnalysis withText(final String otherText) {
     final PageAnalysis other = otherTextAnalyzer.apply(otherText);
-    cache.entrySet().stream()
-        .filter(entry -> entry.getKey().isKeptForOtherTexts())
-        .forEach(entry -> other.cache.put(entry.getKey(), entry.getValue()));
+    other.cache.copyValuesKeptForOtherTexts(cache);
     return other;
   }
 
   public <T> void store(final PageAnalysisCacheKey<T> key, final T value) {
-    if (!key.isKeptForOtherTexts()) {
-      throw new IllegalArgumentException("Only values kept for other texts can be stored");
-    }
-    cache.put(key, value);
+    cache.store(key, value);
   }
 
-  @SuppressWarnings("unchecked")
   public <T> T getCached(final PageAnalysisCacheKey<T> key) {
-    final Object cached = cache.get(key);
-    if (cached != null) {
-      return (T) cached;
-    }
-    final T computed = key.compute(this);
-    final Object previous = cache.putIfAbsent(key, computed);
-    return previous == null ? computed : (T) previous;
+    return cache.get(key, this);
   }
 
   public List<Interwiki> getInterwikis() {
@@ -247,6 +233,10 @@ public final class PageAnalysis {
 
   public List<PreformattedElement> getPreformattedBlocks() {
     return wikiElements.getPreformattedBlocks();
+  }
+
+  public List<Element> getCellBlocks() {
+    return wikiElements.getCellBlocks();
   }
 
   public List<TableElement> getTables() {

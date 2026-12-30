@@ -775,10 +775,14 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 
 - Tags crossing each other are detected for all HTML tags (legacy only checked `big`, `center`, `div`, `font`, `s`, `small`, `span`, `sub`, `sup` and `u`). The tags are swapped automatically in the same cases as legacy.
 - Tags crossing a link are detected in both directions and in image captions. The closing tag is moved into the text of the link automatically only when the tag starts inside the link and closes right after it.
-- `font`, `s`, `small`, `span`, `sub`, `sup` and `u` are reported when they end after the list item or paragraph where they start, or when a list starts inside them. The closing tag is moved automatically only when nothing but line breaks separates it from the end of the text of the block.
+- `b`, `big`, `code`, `em`, `font`, `i`, `s`, `small`, `strike`, `strong`, `tt` and `u` are reported when they start and end in different blocks (paragraph, preformatted block, list item, or text in no block), or when a list starts inside them. `span`, `sub` and `sup` are reported only when they end after the list item or paragraph where they start, or when a list starts inside them. The closing tag is moved automatically only when nothing but line breaks separates it from the end of the text of the block.
 - Bold and italic are read as MediaWiki reads them: any formatting crossing a tag or a link is reported, without suggestions when the quotes can't be moved safely (legacy only handled quotes at the beginning or the end of the tag or link). Moving quotes is automatic only when the moved part has no other apostrophe and the lines have no other bold or italic.
 - Quotes are not moved outside `blockquote`, `center`, `div` and `p`, as they can't contain a block.
-- Paragraphs are not analyzed in tables, template parameters and block tags: an inline tag spanning blank lines or line breaks there is not reported (a list inside the tag is).
+- Bold and italic crossing each other (`l'''X'' et l'''Y''`) are reported without suggestion, from the opening of the second one to the end of the first one. They are not reported when one of them starts and ends in different parameters of an image (`alt=l'''X'' a|l'''X'' a`).
+- A tag opened in the last cell of a table and closed just after the end of the table is reported, with a manual suggestion to close it before the end of the table. With other text before the closing tag, or a tag opened elsewhere in the table, the Linter category is `missing-end-tag` or `stripped-tag`: not reported.
+- The first line of a table cell is in no paragraph for MediaWiki, the following lines are: a tag (except `span`, `sub` and `sup`) opened in the first line and closed in a following one is reported. Line breaks inside a link are ignored.
+- The same tags are reported when they mix a block (`div`, `center`, `gallery`, `references`, thumbnail…) with text, as MediaWiki adds a paragraph around the text. They are not reported in another tag, a list item, a table cell, a link or a title, where no paragraph is added.
+- Blocks produced by templates are not detected, and paragraphs are not analyzed in template parameters: the Linter lists more pages.
 - Not ported: the list of pages of the Linter category `misnested-tag`.
 - These differences may appear in the bot comparison.
 

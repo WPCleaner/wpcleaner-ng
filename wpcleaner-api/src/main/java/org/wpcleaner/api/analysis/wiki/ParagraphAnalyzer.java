@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.wpcleaner.api.analysis.Element;
 import org.wpcleaner.api.analysis.paragraph.ParagraphElement;
 import org.wpcleaner.api.analysis.preformatted.PreformattedElement;
 import org.wpcleaner.api.analysis.table.TableElement;
@@ -19,6 +21,11 @@ final class ParagraphAnalyzer {
   private static final String LIST_PREFIX_CHARACTERS = "*#:;";
   private static final char PREFORMATTED_PREFIX = ' ';
   private static final String HORIZONTAL_RULE = "----";
+  private static final String TABLE_BEGIN = "{|";
+  private static final String TABLE_END = "|}";
+  private static final String TABLE_ROW = "|-";
+  private static final String TABLE_CAPTION = "|+";
+  private static final String CELL_PREFIX_CHARACTERS = "|!";
 
   private final String text;
   private final LineAnalyzer lineAnalyzer;
@@ -27,10 +34,12 @@ final class ParagraphAnalyzer {
   private final Set<Integer> titleBegins;
   private final List<ParagraphElement> paragraphs;
   private final List<PreformattedElement> preformattedBlocks;
+  private final List<Element> cellBlocks;
   private Block block;
   private int blockBegin;
   private int blockEnd;
   private boolean insideBlockTag;
+  private boolean insideTable;
 
   ParagraphAnalyzer(
       final String text,
@@ -45,6 +54,7 @@ final class ParagraphAnalyzer {
     this.titleBegins = titles.stream().map(TitleElement::begin).collect(Collectors.toSet());
     this.paragraphs = new ArrayList<>();
     this.preformattedBlocks = new ArrayList<>();
+    this.cellBlocks = new ArrayList<>();
     this.block = Block.NONE;
   }
 
@@ -54,6 +64,10 @@ final class ParagraphAnalyzer {
 
   List<PreformattedElement> getPreformattedBlocks() {
     return preformattedBlocks;
+  }
+
+  List<Element> getCellBlocks() {
+    return cellBlocks;
   }
 
   void analyze(final List<TableElement> tables) {
@@ -70,7 +84,13 @@ final class ParagraphAnalyzer {
     if (content.isBlank() && line.contentBegin() > line.begin()) {
       return;
     }
-    if (isOtherBlock(line, content, tables)) {
+    updateInsideTable(line, tables);
+    if (insideTable && isTableMarkup(content.stripLeading())) {
+      endBlock();
+      insideBlockTag = !startsCellOrEndsTable(content.stripLeading());
+      return;
+    }
+    if (isOtherBlock(line, content)) {
       endBlock();
       return;
     }
@@ -96,13 +116,30 @@ final class ParagraphAnalyzer {
     }
   }
 
-  private boolean isOtherBlock(
-      final LineAnalyzer.Line line, final String content, final List<TableElement> tables) {
+  private void updateInsideTable(final LineAnalyzer.Line line, final List<TableElement> tables) {
+    final boolean lineInsideTable =
+        tables.stream()
+            .anyMatch(table -> table.begin() < line.end() && line.contentBegin() < table.end());
+    if (lineInsideTable != insideTable) {
+      endBlock();
+      insideTable = lineInsideTable;
+    }
+  }
+
+  private static boolean isTableMarkup(final String content) {
+    return content.startsWith(TABLE_BEGIN)
+        || (!content.isEmpty() && CELL_PREFIX_CHARACTERS.indexOf(content.charAt(0)) >= 0);
+  }
+
+  private static boolean startsCellOrEndsTable(final String content) {
+    return content.startsWith(TABLE_END)
+        || Stream.of(TABLE_BEGIN, TABLE_ROW, TABLE_CAPTION).noneMatch(content::startsWith);
+  }
+
+  private boolean isOtherBlock(final LineAnalyzer.Line line, final String content) {
     return (!content.isEmpty() && LIST_PREFIX_CHARACTERS.indexOf(content.charAt(0)) >= 0)
         || content.startsWith(HORIZONTAL_RULE)
-        || titleBegins.contains(line.contentBegin())
-        || tables.stream()
-            .anyMatch(table -> table.begin() < line.end() && line.contentBegin() < table.end());
+        || titleBegins.contains(line.contentBegin());
   }
 
   private boolean isPreformatted(final String content) {
@@ -122,11 +159,20 @@ final class ParagraphAnalyzer {
 
   private void endBlock() {
     switch (block) {
-      case PARAGRAPH -> paragraphs.add(new ParagraphElement(blockBegin, blockEnd));
-      case PREFORMATTED -> preformattedBlocks.add(new PreformattedElement(blockBegin, blockEnd));
+      case PARAGRAPH -> addBlock(new ParagraphElement(blockBegin, blockEnd), paragraphs);
+      case PREFORMATTED ->
+          addBlock(new PreformattedElement(blockBegin, blockEnd), preformattedBlocks);
       case NONE -> {}
     }
     block = Block.NONE;
+  }
+
+  private <T extends Element> void addBlock(final T element, final List<T> blocksOutsideTables) {
+    if (insideTable) {
+      cellBlocks.add(element);
+    } else {
+      blocksOutsideTables.add(element);
+    }
   }
 
   private enum Block {

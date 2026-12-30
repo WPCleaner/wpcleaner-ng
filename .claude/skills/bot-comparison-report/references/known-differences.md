@@ -38,6 +38,9 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 104 – what counts as broken: special characters in an unquoted name (valid but probably unintended). frwiki 2026-12 (16th run).
 - 112 – generated `mw`/`cx` ids on other tags (`<i id="mwAi8">`): report on any tag, or keep the legacy scope (center, div, small)? frwiki 2026-12 (16th run).
 - 539/540 – the reported text is often only the quotes (`''` or `'''`: 130 of 256 sampled 539 texts, 1,347 540 texts): the user can't locate the error in the list; report the formatted text up to the end of the line or area, or add a related area? frwiki 2026-12 (21st run).
+- 539 – inner quotes closing the outer ones, `''[[Paris|''Paris'']]''` (*Oirata*, *Cube impossible*): the Linter reports nothing, although the text of the link is no longer in italic; keep reporting it (recommended)? → NG only against the Linter. frwiki 2026-12 (26th run).
+- 534 – options in gallery lines (`X.jpg|thumb|caption`, *Alexis Legrand*, *Reliques de la Grotte du Lait*): `CheckAlgorithm534` reads only `getImages()`; check galleries too? → Linter only, 2 pages. frwiki 2026-12 (26th run).
+- 513 – interwiki link in an external link text (`[http://… [[:rfc:4330|RFC 4330]]]`, *Network Time Protocol*): only internal links are read; report interwiki links too? → Linter only, 1 page. frwiki 2026-12 (26th run).
 
 ## To investigate
 
@@ -107,8 +110,11 @@ None.
 - 534 – FIXED (#472): `upright=2.`, `redresse=1.`, `upright=+1.5` (34 pages): valid for MediaWiki (same size as `upright=2`) → NG false positives. frwiki 2026-12 (18th run). Confirmed in the 19th run.
 - 534 – FIXED (#472): comment inside an option (`| thumb <!-- | left --> `, `|600px<!--taille maxi-->`, 16 pages): comments are removed before the options are read → NG false positives. frwiki 2026-12 (18th run). Confirmed in the 19th run.
 - 534 – FIXED (`UprightValues` validates the value without comments; the replacements of an invalid value with a comment are no longer automatic, as they would drop it): comment after an `upright` value (`|upright=1.7<!--size for pair of images-->|`, *Campagne des Uboote durant la Première Guerre mondiale*): #472 matches the option kind without comments, but `UprightValues.errors` validates the raw `parameter.value()` → NG false positive, 1 page, reproduced in the harness. frwiki 2026-12 (19th run). Confirmed in the 20th run (also removes *Vol Malaysia Airlines 370*, `|upright=1.3<!-- … -->`).
-- 546 – FIXED (section removed before checking the characters, `PageTitleNormalizer.removeFragment` used by `TitleDecoder`, `79b804d6`; to confirm on the 26th run): redirect to a section with characters not allowed in titles (`[[Echospace#echospace [detroit] ]]`, *$PATH*) not analyzed as a redirect → NG false positive, 4 pages. frwiki 2026-12 (25th run).
-- 547 – FIXED (reported, maintainer decision 2026-12-30): item holding only no-break spaces (`* [NBSP]`, *Kambojas*, *Pierre Bismuth*) reported by legacy, NG stripped only ASCII whitespace; MediaWiki shows an empty bullet (checked with `action=parse`) → legacy only, 7 pages. To confirm on the 26th run. frwiki 2026-12 (25th run).
+- 546 – FIXED (section removed before checking the characters, `PageTitleNormalizer.removeFragment` used by `TitleDecoder`, #523): redirect to a section with characters not allowed in titles (`[[Echospace#echospace [detroit] ]]`, *$PATH*) not analyzed as a redirect → NG false positive, 4 pages. frwiki 2026-12 (25th run). Confirmed in the 26th run (*Echospace (detroit)* also leaves 010/036/046, where legacy still reports its brackets).
+- 547 – FIXED (reported, maintainer decision 2026-12-30): item holding only no-break spaces (`* [NBSP]`, *Kambojas*, *Pierre Bismuth*) reported by legacy, NG stripped only ASCII whitespace; MediaWiki shows an empty bullet (checked with `action=parse`) → legacy only, 7 pages. frwiki 2026-12 (25th run). Confirmed in the 26th run.
+- 539 – IMPLEMENTED (branch `improve-539-misses`): tags spanning blocks in table cells, tags mixing blocks and text, bold crossing italic, tags closed after a table → Linter only (`misnested-tag`) 311 → 58 of 2,197 pages with an error in the page itself. frwiki 2026-12 (26th run).
+- 539 – FIXED (branch `improve-539-misses`): line break inside a link counted as a change of paragraph (4 pages), quotes crossing two parameters of an image (`alt=` and caption, 5 pages) → NG false positives. To confirm on the 27th run. frwiki 2026-12 (26th run).
+- 539 – FIXED (branch `improve-539-misses`): tag closed on the same line after the end of a template (`{{X|<small>a}} b</small>`, *Monjurosuchus*) no longer reported by the first version of `improve-539-misses` → NG miss, 3 pages. Detected again in the harness, to confirm on the 27th run. frwiki 2026-12 (26th run).
 
 ## Decided (intended differences)
 
@@ -135,6 +141,7 @@ None.
 - 074 – no Check Wiki list on frwiki; NG-only samples correct (`[[]]-[[]]` in infoboxes, `[[\t]]` in athletics tables, `[[|A|B]]` on file pages). frwiki 2026-11 (13th run).
 - 085 – HANDLED (now a NG false positive, in `legacy-differences.md`): tag holding only no-break spaces (colour legend boxes `<span style="background-color:Gold;…">   </span>`): legacy treats U+00A0 as blank (`CheckErrorAlgorithm085` line 122), Check Wiki reports it; NG `findContent` counts U+00A0 and `&nbsp;` as content (harness) → Check Wiki only, 4 pages (*Box-office France 2025*, *Saison 8 de Secret Story*…). NG arguably right (the spaces give the box its width). frwiki 2026-12 (14th run).
 - 094 – end tag with whitespace before `>` (`</ref >`, `</ref↵>`): rendered correctly by MediaWiki (inferred), NG reports with an automatic fix, legacy reports `</ref >` as WARNING (line 73) → 89 of 147 NG pages. DECIDED: keep, with the automatic fix. `checkarticle.cgi`: no 94 on 12 such pages, nor on nested refs like *Adolf Eichmann* (Check Wiki probably compares counts only, inferred). frwiki 2026-12 (15th run).
+- 513/539/540 – Linter only: link or block produced by a template (`{{Coord}}` in an external link, `<small>⏎{{Références}}⏎</small>`, `'''{{Ébauche|…}}'''`). DECIDED (known limit, NG doesn't expand templates, 2026-12-30). frwiki 2026-12 (26th run).
 
 ## NG right, legacy wrong
 
@@ -252,3 +259,4 @@ None.
 - 090 – legacy includes a trailing `.` or `)` in the URL, and the `text:` part of timeline entries.
 - 111 – NG reports every ref after the last list, legacy fewer → 116 common pages with different text (intended). frwiki 2026-12 (16th run).
 - 546 – legacy gives no text: every common page counts as a different text. frwiki 2026-12 (25th run).
+- 539/540 – quotes crossing a link or an image (`''[[X|X'']]`) are 539 for NG and `missing-end-tag` for the Linter → 540 Linter only (16 of 20 pages), and 539 pages without `misnested-tag`. frwiki 2026-12 (26th run).
