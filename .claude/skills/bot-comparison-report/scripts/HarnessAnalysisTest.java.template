@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,8 +53,10 @@ class HarnessAnalysisTest {
         final PageAnalysis analysis =
             pageAnalysisFactory.analysis(
                 wiki, content.substring(0, newLine), content.substring(newLine + 1));
+        final Set<CheckAlgorithm> whitelisted =
+            algorithmRegistry.getWhitelistedAlgorithms(analysis);
         for (final CheckAlgorithm algorithm : algorithmRegistry.getAlgorithms()) {
-          if (algorithmRegistry.isWhitelisted(analysis, algorithm)) {
+          if (whitelisted.contains(algorithm)) {
             lines.add(fileName + "\t" + algorithm.number() + "\tWHITELISTED");
             continue;
           }
