@@ -120,25 +120,50 @@ class CheckAlgorithmRegistryTest {
     Assertions.assertThat(otherAlgorithms).extracting(CheckAlgorithm::number).containsExactly(48);
   }
 
-  @DisplayName("should tell if the analyzed page is in the whitelist of an algorithm")
+  @DisplayName("should give the algorithms whose whitelist contains the analyzed page")
   @Test
-  void isWhitelisted() {
+  void getWhitelistedAlgorithms() {
     // GIVEN
+    final PageTitle paris = new PageTitle(0, "Paris");
+    final Map<Integer, Set<PageTitle>> whitelists =
+        Map.of(48, Set.of(paris), 64, Set.of(paris, new PageTitle(0, "Lyon")));
     configurationRepository.setConfiguration(
         WIKI,
-        CheckWikiConfiguration.of(Map.of("error_048_prio_frwiki", "0"), Map.of(), "frwiki")
-            .withWhitelists(_ -> Set.of(new PageTitle(0, "Paris"))));
-    final CheckAlgorithm algorithm = registry.findAlgorithm(48).orElseThrow();
+        CheckWikiConfiguration.of(
+                Map.of("error_048_prio_frwiki", "0", "error_064_prio_frwiki", "3"),
+                Map.of(),
+                "frwiki")
+            .withWhitelists(configuration -> whitelists.get(configuration.number())));
+
+    // WHEN / THEN
+    Assertions.assertThat(getWhitelistedNumbers("Paris")).containsExactlyInAnyOrder(48, 64);
+    Assertions.assertThat(getWhitelistedNumbers("Lyon")).containsExactly(64);
+    Assertions.assertThat(getWhitelistedNumbers("Nice")).isEmpty();
+  }
+
+  @DisplayName("should use the new whitelists when the configuration changes")
+  @Test
+  void getWhitelistedAlgorithmsAfterConfigurationChange() {
+    // GIVEN
+    final CheckWikiConfiguration configuration =
+        CheckWikiConfiguration.of(Map.of("error_048_prio_frwiki", "3"), Map.of(), "frwiki");
+    configurationRepository.setConfiguration(
+        WIKI, configuration.withWhitelists(_ -> Set.of(new PageTitle(0, "Paris"))));
+    Assertions.assertThat(getWhitelistedNumbers("Paris")).containsExactly(48);
 
     // WHEN
-    final boolean whitelisted =
-        registry.isWhitelisted(PageAnalysisTestFactory.createPageAnalysis("Paris", ""), algorithm);
-    final boolean other =
-        registry.isWhitelisted(PageAnalysisTestFactory.createPageAnalysis("Lyon", ""), algorithm);
+    configurationRepository.setConfiguration(WIKI, configuration);
 
     // THEN
-    Assertions.assertThat(whitelisted).isTrue();
-    Assertions.assertThat(other).isFalse();
+    Assertions.assertThat(getWhitelistedNumbers("Paris")).isEmpty();
+  }
+
+  private List<Integer> getWhitelistedNumbers(final String title) {
+    return registry
+        .getWhitelistedAlgorithms(PageAnalysisTestFactory.createPageAnalysis(title, ""))
+        .stream()
+        .map(CheckAlgorithm::number)
+        .toList();
   }
 
   @DisplayName("should report the text of the errors by default")
