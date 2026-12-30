@@ -33,6 +33,7 @@ final class TagsCrossingBlocks {
   private final InnermostFinder<Element> cellBlocks;
   private final InnermostFinder<TableElement> tables;
   private final InnermostFinder<TemplateElement> templates;
+  private final InnermostFinder<Link> links;
 
   TagsCrossingBlocks(final Page page) {
     this.page = page;
@@ -48,10 +49,11 @@ final class TagsCrossingBlocks {
     this.cellBlocks = new InnermostFinder<>(page.analysis().getCellBlocks());
     this.tables = new InnermostFinder<>(page.analysis().getTables());
     this.templates = new InnermostFinder<>(page.analysis().getTemplates());
+    this.links = new InnermostFinder<>(page.links());
   }
 
   Optional<CheckError> analyze(final CompleteTagElement tag) {
-    if (!containsNewLine(tag.contentBegin(), tag.contentEnd())) {
+    if (!containsNewLineOutsideLinks(tag.contentBegin(), tag.contentEnd())) {
       return Optional.empty();
     }
     if (FormattingTags.contains(tag.startTag())) {
@@ -116,9 +118,16 @@ final class TagsCrossingBlocks {
         .map(item -> createError(tag, List.of()));
   }
 
-  private boolean containsNewLine(final int from, final int to) {
-    final int newLine = page.text().indexOf(NEW_LINE, from);
-    return newLine >= 0 && newLine < to;
+  private boolean containsNewLineOutsideLinks(final int from, final int to) {
+    int newLine = page.text().indexOf(NEW_LINE, from);
+    while (newLine >= 0 && newLine < to) {
+      final Optional<Link> link = links.find(newLine).filter(element -> element.begin() >= from);
+      if (link.isEmpty()) {
+        return true;
+      }
+      newLine = page.text().indexOf(NEW_LINE, link.get().end());
+    }
+    return false;
   }
 
   private boolean containsNesting(final int from, final int to) {

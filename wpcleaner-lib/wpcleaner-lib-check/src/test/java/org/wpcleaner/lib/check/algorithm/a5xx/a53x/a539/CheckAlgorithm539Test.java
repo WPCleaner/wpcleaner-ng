@@ -134,6 +134,7 @@ class CheckAlgorithm539Test {
           '''a ''b''' c''@''b'''
           ''a '''b'' c'''@'''b''
           ''a '''b'' c'' d'''@'''b''
+          [[File:a.png|thumb|alt=a|''b '''c'' d''']]@'''c''
           """)
   @DisplayName("Report without replacement")
   @ParameterizedTest
@@ -161,6 +162,7 @@ class CheckAlgorithm539Test {
         "{|\n|\n<small>a\n\nb</small>\n|}",
         "{|\n| <small>a\n<div>b</div>\n</small>\n|}",
         "{|\n| <small>a\n b</small>\n|}",
+        "{|\n| <small>[[a|b\nc]]\nd</small>\n|}",
         "<small>a\n b</small>",
         "== <small>a ==\nb</small>",
         "<div>\n<small>a\n\nb</small>\n</div>",
@@ -261,6 +263,10 @@ class CheckAlgorithm539Test {
         "{|\n| <small>a\n| b\nc</small>\n|}",
         "{|\n|+ <small>a\nb</small>\n| c\n|}",
         "{|\n| <span>a\nb</span>\n|}",
+        "{|\n| <small>[[a|b\nc]]</small>\n|}",
+        "* <small>[[a|b\nc]]</small>",
+        "<small>[[a|b\n\nc]]</small>",
+        "[[File:a.png|thumb|alt=l'''X'' a|l'''X'' a]]",
         "<center><small>a\nb\nc</small></center>",
         "<div>\n<small>a\nb</small>\n</div>",
         "<div><small>a\n\nb</small></div>",
