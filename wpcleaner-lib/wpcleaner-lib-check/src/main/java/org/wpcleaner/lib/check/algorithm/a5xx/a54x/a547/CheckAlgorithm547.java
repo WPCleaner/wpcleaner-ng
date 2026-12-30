@@ -20,6 +20,7 @@ public class CheckAlgorithm547 implements CheckAlgorithm {
 
   private static final int ALGORITHM_NUMBER = 547;
   private static final String PARAMETER_TEMPLATES = "templates";
+  private static final String BLANK_CHARACTERS = " \t\u00A0";
 
   private final CheckWikiConfigurationRepository checkWikiRepository;
 
@@ -55,6 +56,10 @@ public class CheckAlgorithm547 implements CheckAlgorithm {
   }
 
   private static boolean isEmpty(final ListItemElement listItem) {
-    return listItem.text().isEmpty() && listItem.definition() == null;
+    return listItem.definition() == null && isBlank(listItem.text());
+  }
+
+  private static boolean isBlank(final String text) {
+    return text.chars().allMatch(character -> BLANK_CHARACTERS.indexOf(character) >= 0);
   }
 }

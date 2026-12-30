@@ -60,11 +60,11 @@ public class CheckAlgorithm552 implements CheckAlgorithm {
     }
     final Set<PageTitle> ignored =
         wikiCacheRepository.getCached(analysis.getWiki(), cachedIgnoredTemplates);
-    final UnclosedBraces unclosedBraces = UnclosedBraces.of(analysis);
+    final UnclosedBraces unclosedBraces = new UnclosedBraces(analysis);
     return candidates.stream()
         .filter(candidate -> !isIgnored(ignored, candidate))
         .filter(candidate -> !isTableEnd(analysis.getText(), candidate))
-        .filter(candidate -> !unclosedBraces.areClosedAfter(candidate))
+        .filter(candidate -> !unclosedBraces.areClosedAfterNext(candidate))
         .map(candidate -> createError(analysis.getText(), candidate))
         .toList();
   }

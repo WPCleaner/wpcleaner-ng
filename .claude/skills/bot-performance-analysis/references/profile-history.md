@@ -152,3 +152,23 @@ Percentages of detector CPU come from JFR execution samples of the detector thre
 - `java.util.stream` frames on top of 24.2% of the samples.
 - Re-check (`recheck`, 60 s): request thread network 79.2%, throttle sleeps 15.8% → network-bound;
   analysis thread ~29% busy, 99.7% of its CPU in the page analysis.
+
+## 2026-12-30 – 25th run, after #505 and errors 546–555
+
+- On AC, ~2.8–3.2 GHz, 78 °C at the start then up to 93 °C during the content files. Run ~28 min: content files
+  ~17.5 min (24th run ~14 min, cause of the difference not established), re-check ~10.5 min.
+- Content files: detectors ~34% each, 4 bzip2 ~92% each, readers ~15% each, re-check analysis 67%
+  → decompression-bound.
+- Detector CPU (`detectors`, 90 s): shared analysis 45.5% (WikiContainer 27.7%, Preprocessor 9.3%,
+  getCached 8.6%); getCached: `NextCharacterFinder` 1.8%, `TextBrowser$Cursor` 1.5%, `IsbnTextScanner` 1.3%,
+  `TagAnalyzer` 0.8%.
+- #505 confirmed: `WikiDefinition.hashCode` no longer appears, but `CheckAlgorithmRegistry.isWhitelisted` only went
+  from 2.2% to 1.9% (inclusive): 1.1% is in the method itself, called for each page and algorithm.
+- New: 551 2.8% (regular expression tried from every position), 552 1.5% (`UnclosedBraces.of` 1.3%, all the braces
+  collected as soon as a template ends with `}}}`, which ordinary nested templates do), 545 0.9%, 548 and 544 0.3%,
+  other new ones ≤0.2% → branch `improve-551-552-whitelist-performance`: 551 ~98 → ~8 µs and 552 ~107 → ~11 µs of CPU
+  per page on 2,500 pages, same errors on 21,000 pages; whitelisted algorithms retrieved once per page (not benchmarked).
+- Top algorithms: 551 2.8%, 090 1.6%, 064, 552, 539 and 010 1.5%, 067, 059 and 069 1.4%, 063 1.3%, 028 1.2%.
+- `java.util.stream` frames on top of 22.7% of the samples.
+- Re-check (`recheck`, 60 s): request thread network 74.3%, throttle sleeps 21.6% → network-bound;
+  analysis thread ~14% busy, 99.6% of its CPU in the page analysis.

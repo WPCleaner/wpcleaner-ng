@@ -38,7 +38,9 @@ class CheckAlgorithm551Test {
         "'' ''",
         "''''' '''''",
         "''''' ''' ''",
-        "'''<nowiki/>'''"
+        "'''<nowiki/>'''",
+        "<nowiki\n/>",
+        "'' <nowiki\n/> ''"
       })
   void reportAutomatically(final String line) {
     Assertions.assertThat(analyze(BEFORE + line + "\n" + AFTER)).containsExactly(error(line, true));

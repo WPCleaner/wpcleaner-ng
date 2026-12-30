@@ -25,7 +25,8 @@ final class TitleDecoder {
 
   Optional<PageTitle> decode(final String name, final int defaultNamespace) {
     final String decodedName = name.indexOf(PERCENT) < 0 ? name : decodePercent(name);
-    if (PageTitleNormalizer.INVALID_CHARACTERS.matcher(decodedName.strip()).find()) {
+    final String title = PageTitleNormalizer.removeFragment(decodedName).strip();
+    if (PageTitleNormalizer.INVALID_CHARACTERS.matcher(title).find()) {
       return Optional.empty();
     }
     return pageTitleNormalizer.normalize(decodedName, defaultNamespace);

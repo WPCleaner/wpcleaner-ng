@@ -63,10 +63,7 @@ public final class PageTitleNormalizer {
   }
 
   public Optional<PageTitle> normalize(final String name, final int defaultNamespace) {
-    final String decodedName =
-        name.indexOf(CHARACTER_REFERENCE) < 0 ? name : HtmlUtils.htmlUnescape(name);
-    final int fragment = decodedName.indexOf(FRAGMENT);
-    String text = normalizeSpaces(fragment < 0 ? decodedName : decodedName.substring(0, fragment));
+    String text = normalizeSpaces(removeFragment(name));
     if (hasInvalidCharacters(text)) {
       return Optional.empty();
     }
@@ -88,6 +85,13 @@ public final class PageTitleNormalizer {
       return Optional.empty();
     }
     return Optional.of(new PageTitle(namespace, findCaseType(namespace).normalize(text)));
+  }
+
+  public static String removeFragment(final String name) {
+    final String decodedName =
+        name.indexOf(CHARACTER_REFERENCE) < 0 ? name : HtmlUtils.htmlUnescape(name);
+    final int fragment = decodedName.indexOf(FRAGMENT);
+    return fragment < 0 ? decodedName : decodedName.substring(0, fragment);
   }
 
   private static boolean hasInvalidCharacters(final String text) {

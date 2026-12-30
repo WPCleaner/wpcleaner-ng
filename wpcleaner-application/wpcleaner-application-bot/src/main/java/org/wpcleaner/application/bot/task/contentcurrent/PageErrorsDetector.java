@@ -15,6 +15,7 @@ import org.wpcleaner.api.analysis.PageAnalysis;
 import org.wpcleaner.api.analysis.PageAnalysisFactory;
 import org.wpcleaner.api.wiki.definition.WikiDefinition;
 import org.wpcleaner.application.bot.content.ContentPage;
+import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckAlgorithmRegistry;
 import org.wpcleaner.lib.check.RelatedArea;
 
@@ -60,9 +61,10 @@ public final class PageErrorsDetector {
 
   private List<ReportedError> analyze(final ContentPage page) {
     final PageAnalysis analysis = analysisFactory.analysis(wiki, page.title(), page.text());
+    final Set<CheckAlgorithm> whitelisted = algorithmRegistry.getWhitelistedAlgorithms(analysis);
     return algorithms.stream()
         .filter(selected -> selected.namespaces().contains(page.namespace()))
-        .filter(selected -> !algorithmRegistry.isWhitelisted(analysis, selected.algorithm()))
+        .filter(selected -> !whitelisted.contains(selected.algorithm()))
         .flatMap(
             selected ->
                 selected.algorithm().analyze(analysis).stream()

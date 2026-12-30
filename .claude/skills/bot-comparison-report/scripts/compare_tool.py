@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
 # SPDX-License-Identifier: Apache-2.0
-"""Compare the NG bot output with legacy WPCleaner dump analysis and Check Wiki.
+"""Compare the NG bot output with legacy WPCleaner dump analysis, Check Wiki and Linter.
 
 All commands take the work directory <work> (in the scratchpad) as first argument.
 Run them in this order:
@@ -10,6 +10,7 @@ Run them in this order:
                                               error files older than errors.jsonl are ignored (earlier run)
   fetch <work>                                legacy analysis pages (all revisions since the dump) + Check Wiki lists
   compare <work>                              overview table (markdown) + compare.json
+  lint <work>                                 pages of the Linter categories matching the algorithms (live wiki)
   extract-dump <work> <content_dir> [sample]  texts of the compared pages from the *.xml.bz2 content files
   fetch-current <work> [sample]               current texts of the compared pages: differing pages
                                               (+ sample of unchecked NG pages, same sample for both commands)
@@ -44,6 +45,21 @@ CHECKWIKI_LAST_ALGORITHM = 500
 CHECKARTICLE = "https://checkwiki.toolforge.org/cgi-bin/checkarticle.cgi"
 CHECKARTICLE_ERROR = re.compile(r"^\+?\s*(\d+)\s+(\d+)\s+(.*)$")
 DEFAULT_SAMPLE = 60
+LINTER_CATEGORIES = {
+    "513": ("wikilink-in-extlink", None),
+    "533": ("multi-colon-escape", None),
+    "534": ("bogus-image-options", None),
+    "535": ("tidy-font-bug", None),
+    "536": ("tidy-whitespace-bug", None),
+    "537": ("unclosed-quotes-in-heading", None),
+    "539": ("misnested-tag", None),
+    "540": ("missing-end-tag", ("b", "i")),
+    "541": ("obsolete-tag", ("center", "font", "strike", "tt")),
+}
+LINTER_MAX_REQUESTS = 10
+LINTER_SAMPLE = 200
+LINTER_PAGES_PER_REQUEST = 50
+LINTER_DELAY = 1
 STALE_OUTPUT_DELAY = 600
 WIKIS = {
     "frwiki": ("https://fr.wikipedia.org/w/api.php", "Projet:Correction syntaxique/Analyse {}", "FR"),
@@ -52,7 +68,7 @@ WIKIS = {
 REPO = pathlib.Path(__file__).resolve().parents[4]
 HARNESS_JAVA = REPO / "wpcleaner-lib/wpcleaner-lib-check/src/apiTest/java/org/wpcleaner/lib/check/comparison/HarnessAnalysisTest.java"
 HARNESS_TEMPLATE = pathlib.Path(__file__).with_name("HarnessAnalysisTest.java.template")
-LINE = re.compile(r"^\* \[\[:?(.*?)\]\]: (.*)$")
+LINE = re.compile(r"^\* \[\[:?(.*?)\]\](?:: (.*))?$")
 NOWIKI = re.compile(r"<nowiki>(.*?)</nowiki>")
 RELATED_AREA = re.compile(r" \([^()<]*: <nowiki>.*?</nowiki>\)")
 TITLE = re.compile(r"<title>(.*?)</title>")
@@ -83,8 +99,9 @@ def post(url, parameters, as_json=True):
             request = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(request, timeout=120) as response:
                 return json.load(response) if as_json else response.read().decode("utf-8")
-        except OSError:
-            time.sleep(5 * (attempt + 1))
+        except OSError as error:
+            retry_after = (getattr(error, "headers", None) or {}).get("Retry-After", "")
+            time.sleep(max(5 * (attempt + 1), min(int(retry_after), 120) if retry_after.isdigit() else 0))
     raise SystemExit(f"failed {url} {parameters}")
 
 
@@ -98,7 +115,7 @@ def parse_list(text):
     for line in text.splitlines():
         match = LINE.match(line)
         if match:
-            result[match.group(1).replace("_", " ")] = NOWIKI.findall(RELATED_AREA.sub("", match.group(2)))
+            result[match.group(1).replace("_", " ")] = NOWIKI.findall(RELATED_AREA.sub("", match.group(2) or ""))
     return result
 
 
@@ -216,6 +233,75 @@ def compare(work):
             print(f"{algo}: same reported text on {same} common pages")
 
 
+def lint_errors(work, category, tags, page_ids=None):
+    """Areas of the errors per page, None for an error located in a template call; False when the list is truncated."""
+    parameters = {"action": "query", "list": "linterrors", "lntcategories": category, "lntnamespace": 0,
+                  "lntlimit": 500}
+    if page_ids:
+        parameters["lntpageid"] = "|".join(str(page_id) for page_id in page_ids)
+    pages = collections.defaultdict(list)
+    for _ in range(LINTER_MAX_REQUESTS):
+        result = api(work, parameters)
+        if "error" in result:
+            raise SystemExit(f"Linter {category}: {result['error']}")
+        for error in result.get("query", {}).get("linterrors", []):
+            if tags is None or (error.get("params") or {}).get("name") in tags:
+                pages[error["title"]].append(None if error.get("templateInfo") else error["location"][:2])
+        time.sleep(LINTER_DELAY)
+        if "continue" not in result:
+            return pages, True
+        parameters.update(result["continue"])
+    return pages, False
+
+
+def lint_lookup(work, category, tags, titles):
+    pages = {}
+    for start in range(0, len(titles), LINTER_PAGES_PER_REQUEST):
+        result = api(work, {"action": "query", "titles": "|".join(titles[start:start + LINTER_PAGES_PER_REQUEST])})
+        page_ids = [page["pageid"] for page in result["query"]["pages"] if "pageid" in page]
+        time.sleep(LINTER_DELAY)
+        if page_ids:
+            pages.update(lint_errors(work, category, tags, page_ids)[0])
+    return pages
+
+
+def lint(work):
+    data = load(work, "compare.json")
+    namespaces = load(work, "namespaces.json")
+    sampler = random.Random(1)
+    lists = {}
+    print("| Algo | Linter category | Linter | in template calls only | Linter ∩ NG | Linter only "
+          "| NG only listed by Linter | Legacy only listed by Linter |")
+    print("|---:|---|---:|---:|---:|---:|---:|---:|")
+    for algo, values in data.items():
+        if algo not in LINTER_CATEGORIES:
+            continue
+        category, tags = LINTER_CATEGORIES[algo]
+        ng, legacy = set(values["ng"]), set(values["lg"] or [])
+        pages, complete = lint_errors(work, category, tags)
+        listed = set(pages)
+        in_page = {title for title, areas in pages.items() if any(areas)}
+        linter_only = sorted(in_page - ng - legacy)
+        confirmed = []
+        for titles in (sorted(t for t in ng - legacy if namespaces.get(t) == 0), sorted(legacy - ng)):
+            if not complete:
+                titles = sampler.sample(titles, min(LINTER_SAMPLE, len(titles)))
+                pages.update(lint_lookup(work, category, tags, titles))
+            confirmed.append(f"{sum(1 for t in titles if t in pages)} of {len(titles)}")
+        lists[algo] = {
+            "complete": complete, "pages": pages,
+            "only": sorted(sampler.sample(linter_only, min(LINTER_SAMPLE, len(linter_only)))),
+        }
+        count = f"{len(listed)}" if complete else f"first {len(listed)}"
+        row = [algo, category, count, len(listed - in_page), len(listed & ng), len(linter_only), *confirmed]
+        print("| " + " | ".join(str(v) for v in row) + " |", flush=True)
+    save(work, "lint.json", lists)
+
+
+def lint_lists(work):
+    return load(work, "lint.json") if (pathlib.Path(work) / "lint.json").exists() else {}
+
+
 def compared_titles(work, sample):
     data = load(work, "compare.json")
     namespaces = load(work, "namespaces.json")
@@ -233,6 +319,8 @@ def compared_titles(work, sample):
                 in_namespace = [t for t in unchecked if namespaces.get(t) == namespace]
                 wanted |= set(sampler.sample(in_namespace, min(sample, len(in_namespace))))
         wanted |= cw - set(ng)
+    for linter in lint_lists(work).values():
+        wanted |= set(linter["only"])
     return sorted(wanted)
 
 
@@ -414,10 +502,12 @@ def classify(work, algos=None, examples=3, text_filter=None):
     current = jsonl(f"{work}/current.jsonl")
     results, analysed = harness_results(work)
     selected = set(config["algos"])
+    linter_lists = lint_lists(work)
     classes = {}
     for algo in (algos or config["algos"]):
         ng, legacy, first, cw = data[algo]["ng"], data[algo]["lg"], data[algo]["lg0"], set(data[algo]["cw"])
         found = collections.defaultdict(list)
+        linter = linter_lists.get(algo, {"pages": {}, "only": []})
 
         def other_side(title, reported, label):
             page = current.get(title, {})
@@ -480,12 +570,19 @@ def classify(work, algos=None, examples=3, text_filter=None):
         for title in cw:
             if title not in ng:
                 other_side(title, None, "Check Wiki")
+        for title in linter["only"]:
+            other_side(title, None, "Linter")
         print(f"===== {algo}")
         for cause in sorted(found):
             if text_filter and text_filter not in cause:
                 continue
-            print(f"  {len(found[cause]):5d} {cause}")
+            listed = sum(1 for title, _ in found[cause] if title in linter["pages"])
+            print(f"  {len(found[cause]):5d} {cause}"
+                  + (f" ({listed} listed by Linter)" if listed and not cause.startswith("Linter") else ""))
             for title, reported in found[cause][:examples]:
+                if reported is None and cause.startswith("Linter"):
+                    text = current.get(title, {}).get("text") or ""
+                    reported = [text[area[0]:area[1]] for area in linter["pages"][title] if area]
                 print("         ", title, "::", " ¦ ".join(x[:110] for x in (reported or [])[:4]))
         classes[algo] = {cause: [title for title, _ in pages] for cause, pages in found.items()}
     previous = load(work, "classes.json") if (pathlib.Path(work) / "classes.json").exists() else {}
@@ -554,6 +651,8 @@ def main(arguments):
         fetch(rest[0])
     elif command == "compare" and len(rest) == 1:
         compare(rest[0])
+    elif command == "lint" and len(rest) == 1:
+        lint(rest[0])
     elif command == "extract-dump" and len(rest) in (2, 3):
         extract_dump(rest[0], rest[1], *(int(v) for v in rest[2:]))
     elif command == "fetch-current" and len(rest) in (1, 2):
