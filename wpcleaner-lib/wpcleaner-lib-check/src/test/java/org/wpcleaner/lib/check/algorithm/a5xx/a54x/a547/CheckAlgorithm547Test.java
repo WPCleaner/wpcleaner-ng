@@ -42,7 +42,19 @@ class CheckAlgorithm547Test {
 
   @DisplayName("should report an empty item of any kind of list")
   @ParameterizedTest
-  @ValueSource(strings = {"*", "#", ":", ";", "**", "*#:", "* \t "})
+  @ValueSource(
+      strings = {
+        "*",
+        "#",
+        ":",
+        ";",
+        "**",
+        "*#:",
+        "* \t ",
+        "* \u00A0",
+        "**\u00A0 \u00A0 ",
+        ":\u00A0"
+      })
   void detectEmptyItem(final String item) {
     Assertions.assertThat(analyze(item)).containsExactly(error(0, item.length(), true));
   }
@@ -52,6 +64,9 @@ class CheckAlgorithm547Test {
   @ValueSource(
       strings = {
         "* text",
+        "* \u00A0text",
+        "* &nbsp;",
+        "; \u00A0: definition",
         "*<!-- comment -->",
         "* {{Template}}",
         "; term : definition",
@@ -101,6 +116,8 @@ class CheckAlgorithm547Test {
           '* a\n*\n; b' > '* a\n; b' > false
           '* a\n*\nb' > '* a\n\nb' > true
           '* a\n*' > '* a\n' > true
+          '* a\n* \u00A0\nb' > '* a\n\nb' > true
+          '* a\n* \u00A0\n* b' > '* a\n* b' > false
           """)
   @DisplayName("should remove the item and keep the lines around it consistent")
   @ParameterizedTest

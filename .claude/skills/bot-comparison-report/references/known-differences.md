@@ -38,7 +38,6 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 - 104 – what counts as broken: special characters in an unquoted name (valid but probably unintended). frwiki 2026-12 (16th run).
 - 112 – generated `mw`/`cx` ids on other tags (`<i id="mwAi8">`): report on any tag, or keep the legacy scope (center, div, small)? frwiki 2026-12 (16th run).
 - 539/540 – the reported text is often only the quotes (`''` or `'''`: 130 of 256 sampled 539 texts, 1,347 540 texts): the user can't locate the error in the list; report the formatted text up to the end of the line or area, or add a related area? frwiki 2026-12 (21st run).
-- 547 – item holding only no-break spaces (`* [NBSP]`, *Kambojas*, *Pierre Bismuth*): legacy reports it, NG strips only ASCII whitespace; MediaWiki probably shows an empty bullet (inferred) → legacy only, 7 pages. frwiki 2026-12 (25th run).
 
 ## To investigate
 
@@ -109,6 +108,7 @@ None.
 - 534 – FIXED (#472): comment inside an option (`| thumb <!-- | left --> `, `|600px<!--taille maxi-->`, 16 pages): comments are removed before the options are read → NG false positives. frwiki 2026-12 (18th run). Confirmed in the 19th run.
 - 534 – FIXED (`UprightValues` validates the value without comments; the replacements of an invalid value with a comment are no longer automatic, as they would drop it): comment after an `upright` value (`|upright=1.7<!--size for pair of images-->|`, *Campagne des Uboote durant la Première Guerre mondiale*): #472 matches the option kind without comments, but `UprightValues.errors` validates the raw `parameter.value()` → NG false positive, 1 page, reproduced in the harness. frwiki 2026-12 (19th run). Confirmed in the 20th run (also removes *Vol Malaysia Airlines 370*, `|upright=1.3<!-- … -->`).
 - 546 – FIXED (section removed before checking the characters, `PageTitleNormalizer.removeFragment` used by `TitleDecoder`, `79b804d6`; to confirm on the 26th run): redirect to a section with characters not allowed in titles (`[[Echospace#echospace [detroit] ]]`, *$PATH*) not analyzed as a redirect → NG false positive, 4 pages. frwiki 2026-12 (25th run).
+- 547 – FIXED (reported, maintainer decision 2026-12-30): item holding only no-break spaces (`* [NBSP]`, *Kambojas*, *Pierre Bismuth*) reported by legacy, NG stripped only ASCII whitespace; MediaWiki shows an empty bullet (checked with `action=parse`) → legacy only, 7 pages. To confirm on the 26th run. frwiki 2026-12 (25th run).
 
 ## Decided (intended differences)
 

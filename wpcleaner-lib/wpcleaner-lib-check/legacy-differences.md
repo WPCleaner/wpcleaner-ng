@@ -850,6 +850,7 @@ Not ported for the moment, for all errors: the `category` parameter and the list
 ## 547 – Empty list item
 
 - An item of a parser function is not removed automatically, like an item of a template or an image.
+- An item holding only no-break spaces is empty, as in legacy, but not an item holding `&nbsp;`.
 - Template names are compared as titles, so a namespace prefix (`{{Modèle:Vers}}`) is recognized too.
 - In the YAML configuration, `templates` is a list of `template` and optional `parameters`: without `parameters`, the whole template is ignored.
 - These differences may appear in the bot comparison.
