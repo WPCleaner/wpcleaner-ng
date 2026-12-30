@@ -5,7 +5,9 @@ package org.wpcleaner.lib.check.algorithm.a5xx.a55x.a551;
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 import org.wpcleaner.api.analysis.PageAnalysis;
@@ -13,7 +15,9 @@ import org.wpcleaner.api.analysis.template.TemplateElement;
 import org.wpcleaner.lib.check.CheckAlgorithm;
 import org.wpcleaner.lib.check.CheckError;
 import org.wpcleaner.lib.check.Replacement;
+import org.wpcleaner.lib.check.algorithm.SkippedCharacters;
 import org.wpcleaner.lib.check.algorithm.TextExclusions;
+import org.wpcleaner.lib.check.algorithm.TextLines;
 import org.wpcleaner.lib.check.algorithm.tag.ApostropheFormatting;
 import org.wpcleaner.lib.check.algorithm.tag.NowikiTags;
 
@@ -33,14 +37,32 @@ public class CheckAlgorithm551 implements CheckAlgorithm {
   @Override
   public List<CheckError> analyze(final PageAnalysis analysis) {
     final TextExclusions exclusions = TextExclusions.of(analysis);
-    return FORMATTING_ONLY_LINE
-        .matcher(analysis.getText())
-        .results()
-        .filter(match -> !exclusions.contains(match.start()))
-        .map(match -> new Line(match.start(), match.end(), match.group()))
+    return findFormattingOnlyLines(analysis.getText()).stream()
+        .filter(line -> !exclusions.contains(line.begin()))
         .filter(line -> !NowikiUsage.hasVisibleContent(analysis, line))
         .map(line -> createError(analysis, line))
         .toList();
+  }
+
+  private static List<Line> findFormattingOnlyLines(final String text) {
+    final Matcher matcher = FORMATTING_ONLY_LINE.matcher(text);
+    final List<Line> lines = new ArrayList<>();
+    int begin = 0;
+    while (begin < text.length()) {
+      int end = begin;
+      if (startsWithPossibleFormatting(text, begin)
+          && matcher.region(begin, text.length()).lookingAt()) {
+        end = matcher.end();
+        lines.add(new Line(begin, end, matcher.group()));
+      }
+      begin = TextLines.findLineEnd(text, end) + 1;
+    }
+    return lines;
+  }
+
+  private static boolean startsWithPossibleFormatting(final String text, final int lineBegin) {
+    final int index = SkippedCharacters.SPACES.forward(text, lineBegin);
+    return index < text.length() && (text.charAt(index) == '\'' || text.charAt(index) == '<');
   }
 
   private static CheckError createError(final PageAnalysis analysis, final Line line) {
