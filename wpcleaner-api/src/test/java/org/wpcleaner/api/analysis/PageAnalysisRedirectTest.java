@@ -156,6 +156,28 @@ class PageAnalysisRedirectTest {
     Assertions.assertThat(analysis.getRedirect()).isPresent();
   }
 
+  @DisplayName("should analyze redirects to a section with characters not allowed in titles")
+  @Test
+  void analyzeRedirectsToSectionWithInvalidCharacters() {
+    // GIVEN
+    final List<String> texts =
+        List.of(
+            "#REDIRECT [[Variable#<PATH> pour l'emplacement]]",
+            "#REDIRECT [[Echospace#echospace [detroit] ]]",
+            "#REDIRECT [[Borate#T%5B3,5%5Dborate de sodium]]",
+            "#REDIRECT [[Borate#T&#91;3,5&#93;borate de sodium]]",
+            "#REDIRECT [[Borate#{{PAGENAME}}]]");
+
+    // WHEN
+    final List<Optional<RedirectElement>> redirects =
+        texts.stream()
+            .map(text -> PageAnalysisTestFactory.createPageAnalysis(text).getRedirect())
+            .toList();
+
+    // THEN
+    Assertions.assertThat(redirects).allMatch(Optional::isPresent);
+  }
+
   @DisplayName("should not analyze texts that MediaWiki doesn't treat as redirects")
   @Test
   void analyzeNotRedirects() {
@@ -170,6 +192,9 @@ class PageAnalysisRedirectTest {
             "#REDIRECT [[]]",
             "#REDIRECT [[Pa]ris]]",
             "#REDIRECT [[Pa%5Bris]]",
+            "#REDIRECT [[Pa%5Bris#anchor]]",
+            "#REDIRECT [[Pa&#91;ris]]",
+            "#REDIRECT [[{{PAGENAME}}#anchor]]",
             "#REDIRECT [[{{PAGENAME}}]]");
 
     // WHEN
