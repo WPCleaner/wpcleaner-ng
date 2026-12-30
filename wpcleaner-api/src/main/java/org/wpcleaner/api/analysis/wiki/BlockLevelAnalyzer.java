@@ -59,6 +59,10 @@ final class BlockLevelAnalyzer {
     return paragraphAnalyzer.getPreformattedBlocks();
   }
 
+  List<Element> getCellBlocks() {
+    return paragraphAnalyzer.getCellBlocks();
+  }
+
   List<TableElement> getTables() {
     return tableAnalyzer.getTables();
   }

@@ -49,6 +49,7 @@ public class WikiContainer {
   private final TagContainer tags;
   private final List<BehaviorSwitchElement> behaviorSwitches;
   private final List<CategoryElement> categories;
+  private final List<Element> cellBlocks;
   private final List<ExternalLinkElement> externalLinks;
   private final List<FormattingElement> formattings;
   private final List<GalleryElement> galleries;
@@ -80,6 +81,7 @@ public class WikiContainer {
     this.tags = tags;
     this.behaviorSwitches = new ArrayList<>();
     this.categories = new ArrayList<>();
+    this.cellBlocks = new ArrayList<>();
     this.externalLinks = new ArrayList<>();
     this.formattings = new ArrayList<>();
     this.galleries = new ArrayList<>();
@@ -103,6 +105,11 @@ public class WikiContainer {
   public List<CategoryElement> getCategories() {
     ensureAnalyzed();
     return categories;
+  }
+
+  public List<Element> getCellBlocks() {
+    ensureAnalyzed();
+    return cellBlocks;
   }
 
   public List<ExternalLinkElement> getExternalLinks() {
@@ -285,6 +292,7 @@ public class WikiContainer {
         listItems.addAll(analyzer.getListItems());
         paragraphs.addAll(analyzer.getParagraphs());
         preformattedBlocks.addAll(analyzer.getPreformattedBlocks());
+        cellBlocks.addAll(analyzer.getCellBlocks());
         tables.addAll(analyzer.getTables());
         formattings.addAll(
             new FormattingAnalyzer(text, preprocessor, tags.getTags(), tables, contentBegin)

@@ -9,6 +9,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.wpcleaner.api.analysis.paragraph.ParagraphElement;
+import org.wpcleaner.api.analysis.preformatted.PreformattedElement;
 
 class PageAnalysisParagraphTest {
 
@@ -73,5 +74,23 @@ class PageAnalysisParagraphTest {
     Assertions.assertThat(analysis.getParagraphs())
         .containsExactly(new ParagraphElement(0, text.length()));
     Assertions.assertThat(analysis.getListItems()).isEmpty();
+  }
+
+  @DisplayName("should separate the blocks in table cells, without the first line of the cells")
+  @Test
+  void analyzeCellBlocks() {
+    // GIVEN
+    final String text = "{|\n|+ a\nb\n|-\n| c\nd\n| e || f\n\ng\n h\n* i\n|}\nj";
+
+    // WHEN
+    final PageAnalysis analysis = PageAnalysisTestFactory.createPageAnalysis(text);
+
+    // THEN
+    Assertions.assertThat(analysis.getCellBlocks())
+        .containsExactly(
+            new ParagraphElement(17, 18),
+            new ParagraphElement(29, 30),
+            new PreformattedElement(31, 33));
+    Assertions.assertThat(analysis.getParagraphs()).containsExactly(new ParagraphElement(41, 42));
   }
 }

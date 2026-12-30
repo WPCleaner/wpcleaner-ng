@@ -91,6 +91,10 @@ final class WikiAnalyzer {
     return blockLevelAnalyzer.getParagraphs();
   }
 
+  List<Element> getCellBlocks() {
+    return blockLevelAnalyzer.getCellBlocks();
+  }
+
   List<TableElement> getTables() {
     return blockLevelAnalyzer.getTables();
   }

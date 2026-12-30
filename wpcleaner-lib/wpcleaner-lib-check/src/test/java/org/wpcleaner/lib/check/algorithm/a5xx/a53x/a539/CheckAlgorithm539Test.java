@@ -156,12 +156,76 @@ class CheckAlgorithm539Test {
         "<small>\n* a\n* b\n</small>",
         "<small>Title:\n* a</small>",
         "{|\n|<small>Title:\n* a</small>\n|}",
+        "{|\n| <small>a\nb</small>\n|}",
+        "{|\n| <small>a\n\nb</small>\n|}",
+        "{|\n|\n<small>a\n\nb</small>\n|}",
+        "{|\n| <small>a\n<div>b</div>\n</small>\n|}",
+        "{|\n| <small>a\n b</small>\n|}",
+        "<small>a\n b</small>",
+        "== <small>a ==\nb</small>",
+        "<div>\n<small>a\n\nb</small>\n</div>",
+        "<div><small>a\nb</small>\n</div>",
+        "<small>a\n<div>b</div>\n</small>",
+        "<small>\n<references />\n</small>",
       })
   void tagSpanningBlocks(final String text) {
     final int begin = text.indexOf("<small>");
     final int end = text.indexOf("</small>") + "</small>".length();
     Assertions.assertThat(analyze(text))
         .containsExactly(new CheckError(539, begin, end, List.of()));
+  }
+
+  @DisplayName("Report other formatting tags spanning several blocks")
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"b", "big", "code", "em", "font", "i", "s", "strike", "strong", "tt", "u"})
+  void formattingTagSpanningBlocks(final String tag) {
+    final String text = "<%s>a\n\nb</%s>".formatted(tag, tag);
+    Assertions.assertThat(analyze(text))
+        .containsExactly(new CheckError(539, 0, text.length(), List.of()));
+  }
+
+  @DisplayName("Move the closing tag at the end of the first line of the table cell")
+  @Test
+  void closingTagInTableCell() {
+    Assertions.assertThat(analyze("{|\n| <small>a\n</small>\n|}"))
+        .containsExactly(
+            new CheckError(539, 5, 22, List.of(new Replacement("<small>a</small>\n", true))));
+  }
+
+  @DisplayName("Move the closing tag at the end of the line of a block tag")
+  @Test
+  void closingTagAfterBlockTag() {
+    Assertions.assertThat(analyze("<small><div>a</div>\n</small>"))
+        .containsExactly(
+            new CheckError(
+                539, 0, 28, List.of(new Replacement("<small><div>a</div></small>\n", true))));
+  }
+
+  @DisplayName("Report formatting tags mixing blocks and text")
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "<small><div>a</div>b</small>",
+        "<small>b<div>a</div></small>",
+        "<small><div id=\"a\"></div> b</small>",
+        "<small><center>a</center><br></small>",
+        "<small>a <div>b\nc</div></small>",
+        "<small>a\nb <div>c</div></small>",
+        "<small><div>a</div><ref>x</ref></small>",
+        "<small>a <references /></small>",
+        "<small><references />\n</small>",
+        "<small><gallery>\nFile:a.png\n</gallery> a</small>",
+        "<small><syntaxhighlight lang=\"c\">a</syntaxhighlight> b</small>",
+        "<small>[[File:a.png|thumb]] a</small>",
+        "<small>[[File:a.png|right]] a</small>",
+        "<code>a <p>b</p></code>",
+        "<b>a <div>b</div></b>",
+        "<small>a [[b]] <h2>c</h2></small>",
+      })
+  void tagMixingBlocksAndText(final String text) {
+    Assertions.assertThat(analyze(text))
+        .containsExactly(new CheckError(539, 0, text.length(), List.of()));
   }
 
   @DisplayName("Ignore correct markup")
@@ -192,6 +256,40 @@ class CheckAlgorithm539Test {
         "{|\n| <center>a\n|-\n| b\n|}</center>",
         "{|\n|- <center>\n| b\n|}</center>",
         "{|\n| a\n<center>b</center>\n|}",
+        "{|\n| a\n<small>b\nc</small>\n|}",
+        "{|\n| <small>a\nb\n<div>c</div></small>\n|}",
+        "{|\n| <small>a\n| b\nc</small>\n|}",
+        "{|\n|+ <small>a\nb</small>\n| c\n|}",
+        "{|\n| <span>a\nb</span>\n|}",
+        "<center><small>a\nb\nc</small></center>",
+        "<div>\n<small>a\nb</small>\n</div>",
+        "<div><small>a\n\nb</small></div>",
+        "{{x|\na=<small>b\n\nc</small>\n}}",
+        "{{x|<small>a\n\nb</small>}}",
+        "<ref><small>a\nb</small></ref>",
+        " <span>a</span>\n b",
+        "<li><small>a\nb</small></li>",
+        "<code><nowiki>a\n\nb</nowiki></code>",
+        "<small><div>a</div></small>",
+        "x <small><div>a</div></small> y",
+        "<small> <div>a</div></small>",
+        "<small>''<div>a</div>''</small>",
+        "<small><i><div>a</div></i></small>",
+        "<small><div>a</div>\n<div>b</div></small>",
+        "<small><div>a</div>[[Category:A]]</small>",
+        "<small><div>a</div><!-- b --></small>",
+        "<small><references /></small>",
+        "<div><small>a <div>b</div></small></div>",
+        "<span><small>a <div>b</div></small></span>",
+        "* <small>a <div>b</div></small>",
+        "{|\n| <small>a <div>b</div></small>\n|}",
+        "<small>[[File:a.png|20px]] a</small>",
+        "<small>[[File:a.png|frameless]] a</small>",
+        "<small>[[File:a.png|thumb]]</small>",
+        "<small><syntaxhighlight lang=\"c\" inline>a</syntaxhighlight> b</small>",
+        "<small><span><div>a</div></span> b</small>",
+        "<sup>a <div>b</div></sup>",
+        "{{x|<small>a <div>b</div></small>}}",
         "[[a|<code>]]</code>",
         "[[a|<small>b</small>]]",
         "<small>[[a|b]]</small>",

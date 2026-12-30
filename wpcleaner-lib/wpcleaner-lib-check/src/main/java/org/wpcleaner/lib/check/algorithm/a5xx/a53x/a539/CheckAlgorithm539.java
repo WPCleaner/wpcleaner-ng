@@ -30,6 +30,7 @@ public class CheckAlgorithm539 implements CheckAlgorithm {
     final TagsCrossingLinks tagsCrossingLinks = new TagsCrossingLinks(page);
     final TagsCrossingTables tagsCrossingTables = new TagsCrossingTables(page);
     final TagsCrossingBlocks tagsCrossingBlocks = new TagsCrossingBlocks(page);
+    final BlocksInsideTags blocksInsideTags = new BlocksInsideTags(page);
     final CrossingFormattings crossingFormattings = new CrossingFormattings(page);
     final Stream<CheckError> tagErrors =
         page.tags().stream()
@@ -39,7 +40,8 @@ public class CheckAlgorithm539 implements CheckAlgorithm {
                         .analyze(tag)
                         .or(() -> tagsCrossingLinks.analyze(tag))
                         .or(() -> tagsCrossingTables.analyze(tag))
-                        .or(() -> tagsCrossingBlocks.analyze(tag)))
+                        .or(() -> tagsCrossingBlocks.analyze(tag))
+                        .or(() -> blocksInsideTags.analyze(tag)))
             .flatMap(Optional::stream);
     final Stream<CheckError> formattingErrors =
         analysis.getFormattings().stream()
