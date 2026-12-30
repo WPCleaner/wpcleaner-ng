@@ -172,3 +172,22 @@ Percentages of detector CPU come from JFR execution samples of the detector thre
 - `java.util.stream` frames on top of 22.7% of the samples.
 - Re-check (`recheck`, 60 s): request thread network 74.3%, throttle sleeps 21.6% → network-bound;
   analysis thread ~14% busy, 99.6% of its CPU in the page analysis.
+
+## 2026-12-30 – 26th run, after the 551, 552, whitelist and 539 changes
+
+- On AC, ~3.0–3.3 GHz, 77–82 °C at the start. Content files ~13.5 min (19:20:13–19:33:34; 25th run ~17.5 min).
+- Content files: detectors ~47% each, 4 bzip2 ~94% each, readers ~17% each, re-check analysis 65%
+  → decompression-bound: the shorter phase can't be credited to the detectors alone.
+- Detector CPU (`detectors`, 90 s): shared analysis 47.1% (WikiContainer 28.2%, Preprocessor 9.7%,
+  getCached 9.1%); getCached: `NextCharacterFinder` 1.9%, `TextBrowser$Cursor` 1.7%, `IsbnTextScanner` 1.4%,
+  `TagAnalyzer` 0.8%.
+- Branch `improve-551-552-whitelist-performance` confirmed (inclusive): 551 2.8% → 0.19%, 552 1.5% → 0.19%,
+  `isWhitelisted` 1.9% → no longer in the samples.
+- Branch `improve-539-misses` (more tags, blocks inside tags, blocks in table cells): 539 1.5% → 2.5%, spread over
+  small costs (`TagsCrossingLinks` 0.5%, `BlocksInsideTags` 0.34%, `TagsCrossingBlocks` finders 0.32%);
+  `ParagraphAnalyzer.analyze` 0.7%.
+- Top algorithms: 539 2.5%, 090 1.7%, 064 1.6%, 010 1.5%, 063, 067 and 069 1.4%, 059 1.3%.
+- `java.util.stream` frames on top of 26.2% of the samples.
+- Re-check ~11 min (19:33:34–19:44:28; `recheck`, 60 s): request thread network 69.1%, throttle sleeps 26.1%
+  → network-bound;
+  analysis thread ~20% busy, 99.8% of its CPU in the page analysis.
