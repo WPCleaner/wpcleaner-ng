@@ -169,6 +169,7 @@ class CheckAlgorithm539Test {
         "<div><small>a\nb</small>\n</div>",
         "<small>a\n<div>b</div>\n</small>",
         "<small>\n<references />\n</small>",
+        "{{x|a=\n* <small>b}} c</small>",
       })
   void tagSpanningBlocks(final String text) {
     final int begin = text.indexOf("<small>");

@@ -53,18 +53,31 @@ final class TagsCrossingBlocks {
   }
 
   Optional<CheckError> analyze(final CompleteTagElement tag) {
+    if (!isLimitedToABlock(tag)) {
+      return Optional.empty();
+    }
+    if (!containsNewLine(tag)) {
+      return findCrossing(tag);
+    }
     if (!containsNewLineOutsideLinks(tag.contentBegin(), tag.contentEnd())) {
       return Optional.empty();
     }
     if (FormattingTags.contains(tag.startTag())) {
       return findCrossing(tag).or(() -> findCrossingWithoutBlock(tag)).or(() -> findList(tag));
     }
-    if (OTHER_TAGS_LIMITED_TO_A_BLOCK.stream().anyMatch(tag::is)) {
-      return findCrossing(tag)
-          .filter(error -> !isInsidePreformattedBlock(tag))
-          .or(() -> findList(tag));
-    }
-    return Optional.empty();
+    return findCrossing(tag)
+        .filter(error -> !isInsidePreformattedBlock(tag))
+        .or(() -> findList(tag));
+  }
+
+  private static boolean isLimitedToABlock(final CompleteTagElement tag) {
+    return FormattingTags.contains(tag.startTag())
+        || OTHER_TAGS_LIMITED_TO_A_BLOCK.stream().anyMatch(tag::is);
+  }
+
+  private boolean containsNewLine(final CompleteTagElement tag) {
+    final int newLine = page.text().indexOf(NEW_LINE, tag.contentBegin());
+    return newLine >= 0 && newLine < tag.contentEnd();
   }
 
   private boolean isInsidePreformattedBlock(final CompleteTagElement tag) {
