@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: © 2026 Nicolas Vervelle <[WPCleaner](https://github.com/WPCleaner)>
 # SPDX-License-Identifier: Apache-2.0
-"""Compare the NG bot output with legacy WPCleaner dump analysis, Check Wiki and Linter.
+"""Compare the NG bot output with legacy WPCleaner dump analysis, Check Wiki, Linter and
+the MediaWiki tracking categories.
 
 All commands take the work directory <work> (in the scratchpad) as first argument.
 Run them in this order:
@@ -11,6 +12,7 @@ Run them in this order:
   fetch <work>                                legacy analysis pages (all revisions since the dump) + Check Wiki lists
   compare <work>                              overview table (markdown) + compare.json
   lint <work>                                 pages of the Linter categories matching the algorithms (live wiki)
+  categories <work>                           pages of the tracking categories matching the algorithms (live wiki)
   extract-dump <work> <content_dir> [sample]  texts of the compared pages from the *.xml.bz2 content files
   fetch-current <work> [sample]               current texts of the compared pages: differing pages
                                               (+ sample of unchecked NG pages, same sample for both commands)
@@ -20,6 +22,8 @@ Run them in this order:
   context <work> <title> <needle> [width] [--current]   text around a needle in the dump (or current) text
   try <work> <title> <text>                   add a hand-written text for the next harness run
   checkarticle <work> <algo> <title>...       errors Check Wiki detects now in the current pages (checkarticle.cgi)
+  parsewarnings <work> <title>...             warnings of MediaWiki parsing the current pages (error 524: page or
+                                              template calling a template with a duplicate argument)
 """
 
 import bz2
@@ -56,6 +60,17 @@ LINTER_CATEGORIES = {
     "540": ("missing-end-tag", ("b", "i")),
     "541": ("obsolete-tag", ("center", "font", "strike", "tt")),
 }
+TRACKING_CATEGORY_MESSAGES = {
+    "524": "duplicate-args-category",
+    "528": "magiclink-tracking-pmid",
+    "529": "magiclink-tracking-isbn",
+    "530": "magiclink-tracking-rfc",
+}
+TRACKING_CATEGORY_NAMES = {
+    "enwiki": {"527": "Pages with duplicate reference names"},
+}
+CATEGORY_SAMPLE = 200
+CATEGORY_DELAY = 0.5
 LINTER_MAX_REQUESTS = 10
 LINTER_SAMPLE = 200
 LINTER_PAGES_PER_REQUEST = 50
@@ -302,6 +317,74 @@ def lint_lists(work):
     return load(work, "lint.json") if (pathlib.Path(work) / "lint.json").exists() else {}
 
 
+def tracking_category_names(work, algo, titles):
+    """Names of the category: the message may depend on the namespace of the page, given by one title per namespace."""
+    configured = TRACKING_CATEGORY_NAMES.get(load(work, "config.json")["wiki"], {}).get(algo)
+    if configured:
+        return [configured]
+    names = set()
+    for title in titles:
+        result = api(work, {"action": "query", "meta": "allmessages", "ammessages": TRACKING_CATEGORY_MESSAGES[algo],
+                            "amenableparser": 1, "amtitle": title})
+        names.add(result["query"]["allmessages"][0]["content"].strip())
+        time.sleep(CATEGORY_DELAY)
+    return sorted(names)
+
+
+def category_members(work, category, namespaces):
+    parameters = {"action": "query", "list": "categorymembers", "cmtitle": f"Category:{category}",
+                  "cmprop": "title", "cmnamespace": "|".join(map(str, namespaces)), "cmlimit": 500}
+    titles = set()
+    while True:
+        result = api(work, parameters)
+        if "error" in result:
+            raise SystemExit(f"Category {category}: {result['error']}")
+        titles |= {member["title"] for member in result["query"]["categorymembers"]}
+        time.sleep(CATEGORY_DELAY)
+        if "continue" not in result:
+            return titles
+        parameters.update(result["continue"])
+
+
+def categories(work):
+    data = load(work, "compare.json")
+    page_namespaces = load(work, "namespaces.json")
+    configured = TRACKING_CATEGORY_NAMES.get(load(work, "config.json")["wiki"], {})
+    sampler = random.Random(1)
+    lists = {}
+    print("| Algo | Tracking category | Namespaces | Category | Category ∩ NG | Category ∩ Legacy | Category only "
+          "| NG not in category | Legacy only in category |")
+    print("|---:|---|---|---:|---:|---:|---:|---:|---:|")
+    for algo, values in data.items():
+        if algo not in TRACKING_CATEGORY_MESSAGES and algo not in configured:
+            continue
+        ng, legacy = set(values["ng"]), set(values["lg"] or [])
+        title_by_namespace = {0: "Main"}
+        for title in ng:
+            if page_namespaces.get(title) is not None:
+                title_by_namespace.setdefault(page_namespaces[title], title)
+        names = tracking_category_names(work, algo, title_by_namespace.values())
+        pages = set()
+        for name in names:
+            pages |= category_members(work, name, sorted(title_by_namespace))
+        category_only = sorted(pages - ng - legacy)
+        uncategorised = sorted(ng - pages) if pages else []
+        lists[algo] = {
+            "pages": sorted(pages),
+            "only": sorted(sampler.sample(category_only, min(CATEGORY_SAMPLE, len(category_only)))),
+            "uncategorised": sorted(sampler.sample(uncategorised, min(CATEGORY_SAMPLE, len(uncategorised)))),
+        }
+        row = [algo, ", ".join(names), ", ".join(map(str, sorted(title_by_namespace))), len(pages), len(pages & ng),
+               "–" if values["lg"] is None else len(pages & legacy), len(category_only), len(ng - pages),
+               "–" if values["lg"] is None else f"{len((legacy - ng) & pages)} of {len(legacy - ng)}"]
+        print("| " + " | ".join(str(v) for v in row) + " |", flush=True)
+    save(work, "categories.json", lists)
+
+
+def category_lists(work):
+    return load(work, "categories.json") if (pathlib.Path(work) / "categories.json").exists() else {}
+
+
 def compared_titles(work, sample):
     data = load(work, "compare.json")
     namespaces = load(work, "namespaces.json")
@@ -321,6 +404,8 @@ def compared_titles(work, sample):
         wanted |= cw - set(ng)
     for linter in lint_lists(work).values():
         wanted |= set(linter["only"])
+    for category in category_lists(work).values():
+        wanted |= set(category["only"]) | set(category["uncategorised"])
     return sorted(wanted)
 
 
@@ -503,11 +588,14 @@ def classify(work, algos=None, examples=3, text_filter=None):
     results, analysed = harness_results(work)
     selected = set(config["algos"])
     linter_lists = lint_lists(work)
+    tracking_lists = category_lists(work)
     classes = {}
     for algo in (algos or config["algos"]):
         ng, legacy, first, cw = data[algo]["ng"], data[algo]["lg"], data[algo]["lg0"], set(data[algo]["cw"])
         found = collections.defaultdict(list)
         linter = linter_lists.get(algo, {"pages": {}, "only": []})
+        tracking = tracking_lists.get(algo, {"pages": [], "only": [], "uncategorised": []})
+        tracked = set(tracking["pages"])
 
         def other_side(title, reported, label):
             page = current.get(title, {})
@@ -572,13 +660,29 @@ def classify(work, algos=None, examples=3, text_filter=None):
                 other_side(title, None, "Check Wiki")
         for title in linter["only"]:
             other_side(title, None, "Linter")
+        for title in tracking["only"]:
+            other_side(title, None, "Category")
+        for title in tracking["uncategorised"]:
+            page = current.get(title, {})
+            if page.get("missing") or "text" not in page:
+                cause = "page deleted or moved"
+            elif not results[("current", title)][algo]:
+                cause = "NG no longer detects on current text => fixed since"
+            elif {"<<WHITELISTED>>", "<<FALSE_POSITIVE>>", "<<WARNING>>"}.issuperset(results[("current", title)][algo]):
+                cause = "NG doesn't report it on current text (whitelist, false positive or warning)"
+            else:
+                cause = "NG detects on current text => MEDIAWIKI DOES NOT DETECT"
+            found[f"NG not in category: {cause}"].append((title, ng[title]))
         print(f"===== {algo}")
         for cause in sorted(found):
             if text_filter and text_filter not in cause:
                 continue
             listed = sum(1 for title, _ in found[cause] if title in linter["pages"])
+            in_category = sum(1 for title, _ in found[cause] if title in tracked)
             print(f"  {len(found[cause]):5d} {cause}"
-                  + (f" ({listed} listed by Linter)" if listed and not cause.startswith("Linter") else ""))
+                  + (f" ({listed} listed by Linter)" if listed and not cause.startswith("Linter") else "")
+                  + (f" ({in_category} in the tracking category)"
+                     if tracked and "category:" not in cause and not cause.startswith("Category") else ""))
             for title, reported in found[cause][:examples]:
                 if reported is None and cause.startswith("Linter"):
                     text = current.get(title, {}).get("text") or ""
@@ -641,6 +745,16 @@ def check_article(work, algo, titles):
     print(f"error {int(algo)} detected by Check Wiki in {detected}/{len(titles)} pages")
 
 
+def parse_warnings(work, titles):
+    for title in titles:
+        result = api(work, {"action": "parse", "page": title, "prop": "parsewarnings"})
+        warnings = result.get("parse", {}).get("parsewarnings", [result.get("error", {}).get("info")])
+        print(f"{title}: {len(warnings)} warning(s)")
+        for warning in warnings:
+            print("   ", html.unescape(re.sub(r"<[^>]+>", "", str(warning)))[:250])
+        time.sleep(CATEGORY_DELAY)
+
+
 def main(arguments):
     command, rest = (arguments[0], arguments[1:]) if arguments else ("", [])
     flags = [a for a in rest if a.startswith("--")]
@@ -653,6 +767,8 @@ def main(arguments):
         compare(rest[0])
     elif command == "lint" and len(rest) == 1:
         lint(rest[0])
+    elif command == "categories" and len(rest) == 1:
+        categories(rest[0])
     elif command == "extract-dump" and len(rest) in (2, 3):
         extract_dump(rest[0], rest[1], *(int(v) for v in rest[2:]))
     elif command == "fetch-current" and len(rest) in (1, 2):
@@ -670,6 +786,8 @@ def main(arguments):
         try_text(*rest)
     elif command == "checkarticle" and len(rest) >= 3:
         check_article(rest[0], rest[1], rest[2:])
+    elif command == "parsewarnings" and len(rest) >= 2:
+        parse_warnings(rest[0], rest[1:])
     else:
         print(__doc__, file=sys.stderr)
         return 2

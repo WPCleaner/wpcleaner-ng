@@ -44,7 +44,7 @@ Format: `algo – pattern` → classification, how to recognize it, first seen.
 
 ## To investigate
 
-None.
+- 524 – *Oliver et Compagnie*: `parsewarnings` reports a duplicate `p` in a call of `{{Référence Harvard sans parenthèses}}` by the page itself, NG detects nothing; call not located. frwiki 2026-12 (26th run).
 - 010/046 – cause not established: *Alfred de Musset* (010 and 046, reported text `[[` and `]]`, brackets balanced in the dump), *Stephen Colbert* (010, `{{Lang|en|Emmy Awards]}}]]`), *Croix monumentales, oratoires et chapelles de Raon-l'Étape* (046) → legacy only, 3 pages. frwiki 2026-12 (25th run).
 
 # Done
@@ -118,6 +118,8 @@ None.
 
 ## Decided (intended differences)
 
+- 529 – DECIDED (keep reporting, maintainer decision 2027-01-02): ISBN as an unnamed argument (`{{Ouvrage|…|ISBN 0-300-02421-5}}`, *Guillaume II de Villehardouin*) or as a template name (`{{ISBN 978-2-88915-196-7}}`, *Maurice Béjart*): not rendered, so no magic link nor tracking category, but the ISBN is lost for the reader (`isbn=` missing) → NG not in category, most of 18 pages. frwiki 2026-12 (26th run).
+- 530 – DECIDED (ignore, maintainer decision 2027-01-02, configuration change only): RFC in the first unnamed argument of `{{harvsp}}` or `{{article détaillé}}` (`{{harvsp|RFC 2501|1999}}`, *Mobile ad hoc networks*, *Internet Relay Chat*): text of an internal link, so no magic link (`action=parse`). Lines `Harvsp|1`, `Article détaillé|1` and the same for the redirects of both templates (titles are compared without following redirects), published by the maintainer on 2027-01-02 in `general_magic_links_ignore_parameters` of `Utilisateur:NicoV/WikiCleanerConfiguration`; in the harness with the published value they remove the 10 detections of the 4 pages and nothing else. To confirm on the 27th run → NG not in category, 4 pages. frwiki 2026-12 (26th run).
 - all – errors added to a page after the dump are reported only when the page has an error in the dump for an enabled algorithm (it is then re-checked live); pages without such an error are not re-checked. The maintainer considers this behaviour correct (2026-12-28): no other source (recent changes) needed. frwiki 2026-12 (23rd run).
 - 532 – `<td>` without end tag (optional in HTML) reported, same tag list as legacy. frwiki 2026-12 (18th run).
 - 543 – `[URL|Title]` (pipe between the URL and the title, the most common form) reported by NG, missed by legacy (`legacy-differences.md`) → 2,314 LEGACY DOES NOT DETECT pages (chan.archivesnationales, retronews, lachambre.be…). frwiki 2026-12 (21st run).
@@ -145,6 +147,8 @@ None.
 
 ## NG right, legacy wrong
 
+- 524 – duplicate argument in a template used by the page (`Palette RCPG`, `Palette Chromosome 19 humain`, `SGH`), named by `parsewarnings`, or category out of date (no warning) → Category only, NG does not detect: 13 of 15 sampled pages out of 112. An unclosed template (*Prix Lewis Thomas*) is reported by 043 instead. frwiki 2026-12 (26th run).
+- 529/530 – magic link not written in the page: RFC titles that an infobox reads from Wikidata (*Henning Schulzrinne*, *Lixia Zhang*, *Van Jacobson*, 530), or `isbn=ISBN …` displayed as is by the template (*Muehlenbeckia australis*, 529, which skips the values of ISBN parameters) → Category only, NG does not detect, 4 pages, checked with `action=parse`. frwiki 2026-12 (26th run).
 - 529 – NBSP or `&nbsp;` between `ISBN` and the number (*Barnett Newman*, *Africo*): valid magic link → NG only. ISBN inside an internal link text (`[[ISBN|ISBN …]]`, `[[Spécial:Ouvrages de référence/…|ISBN …]]`), U+2011 hyphens, dot separators, incomplete number: no magic link → legacy only (16 pages). frwiki 2026-12 (18th run).
 - 513 – internal link in a nested `<ref>{{lien web|auteur=[[X]]}}` inside `titre=` (*Histoire d'Israël*), legacy reading past `]` (*Roni Horn*) → legacy only. frwiki 2026-12 (18th run).
 - 545 – comment inside or before a deprecated parameter name (`|author <!-- not right -->= …` *Manchester*, `|<!--last=…-->last1=Powers` *Node-RED*): MediaWiki ignores the comment → NG only (LEGACY DOES NOT DETECT), 2 pages. frwiki 2026-12 (21st run).
